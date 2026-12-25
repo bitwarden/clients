@@ -1,18 +1,18 @@
 import { signal } from "@angular/core";
 
 import {
-  Cancel,
   DeviceApprovalChannel,
   DnaMethod,
   DuoMethod,
+  TwoFactorMethod,
+} from "../../../../importers/keeper/access/enums";
+import { Cancel, Resend, TryAnother } from "../../../../importers/keeper/access/ui";
+import type {
   PromptForPasswordOptions,
   ProvideApprovalCodeOptions,
   ProvideTwoFactorCodeOptions,
-  Resend,
-  TryAnother,
-  TwoFactorMethod,
   Ui,
-} from "../../../../importers/keeper/access";
+} from "../../../../importers/keeper/access/ui";
 import { KeeperAuthStage } from "../../../keeper/keeper-direct-import-ui.service";
 import { KeeperSsoTabMonitor } from "../../../keeper/services/keeper-sso-tab-monitor";
 

@@ -4,11 +4,13 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 
-import { ClientOptions, KeeperRegion, Vault } from "../../importers/keeper/access";
+import { KeeperRegion } from "../../importers/keeper/access/enums";
+import type { ClientOptions } from "../../importers/keeper/access/models/client-options";
 import {
   KeeperDirectImporter,
   KeeperDirectImportResult,
 } from "../../importers/keeper/keeper-direct-importer";
+import { loadKeeperVault } from "../../importers/keeper/load-keeper-vault";
 
 import { KeeperDirectImportUIService } from "./keeper-direct-import-ui.service";
 
@@ -40,6 +42,7 @@ export class KeeperDirectImportService {
 
     this.inFlight = (async () => {
       try {
+        const Vault = await loadKeeperVault();
         const vault = await Vault.open(email, options);
         const importer = new KeeperDirectImporter(this.configService, this.logService);
         if (organizationId !== undefined) {

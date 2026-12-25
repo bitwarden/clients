@@ -33,7 +33,8 @@ import {
   TypographyModule,
 } from "@bitwarden/components";
 
-import { KeeperAuthError, KeeperAuthErrorCode, KeeperRegion } from "../../importers/keeper/access";
+import { KeeperRegion } from "../../importers/keeper/access/enums";
+import { KeeperAuthError, KeeperAuthErrorCode } from "../../importers/keeper/access/errors";
 import { ImportResult } from "../../models";
 import { ImportRecordError } from "../../models/import-record-error";
 
