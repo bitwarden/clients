@@ -30,6 +30,7 @@
     "test:e2e:web:edge": "npm run test:web:edge --workspace @bitwarden/e2e --",
     "test:e2e:browser": "npm run build:prod:chrome --workspace @bitwarden/browser && npm run test:browser --workspace @bitwarden/e2e --",
     "test:e2e:browser:firefox": "npm run build:prod:firefox --workspace @bitwarden/browser && npm run test:browser:firefox --workspace @bitwarden/e2e --",
+    "test:e2e:safari": "npm run build:prod:safari --workspace @bitwarden/browser && npm run test:safari --workspace @bitwarden/e2e-selenium --",
     "test:e2e:desktop": "npm run build-native --workspace @bitwarden/desktop && npm run build:dev --workspace @bitwarden/desktop && npm run test:desktop --workspace @bitwarden/e2e --",
     "test:e2e:shared": "npm run build:prod:chrome --workspace @bitwarden/browser && npm run build-native --workspace @bitwarden/desktop && npm run build:dev --workspace @bitwarden/desktop && npm run test:shared --workspace @bitwarden/e2e --",
     "test:e2e:all": "npm run test:e2e:web && npm run test:e2e:browser && npm run test:e2e:desktop && npm run test:e2e:shared",
@@ -59,6 +60,7 @@
   "workspaces": [
     "apps/*",
     "e2e/playwright",
+    "e2e/selenium",
     "apps/desktop/desktop_native/napi",
     "libs/**/*"
   ],
