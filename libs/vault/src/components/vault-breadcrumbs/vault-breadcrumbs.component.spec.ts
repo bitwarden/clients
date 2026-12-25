@@ -123,7 +123,7 @@ describe("VaultBreadcrumbsComponent", () => {
     ]);
   });
 
-  it("labels crumbs by their own names when an ancestor's parent is missing", () => {
+  it("keeps the hidden parent's path in the topmost crumb", () => {
     collections$.next([
       buildCollection(backendId, "Engineering/Backend"),
       buildCollection(apiId, "Engineering/Backend/API"),
@@ -134,6 +134,6 @@ describe("VaultBreadcrumbsComponent", () => {
       component()
         .trailCrumbs()
         .map((crumb: { label: string }) => crumb.label),
-    ).toEqual(["sharedFolders", "Backend", "API"]);
+    ).toEqual(["sharedFolders", "Engineering/Backend", "API"]);
   });
 });
