@@ -1381,6 +1381,9 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     if (tabId === null || tabId === undefined) {
       return;
     }
+    if ((await this.getInlineMenuVisibility()) === AutofillOverlayVisibility.Off) {
+      return;
+    }
     let subFrameDepth = 0;
     let subFrameOffsetsForTab = this.subFrameOffsetsForTab[tabId];
     if (!subFrameOffsetsForTab) {
@@ -1476,6 +1479,10 @@ export class OverlayBackground implements OverlayBackgroundInterface {
   private async rebuildSubFrameOffsets(sender: chrome.runtime.MessageSender) {
     this.cancelUpdateInlineMenuPosition$.next();
     this.cancelInlineMenuDelayedClose$.next(true);
+
+    if ((await this.getInlineMenuVisibility()) === AutofillOverlayVisibility.Off) {
+      return;
+    }
 
     const tab = sender.tab;
     const tabId = tab?.id;
