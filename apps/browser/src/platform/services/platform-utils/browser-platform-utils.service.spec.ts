@@ -46,6 +46,7 @@ describe("Browser Utils Service", () => {
 
   describe("getBrowser", () => {
     const originalUserAgent = navigator.userAgent;
+    const originalGetURL = chrome.runtime.getURL;
     // Reset the userAgent.
     afterAll(() => {
       Object.defineProperty(navigator, "userAgent", {
@@ -68,6 +69,7 @@ describe("Browser Utils Service", () => {
       window.matchMedia = undefined;
       (BrowserPlatformUtilsService as any).deviceCache = null;
       delete (navigator as any).userAgentData;
+      chrome.runtime.getURL = originalGetURL;
     });
 
     it("should detect chrome", () => {
@@ -115,8 +117,30 @@ describe("Browser Utils Service", () => {
         value:
           "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_12_3) AppleWebKit/602.4.8 (KHTML, like Gecko) Version/10.0.3 Safari/602.4.8",
       });
+      // Safari is recognised by its extension URL, so the user agent alone is not enough.
+      chrome.runtime.getURL = jest.fn((path) => `safari-web-extension://id/${path}`);
 
       expect(browserPlatformUtilsService.getDevice()).toBe(DeviceType.SafariExtension);
+    });
+
+    // Both user agents lack a " Chrome/" token and used to be detected as Safari. The test
+    // setup serves the extension from chrome-extension://, which is what decides now.
+    it.each([
+      [
+        "headless chrome",
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/149.0.0.0 Safari/537.36",
+      ],
+      [
+        "chrome with a safari user agent override",
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15",
+      ],
+    ])("should detect chrome, not safari, for %s", (_, userAgent) => {
+      Object.defineProperty(navigator, "userAgent", {
+        configurable: true,
+        value: userAgent,
+      });
+
+      expect(browserPlatformUtilsService.getDevice()).toBe(DeviceType.ChromeExtension);
     });
 
     it("should detect vivaldi", () => {
@@ -461,6 +485,7 @@ describe("Browser Utils Service", () => {
 
 describe("Safari Height Fix", () => {
   const originalUserAgent = navigator.userAgent;
+  const originalGetURL = chrome.runtime.getURL;
 
   // Reset the userAgent.
   afterAll(() => {
@@ -469,8 +494,13 @@ describe("Safari Height Fix", () => {
     });
   });
 
+  beforeEach(() => {
+    (BrowserPlatformUtilsService as any).deviceCache = null;
+  });
+
   afterEach(() => {
     (BrowserPlatformUtilsService as any).deviceCache = null;
+    chrome.runtime.getURL = originalGetURL;
   });
 
   test.each([
@@ -525,6 +555,10 @@ describe("Safari Height Fix", () => {
       configurable: true,
       value: userAgent,
     });
+    if (name.startsWith("safari")) {
+      // Only a Safari extension is served from this URL scheme.
+      chrome.runtime.getURL = jest.fn((path) => `safari-web-extension://id/${path}`);
+    }
     expect(BrowserPlatformUtilsService.shouldApplySafariHeightFix(window)).toBe(expected);
   });
 });
