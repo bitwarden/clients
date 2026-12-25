@@ -53,7 +53,8 @@ The tests use a changed copy of the MV2 build, in `.debug/e2e/safari-build`:
 - **Background hook**: `src/safari/background-hook.js` substitutes the APIs that those permissions
   provide, and keeps the welcome page closed. It also opens the popup in a tab, since WebDriver cannot
   navigate to an extension page.
-- **Native messages**: The copy has no Swift app extension to answer them.
+- **Native messages**: The copy has no Swift app extension to answer them. The background hook answers
+  only `sleep`, which the session timeout uses as its timer.
 
 As a result, the tests cannot cover autofill, passkeys on websites, HTTP authentication, biometrics, the
 clipboard, or file downloads.
