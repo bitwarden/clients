@@ -1797,6 +1797,38 @@ describe("CollectAutofillContentService", () => {
     });
   });
 
+  describe("getAutoCompleteAttribute", () => {
+    it("returns the `autocomplete` property value when the browser exposes it", () => {
+      document.body.innerHTML = `<input type="text" autocomplete="one-time-code" />`;
+      const input = document.querySelector("input") as ElementWithOpId<FillableFormFieldElement>;
+      Object.defineProperty(input, "autocomplete", { value: "one-time-code" });
+
+      expect(collectAutofillContentService["getAutoCompleteAttribute"](input)).toBe(
+        "one-time-code",
+      );
+    });
+
+    it("falls back to the `autocomplete` attribute when the property is empty", () => {
+      // Gecko reports `input.autocomplete === ""` for tokens it does not support,
+      // such as `one-time-code`, while the attribute keeps the author's value.
+      document.body.innerHTML = `<input type="text" autocomplete="one-time-code" />`;
+      const input = document.querySelector("input") as ElementWithOpId<FillableFormFieldElement>;
+      Object.defineProperty(input, "autocomplete", { value: "" });
+
+      expect(collectAutofillContentService["getAutoCompleteAttribute"](input)).toBe(
+        "one-time-code",
+      );
+    });
+
+    it("falls back to `x-autocompletetype` when no `autocomplete` value is set", () => {
+      document.body.innerHTML = `<input type="text" x-autocompletetype="email" />`;
+      const input = document.querySelector("input") as ElementWithOpId<FillableFormFieldElement>;
+      Object.defineProperty(input, "autocomplete", { value: "" });
+
+      expect(collectAutofillContentService["getAutoCompleteAttribute"](input)).toBe("email");
+    });
+  });
+
   describe("buildAutofillFieldItem", () => {
     it("returns a `null` value if the field is a child of a `button[type='submit']`", async () => {
       const usernameField = {
