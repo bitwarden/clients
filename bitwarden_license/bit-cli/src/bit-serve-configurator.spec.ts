@@ -1,12 +1,9 @@
 import { Router, RouterContext } from "@koa/router";
 import { mock } from "jest-mock-extended";
-import { of } from "rxjs";
 
 import { Response } from "@bitwarden/cli/models/response";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 
 import { BitServeConfigurator } from "./bit-serve-configurator";
 import { AccessGrantCommand } from "./secrets-manager/access/access-grant.command";
@@ -25,7 +22,6 @@ describe("BitServeConfigurator", () => {
   let configurator: BitServeConfigurator;
   let router: Router;
   let errorIfLocked: jest.SpyInstance;
-  const configService = mock<ConfigService>();
   const organizationService = mock<OrganizationService>();
   const accountService = mock<AccountService>();
 
@@ -56,10 +52,9 @@ describe("BitServeConfigurator", () => {
 
   beforeEach(async () => {
     jest.restoreAllMocks();
-    configService.getFeatureFlag$.mockReturnValue(of(true));
     mockSmOrganization(accountService, organizationService);
     // Assigned after `mock()` so the observable stubs are not wrapped in deep mocks.
-    const serviceContainer = mock<ServiceContainer>({ configService });
+    const serviceContainer = mock<ServiceContainer>();
     serviceContainer.organizationService =
       organizationService as unknown as ServiceContainer["organizationService"];
     serviceContainer.accountService = accountService;
@@ -112,27 +107,6 @@ describe("BitServeConfigurator", () => {
     ["POST", "/sm/:organizationId/import"],
   ])("registers %s %s", (method, path) => {
     expect(() => findRoute(method, path)).not.toThrow();
-  });
-
-  it("does not run the command when the SmCli flag is off", async () => {
-    configService.getFeatureFlag$.mockReturnValue(of(false));
-    const run = jest.fn();
-    jest
-      .spyOn(ProjectGetCommand, "create")
-      .mockReturnValue({ run } as unknown as ProjectGetCommand);
-
-    const res = await call("GET", "/sm/:organizationId/projects/:projectId", {
-      organizationId: orgId,
-      projectId: id,
-    });
-
-    expect(configService.getFeatureFlag$).toHaveBeenCalledWith(FeatureFlag.SmCli);
-    expect(run).not.toHaveBeenCalled();
-    expect(errorIfLocked).not.toHaveBeenCalled();
-    expect(res.body).toMatchObject({
-      success: false,
-      message: "This command is temporarily unavailable.",
-    });
   });
 
   it("does not run the command when the vault is locked", async () => {
