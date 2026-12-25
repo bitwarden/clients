@@ -43,16 +43,29 @@ jobs:
       # One suite at a time, for the same shared account.
       max-parallel: 1
       matrix:
+        event: ["${{ github.event_name }}"]
         suite:
           - name: web
             command: npm run test:e2e:web
-          # Extensions and the shared suite need a headed Chromium, hence the virtual display.
+          - &web-firefox
+            name: web-firefox
+            command: npm run test:e2e:web:firefox
+            playwright_browser: firefox
+          - &web-webkit
+            name: web-webkit
+            command: npm run test:e2e:web:webkit
+            playwright_browser: webkit
+          - &web-edge
+            name: web-edge
+            command: npm run test:e2e:web:edge
+            playwright_browser: msedge
           - name: browser
-            command: xvfb-run -a npm run test:e2e:browser
+            command: npm run test:e2e:browser
           # Headless. Uses a copy of Playwright's Firefox patched to drive extension pages.
           - name: browser-firefox
             command: npm run test:e2e:browser:firefox
             playwright_browser: firefox
+          # Launches the desktop app, which needs a virtual display.
           - name: shared
             command: xvfb-run -a npm run test:e2e:shared
             native: true
@@ -60,6 +73,14 @@ jobs:
           - name: desktop
             command: xvfb-run -a npm run test:e2e:desktop
             native: true
+        # PR runs test the web vault in Chrome only.
+        exclude:
+          - event: pull_request
+            suite: *web-firefox
+          - event: pull_request
+            suite: *web-webkit
+          - event: pull_request
+            suite: *web-edge
     steps:
       - name: Check out repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 
+import { FILL_ASSIST_HELP_URL } from "@bitwarden/common/autofill/constants";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { A11yTitleDirective, IconModule, LinkModule, PopoverModule } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
@@ -15,6 +16,6 @@ export class FillAssistPopoverComponent {
 
   openLearnMore(e: Event) {
     e.preventDefault();
-    this.platformUtilService.launchUri("https://bitwarden.com/help/fill-assist/");
+    this.platformUtilService.launchUri(FILL_ASSIST_HELP_URL);
   }
 }

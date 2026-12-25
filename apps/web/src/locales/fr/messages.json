@@ -1912,6 +1912,12 @@
   "selectRow": {
     "message": "Sélectionner une colonne"
   },
+  "selectionOptions": {
+    "message": "Options de sélection"
+  },
+  "selectCurrentPage": {
+    "message": "Sélectionner la page actuelle"
+  },
   "showingItemRange": {
     "message": "Affichage de $START$ - $END$ de $TOTAL$",
     "placeholders": {
@@ -3045,6 +3051,10 @@
   "warning": {
     "message": "Attention"
   },
+  "info": {
+    "message": "Infos",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "confirmVaultExport": {
     "message": "Confirmer l'export du coffre"
   },
@@ -3882,6 +3892,9 @@
   "importSharedFolderRequired": {
     "message": "Un dossier partagé est requis."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "Le fichier contient des éléments non assignés. Pour continuer, déplacez votre fichier dans un dossier partagé."
+  },
   "importIntoOrganization": {
     "message": "Les éléments seront importés dans $ORGANIZATION$.",
     "placeholders": {
@@ -3893,15 +3906,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Déplacer tous les éléments dans un dossier partagé"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Les éléments ne peuvent être importés dans $ORGANIZATION$ sans un dossier partagé, et vous n'en gérez aucun. Choisissez un autre emplacement.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Importer $COUNT$ éléments",
@@ -5691,6 +5695,9 @@
   "contactSupportShort": {
     "message": "Contacter le Support"
   },
+  "contactSupportSentenceCase": {
+    "message": "Contacter le support"
+  },
   "updatedPaymentMethod": {
     "message": "Moyen de paiement mise à jour."
   },
@@ -5732,9 +5739,6 @@
   },
   "businessName": {
     "message": "Nom de l'entreprise"
-  },
-  "chooseYourPlan": {
-    "message": "Choisissez votre plan"
   },
   "choosePlan": {
     "message": "Choisir un abonnement"
@@ -5834,15 +5838,6 @@
       }
     }
   },
-  "limitedCollections": {
-    "message": "Limité à $COUNT$ collections",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
   "limitedSharedFolders": {
     "message": "Limité à $COUNT$ dossiers partagés",
     "placeholders": {
@@ -5863,9 +5858,6 @@
   },
   "addShareUnlimitedUsers": {
     "message": "Ajoutez et partagez avec un nombre illimité d'utilisateurs"
-  },
-  "createUnlimitedCollections": {
-    "message": "Créez un nombre illimité de collections"
   },
   "createUnlimitedSharedFolders": {
     "message": "Créer un nombre illimité de dossiers partagés"
@@ -7874,6 +7866,15 @@
   },
   "updateEncryptionSettingsTitle": {
     "message": "Mettre à jour vos paramètres de chiffrement"
+  },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "runDiagnosticsAction": {
+    "message": "Run diagnostics"
   },
   "updateEncryptionSettingsDesc": {
     "message": "Les nouveaux paramètres de chiffrement recommandés amélioreront la sécurité de votre compte. Entrez votre mot de passe principal pour faire la mise à jour maintenant."
@@ -10984,26 +10985,14 @@
   "sponsoredFamilies": {
     "message": "Bitwarden Familles gratuit"
   },
-  "sponsoredBitwardenFamilies": {
-    "message": "Familles parrainées"
-  },
   "sponsoredBitwardenFamiliesV2": {
     "message": "Réclamations par des non-membres"
-  },
-  "noSponsoredFamiliesMessage": {
-    "message": "Aucune famille parrainée"
   },
   "noSponsoredFamiliesMessageV2": {
     "message": "Encore aucune réclamation"
   },
-  "noSponsoredFamiliesDetails": {
-    "message": "Les abonnements des familles non membres parrainées apparaîtront ici"
-  },
   "noSponsoredFamiliesDetailsV2": {
     "message": "Aucun non-membre n’a réclamé le Forfait Familles Parrainé."
-  },
-  "sponsorshipFreeBitwardenFamilies": {
-    "message": "Les membres de votre organisation sont éligibles pour les Familles Gratuites de Bitwarden. Vous pouvez parrainer Familles Gratuites de Bitwarden pour les employés qui ne sont pas membres de votre organisation Bitwarden. Parrainer un non-membre nécessite une licence disponible au sein de votre organisation."
   },
   "sponsorshipFreeBitwardenFamiliesV2": {
     "message": "Vos membres sont admissibles à réclamer un Forfait Familles Parrainé. Vous pouvez parrainer un forfait Familles pour les employés qui ne sont pas membres de votre organisation Bitwarden, mais cela nécessitera des sièges disponibles au sein de votre organisation."
@@ -11011,26 +11000,17 @@
   "sponsoredFamiliesRemoveActiveSponsorship": {
     "message": "Lorsque vous supprimez un parrainage actif, une licence au sein de votre organisation sera disponible après la date de renouvellement de l'organisation parrainée."
   },
-  "sponsoredFamiliesEligible": {
-    "message": "Vous et votre famille êtes éligibles à Bitwarden Familles gratuitement. Réclamez-le avec votre courriel personnel pour sécuriser vos données, même lorsque vous n'êtes pas au travail."
-  },
   "sponsoredFamiliesEligibleV2": {
     "message": "Vous et votre famille êtes admissibles à un Forfait Familles Parrainé sans frais additionnels. Réclamez ce plan avec votre courriel personnel pour garder vos données sécurisées et séparées de votre compte de travail Bitwarden."
   },
   "sponsoredFamiliesEligibleCard": {
     "message": "Obtenez votre abonnement Bitwarden Familles gratuit aujourd'hui pour garder vos données en sécurité même lorsque vous n'êtes pas au travail."
   },
-  "sponsoredFamiliesIncludeMessage": {
-    "message": "L'abonnement Bitwarden Familles inclut"
-  },
   "sponsoredFamiliesIncludeMessageV2": {
     "message": "Le forfait Familles de Bitwarden inclut"
   },
   "sponsoredFamiliesPremiumAccess": {
     "message": "Accès Premium jusqu'à 6 utilisateurs"
-  },
-  "sponsoredFamiliesSharedCollectionsForFamilyMembers": {
-    "message": "Collections partagées pour les membres de la famille"
   },
   "sponsoredFamiliesSharedFoldersForFamilyMembers": {
     "message": "Dossiers partagés pour les membres de la famille"
@@ -11277,12 +11257,8 @@
   "migratedKeyConnector": {
     "message": "Migré vers Key Connector"
   },
-  "paymentSponsored": {
-    "message": "Veuillez fournir un moyen de paiement à associer à l'organisation. Ne vous inquiétez pas, nous ne vous facturerons rien à moins que vous ne sélectionniez des fonctionnalités supplémentaires ou que votre parrainage expire. "
-  },
   "paymentSponsoredFamilyVault": {
-    "message": "Veuillez fournir un moyen de paiement à associer à votre coffre familial. Ne vous inquiétez pas, nous ne vous facturerons rien à moins que vous ne sélectionnez des fonctionnalités supplémentaires ou que votre parrainage expire.",
-    "description": "VFO1 variant of paymentSponsored: 'the organization' becomes 'your family vault'."
+    "message": "Veuillez fournir un moyen de paiement à associer à votre coffre familial. Ne vous inquiétez pas, nous ne vous facturerons rien à moins que vous ne sélectionnez des fonctionnalités supplémentaires ou que votre parrainage expire."
   },
   "orgCreatedSponsorshipInvalid": {
     "message": "L'offre de parrainage a expiré, vous pouvez supprimer l'organisation que vous avez créée pour éviter d'être facturé à la fin de votre essai de 7 jours. Dans le cas contraire, vous pouvez fermer ce message pour conserver l'organisation et assumer la responsabilité de la facturation."
@@ -12119,6 +12095,15 @@
   },
   "tooManyEmailsForRemainingSeats": {
     "message": "Il ne reste que $COUNT$ places. Supprimez une adresse courriel ou mettez à niveau votre abonnement.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "tooManyEmailsForRemainingSeatsWhileBlocked": {
+    "message": "Seulement $COUNT$ licences restantes. Supprimez certaines adresses courriels ou contactez l'assistance pour ajouter des licences.",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -15312,9 +15297,6 @@
   "secureYourInfrastructure": {
     "message": "Sécurisez votre infrastructure"
   },
-  "protectYourFamilyOrBusiness": {
-    "message": "Protégez votre famille ou votre entreprise"
-  },
   "upgradeOrganizationCloseSecurityGaps": {
     "message": "Fermer les failles de sécurité avec des rapports de surveillance"
   },
@@ -15658,15 +15640,6 @@
   "optionalOnPremHosting": {
     "message": "Auto-hébergement optionnel"
   },
-  "upgradeFreeOrganization": {
-    "message": "Mettez à niveau votre organisation $NAME$ ",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Teams"
-      }
-    }
-  },
   "includeSsoAuthenticationMessage": {
     "message": "Authentification SSO"
   },
@@ -15759,9 +15732,6 @@
   },
   "unlimitedSharing": {
     "message": "Partage illimité"
-  },
-  "unlimitedCollections": {
-    "message": "Collections illimitées"
   },
   "unlimitedSharedFolders": {
     "message": "Dossiers partagés illimités"
@@ -17015,6 +16985,24 @@
   "familiesUnlimitedSharing": {
     "message": "Partage illimité - choisissez qui voit quoi"
   },
+  "builtInVerificationCodes": {
+    "message": "Codes de vérification intégrés"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Rapports sur les mots de passe risqués"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Stockage et partage sécurisés des fichiers"
+  },
+  "prioritySupport247": {
+    "message": "Support prioritaire 24/7"
+  },
+  "premiumAccountsV2": {
+    "message": "6 comptes Premium"
+  },
+  "familiesUnlimitedSharingWithMembers": {
+    "message": "Partage illimité avec les membres de la famille"
+  },
   "familiesUnlimitedCollections": {
     "message": "Collections familiales illimitées"
   },
@@ -17107,6 +17095,9 @@
   },
   "individualUpgradeDescriptionMessage": {
     "message": "Déverrouillez plus de fonctionnalités de sécurité avec Premium, ou commencez à partager des éléments avec Familles"
+  },
+  "individualUpgradeDescriptionMessageV2": {
+    "message": "Déverrouillez plus de fonctionnalités de sécurité avec Premium, ou commencez à partager des éléments avec Familles."
   },
   "individualUpgradeTaxInformationMessage": {
     "message": "Les prix excluent les taxes et sont facturés annuellement."
@@ -17457,9 +17448,6 @@
   },
   "alreadyHaveSubscriptionQuestion": {
     "message": "Vous avez déjà un abonnement ?"
-  },
-  "alreadyHaveSubscriptionSelfHostedMessage": {
-    "message": "Ouvrez la page d'abonnement sur votre compte cloud Bitwarden et téléchargez votre fichier de licence. Puis revenez à cet écran et téléversez-le ci-dessous."
   },
   "alreadyHaveSubscriptionSelfHostedMessageV2": {
     "message": "Ouvrez la page d'abonnement sur votre compte Bitwarden et téléchargez votre fichier de licence. Puis retournez à cet écran et téléversez-le ci-dessous."
@@ -19470,11 +19458,11 @@
       }
     }
   },
-  "pamInboxEmptyDescription": {
-    "message": "Il n'y a aucune demande en attente de votre décision."
+  "pamApprovalsEmptyDescription": {
+    "message": "You have no access requests to review and approve at the moment."
   },
-  "pamInboxEmptyTitle": {
-    "message": "Boîte de réception zéro"
+  "pamApprovalsEmptyTitle": {
+    "message": "No requests need approval"
   },
   "pamInboxLoadFailed": {
     "message": "Ne peut charger la boîte de réception"
@@ -21950,6 +21938,9 @@
     "message": "Annulez à tout moment",
     "description": "Reassurance under the Premium upgrade button"
   },
+  "subscriptionChangesBlocked": {
+    "message": "Vous ne pouvez pas gérer votre abonnement car une mise à jour a déjà été planifiée. Pour effectuer d'autres modifications, contactez le support."
+  },
   "resendInvite": {
     "message": "Renvoyer une invitation",
     "description": "Bulk action that sends a new invite email to every selected invited member"
@@ -22065,10 +22056,10 @@
     }
   },
   "revokeAccessForMemberTitle": {
-    "message": "Revoke access for 1 member"
+    "message": "Révoquer l'accès pour 1 membre"
   },
   "revokeAccessForMembersTitle": {
-    "message": "Revoke access for $COUNT$ members",
+    "message": "Révoquer l'accès de $COUNT$ membres",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22077,10 +22068,10 @@
     }
   },
   "removeMemberCountTitle": {
-    "message": "Remove 1 member"
+    "message": "Supprimer 1 membre"
   },
   "removeMembersCountTitle": {
-    "message": "Remove $COUNT$ members",
+    "message": "Supprimer $COUNT$ membres",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22089,10 +22080,10 @@
     }
   },
   "deleteMemberAccountCountTitle": {
-    "message": "Delete 1 member account"
+    "message": "Supprimer 1 compte de membre."
   },
   "deleteMemberAccountsCountTitle": {
-    "message": "Delete $COUNT$ member accounts",
+    "message": "Supprimer $COUNT$ comptes des membres",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22101,7 +22092,7 @@
     }
   },
   "revokeMemberConfirmBody": {
-    "message": "Once you revoke this member, they'll no longer have access to $ORGANIZATION$. You can restore their access anytime.",
+    "message": "Une fois que vous aurez révoqué ce membre, il n'aura plus accès à $ORGANIZATION$. Vous pourrez restaurer son accès à tout moment.",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -22110,7 +22101,7 @@
     }
   },
   "revokeMembersConfirmBody": {
-    "message": "Once you revoke these members, they'll no longer have access to $ORGANIZATION$. You can restore their access anytime.",
+    "message": "Une fois que vous aurez révoqué ces membres, ils n'auront plus accès à $ORGANIZATION$. Vous pourrez restaurer leur accès à tout moment.",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -22119,7 +22110,7 @@
     }
   },
   "removeMemberConfirmBody": {
-    "message": "Once you remove this member, their data will not be deleted, but they'll no longer have access to $ORGANIZATION$. To be added back to your organization, they must be invited again.",
+    "message": "Une fois que vous aurez retiré ce membre, ses données ne seront pas supprimées, mais il n'aura plus accès à $ORGANIZATION$. Pour être ajouté de nouveau à votre organisation, il devra être réinvité.",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -22128,7 +22119,7 @@
     }
   },
   "removeMembersConfirmBody": {
-    "message": "Once you remove these members, their data will not be deleted, but they'll no longer have access to $ORGANIZATION$. To be added back to your organization, they must be invited again.",
+    "message": "Une fois que vous aurez retiré ces membres, leurs données ne seront pas supprimées, mais ils n'auront plus accès à $ORGANIZATION$. Pour être ajoutés de nouveau à votre organisation, ils devront être réinvités.",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -22137,10 +22128,10 @@
     }
   },
   "deleteMemberAccountConfirmBody": {
-    "message": "You are deleting this member's Bitwarden account including all items in their personal vault. This cannot be undone."
+    "message": "Vous êtes sur le point de supprimer le compte Bitwarden de ce membre, y compris tous les éléments de son coffre-fort personnel. Cette action est irréversible."
   },
   "deleteMemberAccountsConfirmBody": {
-    "message": "You are deleting the Bitwarden accounts of $COUNT$ members including all items in their personal vaults. This cannot be undone.",
+    "message": "Vous êtes sur le point de supprimer les comptes Bitwarden de $COUNT$ membres, y compris tous les éléments de leurs coffres-forts personnels. Cette action est irréversible.",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22149,10 +22140,10 @@
     }
   },
   "revokeMemberNoMasterPasswordWarning": {
-    "message": "1 member doesn't have a master password. Once revoked, they'll be locked out of their Bitwarden account unless a master password is set first."
+    "message": "1 membre n'a pas de mot de passe principal. Une fois révoqué, il n'aura plus accès à son compte Bitwarden à moins qu'un mot de passe principal ne soit défini au préalable."
   },
   "revokeMembersNoMasterPasswordWarning": {
-    "message": "$COUNT$ members don't have master passwords. Once revoked, they'll be locked out of their Bitwarden account unless master passwords are set for them first.",
+    "message": "$COUNT$ membres n'ont pas de mot de passe principal. Une fois révoqués, ils n'auront plus accès à leur compte Bitwarden à moins qu'un mot de passe principal ne soit défini pour eux au préalable.",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22161,10 +22152,10 @@
     }
   },
   "removeMemberNoMasterPasswordWarning": {
-    "message": "1 member doesn't have a master password. After removal, they'll be locked out of their Bitwarden account unless a master password is set first."
+    "message": "1 membre n'a pas de mot de passe principal. Après son retrait, il n'aura plus accès à son compte Bitwarden à moins qu'un mot de passe principal ne soit défini au préalable."
   },
   "removeMembersNoMasterPasswordWarning": {
-    "message": "$COUNT$ members don't have master passwords. After removal, they'll be locked out of their Bitwarden account unless master passwords are set for them first.",
+    "message": "$COUNT$ membres n'ont pas de mot de passe principal. Après leur retrait, ils n'auront plus accès à leur compte Bitwarden à moins qu'un mot de passe principal ne soit défini pour eux au préalable.",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22188,19 +22179,19 @@
     "message": "Afficher le journal des évènements"
   },
   "excludedCantRevokeSelf": {
-    "message": "You are excluded because you can't revoke yourself."
+    "message": "Vous êtes exclu, car vous ne pouvez pas révoquer votre propre accès."
   },
   "excludedCantRemoveSelf": {
-    "message": "You are excluded because you can't remove yourself."
+    "message": "Vous êtes exclu, car vous ne pouvez pas vous retirer vous-même."
   },
   "excludedCantDeleteSelf": {
-    "message": "You are excluded because you can't delete yourself."
+    "message": "Vous êtes exclu, car vous ne pouvez pas supprimer votre propre compte."
   },
   "memberRevokedToast": {
-    "message": "1 member revoked"
+    "message": "1 membre révoqué"
   },
   "membersRevokedToast": {
-    "message": "$COUNT$ members revoked",
+    "message": "$COUNT$ membres révoqués",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22209,10 +22200,10 @@
     }
   },
   "memberNotRevokedTitle": {
-    "message": "1 member wasn't revoked"
+    "message": "1 membre n'a pas été révoqué"
   },
   "membersNotRevokedTitle": {
-    "message": "$COUNT$ members weren't revoked",
+    "message": "$COUNT$ membres n'ont pas été révoqués",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22221,10 +22212,10 @@
     }
   },
   "memberRemovedFromOrgToast": {
-    "message": "1 member removed from org"
+    "message": "1 membre retiré de l'organisation"
   },
   "membersRemovedFromOrgToast": {
-    "message": "$COUNT$ members removed from org",
+    "message": "$COUNT$ membres retirés de l'organisation",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22233,10 +22224,10 @@
     }
   },
   "memberNotRemovedTitle": {
-    "message": "1 member wasn't removed"
+    "message": "1 membre n'a pas été retiré"
   },
   "membersNotRemovedTitle": {
-    "message": "$COUNT$ members weren't removed",
+    "message": "$COUNT$ membres n'ont pas été retirés",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22245,10 +22236,10 @@
     }
   },
   "memberAccountDeletedToast": {
-    "message": "1 member account deleted"
+    "message": "1 compte membre supprimé"
   },
   "memberAccountsDeletedToast": {
-    "message": "$COUNT$ member accounts deleted",
+    "message": "$COUNT$ comptes membres supprimés",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22289,10 +22280,10 @@
     "description": "Toast after an admin recovers a member's account on the Members page"
   },
   "memberNotDeletedTitle": {
-    "message": "1 member wasn't deleted"
+    "message": "1 membre n'a pas été supprimé"
   },
   "membersNotDeletedTitle": {
-    "message": "$COUNT$ members weren't deleted",
+    "message": "$COUNT$ membres n'ont pas été supprimés",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22301,7 +22292,7 @@
     }
   },
   "addMemberToProductTitle": {
-    "message": "Add 1 member to $PRODUCT$",
+    "message": "Ajouter 1 membre à $PRODUCT$",
     "description": "Title of the dialog that lists the member being added to a product, such as Secrets Manager",
     "placeholders": {
       "product": {
@@ -22311,7 +22302,7 @@
     }
   },
   "addMembersToProductTitle": {
-    "message": "Add $COUNT$ members to $PRODUCT$",
+    "message": "Ajouter $COUNT$ membres à $PRODUCT$",
     "description": "Title of the dialog that lists the members being added to a product, such as Secrets Manager",
     "placeholders": {
       "count": {
@@ -22325,7 +22316,7 @@
     }
   },
   "addMemberToProductDesc": {
-    "message": "Give 1 member access to $PRODUCT$. The role they have in Password Manager will apply to $PRODUCT$.",
+    "message": "Donnez accès à $PRODUCT$ à un membre. Le rôle qu'il a dans le Gestionnaire de mots de passe s'appliquera à $PRODUCT$.",
     "description": "'Password Manager' is a product name and should not be translated.",
     "placeholders": {
       "product": {
@@ -22335,7 +22326,7 @@
     }
   },
   "addMembersToProductDesc": {
-    "message": "Give $COUNT$ members access to $PRODUCT$. The role they have in Password Manager will apply to $PRODUCT$.",
+    "message": "Donnez accès à $PRODUCT$ à $COUNT$ membres. Le rôle qu'ils ont dans le Gestionnaire de mots de passe s'appliquera à $PRODUCT$.",
     "description": "'Password Manager' is a product name and should not be translated.",
     "placeholders": {
       "count": {
@@ -22349,11 +22340,11 @@
     }
   },
   "addMembers": {
-    "message": "Add members",
+    "message": "Ajouter des membres",
     "description": "Button that adds the listed members to a product"
   },
   "memberAddedToProductToast": {
-    "message": "1 member added to $PRODUCT$",
+    "message": "1 membre ajouté à $PRODUCT$",
     "placeholders": {
       "product": {
         "content": "$1",
@@ -22362,7 +22353,7 @@
     }
   },
   "membersAddedToProductToast": {
-    "message": "$COUNT$ members added to $PRODUCT$",
+    "message": "$COUNT$ membres ajoutés à $PRODUCT$",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22375,7 +22366,7 @@
     }
   },
   "memberNotAddedToProductTitle": {
-    "message": "1 member wasn't added to $PRODUCT$",
+    "message": "1 membre n'a pas été ajouté à $PRODUCT$",
     "placeholders": {
       "product": {
         "content": "$1",
@@ -22384,7 +22375,7 @@
     }
   },
   "membersNotAddedToProductTitle": {
-    "message": "$COUNT$ members weren't added to $PRODUCT$",
+    "message": "$COUNT$ membres n'ont pas été ajoutés à $PRODUCT$",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22397,15 +22388,15 @@
     }
   },
   "reason": {
-    "message": "Reason",
+    "message": "Raison",
     "description": "Column header for why a bulk action failed for a member"
   },
   "inviteDidNotSendCount": {
-    "message": "1 invite didn't send",
+    "message": "1 invitation n'a pas été envoyée",
     "description": "Count in the summary of the dialog listing failed bulk actions: invites that failed to send"
   },
   "invitesDidNotSendCount": {
-    "message": "$COUNT$ invites didn't send",
+    "message": "$COUNT$ invitations non pas été envoyées",
     "description": "Count in the summary of the dialog listing failed bulk actions: invites that failed to send",
     "placeholders": {
       "count": {
@@ -22415,11 +22406,11 @@
     }
   },
   "inviteSentCount": {
-    "message": "1 invite sent",
+    "message": "1 invitation envoyée",
     "description": "Count in the summary of the dialog listing failed bulk actions: invites that sent"
   },
   "invitesSentCount": {
-    "message": "$COUNT$ invites sent",
+    "message": "$COUNT$ invitations envoyées",
     "description": "Count in the summary of the dialog listing failed bulk actions: invites that sent",
     "placeholders": {
       "count": {
@@ -22429,11 +22420,11 @@
     }
   },
   "memberNotConfirmedCount": {
-    "message": "1 member wasn't confirmed",
+    "message": "1 membre n'a pas été confirmé",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be confirmed"
   },
   "membersNotConfirmedCount": {
-    "message": "$COUNT$ members weren't confirmed",
+    "message": "$COUNT$ membres non pas été confirmés",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be confirmed",
     "placeholders": {
       "count": {
@@ -22443,11 +22434,11 @@
     }
   },
   "memberConfirmedCount": {
-    "message": "1 member confirmed",
+    "message": "1 membre confirmé",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who were confirmed"
   },
   "membersConfirmedCount": {
-    "message": "$COUNT$ members confirmed",
+    "message": "$COUNT$ membres confirmés",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who were confirmed",
     "placeholders": {
       "count": {
@@ -22457,11 +22448,11 @@
     }
   },
   "memberNotRestoredCount": {
-    "message": "1 member wasn't restored",
+    "message": "1 membre n'a pas été restauré",
     "description": "Count in the summary of the dialog listing failed bulk actions: members whose access failed to restore"
   },
   "membersNotRestoredCount": {
-    "message": "$COUNT$ members weren't restored",
+    "message": "$COUNT$ membres non pas été restaurés",
     "description": "Count in the summary of the dialog listing failed bulk actions: members whose access failed to restore",
     "placeholders": {
       "count": {
@@ -22471,11 +22462,11 @@
     }
   },
   "memberRestoredCount": {
-    "message": "1 member restored",
+    "message": "1 membre restauré",
     "description": "Count in the summary of the dialog listing failed bulk actions: members whose access was restored"
   },
   "membersRestoredCount": {
-    "message": "$COUNT$ members restored",
+    "message": "$COUNT$ membres restaurés",
     "description": "Count in the summary of the dialog listing failed bulk actions: members whose access was restored",
     "placeholders": {
       "count": {
@@ -22485,11 +22476,11 @@
     }
   },
   "memberNotAddedCount": {
-    "message": "1 member wasn't added",
+    "message": "1 membre n'a pas été ajouté",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be added to a product"
   },
   "membersNotAddedCount": {
-    "message": "$COUNT$ members weren't added",
+    "message": "$COUNT$ membres non pas été ajoutés",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be added to a product",
     "placeholders": {
       "count": {
@@ -22499,11 +22490,11 @@
     }
   },
   "memberAddedCount": {
-    "message": "1 member added",
+    "message": "1 membre ajouté",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who were added to a product"
   },
   "membersAddedCount": {
-    "message": "$COUNT$ members added",
+    "message": "$COUNT$ membres ajoutés",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who were added to a product",
     "placeholders": {
       "count": {

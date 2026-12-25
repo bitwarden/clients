@@ -150,16 +150,11 @@ export class BreadcrumbsComponent {
   });
 
   /**
-   * Display the active breadcrumb as a semantic header element when HeaderContext says to do so,
-   * and there is an active breadcrumb available
-   *
-   * (after VFO1 flag is removed, update this to check for the existence of HeaderContext instead
-   * of the check for promoteActiveBreadcrumb, which is solely a VFO1 flag gate)
+   * Display the active breadcrumb as a semantic header element when rendered inside a header
+   * (i.e. a `HeaderContext` is available) and there is an active breadcrumb.
    */
   protected readonly displayActiveAsHeader = computed(
-    () =>
-      (this.headerContext?.promoteActiveBreadcrumb() ?? false) &&
-      this.activeBreadcrumb() != undefined,
+    () => this.headerContext != null && this.activeBreadcrumb() != undefined,
   );
 
   protected readonly baseStyles = [

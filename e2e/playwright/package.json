@@ -5,7 +5,10 @@
   "description": "Playwright end-to-end suites for the web, browser extension and desktop clients.",
   "license": "GPL-3.0",
   "scripts": {
-    "test:web": "playwright test -c playwright.web.config.ts",
+    "test:web:chrome": "playwright test -c playwright.web.config.ts --project=chrome",
+    "test:web:firefox": "playwright test -c playwright.web.config.ts --project=firefox",
+    "test:web:webkit": "playwright test -c playwright.web.config.ts --project=webkit",
+    "test:web:edge": "playwright test -c playwright.web.config.ts --project=edge",
     "test:browser": "playwright test -c playwright.browser.config.ts --project=chromium",
     "test:browser:firefox": "playwright test -c playwright.browser.config.ts --project=firefox",
     "test:desktop": "playwright test -c playwright.desktop.config.ts",

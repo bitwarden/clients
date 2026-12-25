@@ -719,6 +719,12 @@
     "message": "ដាក់ក្នុងប័ណ្ណសារ",
     "description": "Verb"
   },
+  "archiveUpgradeTitle": {
+    "message": "Declutter your vault with Archive"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
+  },
   "unArchive": {
     "message": "ដកចេញពីប័ណ្ណសារ"
   },
@@ -1369,12 +1375,12 @@
   },
   "notificationViewAria": {
     "message": "មើល $ITEMNAME$ បើកក្នុងបង្អួចថ្មី",
+    "description": "Aria label for the view button in notification bar confirmation message",
     "placeholders": {
       "itemName": {
         "content": "$1"
       }
-    },
-    "description": "Aria label for the view button in notification bar confirmation message"
+    }
   },
   "notificationNewItemAria": {
     "message": "ធាតុថ្មី បើកក្នុងបង្អួចថ្មី",
@@ -1447,15 +1453,16 @@
   },
   "loginUpdateTaskSuccess": {
     "message": "ល្អណាស់! អ្នកបានអនុវត្តជំហានដើម្បីធ្វើឱ្យអ្នក និង $ORGANIZATION$ កាន់តែសុវត្ថិភាព។",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "loginUpdateTaskSuccessAdditional": {
     "message": "សូមអរគុណសម្រាប់ការធ្វើឱ្យ $ORGANIZATION$ កាន់តែសុវត្ថិភាព។ អ្នកមានពាក្យសម្ងាត់ $TASK_COUNT$ ទៀតត្រូវធ្វើបច្ចុប្បន្នភាព។",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
@@ -1463,8 +1470,7 @@
       "task_count": {
         "content": "$2"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "nextSecurityTaskAction": {
     "message": "ផ្លាស់ប្តូរពាក្យសម្ងាត់បន្ទាប់",
@@ -1525,6 +1531,15 @@
   },
   "aboutFillAssistLabelV2": {
     "message": "អំពីជំនួយបំពេញ"
+  },
+  "fillAssistDefaultOnDialogTitle": {
+    "message": "Autofill now works on more sites"
+  },
+  "fillAssistDefaultOnDialogBody": {
+    "message": "Fill assist is now on. It uses rules built for popular sites' login pages to help Bitwarden autofill more reliably. You can turn it off anytime in Settings."
+  },
+  "goToSettings": {
+    "message": "Go to Settings"
   },
   "honorDataBitwardenIgnoreAttributeLabel": {
     "message": "អនុញ្ញាតឱ្យគេហទំព័របដិសេធវាលដែលមិនបំពេញដោយស្វ័យប្រវត្តិ"
@@ -1695,6 +1710,9 @@
   "importSharedFolderRequired": {
     "message": "A shared folder is required."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+  },
   "importIntoOrganization": {
     "message": "Items will be imported into $ORGANIZATION$.",
     "placeholders": {
@@ -1706,15 +1724,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Move all items into a shared folder"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Items can't be imported into $ORGANIZATION$ without a shared folder, and you don't manage any in it. Choose another location.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Import $COUNT$ items",
@@ -1822,6 +1831,10 @@
     "message": "ការព្រមាន",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "Info",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "warningCapitalized": {
     "message": "ការព្រមាន",
     "description": "Warning (should maintain locale-relevant capitalization)"
@@ -1886,6 +1899,15 @@
   },
   "updateEncryptionSettingsTitle": {
     "message": "ធ្វើបច្ចុប្បន្នភាពការកំណត់ឌិគ្រីបរបស់អ្នក"
+  },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "openWebApp": {
+    "message": "Open web app"
   },
   "updateEncryptionSettingsDesc": {
     "message": "ការកំណត់ឌិគ្រីបដែលបានណែនាំថ្មីនឹងធ្វើឱ្យសុវត្ថិភាពគណនីរបស់អ្នកប្រសើរឡើង។ បញ្ចូលពាក្យសម្ងាត់មេរបស់អ្នកដើម្បីធ្វើបច្ចុប្បន្នភាពឥឡូវនេះ។"
@@ -2944,6 +2966,18 @@
   "selectRow": {
     "message": "ជ្រើសរើសជួរ"
   },
+  "deselectAll": {
+    "message": "Deselect all"
+  },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
+  "selectAll": {
+    "message": "Select all"
+  },
   "showingItemRange": {
     "message": "កំពុងបង្ហាញ $START$ - $END$ ក្នុងចំណោម $TOTAL$",
     "placeholders": {
@@ -3039,23 +3073,23 @@
   },
   "filterResults": {
     "message": "លទ្ធផល $COUNT$",
+    "description": "Shown above a filter menu's option list when a search matches more than one option.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "5"
       }
-    },
-    "description": "Shown above a filter menu's option list when a search matches more than one option."
+    }
   },
   "noFiltersMatchTerm": {
     "message": "គ្មានតម្រងត្រូវនឹង “$SEARCH$” ទេ",
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes.",
     "placeholders": {
       "search": {
         "content": "$1",
         "example": "eng"
       }
-    },
-    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
+    }
   },
   "clearSearch": {
     "message": "សម្អាតការស្វែងរក"
@@ -3710,23 +3744,23 @@
   },
   "atRiskChangePrompt": {
     "message": "ពាក្យសម្ងាត់របស់អ្នកសម្រាប់គេហទំព័រនេះមានហានិភ័យ។ $ORGANIZATION$ បានស្នើសុំឱ្យអ្នកផ្លាស់ប្តូរវា។",
+    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known."
+    }
   },
   "atRiskNavigatePromptV2": {
     "message": "ពាក្យសម្ងាត់របស់អ្នកសម្រាប់គេហទំព័រនេះមានហានិភ័យ។ $ORGANIZATION$ បានស្នើសុំឱ្យអ្នកចូលទៅការកំណត់គណនីរបស់អ្នក ហើយផ្លាស់ប្តូរវា។",
+    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided."
+    }
   },
   "reviewAndChangeAtRiskPassword": {
     "message": "ពិនិត្យ និងផ្លាស់ប្តូរពាក្យសម្ងាត់មានហានិភ័យមួយ"
@@ -3857,6 +3891,14 @@
   },
   "sendTypeFile": {
     "message": "ឯកសារ"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Send files without the risk",
+    "description": "Title of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated."
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments.",
+    "description": "Body of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated. 'IDs' means identity documents."
   },
   "item": {
     "message": "Item"
@@ -8114,18 +8156,15 @@
   },
   "newLoginNudgeBodyOne": {
     "message": "បញ្ចូល",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyBold": {
     "message": "គេហទំព័រ",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyTwo": {
     "message": "ដើម្បីឱ្យការចូលនេះបង្ហាញជាសំណើបំពេញដោយស្វ័យប្រវត្តិ។",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newCardNudgeTitle": {
     "message": "ការទូទាត់តាមអ៊ីនធឺណិតរលូន"
@@ -8150,26 +8189,22 @@
   },
   "newSshNudgeBodyOne": {
     "message": "រក្សាទុកសោរបស់អ្នក ហើយភ្ជាប់ជាមួយភ្នាក់ងារ SSH សម្រាប់ការផ្ទៀងផ្ទាត់ដែលរហ័ស និងបានឌិគ្រីប។",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "newSshNudgeBodyTwo": {
     "message": "ស្វែងយល់បន្ថែមអំពីភ្នាក់ងារ SSH",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "generatorNudgeTitle": {
     "message": "បង្កើតពាក្យសម្ងាត់យ៉ាងឆាប់រហ័ស"
   },
   "generatorNudgeBodyOne": {
     "message": "បង្កើតពាក្យសម្ងាត់រឹងមាំ និងប្លែកយ៉ាងងាយស្រួលដោយចុចលើ",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyTwo": {
     "message": "ដើម្បីជួយអ្នករក្សាការចូលរបស់អ្នកឱ្យមានសុវត្ថិភាព។",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyAria": {
     "message": "បង្កើតពាក្យសម្ងាត់រឹងមាំ និងប្លែកយ៉ាងងាយស្រួលដោយចុចលើប៊ូតុងបង្កើតពាក្យសម្ងាត់ ដើម្បីជួយអ្នករក្សាការចូលរបស់អ្នកឱ្យមានសុវត្ថិភាព។",
@@ -8240,6 +8275,21 @@
   },
   "andMoreFeatures": {
     "message": "និងច្រើនទៀត!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Built-in verification codes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Reports on risky passwords"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Secure file storage and sharing"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Trusted emergency contacts"
+  },
+  "prioritySupport247": {
+    "message": "24/7 priority support"
   },
   "advancedOnlineSecurity": {
     "message": "សុវត្ថិភាពអនឡាញកម្រិតខ្ពស់"
@@ -9570,6 +9620,12 @@
   "itemRestoreFailed": {
     "message": "Error occurred. Try restoring again.",
     "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
+  },
+  "attachmentsUpgradeTitle": {
+    "message": "Store sensitive documents safely"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Store passports, IDs, digital receipts, and more in your vault with encryption."
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",

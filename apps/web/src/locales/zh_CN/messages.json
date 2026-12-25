@@ -1912,6 +1912,12 @@
   "selectRow": {
     "message": "选择行"
   },
+  "selectionOptions": {
+    "message": "选择选项"
+  },
+  "selectCurrentPage": {
+    "message": "选择当前页"
+  },
   "showingItemRange": {
     "message": "显示 $START$ - $END$ / $TOTAL$",
     "placeholders": {
@@ -3045,6 +3051,10 @@
   "warning": {
     "message": "警告"
   },
+  "info": {
+    "message": "信息",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "confirmVaultExport": {
     "message": "确认密码库导出"
   },
@@ -3397,7 +3407,7 @@
     "message": "更改电子邮箱"
   },
   "changeEmailTwoFactorWarning": {
-    "message": "继续操作将更改您的账户电子邮箱地址。但不会更改用于双重身份验证的电子邮箱地址，您可以在两步登录设置中更改它。"
+    "message": "继续操作将更改您的账户电子邮箱地址。但不会更改用于两步登录身份验证的电子邮箱地址，您可以在两步登录设置中更改它。"
   },
   "newEmail": {
     "message": "新电子邮箱"
@@ -3518,7 +3528,7 @@
     "message": "继续下面的操作以开启从新设备登录 Bitwarden 时发送验证电子邮件的功能。"
   },
   "turnOffNewDeviceLoginProtectionWarning": {
-    "message": "关闭新设备登录保护后，拥有您的主密码的任何人都可以从任意设备访问您的账户。要在无需验证电子邮件的情况下保护您的账户，请设置两步登录。"
+    "message": "关闭新设备登录保护后，拥有您的主密码的任何人都可以从任意设备访问您的账户。要在无需验证电子邮箱的情况下保护您的账户，请设置两步登录。"
   },
   "accountNewDeviceLoginProtectionSaved": {
     "message": "新设备登录保护更改已保存"
@@ -3882,6 +3892,9 @@
   "importSharedFolderRequired": {
     "message": "必须选择共享文件夹。"
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "文件包含未分配的项目。要继续，请将文件移动到共享文件夹。"
+  },
   "importIntoOrganization": {
     "message": "项目将被导入到 $ORGANIZATION$。",
     "placeholders": {
@@ -3893,15 +3906,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "将所有项目移动到共享文件夹"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "项目无法导入到没有共享文件夹且您在其中无任何管理权限的 $ORGANIZATION$ 中。请选择其他位置。",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "导入 $COUNT$ 个项目",
@@ -4856,10 +4860,10 @@
     "message": "通过报告查找并修复安全风险"
   },
   "reportsUpgradeDescription": {
-    "message": "健康报告可以扫描您的密码库中的每一个项目，并标记出需要修复的项目。"
+    "message": "健康报告扫描您的密码库中的每一个项目，并标记需要修复的项目。"
   },
   "reportsUnlockWeakReusedExposed": {
-    "message": "弱的、重复使用的和暴露的或密码"
+    "message": "弱的、重复使用的和暴露的密码"
   },
   "reportsUnlockUnsecureWebsites": {
     "message": "不安全的网站"
@@ -5286,7 +5290,7 @@
     "message": "月"
   },
   "months": {
-    "message": "月"
+    "message": "个月"
   },
   "monthAbbr": {
     "message": "月",
@@ -5691,6 +5695,9 @@
   "contactSupportShort": {
     "message": "联系支持"
   },
+  "contactSupportSentenceCase": {
+    "message": "联系支持"
+  },
   "updatedPaymentMethod": {
     "message": "更新了付款方式。"
   },
@@ -5732,9 +5739,6 @@
   },
   "businessName": {
     "message": "公司名称"
-  },
-  "chooseYourPlan": {
-    "message": "选择您的方案"
   },
   "choosePlan": {
     "message": "选择方案"
@@ -5834,15 +5838,6 @@
       }
     }
   },
-  "limitedCollections": {
-    "message": "仅限 $COUNT$ 个集合",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
   "limitedSharedFolders": {
     "message": "仅限 $COUNT$ 个共享文件夹",
     "placeholders": {
@@ -5863,9 +5858,6 @@
   },
   "addShareUnlimitedUsers": {
     "message": "添加并与不限数量的用户共享"
-  },
-  "createUnlimitedCollections": {
-    "message": "创建不限数量的集合"
   },
   "createUnlimitedSharedFolders": {
     "message": "创建不限数量的共享文件夹"
@@ -7875,6 +7867,15 @@
   "updateEncryptionSettingsTitle": {
     "message": "更新您的加密设置"
   },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "runDiagnosticsAction": {
+    "message": "Run diagnostics"
+  },
   "updateEncryptionSettingsDesc": {
     "message": "新推荐的加密设置将提高您的账户安全性。输入您的主密码以立即更新。"
   },
@@ -8257,7 +8258,7 @@
     "message": "所有您已保存的账户限制的导出文件将失效。"
   },
   "legacyEncryptionUnsupported": {
-    "message": "旧版加密方式已不再受支持。请联系客服恢复您的账户。"
+    "message": "旧版加密方式已不再受支持。请联系支持恢复您的账户。"
   },
   "subscription": {
     "message": "订阅"
@@ -10984,26 +10985,14 @@
   "sponsoredFamilies": {
     "message": "免费 Bitwarden 家庭版"
   },
-  "sponsoredBitwardenFamilies": {
-    "message": "赞助的家庭"
-  },
   "sponsoredBitwardenFamiliesV2": {
     "message": "非成员兑换"
-  },
-  "noSponsoredFamiliesMessage": {
-    "message": "没有赞助的家庭"
   },
   "noSponsoredFamiliesMessageV2": {
     "message": "尚无兑换记录"
   },
-  "noSponsoredFamiliesDetails": {
-    "message": "已赞助的非成员家庭版方案将显示在这里"
-  },
   "noSponsoredFamiliesDetailsV2": {
     "message": "没有非成员兑现赞助的家庭版方案。"
-  },
-  "sponsorshipFreeBitwardenFamilies": {
-    "message": "您的组织成员有资格获得免费的 Bitwarden 家庭版。您可以为不是您的 Bitwarden 组织成员的员工赞助免费的 Bitwarden 家庭版。赞助非成员要求您的组织内有可用的席位。"
   },
   "sponsorshipFreeBitwardenFamiliesV2": {
     "message": "您的成员有资格兑换赞助的家庭版方案。您可以为不是您的 Bitwarden 组织成员的员工赞助家庭版方案，但这要求您的组织内有可用的席位。"
@@ -11011,26 +11000,17 @@
   "sponsoredFamiliesRemoveActiveSponsorship": {
     "message": "当您移除某个活动赞助，在被赞助组织的续费日期之后，您的组织中将释放一个可用的席位。"
   },
-  "sponsoredFamiliesEligible": {
-    "message": "您和您的家人有资格获得免费的 Bitwarden 家庭版。使用您的个人电子邮箱兑换，即使您不在工作中，也能确保您的数据安全。"
-  },
   "sponsoredFamiliesEligibleV2": {
     "message": "您和您的家人有资格获得赞助的家庭版方案，而无需额外的费用。使用您的个人电子邮箱兑换此方案，以确保您的数据安全，并将其与您的 Bitwarden 工作账户分开。"
   },
   "sponsoredFamiliesEligibleCard": {
     "message": "立即兑换免费的 Bitwarden 家庭版方案，即使您不在工作中，也能确保您的数据安全。"
   },
-  "sponsoredFamiliesIncludeMessage": {
-    "message": "Bitwarden 家庭版方案包含"
-  },
   "sponsoredFamiliesIncludeMessageV2": {
     "message": "Bitwarden 家庭版方案包含"
   },
   "sponsoredFamiliesPremiumAccess": {
     "message": "最多 6 位高级版访问权限的用户"
-  },
-  "sponsoredFamiliesSharedCollectionsForFamilyMembers": {
-    "message": "适用于家庭成员的共享集合"
   },
   "sponsoredFamiliesSharedFoldersForFamilyMembers": {
     "message": "适用于家庭成员的共享文件夹"
@@ -11277,12 +11257,8 @@
   "migratedKeyConnector": {
     "message": "已迁移到 Key Connector"
   },
-  "paymentSponsored": {
-    "message": "请提供一个与组织关联的付款方式。无需担心，我们不会向您收取任何费用，除非您选择附加功能或您的赞助到期。 "
-  },
   "paymentSponsoredFamilyVault": {
-    "message": "请提供一个与家庭密码库关联的付款方式。无需担心，我们不会向您收取任何费用，除非您选择附加功能或您的赞助到期。 ",
-    "description": "VFO1 variant of paymentSponsored: 'the organization' becomes 'your family vault'."
+    "message": "请提供一个与家庭密码库关联的付款方式。无需担心，我们不会向您收取任何费用，除非您选择附加功能或您的赞助到期。 "
   },
   "orgCreatedSponsorshipInvalid": {
     "message": "赞助邀请已过期，您可以删除您创建的组织，以避免 7 天试用期结束时收取费用。您也可以关闭这个提示，以保留此组织并承担计费责任。"
@@ -11294,7 +11270,7 @@
     "message": "接受邀请"
   },
   "applySponsorship": {
-    "message": "申请赞助"
+    "message": "应用赞助"
   },
   "sponsoringOrg": {
     "message": "赞助组织"
@@ -12119,6 +12095,15 @@
   },
   "tooManyEmailsForRemainingSeats": {
     "message": "仅剩余 $COUNT$ 个席位。请移除某些电子邮箱地址，或升级您的方案。",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "tooManyEmailsForRemainingSeatsWhileBlocked": {
+    "message": "仅剩余 $COUNT$ 个席位。请移除一些电子邮箱地址，或联系支持添加席位。",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -15312,9 +15297,6 @@
   "secureYourInfrastructure": {
     "message": "保护您的基础设施"
   },
-  "protectYourFamilyOrBusiness": {
-    "message": "保护您的家庭或企业"
-  },
   "upgradeOrganizationCloseSecurityGaps": {
     "message": "通过监测报告弥补安全漏洞"
   },
@@ -15441,7 +15423,7 @@
     "message": "否"
   },
   "memberAccessReportLoadError": {
-    "message": "成员访问报告加载失败。这可能是由于组织规模过大或网络问题导致的。请重试，如果问题持续存在，请联系支持人员。"
+    "message": "成员访问报告加载失败。这可能是由于组织规模过大或网络问题导致的。请重试，如果问题持续存在，请联系支持。"
   },
   "kdfIterationRecommends": {
     "message": "我们推荐 600,000 或更高"
@@ -15658,15 +15640,6 @@
   "optionalOnPremHosting": {
     "message": "可选的本地托管"
   },
-  "upgradeFreeOrganization": {
-    "message": "升级您的 $NAME$ 组织 ",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Teams"
-      }
-    }
-  },
   "includeSsoAuthenticationMessage": {
     "message": "SSO 身份验证"
   },
@@ -15759,9 +15732,6 @@
   },
   "unlimitedSharing": {
     "message": "不限数量的共享"
-  },
-  "unlimitedCollections": {
-    "message": "不限数量的集合"
   },
   "unlimitedSharedFolders": {
     "message": "不限数量的共享文件夹"
@@ -17015,6 +16985,24 @@
   "familiesUnlimitedSharing": {
     "message": "不限数量的共享 - 自主掌控可见范围"
   },
+  "builtInVerificationCodes": {
+    "message": "内置验证码"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "风险密码报告"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "安全文件存储与共享"
+  },
+  "prioritySupport247": {
+    "message": "7*24 小时优先支持"
+  },
+  "premiumAccountsV2": {
+    "message": "6 个高级版账户"
+  },
+  "familiesUnlimitedSharingWithMembers": {
+    "message": "与家庭成员不限数量的共享"
+  },
   "familiesUnlimitedCollections": {
     "message": "不限数量的家庭集合"
   },
@@ -17107,6 +17095,9 @@
   },
   "individualUpgradeDescriptionMessage": {
     "message": "使用高级版解锁更多安全功能，或使用家庭版开始共享项目"
+  },
+  "individualUpgradeDescriptionMessageV2": {
+    "message": "使用高级版解锁更多安全功能，或使用家庭版开始共享项目。"
   },
   "individualUpgradeTaxInformationMessage": {
     "message": "价格不含税，按年计费。"
@@ -17457,9 +17448,6 @@
   },
   "alreadyHaveSubscriptionQuestion": {
     "message": "已经有一个订阅了吗？"
-  },
-  "alreadyHaveSubscriptionSelfHostedMessage": {
-    "message": "打开您的 Bitwarden 云账户的订阅页面，下载您的许可证文件。然后返回此界面，在下方上传该文件。"
   },
   "alreadyHaveSubscriptionSelfHostedMessageV2": {
     "message": "打开您的 Bitwarden 账户的订阅页面，下载您的许可证文件。然后返回此界面，在下方上传该文件。"
@@ -18497,7 +18485,7 @@
     "message": "签发机构 / 部门"
   },
   "licenseClass": {
-    "message": "驾驶证等级"
+    "message": "驾驶证类别"
   },
   "copy": {
     "message": "复制"
@@ -19470,11 +19458,11 @@
       }
     }
   },
-  "pamInboxEmptyDescription": {
-    "message": "没有等待您决策的请求。"
+  "pamApprovalsEmptyDescription": {
+    "message": "You have no access requests to review and approve at the moment."
   },
-  "pamInboxEmptyTitle": {
-    "message": "收件箱为空"
+  "pamApprovalsEmptyTitle": {
+    "message": "No requests need approval"
   },
   "pamInboxLoadFailed": {
     "message": "无法加载收件箱"
@@ -20039,7 +20027,7 @@
     "message": "此导览使用的是示例数据，不会修改您的组织中的任何内容。"
   },
   "inviteLinkCalloutImageAlt": {
-    "message": "邀请成员对话框预览显示新增的「通过链接」选项卡"
+    "message": "邀请成员对话框预览，显示新增的「通过链接」标签页"
   },
   "showMeHow": {
     "message": "告诉我怎么做"
@@ -21949,6 +21937,9 @@
   "cancelAnytime": {
     "message": "随时取消",
     "description": "Reassurance under the Premium upgrade button"
+  },
+  "subscriptionChangesBlocked": {
+    "message": "由于更新已处于计划中，您无法管理您的订阅。要进行进一步更改，请联系支持。"
   },
   "resendInvite": {
     "message": "重新发送邀请",
