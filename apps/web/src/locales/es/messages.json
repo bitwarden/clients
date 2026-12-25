@@ -1542,7 +1542,7 @@
     "message": "Passports and other IDs"
   },
   "attachmentsUnlockReceipts": {
-    "message": "Digital receipts"
+    "message": "Recibos digitales"
   },
   "attachmentsUnlockTaxForms": {
     "message": "Tax forms"
@@ -1916,7 +1916,7 @@
     "message": "Selection options"
   },
   "selectCurrentPage": {
-    "message": "Select current page"
+    "message": "Seleccionar página actual"
   },
   "showingItemRange": {
     "message": "Mostrando $START$ - $END$ de $TOTAL$",
@@ -4872,7 +4872,7 @@
     "message": "Inactive two-step login"
   },
   "reportsRunReport": {
-    "message": "Run report"
+    "message": "Ejecutar informe"
   },
   "orgsReportsDescV2": {
     "message": "Detecta y corrige las brechas de seguridad de la caja fuerte de tu organización haciendo clic en los informes de abajo.",
@@ -5345,7 +5345,7 @@
     "message": "Help us improve. Why are you canceling?"
   },
   "additionalDetails": {
-    "message": "Additional details"
+    "message": "Datos adicionales"
   },
   "subscriptionExpiration": {
     "message": "Caducidad de la suscripción"
@@ -5369,7 +5369,7 @@
     "message": "Restablecer la suscripción"
   },
   "keepSubscription": {
-    "message": "Keep subscription"
+    "message": "Mantener la suscripción"
   },
   "subscriptionPastDueWillPauseSoon": {
     "message": "Your subscription is past due and will be paused soon."
@@ -5384,13 +5384,13 @@
     "message": "La suscripción ha sido restablecida."
   },
   "resubscribe": {
-    "message": "Resubscribe"
+    "message": "Volver a suscribirse"
   },
   "yourSubscriptionIsExpired": {
-    "message": "Your subscription is expired"
+    "message": "Tu suscripción ha expirado"
   },
   "yourSubscriptionIsCanceled": {
-    "message": "Your subscription is canceled"
+    "message": "Tu suscripción está cancelada"
   },
   "cancelConfirmation": {
     "message": "¿Estás seguro de que quieres cancelar? Perderá el acceso a todas las funciones de esta suscripción al final de este ciclo de facturación."
@@ -5442,10 +5442,10 @@
     }
   },
   "churnOfferDecline": {
-    "message": "Cancel subscription"
+    "message": "Cancelar suscripción"
   },
   "churnOfferSuccessTitle": {
-    "message": "You're all set!"
+    "message": "¡Todo listo!"
   },
   "churnOfferSuccessBody": {
     "message": "Your $DISCOUNT$ discount has been applied to your next $DURATION$ of service.",
@@ -5696,7 +5696,7 @@
     "message": "Contactar con soporte técnico"
   },
   "contactSupportSentenceCase": {
-    "message": "Contact support"
+    "message": "Contactar con soporte"
   },
   "updatedPaymentMethod": {
     "message": "Método de pago actualizado."
