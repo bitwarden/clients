@@ -43,7 +43,13 @@ describe("ExtensionLoginComponentService", () => {
     ssoLoginService = mock<SsoLoginServiceAbstraction>();
     ssoUrlService = mock<SsoUrlService>();
     extensionAnonLayoutWrapperDataService = mock<ExtensionAnonLayoutWrapperDataService>();
+    // The active account's environment disagrees with the global (login screen)
+    // environment, as in https://github.com/bitwarden/clients/issues/24968. The SSO
+    // redirect must follow the global environment shown on the login screen.
     environmentService.environment$ = new BehaviorSubject<Environment>({
+      getWebVaultUrl: () => "https://vault.bitwarden.com",
+    } as Environment);
+    environmentService.globalEnvironment$ = new BehaviorSubject<Environment>({
       getWebVaultUrl: () => baseUrl,
     } as Environment);
     platformUtilsService.getClientType.mockReturnValue(ClientType.Browser);
@@ -99,6 +105,15 @@ describe("ExtensionLoginComponentService", () => {
 
       await service.redirectToSsoLogin(email);
 
+      expect(ssoUrlService.buildSsoUrl).toHaveBeenCalledWith(
+        baseUrl,
+        expect.any(String),
+        `${baseUrl}/sso-connector.html`,
+        expectedState,
+        codeChallenge,
+        email,
+        undefined,
+      );
       expect(ssoLoginService.setSsoState).toHaveBeenCalledWith(expectedState);
       expect(ssoLoginService.setCodeVerifier).toHaveBeenCalledWith(codeVerifier);
       expect(platformUtilsService.launchUri).toHaveBeenCalled();
@@ -123,9 +138,9 @@ describe("ExtensionLoginComponentService", () => {
       await service.redirectToSsoLoginWithOrganizationSsoIdentifier(email, orgSsoIdentifier);
 
       expect(ssoUrlService.buildSsoUrl).toHaveBeenCalledWith(
+        baseUrl,
         expect.any(String),
-        expect.any(String),
-        expect.any(String),
+        `${baseUrl}/sso-connector.html`,
         expect.any(String),
         expect.any(String),
         email,

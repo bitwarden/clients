@@ -50,7 +50,12 @@ export class ExtensionLoginComponentService
     codeChallenge: string,
     orgSsoIdentifier?: string,
   ): Promise<void> {
-    const env = await firstValueFrom(this.environmentService.environment$);
+    // The login screen (environment selector, SSO-required state) reads the global
+    // environment, so the SSO redirect must use it too. environment$ prefers the active
+    // account's environment, which can disagree on the login screen (e.g. a stale
+    // logged-out account) and send the user to the cloud vault instead of their
+    // self-hosted server.
+    const env = await firstValueFrom(this.environmentService.globalEnvironment$);
     const webVaultUrl = env.getWebVaultUrl();
 
     const redirectUri = webVaultUrl + "/sso-connector.html";
