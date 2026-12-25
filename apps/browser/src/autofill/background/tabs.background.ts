@@ -103,8 +103,13 @@ export default class TabsBackground {
 
   /**
    * Handles the tab onReplaced event.
+   *
+   * @param addedTabId - The ID of the tab that replaced the removed tab.
+   * @param removedTabId - The ID of the tab that was replaced.
    */
-  private handleTabOnReplaced = async () => {
+  private handleTabOnReplaced = async (addedTabId: number, removedTabId: number) => {
+    this.overlayBackground.removePageDetails(removedTabId);
+
     if (this.main.onReplacedRan) {
       return;
     }
