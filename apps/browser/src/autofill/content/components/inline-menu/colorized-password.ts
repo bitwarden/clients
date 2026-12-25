@@ -87,6 +87,7 @@ const colorizedPasswordStyles = (theme: Theme) => css`
 `;
 
 const passwordCharacterStyles = (theme: Theme, type: PasswordCharacterType) => css`
+  white-space: pre;
   ${type === "special" ? `color: ${themes[theme].passwordSpecial};` : ""}
   ${type === "number" ? `color: ${themes[theme].passwordNumber};` : ""}
 `;
