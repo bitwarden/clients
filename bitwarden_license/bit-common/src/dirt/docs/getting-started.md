@@ -6,7 +6,7 @@
 
 ## 🎯 DIRT Team Features
 
-The **DIRT team** (Data, Insights, Reporting & Tooling) owns:
+The **DIRT team** (Data Insights & Reporting) owns:
 
 - **Access Intelligence** (formerly Risk Insights)
   - Organization security reporting and password health analysis
