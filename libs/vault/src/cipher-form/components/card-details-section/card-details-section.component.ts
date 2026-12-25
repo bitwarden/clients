@@ -99,6 +99,9 @@ export class CardDetailsSectionComponent implements OnInit {
 
   EventType = EventType;
 
+  /** The brand most recently set by auto-detection from the card number */
+  private lastDetectedBrand: string | undefined;
+
   get initialValues() {
     return this.cipherFormContainer.config.initialValues;
   }
@@ -135,6 +138,16 @@ export class CardDetailsSectionComponent implements OnInit {
 
         if (brand) {
           this.cardDetailsForm.controls.brand.setValue(brand);
+          this.lastDetectedBrand = brand;
+        } else {
+          // Only reset a brand that was auto-detected; keep a brand the user selected manually
+          if (
+            this.lastDetectedBrand &&
+            this.cardDetailsForm.controls.brand.value === this.lastDetectedBrand
+          ) {
+            this.cardDetailsForm.controls.brand.setValue("");
+          }
+          this.lastDetectedBrand = undefined;
         }
       });
   }
