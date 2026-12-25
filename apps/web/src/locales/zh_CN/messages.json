@@ -3893,7 +3893,7 @@
     "message": "必须选择共享文件夹。"
   },
   "importUnassignedItemsRequireSharedFolder": {
-    "message": "文件包含未分配的项目。要继续，请将文件移动到共享文件夹。"
+    "message": "文件包含未分配的项目。要继续，请将未分配的项目移动到共享文件夹。"
   },
   "importIntoOrganization": {
     "message": "项目将被导入到 $ORGANIZATION$。",
@@ -7868,13 +7868,13 @@
     "message": "更新您的加密设置"
   },
   "dataRecoveryRequiredDesc": {
-    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+    "message": "在更新加密设置之前，您的密码库需要注意。运行诊断以识别并修复问题。"
   },
   "dataRecoveryRequiredWarning": {
-    "message": "Some of your data is in a state that prevents an upgrade at this time."
+    "message": "您的部分数据所处的状态导致目前无法升级。"
   },
   "runDiagnosticsAction": {
-    "message": "Run diagnostics"
+    "message": "运行诊断"
   },
   "updateEncryptionSettingsDesc": {
     "message": "新推荐的加密设置将提高您的账户安全性。输入您的主密码以立即更新。"
@@ -9347,7 +9347,7 @@
     "message": "添加可信任的联系人作为备份"
   },
   "emergencyContactUpgradeDescription": {
-    "message": "指定受信任的人以在您被锁定的紧急情况下访问您的密码库。"
+    "message": "指定可信任的人以在您被锁定的紧急情况下访问您的密码库。"
   },
   "designatedEmergencyContacts": {
     "message": "被指定为紧急联系人"
@@ -19459,10 +19459,10 @@
     }
   },
   "pamApprovalsEmptyDescription": {
-    "message": "You have no access requests to review and approve at the moment."
+    "message": "目前您没有需要审查和批准的访问请求。"
   },
   "pamApprovalsEmptyTitle": {
-    "message": "No requests need approval"
+    "message": "没有需要批准的请求"
   },
   "pamInboxLoadFailed": {
     "message": "无法加载收件箱"

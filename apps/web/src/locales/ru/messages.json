@@ -19471,7 +19471,7 @@
     "message": "Не удалось загрузить историю"
   },
   "pamHistoryRequestCount": {
-    "message": "Результатов: $COUNT$",
+    "message": "Запросов: $COUNT$",
     "placeholders": {
       "count": {
         "content": "$1",

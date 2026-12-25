@@ -7348,7 +7348,7 @@
     }
   },
   "editedOrganizationIdName": {
-    "message": "Edited organization $ID$ name.",
+    "message": "Edited organisation $ID$ name.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7357,7 +7357,7 @@
     }
   },
   "editedOrganizationIdNameWithName": {
-    "message": "Edited organization $ORGNAME$ ($ID$) name.",
+    "message": "Edited organisation $ORGNAME$ ($ID$) name.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7370,7 +7370,7 @@
     }
   },
   "changedSeatsForOrganizationId": {
-    "message": "Changed seats for organization $ID$.",
+    "message": "Changed seats for organisation $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7379,7 +7379,7 @@
     }
   },
   "changedSeatsForOrganizationIdWithName": {
-    "message": "Changed seats for organization $ORGNAME$ ($ID$).",
+    "message": "Changed seats for organisation $ORGNAME$ ($ID$).",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7817,10 +7817,10 @@
     "message": "Verify"
   },
   "toJoinThisOrganizationEnterTheCodeSentToYourEmail": {
-    "message": "To join this organization, enter the code sent to your email."
+    "message": "To join this organisation, enter the code sent to your email."
   },
   "failedToSendVerificationEmail": {
-    "message": "Failed to send verification email. Please try again."
+    "message": "Failed to send verification code. Please try again."
   },
   "openOrgInviteNoSeatsMessage": {
     "message": "Your invitation could not be accepted because there is not an available seat."
@@ -8029,14 +8029,14 @@
     "message": "Set a seat limit for your Secrets Manager subscription. Once this limit is reached, you will not be able to invite new members."
   },
   "limitPrivilegedControlsSubscriptionDesc": {
-    "message": "Set a seat limit for your Privileged Controls subscription. Once this limit is reached, you will not be able to grant members Privileged Controls access."
+    "message": "Set a seat limit for your Privileged Controls subscription. Once this limit is reached, you will not be able to grant memebrs Privileged Controls access."
   },
   "removePrivilegedControls": {
     "message": "Remove Privileged Controls",
     "description": "Label of the danger button on the organization subscription page and title of its confirmation dialog, both for removing the Privileged Controls subscription. 'Privileged Controls' is a product name and should not be translated."
   },
   "removePrivilegedControlsConfirmation": {
-    "message": "Every user in your organization will lose access to Privileged Controls. Are you sure you want to continue?",
+    "message": "Every user in your organisation will lose access to Privileged Controls. Are you sure you want to continue?",
     "description": "Body of the warning dialog shown before the Privileged Controls subscription is removed from the organization. 'Privileged Controls' is a product name and should not be translated."
   },
   "privilegedControlsRemoved": {
@@ -8410,7 +8410,7 @@
     "message": "Invite members to your organisation with a link. If no role has been specified yet, they’ll be added as a default user."
   },
   "inviteLinkSelfHostEmailVerificationWarning": {
-    "message": "Using an invite link could be a security risk in your self-hosted environment because users don’t have to verify their emails."
+    "message": "Using an invite link could be a security risk in your self-hosted environment because users don't have to verify their emails."
   },
   "byContinuingYouAgreeToThe": {
     "message": "By continuing, you agree to the"
@@ -9218,7 +9218,7 @@
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "removeAuth": {
-    "message": "Remove password or email verification"
+    "message": "Remove password or email Verification"
   },
   "removedAuth": {
     "message": "Password or email verification removed"
@@ -9230,7 +9230,7 @@
     "message": "Remove password"
   },
   "removeEmailVerification": {
-    "message": "Remove email verification"
+    "message": "Remove email Verification"
   },
   "removedPassword": {
     "message": "Password removed"
@@ -9344,7 +9344,7 @@
     "message": "Add emergency contact"
   },
   "emergencyContactUpgradeTitle": {
-    "message": "Add a trusted contact as a backup"
+    "message": "Add a trusted contact as a backup."
   },
   "emergencyContactUpgradeDescription": {
     "message": "Designate a trusted person to access your vault in an emergency where you are locked out."
@@ -13844,7 +13844,7 @@
     "message": "When you reset the password or two-step login for this member, they'll be notified of the change and logged out."
   },
   "recoverAccountRemovesFromOtherOrganizations": {
-    "message": "Recovering this account removes the user from their other organizations, except those they solely own."
+    "message": "Recovering this account removes the user from their other organisations, except those they solely own."
   },
   "accountRecoveryPolicyWarningV2": {
     "message": "Existing accounts with master passwords will require members to self-enroll before administrators can recover their accounts."
@@ -17393,7 +17393,7 @@
     }
   },
   "transferItemsToOrganizationRequiredDescription": {
-    "message": "$ORGANIZATION$ now requires all member items to be owned by the organization. Your personal items will move to a folder called My items that only you can see.",
+    "message": "$ORGANIZATION$ now requires all member items to be owned by the organisation. Your personal items will move to a folder called My items that only you can see.",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -18231,7 +18231,7 @@
     "message": "Approve the Keeper DNA notification on your device."
   },
   "keeperLoginCancelRequestDesc": {
-    "message": "Your approval request will be canceled. Are you sure you want to proceed?"
+    "message": "Your approval request will be cancelled. Are you sure you want to proceed?"
   },
   "keeperLoginAdminRequestedDesc": {
     "message": "We’ve sent an admin approval request to your admin."
@@ -18669,7 +18669,7 @@
     "message": "Start access"
   },
   "pamStartLeaseSuccess": {
-    "message": "Access started."
+    "message": "Access started"
   },
   "pamInboxStartAsap": {
     "message": "starting now"
@@ -18681,7 +18681,7 @@
     "message": "tomorrow"
   },
   "pamInboxStartInDays": {
-    "message": "in $DAYS$ days",
+    "message": "In $DAYS$ days",
     "placeholders": {
       "days": {
         "content": "$1",
@@ -18693,7 +18693,7 @@
     "message": "Couldn't start access."
   },
   "pamMyRequestsCanceledToast": {
-    "message": "Request canceled"
+    "message": "Request cancelled"
   },
   "pamMyRequestsCancelError": {
     "message": "Could not cancel request"
@@ -18741,7 +18741,7 @@
     "message": "Denied"
   },
   "pamStatusCanceled": {
-    "message": "Canceled"
+    "message": "Cancelled"
   },
   "pamStatusExpired": {
     "message": "Expired"
@@ -18812,7 +18812,7 @@
     "message": "No audit activity"
   },
   "pamAuditEmptyMessage": {
-    "message": "Privileged-access activity in this organization will appear here."
+    "message": "Privileged-access activity in this organisation will appear here."
   },
   "pamAuditNoMatchesTitle": {
     "message": "No matching events"

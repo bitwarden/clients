@@ -7868,13 +7868,13 @@
     "message": "Mettre à jour vos paramètres de chiffrement"
   },
   "dataRecoveryRequiredDesc": {
-    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+    "message": "Votre coffre requiert de l'attention avant que vos paramètres de chiffrement puissent être mis à jour. Exécutez des diagnostics pour identifier et réparer le problème."
   },
   "dataRecoveryRequiredWarning": {
-    "message": "Some of your data is in a state that prevents an upgrade at this time."
+    "message": "Certaines de vos données sont dans un état qui empêche une mise à niveau en ce moment."
   },
   "runDiagnosticsAction": {
-    "message": "Run diagnostics"
+    "message": "Exécuter des diagnostics"
   },
   "updateEncryptionSettingsDesc": {
     "message": "Les nouveaux paramètres de chiffrement recommandés amélioreront la sécurité de votre compte. Entrez votre mot de passe principal pour faire la mise à jour maintenant."
@@ -19459,10 +19459,10 @@
     }
   },
   "pamApprovalsEmptyDescription": {
-    "message": "You have no access requests to review and approve at the moment."
+    "message": "Vous n'avez aucune demande d'accès à revoir et à approuver pour le moment."
   },
   "pamApprovalsEmptyTitle": {
-    "message": "No requests need approval"
+    "message": "Aucune demande ne requiert d'approbation"
   },
   "pamInboxLoadFailed": {
     "message": "Ne peut charger la boîte de réception"
