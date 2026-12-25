@@ -149,7 +149,8 @@
     >
       <app-vault-icon slot="start" [cipher]="row" />
 
-      <span class="tw-flex tw-min-w-0 tw-items-center tw-gap-1.5">
+      <!-- `data-cipher-id` lets a host map a focused row back to its item (desktop copy shortcuts). -->
+      <span class="tw-flex tw-min-w-0 tw-items-center tw-gap-1.5" [attr.data-cipher-id]="row.id">
         @if (itemAction()) {
           <button
             type="button"
