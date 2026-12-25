@@ -1,4 +1,3 @@
-import { importProvidersFrom } from "@angular/core";
 import { provideRouter, RouterOutlet, Routes, withHashLocation } from "@angular/router";
 import { applicationConfig, Decorator, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
@@ -9,7 +8,6 @@ import { BillingApiServiceAbstraction } from "@bitwarden/common/billing/abstract
 import { PlanResponse } from "@bitwarden/common/billing/models/response/plan.response";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
-import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import {
   ProviderApiServiceAbstraction,
   ProviderService,
@@ -22,11 +20,9 @@ import {
   DialogService,
   LayoutComponent,
   StorybookGlobalStateProvider,
-  ToastService,
 } from "@bitwarden/components";
 import { GlobalStateProvider } from "@bitwarden/state";
 import { BillingNotificationService } from "@bitwarden/web-vault/app/billing/services/billing-notification.service";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { WebProviderService } from "../services/web-provider.service";
 
@@ -134,14 +130,6 @@ export default {
           },
         },
         {
-          provide: ToastService,
-          useValue: { showToast: action("ToastService.showToast") },
-        },
-        {
-          provide: ValidationService,
-          useValue: { showError: action("ValidationService.showError") },
-        },
-        {
           provide: WebProviderService,
           useValue: { detachOrganization: action("WebProviderService.detachOrganization") },
         },
@@ -153,7 +141,6 @@ export default {
     }),
     applicationConfig({
       providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
         provideRouter(routes, withHashLocation()),
         { provide: GlobalStateProvider, useClass: StorybookGlobalStateProvider },
       ],
