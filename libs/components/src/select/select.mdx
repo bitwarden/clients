@@ -49,6 +49,21 @@ typed characters instead of filtering.
 <bit-select disableSearch>...</bit-select>
 ```
 
+## In a card
+
+Use `bit-select-card` to show a select in a list of cards next to
+[`bit-form-control-card`](?path=/docs/component-library-form-switch--docs). The card frames the
+select in a field on its trailing side, labels it with its `bit-label` and describes it with its
+`bit-hint` and any error. Unlike a form control card, the card itself is not a click target.
+
+```html
+<bit-select-card icon="bwi-palette">
+  <bit-select formControlName="theme">...</bit-select>
+  <bit-label>Theme</bit-label>
+  <bit-hint>Change the application's color theme</bit-hint>
+</bit-select-card>
+```
+
 ## Stories
 
 ### Default
@@ -62,3 +77,7 @@ typed characters instead of filtering.
 ### Icon tiles
 
 <Canvas of={stories.IconTiles} />
+
+### Card
+
+<Canvas of={stories.Card} />
