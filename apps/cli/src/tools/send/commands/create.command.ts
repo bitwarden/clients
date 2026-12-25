@@ -12,8 +12,12 @@ import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
-import { SendControlsPolicyData } from "@bitwarden/common/tools/models/send-controls-policy-data";
 import { WhoCanAccessType } from "@bitwarden/common/tools/models/send-who-can-access-type";
+import {
+  effectiveAllowedDomains,
+  effectiveDeletionPolicy,
+  effectiveWhoCanAccess,
+} from "@bitwarden/common/tools/send/send-controls-policy";
 import { SendApiService } from "@bitwarden/common/tools/send/services/send-api.service.abstraction";
 import { SendDecryptionService } from "@bitwarden/common/tools/send/services/send-decryption.service";
 import { SendService } from "@bitwarden/common/tools/send/services/send.service.abstraction";
@@ -183,50 +187,43 @@ export class SendCreateCommand {
       this.policyService.policiesByType$(PolicyType.SendControls, userId),
     );
 
-    const whoCanAccessPolicyData = policies.find((p) => p.data?.whoCanAccess != null)?.data as
-      SendControlsPolicyData | undefined;
-    if (whoCanAccessPolicyData?.whoCanAccess === WhoCanAccessType.SpecificPeople) {
+    // A user may be subject to Send Controls policies from several organizations; these resolve
+    // them to the most restrictive combined requirement.
+    const whoCanAccess = effectiveWhoCanAccess(policies);
+    if (whoCanAccess === WhoCanAccessType.SpecificPeople) {
       if (req.authType !== AuthType.Email || !req.emails?.length) {
         return Response.error(
           "Organization policy requires Send access to be restricted to specific people. Use --emails to specify recipients.",
         );
       }
 
-      const rawDomains = whoCanAccessPolicyData?.allowedDomains;
-      if (rawDomains) {
-        const allowedDomains = rawDomains
-          .split(",")
-          .map((d: string) => d.trim().toLowerCase())
-          .filter((d: string) => d.length > 0);
-
-        if (allowedDomains.length > 0) {
-          const disallowed = req.emails.filter((email) => {
-            const domain = email.split("@")[1]?.toLowerCase();
-            return !allowedDomains.includes(domain);
-          });
-          if (disallowed.length > 0) {
-            return Response.error(
-              `Organization policy restricts email domains. The following emails are not allowed: ${disallowed.join(", ")}. Allowed domains: ${allowedDomains.join(", ")}.`,
-            );
-          }
+      const allowedDomains = effectiveAllowedDomains(policies);
+      if (allowedDomains != null) {
+        const disallowed = req.emails.filter((email) => {
+          const domain = email.split("@")[1]?.toLowerCase();
+          return !allowedDomains.includes(domain);
+        });
+        if (disallowed.length > 0) {
+          return Response.error(
+            `Organization policy restricts email domains. The following emails are not allowed: ${disallowed.join(", ")}. Allowed domains: ${allowedDomains.join(", ")}.`,
+          );
         }
       }
-    } else if (whoCanAccessPolicyData?.whoCanAccess === WhoCanAccessType.PasswordProtected) {
+    } else if (whoCanAccess === WhoCanAccessType.PasswordProtected) {
       if (req.authType !== AuthType.Password) {
         return Response.error(
           "Organization policy requires Send access to be password protected. Use --password to set a password.",
         );
       }
     }
-    // If org policy specifies a deletion date we comply with it, overriding what
+    // If org policy specifies a deletion date we comply with the shortest one, overriding what
     // the user has specified. This matches the UI behavior, where users are
     // barred from using other deletion dates when one is mandated by org policy.
-    const deletionDatePolicyData = policies.find((p) => p.data?.deletionHours)?.data as
-      SendControlsPolicyData | undefined;
-    if (deletionDatePolicyData?.deletionHours != null) {
+    const deletionPolicy = effectiveDeletionPolicy(policies);
+    if (deletionPolicy != null) {
       const policyCompliantDeletionDate = new Date();
       policyCompliantDeletionDate.setTime(
-        policyCompliantDeletionDate.getTime() + deletionDatePolicyData.deletionHours * 3600000, // ms per hour
+        policyCompliantDeletionDate.getTime() + deletionPolicy.deletionHours * 3600000, // ms per hour
       );
       req.deletionDate = policyCompliantDeletionDate;
     }

@@ -432,4 +432,98 @@ describe("SendCreateCommand", () => {
       Math.abs(savedSendView.deletionDate.getTime() - 24 * 60 * 60 * 1000 - Date.now()),
     ).toBeLessThan(60 * 1000);
   });
+
+  describe("with Send Controls policies from multiple organizations", () => {
+    const sendControlsPolicy = (organizationId: string, data: Record<string, unknown>) =>
+      ({ type: PolicyType.SendControls, organizationId, data }) as any as Policy;
+
+    const textSend = (overrides: Record<string, unknown> = {}) => ({
+      type: SendType.Text,
+      text: { text: "Test Send", hidden: false },
+      deletionDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+      ...overrides,
+    });
+
+    beforeEach(() => {
+      sendApiService.saveView.mockResolvedValue({ id: "send-id" } as any);
+      sendService.getFromState.mockResolvedValue({
+        decrypt: jest.fn().mockResolvedValue({}),
+      } as any);
+    });
+
+    describe.each([
+      ["password first", false],
+      ["email first", true],
+    ])("with %s", (_, reversed) => {
+      const conflictingPolicies = () => {
+        const policies = [
+          sendControlsPolicy("org-1", {
+            whoCanAccess: WhoCanAccessType.PasswordProtected,
+            allowedDomains: "a.com",
+            deletionHours: 168,
+          }),
+          sendControlsPolicy("org-2", {
+            whoCanAccess: WhoCanAccessType.SpecificPeople,
+            allowedDomains: "b.com",
+            deletionHours: 24,
+          }),
+        ];
+        return reversed ? policies.reverse() : policies;
+      };
+
+      beforeEach(() => {
+        policyService.policiesByType$.mockReturnValue(of(conflictingPolicies()));
+      });
+
+      it("requires email verification when one organization requires it", async () => {
+        const response = await command.run(textSend(), { password: "testPassword123" });
+
+        expect(response.success).toBe(false);
+        expect(response.message).toBe(
+          "Organization policy requires Send access to be restricted to specific people. Use --emails to specify recipients.",
+        );
+      });
+
+      it("allows email domains from any organization's policy", async () => {
+        const response = await command.run(textSend({ emails: ["x@a.com", "y@B.com"] }), {});
+
+        expect(response.success).toBe(true);
+      });
+
+      it("rejects email domains no organization's policy allows", async () => {
+        const response = await command.run(textSend({ emails: ["x@a.com", "z@c.com"] }), {});
+
+        expect(response.success).toBe(false);
+        expect(response.message).toBe(
+          "Organization policy restricts email domains. The following emails are not allowed: z@c.com. Allowed domains: a.com, b.com.",
+        );
+      });
+
+      it("enforces the shortest deletion hours", async () => {
+        const response = await command.run(textSend({ emails: ["x@a.com"] }), {});
+
+        expect(response.success).toBe(true);
+        const savedSendView = sendApiService.saveView.mock.calls[0][0];
+        expect(
+          Math.abs(savedSendView.deletionDate.getTime() - 24 * 60 * 60 * 1000 - Date.now()),
+        ).toBeLessThan(60 * 1000);
+      });
+    });
+
+    it("requires a password when the most restrictive policy requires one", async () => {
+      policyService.policiesByType$.mockReturnValue(
+        of([
+          sendControlsPolicy("org-1", { whoCanAccess: WhoCanAccessType.Any }),
+          sendControlsPolicy("org-2", { whoCanAccess: WhoCanAccessType.PasswordProtected }),
+        ]),
+      );
+
+      const response = await command.run(textSend(), {});
+
+      expect(response.success).toBe(false);
+      expect(response.message).toBe(
+        "Organization policy requires Send access to be password protected. Use --password to set a password.",
+      );
+    });
+  });
 });
