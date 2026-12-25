@@ -1,4 +1,3 @@
-import { importProvidersFrom } from "@angular/core";
 import { provideRouter, RouterOutlet, Routes, withHashLocation } from "@angular/router";
 import {
   applicationConfig,
@@ -11,9 +10,7 @@ import { of } from "rxjs";
 import { userEvent, within } from "storybook/test";
 
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { DialogService, ToastService } from "@bitwarden/components";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
+import { DialogService } from "@bitwarden/components";
 
 import type { TargetSystemId } from "../rotation";
 import {
@@ -166,16 +163,10 @@ export default {
     moduleMetadata({ imports: [RouterOutlet] }),
     applicationConfig({
       providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
-        {
-          provide: PlatformUtilsService,
-          useValue: { copyToClipboard: (): void => undefined },
-        },
         provideRouter(routes, withHashLocation()),
         { provide: RotationSdkService, useValue: rotationSdk },
         // Turns on VFO1Foundation, so bit-header renders its current layout.
         { provide: ConfigService, useValue: { getFeatureFlag$: () => of(true) } },
-        { provide: ToastService, useValue: { showToast: () => {} } },
         { provide: DialogService, useValue: { openSimpleDialog: () => Promise.resolve(false) } },
       ],
     }),

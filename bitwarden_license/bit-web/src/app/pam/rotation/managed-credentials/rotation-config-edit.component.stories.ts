@@ -1,4 +1,3 @@
-import { importProvidersFrom } from "@angular/core";
 import { provideRouter, RouterOutlet, Routes, withHashLocation } from "@angular/router";
 import {
   applicationConfig,
@@ -17,9 +16,8 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { CipherType } from "@bitwarden/common/vault/enums/cipher-type";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
-import { DialogService, ToastService } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/components";
 import { DAY, fromNow, startClockAtStoryNow } from "@bitwarden/storybook";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import type { AccessConnector, RotationConfigDetailView } from "../rotation";
 import { QuartzSchedulePreset } from "../rotation";
@@ -151,10 +149,8 @@ export default {
     moduleMetadata({ imports: [RouterOutlet] }),
     applicationConfig({
       providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
         provideRouter(routes, withHashLocation()),
         { provide: RotationSdkService, useValue: rotationSdkFor() },
-        { provide: ToastService, useValue: { showToast: () => {} } },
         { provide: ConfigService, useValue: { getFeatureFlag$: () => of(true) } },
         {
           provide: CollectionAdminService,

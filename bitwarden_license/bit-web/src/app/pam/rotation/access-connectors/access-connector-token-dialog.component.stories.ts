@@ -1,10 +1,7 @@
-import { importProvidersFrom } from "@angular/core";
-import { Meta, StoryObj, applicationConfig, moduleMetadata } from "@storybook/angular";
+import { Meta, StoryObj, moduleMetadata } from "@storybook/angular";
 import { userEvent } from "storybook/test";
 
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { DIALOG_DATA, DialogRef, ToastService } from "@bitwarden/components";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
+import { DIALOG_DATA, DialogRef } from "@bitwarden/components";
 
 import {
   AccessConnectorTokenDialogComponent,
@@ -24,8 +21,6 @@ function withParams(params: AccessConnectorTokenDialogParams) {
       { provide: DIALOG_DATA, useValue: params },
       // Opened with disableClose, which hides the header's close button.
       { provide: DialogRef, useValue: { close: () => {}, disableClose: true } },
-      { provide: PlatformUtilsService, useValue: { copyToClipboard: () => {} } },
-      { provide: ToastService, useValue: { showToast: () => {} } },
     ],
   });
 }
@@ -33,11 +28,7 @@ function withParams(params: AccessConnectorTokenDialogParams) {
 export default {
   title: "Web/PAM/Rotation/Access Connector Token Dialog",
   component: AccessConnectorTokenDialogComponent,
-  decorators: [
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
-    }),
-  ],
+  decorators: [],
   render: () => ({ template: `<app-access-connector-token-dialog />` }),
 } as Meta<AccessConnectorTokenDialogComponent>;
 

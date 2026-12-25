@@ -8,7 +8,6 @@ import { OrganizationService } from "@bitwarden/common/admin-console/abstraction
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { CollectionId, OrganizationId } from "@bitwarden/common/types/guid";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { GovernedCollectionsService } from "../services/governed-collections.service";
 
@@ -54,7 +53,6 @@ export default {
   decorators: [
     applicationConfig({
       providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
         // The link's target, so the routerLink resolves instead of erroring on an unmatched route.
         importProvidersFrom(
           RouterModule.forRoot([

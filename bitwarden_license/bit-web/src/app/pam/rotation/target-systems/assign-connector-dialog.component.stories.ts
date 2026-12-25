@@ -1,10 +1,8 @@
-import { importProvidersFrom } from "@angular/core";
 import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { Meta, StoryObj, applicationConfig, moduleMetadata } from "@storybook/angular";
 import { userEvent } from "storybook/test";
 
 import { DIALOG_DATA, DialogRef } from "@bitwarden/components";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { accessConnector, connectorId, targetSystem } from "../testing/rotation-builders";
 
@@ -36,7 +34,7 @@ export default {
   component: AssignConnectorDialogComponent,
   decorators: [
     applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule), provideNoopAnimations()],
+      providers: [provideNoopAnimations()],
     }),
   ],
   render: () => ({ template: `<app-assign-connector-dialog />` }),
