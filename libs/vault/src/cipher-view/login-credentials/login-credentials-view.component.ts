@@ -196,7 +196,7 @@ export class LoginCredentialsViewComponent implements OnChanges {
     const dateCreated = this.i18nService.t("dateCreated");
     const creationDate = this.datePipe.transform(
       this.cipher.login.fido2Credentials[0]?.creationDate,
-      "short",
+      "medium",
     );
     return `${dateCreated} ${creationDate}`;
   }

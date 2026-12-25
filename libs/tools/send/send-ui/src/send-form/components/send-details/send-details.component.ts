@@ -375,7 +375,7 @@ export class SendDetailsComponent implements OnInit {
     // only want to show the stringified deletion date if the Send is an existing one
     if (updatedSendView.deletionDate && this.sendFormService.sendFormConfig?.mode !== "add") {
       this.datePresetOptions.unshift({
-        label: this.datePipe.transform(updatedSendView.deletionDate, "short"),
+        label: this.datePipe.transform(updatedSendView.deletionDate, "medium"),
         value: updatedSendView.deletionDate.toString(),
       });
     }

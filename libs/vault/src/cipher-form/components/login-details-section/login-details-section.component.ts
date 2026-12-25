@@ -192,7 +192,7 @@ export class LoginDetailsSectionComponent implements OnInit {
     const dateCreated = this.i18nService.t("dateCreated");
     const creationDate = this.datePipe.transform(
       this.existingFido2Credentials?.[0]?.creationDate,
-      "short",
+      "medium",
     );
     return `${dateCreated} ${creationDate}`;
   }
