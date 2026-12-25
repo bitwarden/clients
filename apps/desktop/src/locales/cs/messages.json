@@ -1882,6 +1882,15 @@
   "updateEncryptionSettingsTitle": {
     "message": "Aktualizovat nastavení šifrování"
   },
+  "dataRecoveryRequiredDesc": {
+    "message": "Před aktualizací nastavení šifrování potřebuje Váš trezor pozornost. Spusťte diagnostiku pro identifikaci a opravu problému."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Některá z Vašich dat jsou ve stavu, který v tuto chvíli brání aktualizaci."
+  },
+  "openWebApp": {
+    "message": "Otevřít webovou aplikaci"
+  },
   "updateEncryptionSettingsDesc": {
     "message": "Nové doporučené nastavení šifrování zlepší bezpečnost Vašeho účtu. Pokud chcete aktualizovat nyní, zadejte hlavní heslo."
   },
@@ -2133,6 +2142,12 @@
   "showIconsChangePasswordUrls": {
     "message": "Zobrazit ikony webových stránek a načíst URL adresy pro změnu hesla"
   },
+  "showIconsChangePasswordUrlsDesc": {
+    "message": "Pomocí uložených přihlašovacích URI můžete vyhledat ikony a změnit adresy URL pro změnu hesla. Žádné údaje se neshromažďují ani neukládají."
+  },
+  "showQuickCopyActionsInVaultDesc": {
+    "message": "Zobrazí tlačítka vedle položek, kterými můžete zkopírovat své uživatelské jméno, heslo nebo ověřovací kód."
+  },
   "showQuickCopyActionsInVault": {
     "message": "Zobrazit tlačítka pro rychlé kopírování v trezoru"
   },
@@ -2373,6 +2388,15 @@
   },
   "selectRow": {
     "message": "Vybrat řádek"
+  },
+  "deselectAll": {
+    "message": "Odznačit vše"
+  },
+  "selectionOptions": {
+    "message": "Volby výběru"
+  },
+  "selectCurrentPage": {
+    "message": "Vybrat aktuální stránku"
   },
   "showingItemRange": {
     "message": "Zobrazování $START$ - $END$ z $TOTAL$",
@@ -2744,6 +2768,10 @@
     "message": "VAROVÁNÍ",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "Informace",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "confirmVaultExport": {
     "message": "Potvrdit export trezoru"
   },
@@ -2819,6 +2847,36 @@
   },
   "additionalTouchIdSettings": {
     "message": "Další nastavení Touch ID"
+  },
+  "vaultDisplayHeader": {
+    "message": "Zobrazení trezoru",
+    "description": "Section heading on the device settings page for options that change how the vault is displayed."
+  },
+  "appearanceHeader": {
+    "message": "Vzhled",
+    "description": "Section heading on the device settings page for theme and appearance options."
+  },
+  "startupHeader": {
+    "message": "Spuštění a pozadí",
+    "description": "Section heading on the device settings page for options that control launching the app at login and running in the background."
+  },
+  "settingsScopeDeviceDesc": {
+    "message": "Tato nastavení platí pro všechny účty Bitwarden, které používáte v desktopové aplikaci."
+  },
+  "settingsScopeAccountDesc": {
+    "message": "Tato nastavení se vztahují jen na Váš účet na tomto zařízení."
+  },
+  "unlockMethodsHeader": {
+    "message": "Volby odemknutí",
+    "description": "Section heading on the account security settings page for unlocking with a PIN or biometrics."
+  },
+  "requireMasterPasswordOnAppRestartDescVfo1": {
+    "message": "Pomáhá zabránit dalším aplikacím na Vašem počítači odemknout aplikaci Bitwarden.",
+    "description": "Helper text under the checkbox that requires the master password when the app restarts."
+  },
+  "requireMasterPasswordOnAppRestartWarningVfo1": {
+    "message": "Pokud je toto vypnuto, ostatní aplikace na Vašem počítači mohou odemknout Bitwarden a přistupovat k uloženým heslům.",
+    "description": "Warning shown when the option to require the master password on app restart is turned off."
   },
   "touchIdConsentMessage": {
     "message": "Odemknout Váš trezor"
@@ -4854,6 +4912,9 @@
   "importSharedFolderRequired": {
     "message": "Je vyžadována sdílená složka."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "Soubor obsahuje nepřiřazené položky. Chcete-li pokračovat, přesuňte soubor do sdílené složky."
+  },
   "importIntoOrganization": {
     "message": "Položky budou importovány do $ORGANIZATION$.",
     "placeholders": {
@@ -4865,15 +4926,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Přesunout všechny položky do sdílené složky"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Položky nelze importovat do $ORGANIZATION$ bez sdílené složky a žádné v ní nespravujete. Zvolte jiné umístění.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Importovat $COUNT$ položek",
@@ -6761,6 +6813,31 @@
   "editShortcut": {
     "message": "Upravit zkratku"
   },
+  "enableAppAutofill": {
+    "message": "Povolit automatické vyplňování pomocí aplikace"
+  },
+  "enableAppAutofillShortcut": {
+    "message": "Povolit zkratku automatického vyplňování:"
+  },
+  "autotypeUpgradeTitle": {
+    "message": "Okamžitě se přihlásit do desktopových aplikací"
+  },
+  "autotypeUpgradeDescription": {
+    "message": "S plánem Premium se můžete přihlásit do desktopových aplikací pomocí automatického vyplňování."
+  },
+  "autotypeUnlockConnectApps": {
+    "message": "Připojit desktopové aplikace do Bitwardenu"
+  },
+  "autotypeUnlockFillInstantly": {
+    "message": "Vyplňte uživatelská jména a hesla okamžitě z Vašeho šifrovaného trezoru"
+  },
+  "autotypeUnlockSaveTime": {
+    "message": "Ušetřete čas při každém přihlášení, napříč všemi aplikacemi"
+  },
+  "autotypeFeatureName": {
+    "message": "automatické vyplňování",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
   "archiveNoun": {
     "message": "Archiv",
     "description": "Noun"
@@ -6875,6 +6952,21 @@
   },
   "andMoreFeatures": {
     "message": "A ještě více!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Vestavěné ověřovací kódy"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Hlášení o ohrožených heslech"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Bezpečné ukládání a sdílení souborů"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Důvěryhodné nouzové kontakty"
+  },
+  "prioritySupport247": {
+    "message": "Prioritní podpora 24/7"
   },
   "advancedOnlineSecurity": {
     "message": "Pokročilé zabezpečení online"
@@ -7960,5 +8052,49 @@
   "archiveFeatureName": {
     "message": "archiv",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "languageDescVfo1": {
+    "message": "Změní jazyk používaný aplikací. Je vyžadován restart."
+  },
+  "themeDescVfo1": {
+    "message": "Změní barevný motiv aplikace."
+  },
+  "searchSettings": {
+    "message": "Nastavení hledání",
+    "description": "Accessible label and placeholder of the search field in the header of the desktop Settings pages."
+  },
+  "settingsSearchResults": {
+    "message": "Nastavení výsledků vyhledávání",
+    "description": "Accessible name of the list of matching settings shown under the Settings search field."
+  },
+  "settingsSearchNoResults": {
+    "message": "Nebyla nalezena žádná nastavení",
+    "description": "Empty state shown (and announced to screen readers) when no setting matches the Settings search text."
+  },
+  "settingsSearchOneResult": {
+    "message": "Bylo nalezeno 1 nastavení",
+    "description": "Screen reader announcement when exactly one setting matches the Settings search text."
+  },
+  "settingsSearchResultCount": {
+    "message": "Bylo nalezeno $COUNT$ nastavení",
+    "description": "Screen reader announcement of how many settings match the Settings search text. Used for 2 or more results.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "settingsSearchKeywordsTheme": {
+    "message": "Tmavý režim, světlý režim, barvy",
+    "description": "Comma-separated search synonyms for the theme setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsTimeout": {
+    "message": "Zamknout, odhlásit, automatické zamknutí, nečinné",
+    "description": "Comma-separated search synonyms for the session timeout setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsBiometrics": {
+    "message": "Biometrika, otisky prstů, rozpoznávání obličeje, touchid, windows hello, odemknutí systému, systémové odemknutí, polkit",
+    "description": "Comma-separated search synonyms for the biometric unlock settings. Not shown in the UI; translate as words a user might type to find this setting."
   }
 }

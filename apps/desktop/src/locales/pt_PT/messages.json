@@ -1882,6 +1882,15 @@
   "updateEncryptionSettingsTitle": {
     "message": "Atualize as suas definições de encriptação"
   },
+  "dataRecoveryRequiredDesc": {
+    "message": "O seu cofre precisa de atenção antes de poder atualizar as definições de encriptação. Execute o diagnóstico para identificar e corrigir o problema."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Alguns dos seus dados encontram-se num estado que impede a atualização neste momento."
+  },
+  "openWebApp": {
+    "message": "Abrir aplicação web"
+  },
   "updateEncryptionSettingsDesc": {
     "message": "As novas definições de encriptação recomendadas irão melhorar a segurança da sua conta. Introduza a sua palavra-passe mestra para atualizar agora."
   },
@@ -2133,6 +2142,12 @@
   "showIconsChangePasswordUrls": {
     "message": "Mostrar ícones de sites e recuperar URLs de alteração de palavra-passe"
   },
+  "showIconsChangePasswordUrlsDesc": {
+    "message": "Utilize os URIs das credenciais guardadas para encontrar ícones e URLs de alteração de palavras-passe. Não são recolhidas nem guardadas quaisquer informações."
+  },
+  "showQuickCopyActionsInVaultDesc": {
+    "message": "Botões junto aos itens para copiar o nome de utilizador, a palavra-passe ou o código de verificação."
+  },
   "showQuickCopyActionsInVault": {
     "message": "Mostrar ações rápidas de cópia no cofre"
   },
@@ -2373,6 +2388,15 @@
   },
   "selectRow": {
     "message": "Selecionar linha"
+  },
+  "deselectAll": {
+    "message": "Desmarcar tudo"
+  },
+  "selectionOptions": {
+    "message": "Opções de seleção"
+  },
+  "selectCurrentPage": {
+    "message": "Selecionar página atual"
   },
   "showingItemRange": {
     "message": "A mostrar $START$ - $END$ de $TOTAL$",
@@ -2744,6 +2768,10 @@
     "message": "AVISO",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "Informação",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "confirmVaultExport": {
     "message": "Confirmar a exportação do cofre"
   },
@@ -2819,6 +2847,36 @@
   },
   "additionalTouchIdSettings": {
     "message": "Definições adicionais do Touch ID"
+  },
+  "vaultDisplayHeader": {
+    "message": "Apresentação do cofre",
+    "description": "Section heading on the device settings page for options that change how the vault is displayed."
+  },
+  "appearanceHeader": {
+    "message": "Aspeto",
+    "description": "Section heading on the device settings page for theme and appearance options."
+  },
+  "startupHeader": {
+    "message": "Arranque e execução em segundo plano",
+    "description": "Section heading on the device settings page for options that control launching the app at login and running in the background."
+  },
+  "settingsScopeDeviceDesc": {
+    "message": "Estas definições aplicam-se a todas as contas Bitwarden que utiliza na app para computador."
+  },
+  "settingsScopeAccountDesc": {
+    "message": "Estas definições aplicam-se apenas à sua conta neste dispositivo."
+  },
+  "unlockMethodsHeader": {
+    "message": "Opções de desbloqueio",
+    "description": "Section heading on the account security settings page for unlocking with a PIN or biometrics."
+  },
+  "requireMasterPasswordOnAppRestartDescVfo1": {
+    "message": "Ajuda a impedir que outras apps no seu computador desbloqueiem o Bitwarden.",
+    "description": "Helper text under the checkbox that requires the master password when the app restarts."
+  },
+  "requireMasterPasswordOnAppRestartWarningVfo1": {
+    "message": "Quando esta opção está desativada, outras apps no seu computador podem conseguir desbloquear o Bitwarden e aceder às suas palavras-passe guardadas.",
+    "description": "Warning shown when the option to require the master password on app restart is turned off."
   },
   "touchIdConsentMessage": {
     "message": "desbloquear o cofre"
@@ -4854,6 +4912,9 @@
   "importSharedFolderRequired": {
     "message": "É necessária uma pasta partilhada."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "O ficheiro contém itens não atribuídos. Para continuar, mova-o para uma pasta partilhada."
+  },
   "importIntoOrganization": {
     "message": "Os itens serão importados para $ORGANIZATION$.",
     "placeholders": {
@@ -4865,15 +4926,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Mover todos os itens para uma pasta partilhada"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Não é possível importar itens para $ORGANIZATION$ sem uma pasta partilhada, e não gere nenhuma nessa organização. Escolha outra localização.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Importar $COUNT$ itens",
@@ -6761,6 +6813,31 @@
   "editShortcut": {
     "message": "Editar atalho"
   },
+  "enableAppAutofill": {
+    "message": "Ativar o preenchimento automático na app"
+  },
+  "enableAppAutofillShortcut": {
+    "message": "Ativar atalho de preenchimento automático na app:"
+  },
+  "autotypeUpgradeTitle": {
+    "message": "Inicie sessão instantaneamente em apps para computador"
+  },
+  "autotypeUpgradeDescription": {
+    "message": "Com o Premium, pode iniciar sessão em apps para computador através do preenchimento automático."
+  },
+  "autotypeUnlockConnectApps": {
+    "message": "Associe as suas apps para computador ao Bitwarden"
+  },
+  "autotypeUnlockFillInstantly": {
+    "message": "Preencha nomes de utilizador e palavras-passe instantaneamente a partir do seu cofre encriptado"
+  },
+  "autotypeUnlockSaveTime": {
+    "message": "Poupe tempo em cada início de sessão, em todas as apps"
+  },
+  "autotypeFeatureName": {
+    "message": "preenchimento automático",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
   "archiveNoun": {
     "message": "Arquivo",
     "description": "Noun"
@@ -6875,6 +6952,21 @@
   },
   "andMoreFeatures": {
     "message": "E muito mais!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Códigos de verificação integrados"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Relatórios sobre palavras-passe em risco"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Armazenamento e partilha segura de ficheiros"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Contactos de emergência de confiança"
+  },
+  "prioritySupport247": {
+    "message": "Suporte prioritário 24/7"
   },
   "advancedOnlineSecurity": {
     "message": "Segurança online avançada"
@@ -7960,5 +8052,49 @@
   "archiveFeatureName": {
     "message": "arquivo",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "languageDescVfo1": {
+    "message": "Altere o idioma utilizado pela app. É necessário reiniciar."
+  },
+  "themeDescVfo1": {
+    "message": "Altere o tema da app."
+  },
+  "searchSettings": {
+    "message": "Pesquisar definições",
+    "description": "Accessible label and placeholder of the search field in the header of the desktop Settings pages."
+  },
+  "settingsSearchResults": {
+    "message": "Resultados da pesquisa nas definições",
+    "description": "Accessible name of the list of matching settings shown under the Settings search field."
+  },
+  "settingsSearchNoResults": {
+    "message": "Nenhuma definição encontrada",
+    "description": "Empty state shown (and announced to screen readers) when no setting matches the Settings search text."
+  },
+  "settingsSearchOneResult": {
+    "message": "1 definição encontrada",
+    "description": "Screen reader announcement when exactly one setting matches the Settings search text."
+  },
+  "settingsSearchResultCount": {
+    "message": "$COUNT$ definições encontradas",
+    "description": "Screen reader announcement of how many settings match the Settings search text. Used for 2 or more results.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "settingsSearchKeywordsTheme": {
+    "message": "Modo escuro, modo claro, cores",
+    "description": "Comma-separated search synonyms for the theme setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsTimeout": {
+    "message": "Bloquear, terminar sessão, bloqueio automático, inatividade",
+    "description": "Comma-separated search synonyms for the session timeout setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsBiometrics": {
+    "message": "Biometria, impressão digital, reconhecimento facial, touchid, touch id, windows hello, windows-hello, desbloqueio do sistema, polkit",
+    "description": "Comma-separated search synonyms for the biometric unlock settings. Not shown in the UI; translate as words a user might type to find this setting."
   }
 }

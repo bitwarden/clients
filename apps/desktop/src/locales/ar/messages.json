@@ -1882,6 +1882,15 @@
   "updateEncryptionSettingsTitle": {
     "message": "قم بتحديث إعدادات التشفير"
   },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "openWebApp": {
+    "message": "Open web app"
+  },
   "updateEncryptionSettingsDesc": {
     "message": "ستعمل إعدادات التشفير الجديدة الموصى بها على تحسين أمان حسابك. أدخل كلمة مرورك الرئيسية للتحديث الآن."
   },
@@ -2133,6 +2142,12 @@
   "showIconsChangePasswordUrls": {
     "message": "عرض أيقونات المواقع واسترداد روابط تغيير كلمة المرور"
   },
+  "showIconsChangePasswordUrlsDesc": {
+    "message": "Use saved login URIs to find icons and change password URLs. No information is collected or saved."
+  },
+  "showQuickCopyActionsInVaultDesc": {
+    "message": "Show buttons next to items to copy your username, password, or verification code."
+  },
   "showQuickCopyActionsInVault": {
     "message": "إظهار إجراءات النسخ السريع في الخزنة"
   },
@@ -2373,6 +2388,15 @@
   },
   "selectRow": {
     "message": "تحديد الصف"
+  },
+  "deselectAll": {
+    "message": "Deselect all"
+  },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
   },
   "showingItemRange": {
     "message": "عرض $START$ - $END$ من $TOTAL$",
@@ -2744,6 +2768,10 @@
     "message": "تحذير",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "Info",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "confirmVaultExport": {
     "message": "تأكيد تصدير الخزنة"
   },
@@ -2819,6 +2847,36 @@
   },
   "additionalTouchIdSettings": {
     "message": "إعدادات Touch ID الإضافية"
+  },
+  "vaultDisplayHeader": {
+    "message": "Vault display",
+    "description": "Section heading on the device settings page for options that change how the vault is displayed."
+  },
+  "appearanceHeader": {
+    "message": "Appearance",
+    "description": "Section heading on the device settings page for theme and appearance options."
+  },
+  "startupHeader": {
+    "message": "Startup and background",
+    "description": "Section heading on the device settings page for options that control launching the app at login and running in the background."
+  },
+  "settingsScopeDeviceDesc": {
+    "message": "These settings apply to all Bitwarden accounts you use in the desktop app."
+  },
+  "settingsScopeAccountDesc": {
+    "message": "These settings apply to your account on this device only."
+  },
+  "unlockMethodsHeader": {
+    "message": "Unlock options",
+    "description": "Section heading on the account security settings page for unlocking with a PIN or biometrics."
+  },
+  "requireMasterPasswordOnAppRestartDescVfo1": {
+    "message": "Helps prevent other apps on your computer from unlocking Bitwarden.",
+    "description": "Helper text under the checkbox that requires the master password when the app restarts."
+  },
+  "requireMasterPasswordOnAppRestartWarningVfo1": {
+    "message": "When this is off, other apps on your computer may be able to unlock Bitwarden and access your saved passwords.",
+    "description": "Warning shown when the option to require the master password on app restart is turned off."
   },
   "touchIdConsentMessage": {
     "message": "فتح قفل خزنتك"
@@ -4854,6 +4912,9 @@
   "importSharedFolderRequired": {
     "message": "A shared folder is required."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+  },
   "importIntoOrganization": {
     "message": "Items will be imported into $ORGANIZATION$.",
     "placeholders": {
@@ -4865,15 +4926,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Move all items into a shared folder"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Items can't be imported into $ORGANIZATION$ without a shared folder, and you don't manage any in it. Choose another location.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Import $COUNT$ items",
@@ -6761,6 +6813,31 @@
   "editShortcut": {
     "message": "تعديل الاختصار"
   },
+  "enableAppAutofill": {
+    "message": "Enable app autofill"
+  },
+  "enableAppAutofillShortcut": {
+    "message": "Enable app autofill shortcut:"
+  },
+  "autotypeUpgradeTitle": {
+    "message": "Log in to desktop apps instantly"
+  },
+  "autotypeUpgradeDescription": {
+    "message": "With Premium, you can log in to desktop apps using autofill."
+  },
+  "autotypeUnlockConnectApps": {
+    "message": "Connect your desktop apps to Bitwarden"
+  },
+  "autotypeUnlockFillInstantly": {
+    "message": "Fill usernames and passwords instantly from your encrypted vault"
+  },
+  "autotypeUnlockSaveTime": {
+    "message": "Save time on every login, across every app"
+  },
+  "autotypeFeatureName": {
+    "message": "autofill",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
   "archiveNoun": {
     "message": "أرشيف",
     "description": "Noun"
@@ -6875,6 +6952,21 @@
   },
   "andMoreFeatures": {
     "message": "والمزيد!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Built-in verification codes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Reports on risky passwords"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Secure file storage and sharing"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Trusted emergency contacts"
+  },
+  "prioritySupport247": {
+    "message": "24/7 priority support"
   },
   "advancedOnlineSecurity": {
     "message": "أمان متقدم عبر الإنترنت"
@@ -7960,5 +8052,49 @@
   "archiveFeatureName": {
     "message": "archive",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "languageDescVfo1": {
+    "message": "Change the language used by the app. Restart is required."
+  },
+  "themeDescVfo1": {
+    "message": "Change the app's color theme."
+  },
+  "searchSettings": {
+    "message": "Search settings",
+    "description": "Accessible label and placeholder of the search field in the header of the desktop Settings pages."
+  },
+  "settingsSearchResults": {
+    "message": "Settings search results",
+    "description": "Accessible name of the list of matching settings shown under the Settings search field."
+  },
+  "settingsSearchNoResults": {
+    "message": "No settings found",
+    "description": "Empty state shown (and announced to screen readers) when no setting matches the Settings search text."
+  },
+  "settingsSearchOneResult": {
+    "message": "1 setting found",
+    "description": "Screen reader announcement when exactly one setting matches the Settings search text."
+  },
+  "settingsSearchResultCount": {
+    "message": "$COUNT$ settings found",
+    "description": "Screen reader announcement of how many settings match the Settings search text. Used for 2 or more results.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "settingsSearchKeywordsTheme": {
+    "message": "Dark mode, light mode, colors",
+    "description": "Comma-separated search synonyms for the theme setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsTimeout": {
+    "message": "Lock, log out, auto-lock, idle",
+    "description": "Comma-separated search synonyms for the session timeout setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsBiometrics": {
+    "message": "Biometrics, fingerprint, face recognition, touchid, touch id, windows hello, windows-hello, system unlock, system-unlock, polkit",
+    "description": "Comma-separated search synonyms for the biometric unlock settings. Not shown in the UI; translate as words a user might type to find this setting."
   }
 }

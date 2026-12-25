@@ -1882,6 +1882,15 @@
   "updateEncryptionSettingsTitle": {
     "message": "Je versleutelingsinstellingen bijwerken"
   },
+  "dataRecoveryRequiredDesc": {
+    "message": "Je kluis heeft aandacht nodig voordat je encryptie-instellingen kunnen worden bijgewerkt. Voer diagnostiek uit om het probleem te identificeren en op te lossen."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Sommige van je gegevens bevinden zich in een staat die een upgrade op dit moment verhindert."
+  },
+  "openWebApp": {
+    "message": "Web-app openen"
+  },
   "updateEncryptionSettingsDesc": {
     "message": "De nieuwe aanbevolen versleutelingsinstellingen verbeteren de beveiliging van je account. Voer je hoofdwachtwoord in om nu bij te werken."
   },
@@ -2133,6 +2142,12 @@
   "showIconsChangePasswordUrls": {
     "message": "Websitepictogrammen weergeven en URL's voor wachtwoordwijzigingen ophalen"
   },
+  "showIconsChangePasswordUrlsDesc": {
+    "message": "Opgeslagen login-URI's gebruiken om pictogrammen te vinden en wachtwoord-URL's te wijzigen. Er wordt geen informatie verzameld of opgeslagen."
+  },
+  "showQuickCopyActionsInVaultDesc": {
+    "message": "Sneltoetsen weergeven naast items om je gebruikersnaam, wachtwoord of verificatiecode naar het klembord te kopiëren."
+  },
   "showQuickCopyActionsInVault": {
     "message": "Show quick copy actions in vault"
   },
@@ -2373,6 +2388,15 @@
   },
   "selectRow": {
     "message": "Rij selecteren"
+  },
+  "deselectAll": {
+    "message": "Alles deselecteren"
+  },
+  "selectionOptions": {
+    "message": "Keuzemogelijkheden"
+  },
+  "selectCurrentPage": {
+    "message": "Huidige pagina selecteren"
   },
   "showingItemRange": {
     "message": "Toont $START$ - $END$ van $TOTAL$",
@@ -2744,6 +2768,10 @@
     "message": "WAARSCHUWING",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "Info",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "confirmVaultExport": {
     "message": "Kluisexport bevestigen"
   },
@@ -2819,6 +2847,36 @@
   },
   "additionalTouchIdSettings": {
     "message": "Extra Touch ID-instellingen"
+  },
+  "vaultDisplayHeader": {
+    "message": "Kluisweergave",
+    "description": "Section heading on the device settings page for options that change how the vault is displayed."
+  },
+  "appearanceHeader": {
+    "message": "Weergave",
+    "description": "Section heading on the device settings page for theme and appearance options."
+  },
+  "startupHeader": {
+    "message": "Opstarten en achtergrond",
+    "description": "Section heading on the device settings page for options that control launching the app at login and running in the background."
+  },
+  "settingsScopeDeviceDesc": {
+    "message": "Deze instellingen zijn van toepassing op alle Bitwarden-accounts die je in de desktopapp gebruikt."
+  },
+  "settingsScopeAccountDesc": {
+    "message": "Deze instellingen zijn alleen van toepassing op je account op dit apparaat."
+  },
+  "unlockMethodsHeader": {
+    "message": "Ontgrendelopties",
+    "description": "Section heading on the account security settings page for unlocking with a PIN or biometrics."
+  },
+  "requireMasterPasswordOnAppRestartDescVfo1": {
+    "message": "Helpt te voorkomen dat andere apps op je computer Bitwarden ontgrendelen.",
+    "description": "Helper text under the checkbox that requires the master password when the app restarts."
+  },
+  "requireMasterPasswordOnAppRestartWarningVfo1": {
+    "message": "Als dit uit staat, kunnen andere apps op je computer wellicht Bitwarden ontgrendelen en toegang krijgen tot je opgeslagen wachtwoorden.",
+    "description": "Warning shown when the option to require the master password on app restart is turned off."
   },
   "touchIdConsentMessage": {
     "message": "ontgrendel je kluis"
@@ -4854,6 +4912,9 @@
   "importSharedFolderRequired": {
     "message": "Een gedeelde map is vereist."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "Bestand bevat niet-toegewezen items. Verplaats je bestand in een gedeelde map om door te gaan."
+  },
   "importIntoOrganization": {
     "message": "Items worden geïmporteerd in $ORGANIZATION$.",
     "placeholders": {
@@ -4865,15 +4926,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Alle items naar een gedeelde map verplaatsen"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Items kunnen niet geïmporteerd worden in $ORGANIZATION$ zonder gedeelde map, en je beheert en geen. Kies een andere locatie.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "$COUNT$ items importeren",
@@ -6761,6 +6813,31 @@
   "editShortcut": {
     "message": "Snelkoppeling bewerken"
   },
+  "enableAppAutofill": {
+    "message": "Automatisch invullen app inschakelen"
+  },
+  "enableAppAutofillShortcut": {
+    "message": "Snelkoppeling automatisch aanvullen app inschakelen:"
+  },
+  "autotypeUpgradeTitle": {
+    "message": "Direct aanmelden bij desktopapps"
+  },
+  "autotypeUpgradeDescription": {
+    "message": "Met Premium kun je inloggen op desktopapps met behulp van automatisch invullen."
+  },
+  "autotypeUnlockConnectApps": {
+    "message": "Verbind je desktopapps met Bitwarden"
+  },
+  "autotypeUnlockFillInstantly": {
+    "message": "Gebruikersnamen en wachtwoorden direct invullen vanuit je versleutelde kluis"
+  },
+  "autotypeUnlockSaveTime": {
+    "message": "Tijd besparen bij elke login, voor elke app"
+  },
+  "autotypeFeatureName": {
+    "message": "automatisch invullen",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
   "archiveNoun": {
     "message": "Archief",
     "description": "Noun"
@@ -6875,6 +6952,21 @@
   },
   "andMoreFeatures": {
     "message": "En meer!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Ingebouwde verificatiecodes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Rapporteert riskante wachtwoorden"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Veilige bestandsopslag en delen"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Vertrouwde noodcontacten"
+  },
+  "prioritySupport247": {
+    "message": "24/7 prioritaire ondersteuning"
   },
   "advancedOnlineSecurity": {
     "message": "Geavanceerde online beveiliging"
@@ -7960,5 +8052,49 @@
   "archiveFeatureName": {
     "message": "archiveren",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "languageDescVfo1": {
+    "message": "De taal van de applicatie wijzigen. Werkt pas na herstarten."
+  },
+  "themeDescVfo1": {
+    "message": "Wijzig het kleurthema van de applicatie."
+  },
+  "searchSettings": {
+    "message": "Zoekinstellingen",
+    "description": "Accessible label and placeholder of the search field in the header of the desktop Settings pages."
+  },
+  "settingsSearchResults": {
+    "message": "Instellingen zoekresultaten",
+    "description": "Accessible name of the list of matching settings shown under the Settings search field."
+  },
+  "settingsSearchNoResults": {
+    "message": "Geen instellingen gevonden",
+    "description": "Empty state shown (and announced to screen readers) when no setting matches the Settings search text."
+  },
+  "settingsSearchOneResult": {
+    "message": "1 instelling gevonden",
+    "description": "Screen reader announcement when exactly one setting matches the Settings search text."
+  },
+  "settingsSearchResultCount": {
+    "message": "$COUNT$ instellingen gevonden",
+    "description": "Screen reader announcement of how many settings match the Settings search text. Used for 2 or more results.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "settingsSearchKeywordsTheme": {
+    "message": "Donkere modus, licht modus, kleuren",
+    "description": "Comma-separated search synonyms for the theme setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsTimeout": {
+    "message": "Vergrendelen, uitloggen, automatisch vergrendelen, inactief",
+    "description": "Comma-separated search synonyms for the session timeout setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsBiometrics": {
+    "message": "Biometrie, vingerafdruk, gezichtsherkenning, touchid, touch id, windows hello, windows-hello, systeem ontgrendelen, systeem-ontgrendelen, polkit",
+    "description": "Comma-separated search synonyms for the biometric unlock settings. Not shown in the UI; translate as words a user might type to find this setting."
   }
 }
