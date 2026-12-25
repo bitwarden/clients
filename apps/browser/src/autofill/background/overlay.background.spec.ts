@@ -4123,6 +4123,25 @@ describe("OverlayBackground", () => {
       });
     });
 
+    describe("inlineMenuListReady message handler", () => {
+      it("relays the ready message to the inline menu list iframe service", () => {
+        sendPortMessage(listMessageConnectorSpy, { command: "inlineMenuListReady", portKey });
+
+        expect(listPortSpy.postMessage).toHaveBeenCalledWith({ command: "inlineMenuListReady" });
+      });
+
+      it("ignores ready messages without the tab's port key", () => {
+        sendPortMessage(listMessageConnectorSpy, {
+          command: "inlineMenuListReady",
+          portKey: "invalid-port-key",
+        });
+
+        expect(listPortSpy.postMessage).not.toHaveBeenCalledWith({
+          command: "inlineMenuListReady",
+        });
+      });
+    });
+
     describe("unlockVault message handler", () => {
       it("opens the unlock vault popout", async () => {
         activeAccountStatusMock$.next(AuthenticationStatus.Locked);

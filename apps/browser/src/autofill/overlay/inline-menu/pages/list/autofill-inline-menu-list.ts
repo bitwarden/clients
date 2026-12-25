@@ -151,6 +151,8 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
 
     this.shadowDom.append(linkElement, this.inlineMenuListContainer);
     this.isInitialized = true;
+    // Lets the parent frames delegate focus to this list only once it can take it.
+    this.postMessageToParent({ command: "inlineMenuListReady" });
 
     if (authStatus !== AuthenticationStatus.Unlocked) {
       this.buildLockedInlineMenu();

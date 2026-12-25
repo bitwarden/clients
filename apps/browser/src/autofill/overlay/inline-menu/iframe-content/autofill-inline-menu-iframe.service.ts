@@ -52,6 +52,8 @@ export class AutofillInlineMenuIframeService implements AutofillInlineMenuIframe
     scrolling: "no",
   };
   private foreignMutationsCount = 0;
+  // A window, not a boolean: re-inserting the iframe creates a new window, so a stale ready never matches.
+  private readyIframeWindow: Window | null = null;
   private mutationObserverIterations = 0;
   private mutationObserverIterationsResetTimeout: number | NodeJS.Timeout | null = null;
   private readonly backgroundPortMessageHandlers: BackgroundPortMessageHandlers = {
@@ -65,6 +67,10 @@ export class AutofillInlineMenuIframeService implements AutofillInlineMenuIframe
     fadeInAutofillInlineMenuIframe: () => this.handleFadeInInlineMenuIframe(),
     updateAutofillInlineMenuGeneratedPassword: ({ message }) =>
       this.handleUpdateGeneratedPassword(message),
+    focusAutofillInlineMenuList: ({ message }) => this.handleFocusInlineMenuList(message),
+    inlineMenuListReady: () => {
+      this.readyIframeWindow = this.iframe.contentWindow;
+    },
   };
 
   constructor(
@@ -133,6 +139,8 @@ export class AutofillInlineMenuIframeService implements AutofillInlineMenuIframe
    * This also facilitates announcing to screen readers when the iframe is loaded.
    */
   private setupPortMessageListener = () => {
+    // Every load creates a new list page, so the list must report ready again.
+    this.readyIframeWindow = null;
     this.port = chrome.runtime.connect({ name: this.portName });
     this.port.onDisconnect.addListener(this.handlePortDisconnect);
     this.port.onMessage.addListener(this.handlePortMessage);
@@ -264,6 +272,21 @@ export class AutofillInlineMenuIframeService implements AutofillInlineMenuIframe
     }
 
     message.theme = verifiedTheme;
+    this.postMessageToIFrame(message);
+  }
+
+  /**
+   * Focuses the inline menu iframe before relaying the focus message into it. Chrome 158+ blocks
+   * nested iframes from taking focus on their own (focus-without-user-activation), but a frame
+   * that has focus can pass it to its child, so each frame hands focus down to the next one.
+   * Focus is passed only after the list reports ready, so an uninitialized list never takes focus.
+   *
+   * @param message - The message sent from the background script
+   */
+  private handleFocusInlineMenuList(message: AutofillInlineMenuIframeExtensionMessage) {
+    if (this.readyIframeWindow && this.readyIframeWindow === this.iframe.contentWindow) {
+      this.iframe.focus();
+    }
     this.postMessageToIFrame(message);
   }
 
