@@ -56,7 +56,9 @@ export default class BrowserPopupUtils {
 
     const result = BrowserApi.getExtensionViews({ tabId, type: "tab" });
 
-    return result.length > 0;
+    // Safari's tabs.getCurrent() returns the active tab for a toolbar popup, so another extension
+    // page in that tab must not count: only this window being one of its views does.
+    return result.includes(self);
   }
 
   /**
