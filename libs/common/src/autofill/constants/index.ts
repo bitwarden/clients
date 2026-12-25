@@ -140,6 +140,7 @@ export const ExtensionCommand = {
   AutofillCard: "autofill_card",
   AutofillIdentity: "autofill_identity",
   AutofillLogin: "autofill_login",
+  AutofillLoginPrevious: "autofill_login_previous",
   OpenAutofillOverlay: "open_autofill_overlay",
   GeneratePassword: "generate_password",
   OpenPopup: "open_popup",

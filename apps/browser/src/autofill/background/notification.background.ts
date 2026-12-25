@@ -134,6 +134,7 @@ export default class NotificationBackground {
   private notificationQueue: NotificationQueueMessageItem[] = [];
   private allowedRetryCommands: Set<ExtensionCommandType> = new Set([
     ExtensionCommand.AutofillLogin,
+    ExtensionCommand.AutofillLoginPrevious,
     ExtensionCommand.AutofillCard,
     ExtensionCommand.AutofillIdentity,
   ]);

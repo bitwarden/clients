@@ -4,6 +4,7 @@ import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { AutoFillOptions, PageDetail } from "../services/abstractions/autofill.service";
 import { AutofillTriageResponse } from "../types/autofill-triage";
 
+import { RotationDirection } from "./enums";
 import type { FillResult } from "./types";
 
 /**
@@ -24,8 +25,12 @@ export abstract class AutofillOrchestrator {
   /**
    * Fills the active tab from a keyboard shortcut, running the login side effects a keyboard fill
    * shares with a page-load fill: TOTP clipboard copy and overlay-cipher refresh.
+   *
+   * @param tab The tab to fill
+   * @param direction Which way the fill moves through the URL's login rotation. `Forward` (the
+   *   default) fills the next login; `Backward` fills the login before the last one filled.
    */
-  abstract autofillActiveTabFromCommand(tab: chrome.tabs.Tab): void;
+  abstract autofillActiveTabFromCommand(tab: chrome.tabs.Tab, direction?: RotationDirection): void;
 
   /**
    * Fills the active tab with the next card or identity cipher of the given type. Carries none of
