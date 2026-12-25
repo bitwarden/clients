@@ -51,14 +51,20 @@ const GATED_ITEM = "Production database";
 const GATED_ITEM_PASSWORD = "correct-horse-battery-staple";
 const GATED_ITEM_RULE = "Production break-glass";
 
+export type PamOwnerOptions = {
+  email?: string;
+  premium?: boolean;
+};
+
 /**
  * An organization with PAM and its owner. The server must have the `pm-37044-pam-v-0` flag on,
  * since it gates the PAM endpoints.
  */
-export async function seedPamOrganization(play: Play): Promise<PamOrganization> {
-  const owner = await play.scene(
-    new SingleUserScene({ email: "pam-owner@example.com", password: randomUUID() }),
-  );
+export async function seedPamOrganization(
+  play: Play,
+  { email = "pam-owner@example.com", premium }: PamOwnerOptions = {},
+): Promise<PamOrganization> {
+  const owner = await play.scene(new SingleUserScene({ email, password: randomUUID(), premium }));
   const organization = await play.scene(
     new SingleOrganizationScene({
       ownerUserId: owner.result.userId,

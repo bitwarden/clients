@@ -89,6 +89,18 @@ const CUSTOM_SCRIPT_SYSTEM = targetSystem({
   }),
 });
 
+const DATABASE_SYSTEM = targetSystem({
+  id: sysId("b"),
+  name: "Orders PostgreSQL",
+  sealed: targetSystemSealedFields({ kind: TargetSystemKind.Database }),
+});
+
+const HOST_SYSTEM = targetSystem({
+  id: sysId("c"),
+  name: "Build servers",
+  sealed: targetSystemSealedFields({ kind: TargetSystemKind.HostLocalAdmin }),
+});
+
 const SYSTEMS = [
   SAMPLE_SYSTEM,
   ASSIGNED_SYSTEM,
@@ -100,6 +112,8 @@ const SYSTEMS = [
   DISCONNECTED_SYSTEM,
   RETIRED_CONNECTOR_SYSTEM,
   CUSTOM_SCRIPT_SYSTEM,
+  DATABASE_SYSTEM,
+  HOST_SYSTEM,
 ];
 
 const CONNECTORS = [
@@ -246,6 +260,16 @@ export const EditCustomScriptWithdrawn: Story = {
   },
 };
 
+/** A saved database target: Supported badge and the database sessions sentence. */
+export const EditDatabase: Story = {
+  decorators: [at(DATABASE_SYSTEM.id)],
+};
+
+/** A saved Linux or Unix host target: Supported badge and the host sessions sentence. */
+export const EditHost: Story = {
+  decorators: [at(HOST_SYSTEM.id)],
+};
+
 /** No Automatic rotation section, and no connector setup step. */
 export const ManualTarget: Story = {
   decorators: [at(MANUAL_SYSTEM.id)],
@@ -361,6 +385,16 @@ export const CreateCustomScriptSignsOutSessions: Story = {
       await within(canvasElement).findByLabelText(/can sign out active sessions/),
     );
   },
+};
+
+/** Database: the System type hint says the engine, admin login and TLS live on the connector. */
+export const CreateDatabase: Story = {
+  decorators: [atUrl(`${CREATE_URL}?template=database`), withConnectors(CREATE_CONNECTORS)],
+};
+
+/** Linux or Unix host: the System type hint rules out Windows and points SSH setup at the connector. */
+export const CreateHost: Story = {
+  decorators: [atUrl(`${CREATE_URL}?template=host-local-admin`), withConnectors(CREATE_CONNECTORS)],
 };
 
 /** Figma "Automatic, no access connectors in the organization yet": the picker is disabled. */
