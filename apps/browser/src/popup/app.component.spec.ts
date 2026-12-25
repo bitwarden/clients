@@ -15,6 +15,7 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { AuthRequestAnsweringService } from "@bitwarden/common/auth/abstractions/auth-request-answering/auth-request-answering.service.abstraction";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { TokenService } from "@bitwarden/common/auth/abstractions/token.service";
+import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 import { PendingAuthRequestsStateService } from "@bitwarden/common/auth/services/auth-request-answering/pending-auth-requests.state";
 import { AnimationControlService } from "@bitwarden/common/platform/abstractions/animation-control.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -29,6 +30,7 @@ import { BiometricsService, BiometricStateService, KeyService } from "@bitwarden
 
 import { PopupCompactModeService } from "../platform/popup/layout/popup-compact-mode.service";
 import { PopupSizeService } from "../platform/popup/layout/popup-size.service";
+import { VaultTimeoutNoticeService } from "../tools/services/vault-timeout-notice.service";
 
 import { AppComponent } from "./app.component";
 
@@ -46,6 +48,9 @@ describe("AppComponent (browser popup)", () => {
   let router: MockProxy<Router>;
   let ngZone: MockProxy<NgZone>;
   let logService: MockProxy<LogService>;
+  let i18nService: MockProxy<I18nService>;
+  let toastService: MockProxy<ToastService>;
+  let vaultTimeoutNoticeService: MockProxy<VaultTimeoutNoticeService>;
 
   const userId = "user-1" as UserId;
 
@@ -62,6 +67,11 @@ describe("AppComponent (browser popup)", () => {
     authRequestAnsweringService = mock<AuthRequestAnsweringService>();
     router = mock<Router>();
     ngZone = mock<NgZone>();
+    i18nService = mock<I18nService>();
+    i18nService.t.mockImplementation((key: string) => key);
+    toastService = mock<ToastService>();
+    vaultTimeoutNoticeService = mock<VaultTimeoutNoticeService>();
+    vaultTimeoutNoticeService.take.mockResolvedValue(null);
 
     accountService.activeAccount$ = of({ id: userId } as any);
     authService.activeAccountStatus$ = EMPTY;
@@ -84,6 +94,7 @@ describe("AppComponent (browser popup)", () => {
         { provide: PopupCompactModeService, useValue: compactModeService },
         { provide: SdkService, useValue: sdkService },
         { provide: PremiumCheckoutReturnService, useValue: premiumCheckoutReturnService },
+        { provide: VaultTimeoutNoticeService, useValue: vaultTimeoutNoticeService },
       ],
     });
 
@@ -93,7 +104,7 @@ describe("AppComponent (browser popup)", () => {
       () =>
         new AppComponent(
           authService,
-          mock<I18nService>(),
+          i18nService,
           router,
           mock<TokenService>(),
           mock<CipherService>(),
@@ -102,7 +113,7 @@ describe("AppComponent (browser popup)", () => {
           mock<PlatformUtilsService>(),
           mock<DialogService>(),
           messageListener,
-          mock<ToastService>(),
+          toastService,
           accountService,
           animationControlService,
           mock<BiometricStateService>(),
@@ -182,6 +193,142 @@ describe("AppComponent (browser popup)", () => {
       await flushAsync();
 
       expect(premiumCheckoutReturnService.handleReturn).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("extension tab visibility", () => {
+    const flushAsync = () => new Promise(process.nextTick);
+
+    const setHidden = (hidden: boolean) =>
+      Object.defineProperty(document, "hidden", { configurable: true, value: hidden });
+
+    afterEach(() => {
+      window.history.pushState({}, "", "/");
+      setHidden(false);
+    });
+
+    describe("in a uilocation=tab view", () => {
+      beforeEach(() => {
+        window.history.pushState({}, "", "/?uilocation=tab");
+      });
+
+      it("records activity when the tab becomes hidden", async () => {
+        await component.ngOnInit();
+        setHidden(true);
+
+        document.dispatchEvent(new Event("visibilitychange"));
+        await flushAsync();
+
+        expect(accountService.setAccountActivity).toHaveBeenCalledWith(userId, expect.any(Date));
+      });
+
+      it("does not record activity when the tab becomes visible", async () => {
+        await component.ngOnInit();
+
+        document.dispatchEvent(new Event("visibilitychange"));
+        await flushAsync();
+
+        expect(accountService.setAccountActivity).not.toHaveBeenCalled();
+      });
+
+      it("does not record activity when the window loses focus", async () => {
+        await component.ngOnInit();
+
+        window.dispatchEvent(new Event("blur"));
+        await flushAsync();
+
+        expect(accountService.setAccountActivity).not.toHaveBeenCalled();
+      });
+
+      it("stops listening after the component is destroyed", async () => {
+        await component.ngOnInit();
+        component.ngOnDestroy();
+        setHidden(true);
+
+        document.dispatchEvent(new Event("visibilitychange"));
+        await flushAsync();
+
+        expect(accountService.setAccountActivity).not.toHaveBeenCalled();
+      });
+    });
+
+    it("does not record activity on a hidden document in the toolbar popup", async () => {
+      await component.ngOnInit();
+      setHidden(true);
+
+      document.dispatchEvent(new Event("visibilitychange"));
+      await flushAsync();
+
+      expect(accountService.setAccountActivity).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("vault timeout notice", () => {
+    beforeEach(() => {
+      authService.activeAccountStatus$ = of(AuthenticationStatus.Locked);
+    });
+
+    afterEach(() => {
+      window.history.pushState({}, "", "/");
+    });
+
+    it("asks about the active account and its status", async () => {
+      await component.ngOnInit();
+
+      expect(vaultTimeoutNoticeService.take).toHaveBeenCalledWith({
+        userId,
+        status: AuthenticationStatus.Locked,
+      });
+    });
+
+    it("asks with no account when none is active", async () => {
+      accountService.activeAccount$ = of(null);
+
+      await component.ngOnInit();
+
+      expect(vaultTimeoutNoticeService.take).toHaveBeenCalledWith({ userId: null, status: null });
+    });
+
+    it.each([
+      ["lock", "importSessionTimedOutLock"],
+      ["logout", "importSessionTimedOutLogout"],
+    ] as const)(
+      "shows an error toast with only a message after a %s timeout",
+      async (action, key) => {
+        vaultTimeoutNoticeService.take.mockResolvedValue(action);
+
+        await component.ngOnInit();
+
+        expect(toastService.showToast).toHaveBeenCalledTimes(1);
+        expect(toastService.showToast).toHaveBeenCalledWith({ variant: "error", message: key });
+      },
+    );
+
+    it("shows nothing when there is nothing to say", async () => {
+      await component.ngOnInit();
+
+      expect(toastService.showToast).not.toHaveBeenCalled();
+    });
+
+    it.each(["tab", "popout", "sidebar", "sidepanel"])(
+      "does nothing in a uilocation=%s view",
+      async (location) => {
+        window.history.pushState({}, "", `/?uilocation=${location}`);
+        vaultTimeoutNoticeService.take.mockResolvedValue("lock");
+
+        await component.ngOnInit();
+
+        expect(vaultTimeoutNoticeService.take).not.toHaveBeenCalled();
+        expect(toastService.showToast).not.toHaveBeenCalled();
+      },
+    );
+
+    it("still starts, without a toast, when reading the notice fails", async () => {
+      vaultTimeoutNoticeService.take.mockRejectedValue(new Error("read failed"));
+
+      await expect(component.ngOnInit()).resolves.toBeUndefined();
+
+      expect(toastService.showToast).not.toHaveBeenCalled();
     });
   });
 });
