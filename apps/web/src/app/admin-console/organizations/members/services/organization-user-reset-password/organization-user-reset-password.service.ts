@@ -105,6 +105,9 @@ export class OrganizationUserResetPasswordService {
   /**
    * Recovers an organization user's account by optionally resetting their master password
    * and/or two-step login.
+   *
+   * @deprecated Use `MemberActionsService.recoverAccount`, which recovers the account through the
+   * SDK, when the `AccountRecoverySdk` feature flag is on. Remove with the flag.
    */
   async recoverAccount(request: RecoverAccountRequest): Promise<void> {
     const passwordData = request.resetMasterPassword
@@ -125,7 +128,12 @@ export class OrganizationUserResetPasswordService {
     );
   }
 
-  /** Constructs the appropriate KDF config from reset password details response. */
+  /**
+   * Constructs the appropriate KDF config from reset password details response.
+   *
+   * @deprecated Only used by {@link recoverAccount}; remove with it once the `AccountRecoverySdk`
+   * feature flag is removed.
+   */
   private buildKdfConfig(response: {
     kdf: KdfType;
     kdfIterations: number;
@@ -149,6 +157,12 @@ export class OrganizationUserResetPasswordService {
     }
   }
 
+  /**
+   * Derives the new master password's authentication and unlock data for {@link recoverAccount}.
+   *
+   * @deprecated Only used by {@link recoverAccount}; remove with it once the `AccountRecoverySdk`
+   * feature flag is removed.
+   */
   private async makeAuthAndUnlockData(request: RecoverAccountRequest): Promise<{
     authenticationData: MasterPasswordAuthenticationData;
     unlockData: MasterPasswordUnlockData;

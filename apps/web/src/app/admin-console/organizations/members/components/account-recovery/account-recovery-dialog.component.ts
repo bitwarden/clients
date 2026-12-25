@@ -1,5 +1,5 @@
 import { AsyncPipe, NgIf } from "@angular/common";
-import { ChangeDetectionStrategy, Component, Inject, inject, viewChild } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject, viewChild } from "@angular/core";
 import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
 import { catchError, combineLatest, defer, map, of, startWith, switchMap } from "rxjs";
 
@@ -27,8 +27,10 @@ import {
   LinkModule,
   ToastService,
 } from "@bitwarden/components";
+import { AccountRecoveryAction } from "@bitwarden/sdk-internal";
 import { I18nPipe } from "@bitwarden/ui-common";
 
+import { MemberActionsService } from "../../services/member-actions/member-actions.service";
 import { OrganizationUserResetPasswordService } from "../../services/organization-user-reset-password/organization-user-reset-password.service";
 
 /**
@@ -100,6 +102,18 @@ export type AccountRecoveryDialogResultType =
   ],
 })
 export class AccountRecoveryDialogComponent {
+  protected readonly dialogData = inject<AccountRecoveryDialogData>(DIALOG_DATA);
+  private readonly accountService = inject(AccountService);
+  private readonly configService = inject(ConfigService);
+  private readonly dialogRef = inject<DialogRef<AccountRecoveryDialogResultType>>(DialogRef);
+  private readonly formBuilder = inject(FormBuilder);
+  private readonly i18nService = inject(I18nService);
+  private readonly memberActionsService = inject(MemberActionsService);
+  private readonly organizationUserApiService = inject(OrganizationUserApiService);
+  private readonly policyService = inject(PolicyService);
+  private readonly resetPasswordService = inject(OrganizationUserResetPasswordService);
+  private readonly toastService = inject(ToastService);
+
   protected readonly inputPasswordComponent = viewChild(InputPasswordComponent);
 
   /** True when the target user is exempt from policies (Admin or Owner role). */
@@ -172,20 +186,6 @@ export class AccountRecoveryDialogComponent {
     ),
   );
 
-  private readonly configService = inject(ConfigService);
-
-  constructor(
-    @Inject(DIALOG_DATA) protected readonly dialogData: AccountRecoveryDialogData,
-    private readonly accountService: AccountService,
-    private readonly dialogRef: DialogRef<AccountRecoveryDialogResultType>,
-    private readonly formBuilder: FormBuilder,
-    private readonly i18nService: I18nService,
-    private readonly policyService: PolicyService,
-    private readonly resetPasswordService: OrganizationUserResetPasswordService,
-    private readonly toastService: ToastService,
-    private readonly organizationUserApiService: OrganizationUserApiService,
-  ) {}
-
   readonly handlePrimaryButtonClick = async () => {
     const { resetMasterPassword, resetTwoFactor } = this.form.value;
     let newPassword: string | undefined;
@@ -203,14 +203,29 @@ export class AccountRecoveryDialogComponent {
       newPassword = passwordInputResult.newPassword;
     }
 
-    await this.resetPasswordService.recoverAccount({
-      organizationUserId: this.dialogData.organizationUserId,
-      organizationId: this.dialogData.organizationId,
-      resetMasterPassword: resetMasterPassword ?? false,
-      resetTwoFactor: resetTwoFactor ?? false,
-      newMasterPassword: newPassword,
-      email: this.dialogData.email,
-    });
+    if (await this.configService.getFeatureFlag(FeatureFlag.AccountRecoverySdk)) {
+      const result = await this.memberActionsService.recoverAccount(
+        this.dialogData.organizationId,
+        this.dialogData.organizationUserId,
+        this.buildRecoveryAction(
+          resetMasterPassword ?? false,
+          resetTwoFactor ?? false,
+          newPassword,
+        ),
+      );
+      if (result.success === false) {
+        throw new Error(result.error);
+      }
+    } else {
+      await this.resetPasswordService.recoverAccount({
+        organizationUserId: this.dialogData.organizationUserId,
+        organizationId: this.dialogData.organizationId,
+        resetMasterPassword: resetMasterPassword ?? false,
+        resetTwoFactor: resetTwoFactor ?? false,
+        newMasterPassword: newPassword,
+        email: this.dialogData.email,
+      });
+    }
 
     this.toastService.showToast({
       variant: "success",
@@ -225,6 +240,35 @@ export class AccountRecoveryDialogComponent {
 
     await this.dialogRef.close(AccountRecoveryDialogResultType.Ok);
   };
+
+  /**
+   * Maps the options the admin picked onto the SDK's recovery action. The new master password is
+   * only read when resetting it, and has already passed the password strength and policy checks
+   * of the input password component.
+   */
+  private buildRecoveryAction(
+    resetMasterPassword: boolean,
+    resetTwoFactor: boolean,
+    newMasterPassword: string | undefined,
+  ): AccountRecoveryAction {
+    if (resetMasterPassword) {
+      if (newMasterPassword == null) {
+        throw new Error("A new master password is required to reset the master password");
+      }
+      return {
+        type: resetTwoFactor ? "resetMasterPasswordAndTwoFactor" : "resetMasterPassword",
+        newMasterPassword,
+        email: this.dialogData.email,
+      };
+    }
+
+    if (resetTwoFactor) {
+      return { type: "resetTwoFactor" };
+    }
+
+    // The save button is disabled while neither option is checked
+    throw new Error("No account recovery option selected");
+  }
 
   /**
    * Strongly typed helper to open an `AccountRecoveryDialogComponent`
