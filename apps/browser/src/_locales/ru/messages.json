@@ -1375,12 +1375,12 @@
   },
   "notificationViewAria": {
     "message": "Просмотр $ITEMNAME$, откроется в новом окне",
-    "description": "Aria label for the view button in notification bar confirmation message",
     "placeholders": {
       "itemName": {
         "content": "$1"
       }
-    }
+    },
+    "description": "Aria label for the view button in notification bar confirmation message"
   },
   "notificationNewItemAria": {
     "message": "Новый элемент, откроется в новом окне",
@@ -1453,16 +1453,15 @@
   },
   "loginUpdateTaskSuccess": {
     "message": "Отличная работа! Вы предприняли шаги, чтобы сделать себя и $ORGANIZATION$ более защищенными.",
-    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
       }
-    }
+    },
+    "description": "Shown to user after login is updated."
   },
   "loginUpdateTaskSuccessAdditional": {
     "message": "Спасибо, что сделали $ORGANIZATION$ более защищенной. У вас есть еще $TASK_COUNT$ паролей для обновления.",
-    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
@@ -1470,7 +1469,8 @@
       "task_count": {
         "content": "$2"
       }
-    }
+    },
+    "description": "Shown to user after login is updated."
   },
   "nextSecurityTaskAction": {
     "message": "Изменить следующий пароль",
@@ -3073,23 +3073,23 @@
   },
   "filterResults": {
     "message": "$COUNT$ результатов",
-    "description": "Shown above a filter menu's option list when a search matches more than one option.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "5"
       }
-    }
+    },
+    "description": "Shown above a filter menu's option list when a search matches more than one option."
   },
   "noFiltersMatchTerm": {
     "message": "Нет фильтров, соответствующих “$SEARCH$”",
-    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes.",
     "placeholders": {
       "search": {
         "content": "$1",
         "example": "eng"
       }
-    }
+    },
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
   },
   "clearSearch": {
     "message": "Очистить поиск"
@@ -3744,23 +3744,23 @@
   },
   "atRiskChangePrompt": {
     "message": "Ваш пароль для этого сайта подвержен риску. Организация $ORGANIZATION$ попросила вас изменить его.",
-    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    }
+    },
+    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known."
   },
   "atRiskNavigatePromptV2": {
     "message": "Ваш пароль для этого сайта подвержен риску. Организация $ORGANIZATION$ просит вас перейти в настройки аккаунта и изменить его.",
-    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    }
+    },
+    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided."
   },
   "reviewAndChangeAtRiskPassword": {
     "message": "Проверить и изменить один пароль, подверженный риску"
@@ -8156,15 +8156,18 @@
   },
   "newLoginNudgeBodyOne": {
     "message": "Включите",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
+    "example": "Include a Website so this login appears as an autofill suggestion."
   },
   "newLoginNudgeBodyBold": {
     "message": "сайт",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
+    "example": "Include a Website so this login appears as an autofill suggestion."
   },
   "newLoginNudgeBodyTwo": {
     "message": "чтобы этот логин отображался в качестве предложения для автозаполнения.",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
+    "example": "Include a Website so this login appears as an autofill suggestion."
   },
   "newCardNudgeTitle": {
     "message": "Оформление заказа через интернет"
@@ -8189,22 +8192,26 @@
   },
   "newSshNudgeBodyOne": {
     "message": "Храните свои ключи и подключайтесь с помощью агента SSH для быстрой и зашифрованной аутентификации.",
-    "description": "Two part message"
+    "description": "Two part message",
+    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
   },
   "newSshNudgeBodyTwo": {
     "message": "Узнайте больше об агенте SSH",
-    "description": "Two part message"
+    "description": "Two part message",
+    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
   },
   "generatorNudgeTitle": {
     "message": "Быстрое создание паролей"
   },
   "generatorNudgeBodyOne": {
     "message": "Легко создавайте надежные и уникальные пароли, нажатием на кнопку,",
-    "description": "Two part message"
+    "description": "Two part message",
+    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
   },
   "generatorNudgeBodyTwo": {
     "message": "чтобы обеспечить безопасность ваших логинов.",
-    "description": "Two part message"
+    "description": "Two part message",
+    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
   },
   "generatorNudgeBodyAria": {
     "message": "Легко создавайте надежные и уникальные пароли, нажатием на кнопку 'Сгенерировать пароль', чтобы обеспечить безопасность ваших логинов.",
@@ -8860,6 +8867,18 @@
   },
   "upgradeToViewPasswords": {
     "message": "Перейдите на другой план, чтобы просматривать пароли"
+  },
+  "healthUpgradeTitle": {
+    "message": "Находите и исправляйте пароли, подверженные риску",
+    "description": "Title of the Premium upgrade prompt shown over a free user's Health report"
+  },
+  "healthUpgradeDescription": {
+    "message": "Отчеты о состоянии сканируют ваше хранилище и выделяют скомпрометированные, слабые и повторно используемые пароли, чтобы вы могли их исправить.",
+    "description": "Body of the Premium upgrade prompt shown over a free user's Health report"
+  },
+  "healthFeatureName": {
+    "message": "Состояние",
+    "description": "Name of the Health feature, inserted into the message shown while a Premium upgrade is confirmed, e.g. 'Premium features like Health will be available soon'"
   },
   "categoryHealthy": {
     "message": "Элементов, требующих внимания нет",

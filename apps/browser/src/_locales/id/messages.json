@@ -1375,12 +1375,12 @@
   },
   "notificationViewAria": {
     "message": "Lihat $ITEMNAME$, buka di jendela baru",
-    "description": "Aria label for the view button in notification bar confirmation message",
     "placeholders": {
       "itemName": {
         "content": "$1"
       }
-    }
+    },
+    "description": "Aria label for the view button in notification bar confirmation message"
   },
   "notificationNewItemAria": {
     "message": "Benda baru, buka di jendela baru",
@@ -1453,16 +1453,15 @@
   },
   "loginUpdateTaskSuccess": {
     "message": "Bagus! Anda telah mengambil langkah-langkah untuk membuat Anda dan $ORGANIZATION$ lebih aman.",
-    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
       }
-    }
+    },
+    "description": "Shown to user after login is updated."
   },
   "loginUpdateTaskSuccessAdditional": {
     "message": "Terima kasih telah membuat $ORGANIZATION$ menjadi lebih aman. Anda memiliki $TASK_COUNT$ kata sandi lagi untuk diperbarui.",
-    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
@@ -1470,7 +1469,8 @@
       "task_count": {
         "content": "$2"
       }
-    }
+    },
+    "description": "Shown to user after login is updated."
   },
   "nextSecurityTaskAction": {
     "message": "Ubah kata sandi selanjutnya",
@@ -3073,23 +3073,23 @@
   },
   "filterResults": {
     "message": "$COUNT$ hasil",
-    "description": "Shown above a filter menu's option list when a search matches more than one option.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "5"
       }
-    }
+    },
+    "description": "Shown above a filter menu's option list when a search matches more than one option."
   },
   "noFiltersMatchTerm": {
     "message": "Tidak ada filter yang cocok dengan “$SEARCH$”",
-    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes.",
     "placeholders": {
       "search": {
         "content": "$1",
         "example": "eng"
       }
-    }
+    },
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
   },
   "clearSearch": {
     "message": "Hapus pencarian"
@@ -3744,23 +3744,23 @@
   },
   "atRiskChangePrompt": {
     "message": "Kata sandi Anda untuk situs ini dalam bahaya. $ORGANIZATION$ telah meminta Anda untuk mengubahnya.",
-    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    }
+    },
+    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known."
   },
   "atRiskNavigatePromptV2": {
     "message": "Kata sandi Anda untuk situs ini berisiko. $ORGANIZATION$ telah meminta Anda membuka pengaturan akun dan mengubahnya.",
-    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    }
+    },
+    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided."
   },
   "reviewAndChangeAtRiskPassword": {
     "message": "Tinjau dan ubah satu kata sandi berrisiko"
@@ -8156,15 +8156,18 @@
   },
   "newLoginNudgeBodyOne": {
     "message": "Sertakan",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
+    "example": "Include a Website so this login appears as an autofill suggestion."
   },
   "newLoginNudgeBodyBold": {
     "message": "Situs web",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
+    "example": "Include a Website so this login appears as an autofill suggestion."
   },
   "newLoginNudgeBodyTwo": {
     "message": "agar info masuk ini muncul sebagai saran pengisian otomatis.",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
+    "example": "Include a Website so this login appears as an autofill suggestion."
   },
   "newCardNudgeTitle": {
     "message": "Pembayaran daring yang lancar"
@@ -8189,22 +8192,26 @@
   },
   "newSshNudgeBodyOne": {
     "message": "Simpan kunci-kunci Anda dan sambungkan dengan agen SSH untuk otentikasi yang cepat dan terenkripsi.",
-    "description": "Two part message"
+    "description": "Two part message",
+    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
   },
   "newSshNudgeBodyTwo": {
     "message": "Pelajari lebih lanjut tentang agen SSH",
-    "description": "Two part message"
+    "description": "Two part message",
+    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
   },
   "generatorNudgeTitle": {
     "message": "Buat kata sandi dengan cepat"
   },
   "generatorNudgeBodyOne": {
     "message": "Buat kata sandi yang kuat dan unik dengan mudah dengan menekan pada",
-    "description": "Two part message"
+    "description": "Two part message",
+    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
   },
   "generatorNudgeBodyTwo": {
     "message": "untuk membantu Anda menyimpan login Anda dengan aman.",
-    "description": "Two part message"
+    "description": "Two part message",
+    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
   },
   "generatorNudgeBodyAria": {
     "message": "Buat kata sandi yang kuat dan unik dengan mudah dengan menekan pada tombol Buat kata sandi untuk membantu Anda menyimpan login Anda dengan aman.",
@@ -8860,6 +8867,18 @@
   },
   "upgradeToViewPasswords": {
     "message": "Tingkatkan untuk melihat kata sandi"
+  },
+  "healthUpgradeTitle": {
+    "message": "Find and fix risky passwords",
+    "description": "Title of the Premium upgrade prompt shown over a free user's Health report"
+  },
+  "healthUpgradeDescription": {
+    "message": "Health reports scan your vault and flag the exposed, weak, and reused passwords so you can fix them.",
+    "description": "Body of the Premium upgrade prompt shown over a free user's Health report"
+  },
+  "healthFeatureName": {
+    "message": "Health",
+    "description": "Name of the Health feature, inserted into the message shown while a Premium upgrade is confirmed, e.g. 'Premium features like Health will be available soon'"
   },
   "categoryHealthy": {
     "message": "Tidak ada item yang perlu perhatian",
