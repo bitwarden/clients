@@ -1,10 +1,4 @@
-<form #form [formGroup]="formGroup" *ngIf="nameOnly">
-  <bit-form-field>
-    <bit-label>{{ "vaultName" | i18n }}</bit-label>
-    <input bitInput type="text" formControlName="name" />
-  </bit-form-field>
-</form>
-<form #form [formGroup]="formGroup" *ngIf="!nameOnly">
+<form #form [formGroup]="formGroup">
   @if (createOrganization) {
     <bit-form-field>
       <bit-label>{{ "vaultName" | i18n }}</bit-label>

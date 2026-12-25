@@ -1,4 +1,3 @@
-import { CommonModule } from "@angular/common";
 import { Component, EventEmitter, Input, OnInit, Output } from "@angular/core";
 import { ReactiveFormsModule, UntypedFormGroup } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
@@ -12,12 +11,9 @@ import { I18nPipe } from "@bitwarden/ui-common";
 @Component({
   selector: "app-org-info",
   templateUrl: "organization-information.component.html",
-  imports: [CommonModule, ReactiveFormsModule, FormFieldModule, I18nPipe],
+  imports: [ReactiveFormsModule, FormFieldModule, I18nPipe],
 })
 export class OrganizationInformationComponent implements OnInit {
-  // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
-  // eslint-disable-next-line @angular-eslint/prefer-signals
-  @Input() nameOnly = false;
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-signals
   @Input() createOrganization = true;
