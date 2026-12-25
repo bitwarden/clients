@@ -95,9 +95,10 @@ export class IndividualVaultExportService
   async getDecryptedExportZip(activeUserId: UserId): Promise<ExportedVaultAsBlob> {
     const zip = new JSZip();
 
+    const { decFolders, decCiphers } = await this.getDecryptedExportData(activeUserId);
+
     // ciphers
-    const exportedVault = await this.getDecryptedExport(activeUserId, "json");
-    zip.file("data.json", exportedVault.data);
+    zip.file("data.json", this.buildJsonExport(decFolders, decCiphers));
 
     const attachmentsFolder = zip.folder("attachments");
     if (attachmentsFolder == null) {
@@ -108,13 +109,8 @@ export class IndividualVaultExportService
     let skippedAttachmentCount = 0;
     const cipherNameMap = new Map<string, number>();
 
-    for (const cipher of await this.cipherService.getAllDecrypted(activeUserId)) {
-      if (
-        !cipher.attachments ||
-        cipher.attachments.length === 0 ||
-        cipher.deletedDate != null ||
-        cipher.organizationId != null
-      ) {
+    for (const cipher of decCiphers) {
+      if (!cipher.attachments?.length) {
         continue;
       }
       // Replace disallowed characters with "_" and ensure we don't have multiple "_" in a row
@@ -191,33 +187,30 @@ export class IndividualVaultExportService
     return response;
   }
 
+  private async getDecryptedExportData(
+    activeUserId: UserId,
+  ): Promise<{ decFolders: FolderView[]; decCiphers: CipherView[] }> {
+    const [decFolders, restrictions, ciphers] = await Promise.all([
+      firstValueFrom(this.folderService.folderViews$(activeUserId)),
+      firstValueFrom(this.restrictedItemTypesService.restricted$),
+      this.cipherService.getAllDecrypted(activeUserId),
+    ]);
+
+    const decCiphers = ciphers.filter(
+      (c) =>
+        c.organizationId == null &&
+        c.deletedDate == null &&
+        !this.restrictedItemTypesService.isCipherRestricted(c, restrictions),
+    );
+
+    return { decFolders, decCiphers };
+  }
+
   private async getDecryptedExport(
     activeUserId: UserId,
     format: "json" | "csv",
   ): Promise<ExportedVaultAsString> {
-    let decFolders: FolderView[] = [];
-    let decCiphers: CipherView[] = [];
-    const promises = [];
-
-    promises.push(
-      firstValueFrom(this.folderService.folderViews$(activeUserId)).then((folders) => {
-        decFolders = folders;
-      }),
-    );
-
-    const restrictions = await firstValueFrom(this.restrictedItemTypesService.restricted$);
-
-    promises.push(
-      this.cipherService.getAllDecrypted(activeUserId).then((ciphers) => {
-        decCiphers = ciphers.filter(
-          (f) =>
-            f.deletedDate == null &&
-            !this.restrictedItemTypesService.isCipherRestricted(f, restrictions),
-        );
-      }),
-    );
-
-    await Promise.all(promises);
+    const { decFolders, decCiphers } = await this.getDecryptedExportData(activeUserId);
 
     if (format === "csv") {
       return {
@@ -315,9 +308,6 @@ export class IndividualVaultExportService
       if (c.type !== CipherType.Login && c.type !== CipherType.SecureNote) {
         return;
       }
-      if (c.organizationId != null) {
-        return;
-      }
 
       const cipher = {} as BitwardenCsvIndividualExportType;
       cipher.folder =
@@ -347,9 +337,6 @@ export class IndividualVaultExportService
     });
 
     decCiphers.forEach((c) => {
-      if (c.organizationId != null) {
-        return;
-      }
       const cipher = new CipherWithIdExport();
       cipher.build(c);
       cipher.collectionIds = null;
