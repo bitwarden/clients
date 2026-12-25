@@ -66,7 +66,7 @@ export class PasswordHealthService {
    * @param cipher
    * @returns
    */
-  findWeakPasswordDetails(cipher: CipherView): WeakPasswordDetail | null {
+  async findWeakPasswordDetails(cipher: CipherView): Promise<WeakPasswordDetail | null> {
     // Validate the cipher
     if (!this.isValidCipher(cipher)) {
       return null;
@@ -77,7 +77,7 @@ export class PasswordHealthService {
       ? this.extractUsernameParts(cipher.login.username!)
       : undefined;
 
-    const { score } = this.passwordStrengthService.getPasswordStrength(
+    const { score } = await this.passwordStrengthService.getPasswordStrength(
       cipher.login.password!,
       undefined, // No email available in this context
       userInput,

@@ -66,7 +66,7 @@ describe("RiskInsightsReportService", () => {
         cipher.type === 1 && cipher.login?.password && !cipher.isDeleted && cipher.viewPassword
       );
     });
-    mockPasswordHealthService.findWeakPasswordDetails.mockImplementation((cipher: any) => {
+    mockPasswordHealthService.findWeakPasswordDetails.mockImplementation(async (cipher: any) => {
       if (cipher.login?.password === "123") {
         return { score: 1, detailValue: { label: "veryWeak", badgeVariant: "danger" } };
       }

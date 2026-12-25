@@ -5,7 +5,10 @@ import { ZXCVBNResult } from "zxcvbn";
 import { AuditService } from "@bitwarden/common/abstractions/audit.service";
 import { CipherHealthView } from "@bitwarden/common/dirt/models/view";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
-import { PasswordStrengthServiceAbstraction } from "@bitwarden/common/tools/password-strength";
+import {
+  PasswordStrengthScorer,
+  PasswordStrengthServiceAbstraction,
+} from "@bitwarden/common/tools/password-strength";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { LogService } from "@bitwarden/logging";
@@ -16,12 +19,15 @@ describe("DefaultCipherHealthService", () => {
   let service: DefaultCipherHealthService;
   let auditService: MockProxy<AuditService>;
   let passwordStrengthService: MockProxy<PasswordStrengthServiceAbstraction>;
+  let scorePassword: jest.MockedFunction<PasswordStrengthScorer>;
   let configService: MockProxy<ConfigService>;
   let logService: MockProxy<LogService>;
 
   beforeEach(() => {
     auditService = mock<AuditService>();
     passwordStrengthService = mock<PasswordStrengthServiceAbstraction>();
+    scorePassword = jest.fn();
+    passwordStrengthService.passwordStrengthScorer.mockResolvedValue(scorePassword);
     configService = mock<ConfigService>();
     configService.getFeatureFlag$.mockReturnValue(of(true));
     logService = mock<LogService>();
@@ -53,7 +59,7 @@ describe("DefaultCipherHealthService", () => {
 
   describe("HIBP padding", () => {
     beforeEach(() => {
-      passwordStrengthService.getPasswordStrength.mockReturnValue({ score: 3 } as ZXCVBNResult);
+      scorePassword.mockReturnValue({ score: 3 } as ZXCVBNResult);
       auditService.passwordLeaked.mockResolvedValue(0);
     });
 
@@ -80,7 +86,7 @@ describe("DefaultCipherHealthService", () => {
   describe("checkCipherHealth", () => {
     beforeEach(() => {
       // Default mocks
-      passwordStrengthService.getPasswordStrength.mockReturnValue({ score: 3 } as ZXCVBNResult);
+      scorePassword.mockReturnValue({ score: 3 } as ZXCVBNResult);
       auditService.passwordLeaked.mockResolvedValue(0);
       auditService.passwordLeakedStrict.mockResolvedValue(0);
     });
@@ -102,7 +108,7 @@ describe("DefaultCipherHealthService", () => {
           createMockCipher({ id: "3", password: "StrongUnique" }),
         ];
 
-        passwordStrengthService.getPasswordStrength.mockImplementation((password: string) => {
+        scorePassword.mockImplementation((password: string) => {
           return { score: password === "SharedWeak" ? 1 : 4 } as ZXCVBNResult;
         });
 
@@ -222,7 +228,7 @@ describe("DefaultCipherHealthService", () => {
       );
 
       const scored: string[] = [];
-      passwordStrengthService.getPasswordStrength.mockImplementation((password: string) => {
+      scorePassword.mockImplementation((password: string) => {
         scored.push(password);
         return { score: 3 } as ZXCVBNResult;
       });
@@ -265,7 +271,7 @@ describe("DefaultCipherHealthService", () => {
     it("should keep the strength result for a cipher whose exposure check fails", async () => {
       const ciphers = [createMockCipher({ id: "1", password: "unreachable" })];
 
-      passwordStrengthService.getPasswordStrength.mockReturnValue({ score: 1 } as ZXCVBNResult);
+      scorePassword.mockReturnValue({ score: 1 } as ZXCVBNResult);
       auditService.passwordLeakedStrict.mockRejectedValue(new Error("network down"));
 
       const healthMap = await firstValueFrom(service.checkCipherHealth(ciphers));
@@ -399,7 +405,7 @@ describe("DefaultCipherHealthService", () => {
 
         for (const { score, label, badge } of testCases) {
           const cipher = createMockCipher({ id: `cipher-${score}`, password: `password-${score}` });
-          passwordStrengthService.getPasswordStrength.mockReturnValue({ score } as ZXCVBNResult);
+          scorePassword.mockReturnValue({ score } as ZXCVBNResult);
           auditService.passwordLeaked.mockResolvedValue(0);
           auditService.passwordLeakedStrict.mockResolvedValue(0);
 
@@ -419,7 +425,7 @@ describe("DefaultCipherHealthService", () => {
       async (flagEnabled) => {
         configService.getFeatureFlag$.mockReturnValue(of(flagEnabled));
         const cipher = createMockCipher({ id: "no-score", password: "SomePassword" });
-        passwordStrengthService.getPasswordStrength.mockReturnValue({
+        scorePassword.mockReturnValue({
           score: undefined,
         } as unknown as ZXCVBNResult);
         auditService.passwordLeaked.mockResolvedValue(0);

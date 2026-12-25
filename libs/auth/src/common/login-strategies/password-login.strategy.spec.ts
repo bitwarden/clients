@@ -345,7 +345,7 @@ describe("PasswordLoginStrategy", () => {
     });
 
     it("does not force the user to update their master password when it meets requirements", async () => {
-      passwordStrengthService.getPasswordStrength.mockReturnValue({ score: 5 } as any);
+      passwordStrengthService.getPasswordStrength.mockResolvedValue({ score: 5 } as any);
       policyService.evaluateMasterPassword.mockReturnValue(true);
 
       await passwordLoginStrategy.logIn(credentials);
@@ -356,7 +356,7 @@ describe("PasswordLoginStrategy", () => {
     it("when given master password policies as part of the login credentials from an org invite, it combines them with the token response policies to evaluate the user's password as weak", async () => {
       const passwordStrengthScore = 0;
 
-      passwordStrengthService.getPasswordStrength.mockReturnValue({
+      passwordStrengthService.getPasswordStrength.mockResolvedValue({
         score: passwordStrengthScore,
       } as any);
       policyService.evaluateMasterPassword.mockReturnValue(false);
@@ -417,7 +417,7 @@ describe("PasswordLoginStrategy", () => {
       });
       credentials.masterPasswordPoliciesFromOrgInvite = orgInvitePolicies;
       apiService.postIdentityToken.mockResolvedValueOnce(identityTokenResponseFactory());
-      passwordStrengthService.getPasswordStrength.mockReturnValue({ score: 4 } as any);
+      passwordStrengthService.getPasswordStrength.mockResolvedValue({ score: 4 } as any);
       const realPolicyService: DefaultPolicyService = Object.create(DefaultPolicyService.prototype);
       policyService.combineMasterPasswordPolicyOptions.mockImplementation((...options) =>
         realPolicyService.combineMasterPasswordPolicyOptions(...options),
@@ -433,7 +433,7 @@ describe("PasswordLoginStrategy", () => {
     });
 
     it("forces the user to update their master password on successful login when it does not meet master password policy requirements", async () => {
-      passwordStrengthService.getPasswordStrength.mockReturnValue({ score: 0 } as any);
+      passwordStrengthService.getPasswordStrength.mockResolvedValue({ score: 0 } as any);
       tokenService.decodeAccessToken.mockResolvedValue({ sub: userId });
 
       const combinedMasterPasswordPolicyOptions = Object.assign(new MasterPasswordPolicyOptions(), {
@@ -454,7 +454,7 @@ describe("PasswordLoginStrategy", () => {
     });
 
     it("should not set a force set password reason if we get an IdentityTwoFactorResponse after entering a weak MP that does not meet policy requirements", async () => {
-      passwordStrengthService.getPasswordStrength.mockReturnValue({ score: 0 } as any);
+      passwordStrengthService.getPasswordStrength.mockResolvedValue({ score: 0 } as any);
       policyService.evaluateMasterPassword.mockReturnValue(false);
       tokenService.decodeAccessToken.mockResolvedValue({ sub: userId });
 
@@ -474,7 +474,7 @@ describe("PasswordLoginStrategy", () => {
     });
 
     it("forces the user to update their master password on successful 2FA login when it does not meet master password policy requirements", async () => {
-      passwordStrengthService.getPasswordStrength.mockReturnValue({ score: 0 } as any);
+      passwordStrengthService.getPasswordStrength.mockResolvedValue({ score: 0 } as any);
       tokenService.decodeAccessToken.mockResolvedValue({ sub: userId });
 
       const combinedMasterPasswordPolicyOptions = Object.assign(new MasterPasswordPolicyOptions(), {
@@ -523,7 +523,7 @@ describe("PasswordLoginStrategy", () => {
       // SSO guard is what prevents evaluation, not the absence of a policy.
       const ssoResponse = new IdentitySsoRequiredResponse({ SsoOrganizationIdentifier: "org-id" });
       apiService.postIdentityToken.mockResolvedValueOnce(ssoResponse);
-      passwordStrengthService.getPasswordStrength.mockReturnValue({ score: 0 } as any);
+      passwordStrengthService.getPasswordStrength.mockResolvedValue({ score: 0 } as any);
       policyService.evaluateMasterPassword.mockReturnValue(false);
 
       const credentialsWithOrgInvite = new PasswordLoginCredentials(
@@ -553,7 +553,7 @@ describe("PasswordLoginStrategy", () => {
       //
       // Test setup: do the first leg of a 2FA login so the weak-password reason is cached,
       // then call processForceSetPasswordReason directly with adminForcePasswordReset=true.
-      passwordStrengthService.getPasswordStrength.mockReturnValue({ score: 0 } as any);
+      passwordStrengthService.getPasswordStrength.mockResolvedValue({ score: 0 } as any);
       const combinedOptions = Object.assign(new MasterPasswordPolicyOptions(), {
         enforceOnLogin: true,
       });

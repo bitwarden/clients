@@ -67,7 +67,7 @@ export class PasswordStrengthV2Component implements OnChanges {
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-signals
   @Input() set password(value: string) {
-    this.updatePasswordStrength(value);
+    void this.updatePasswordStrength(value);
   }
   /**
    * Emits the password strength score.
@@ -93,6 +93,8 @@ export class PasswordStrengthV2Component implements OnChanges {
   text: string;
 
   private passwordStrengthTimeout: number | NodeJS.Timeout;
+  /** Counts score requests, so a slow result never replaces a newer one. */
+  private latestScoreRequest = 0;
 
   constructor(
     private i18nService: I18nService,
@@ -101,8 +103,8 @@ export class PasswordStrengthV2Component implements OnChanges {
   ) {}
 
   ngOnChanges(changes: SimpleChanges): void {
-    // Password changes are handled synchronously by the setter; only debounce
-    // when email or name changed so we avoid a redundant render after each keystroke.
+    // The password setter scores password changes; only debounce when email or name
+    // changed so we avoid a redundant render after each keystroke.
     if (changes["password"]) {
       return;
     }
@@ -113,22 +115,26 @@ export class PasswordStrengthV2Component implements OnChanges {
     }, 300);
   }
 
-  updatePasswordStrength(password: string) {
+  async updatePasswordStrength(password: string) {
     if (this.passwordStrengthTimeout != null) {
       clearTimeout(this.passwordStrengthTimeout);
     }
 
-    if (!password) {
-      this.passwordScore = null;
-    } else {
-      const strengthResult = this.passwordStrengthService.getPasswordStrength(
-        password,
-        this.email,
-        this.name?.trim().toLowerCase().split(" "),
-      );
-      this.passwordScore = strengthResult == null ? null : strengthResult.score;
+    const request = ++this.latestScoreRequest;
+    const score = password
+      ? ((
+          await this.passwordStrengthService.getPasswordStrength(
+            password,
+            this.email,
+            this.name?.trim().toLowerCase().split(" "),
+          )
+        )?.score ?? null)
+      : null;
+    if (request !== this.latestScoreRequest) {
+      return;
     }
 
+    this.passwordScore = score;
     this.passwordStrengthScore.emit(this.passwordScore);
     this.applyVisuals();
     this.cdr.markForCheck();
