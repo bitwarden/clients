@@ -42,6 +42,7 @@ export const BrowserFido2MessageTypes = {
   ConfirmNewCredentialResponse: "ConfirmNewCredentialResponse",
   InformExcludedCredentialRequest: "InformExcludedCredentialRequest",
   InformCredentialNotFoundRequest: "InformCredentialNotFoundRequest",
+  InformServerUnreachableRequest: "InformServerUnreachableRequest",
   AbortRequest: "AbortRequest",
   AbortResponse: "AbortResponse",
 } as const;
@@ -101,6 +102,10 @@ export type BrowserFido2Message = { sessionId: string } & (
     }
   | {
       type: typeof BrowserFido2MessageTypes.InformCredentialNotFoundRequest;
+      fallbackSupported: boolean;
+    }
+  | {
+      type: typeof BrowserFido2MessageTypes.InformServerUnreachableRequest;
       fallbackSupported: boolean;
     }
   | {
@@ -311,6 +316,17 @@ export class BrowserFido2UserInterfaceSession implements Fido2UserInterfaceSessi
   async informCredentialNotFound(): Promise<void> {
     const data: BrowserFido2Message = {
       type: BrowserFido2MessageTypes.InformCredentialNotFoundRequest,
+      sessionId: this.sessionId,
+      fallbackSupported: this.fallbackSupported,
+    };
+
+    await this.send(data);
+    await this.receive(BrowserFido2MessageTypes.AbortResponse);
+  }
+
+  async informServerUnreachable(): Promise<void> {
+    const data: BrowserFido2Message = {
+      type: BrowserFido2MessageTypes.InformServerUnreachableRequest,
       sessionId: this.sessionId,
       fallbackSupported: this.fallbackSupported,
     };

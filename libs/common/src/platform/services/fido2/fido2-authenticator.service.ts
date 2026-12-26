@@ -228,6 +228,13 @@ export class Fido2AuthenticatorService<
         this.logService?.error(
           `[Fido2Authenticator] Aborting because of unknown error when creating credential: ${error}`,
         );
+        if (isServerUnreachableError(error)) {
+          try {
+            await userInterfaceSession.informServerUnreachable();
+          } catch {
+            // The user interface is already gone, so there is nobody left to tell.
+          }
+        }
         throw new Fido2AuthenticatorError(Fido2AuthenticatorErrorCode.Unknown);
       }
 
@@ -640,6 +647,19 @@ async function generateAuthData(params: AuthDataParams) {
   }
 
   return new Uint8Array(authData);
+}
+
+/**
+ * Whether an SDK request failed because the server gave no response. The SDK reports this only
+ * through its shared `Api` variant, which error responses also use, so the message is matched too.
+ */
+function isServerUnreachableError(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    "variant" in error &&
+    error.variant === "Api" &&
+    error.message.includes("error sending request")
+  );
 }
 
 interface Flags {
