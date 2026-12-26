@@ -324,7 +324,7 @@ export class BrowserFido2UserInterfaceSession implements Fido2UserInterfaceSessi
     await this.receive(BrowserFido2MessageTypes.AbortResponse);
   }
 
-  async informServerUnreachable(): Promise<boolean> {
+  async informServerUnreachable(): Promise<void> {
     const data: BrowserFido2Message = {
       type: BrowserFido2MessageTypes.InformServerUnreachableRequest,
       sessionId: this.sessionId,
@@ -332,9 +332,7 @@ export class BrowserFido2UserInterfaceSession implements Fido2UserInterfaceSessi
     };
 
     await this.send(data);
-
-    // The popout shows the message over the logins it already lists, so the user can choose again.
-    return true;
+    await this.receive(BrowserFido2MessageTypes.AbortResponse);
   }
 
   async close() {

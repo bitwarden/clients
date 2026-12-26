@@ -391,27 +391,14 @@ describe("FidoAuthenticatorService", () => {
           });
         });
 
-        it("should ask the user again and save once the server can be reached", async () => {
-          userInterfaceSession.informServerUnreachable.mockResolvedValue(true);
-          cipherService.updateWithServer.mockRejectedValueOnce(serverUnreachableError);
-
-          const result = await authenticator.makeCredential(params, windowReference);
-
-          expect(result.credentialId).toBeDefined();
-          expect(userInterfaceSession.informServerUnreachable).toHaveBeenCalledTimes(1);
-          expect(userInterfaceSession.confirmNewCredential).toHaveBeenCalledTimes(2);
-          expect(cipherService.updateWithServer).toHaveBeenCalledTimes(2);
-        });
-
-        it("should throw unknown error if the user cannot be asked again", async () => {
-          userInterfaceSession.informServerUnreachable.mockResolvedValue(false);
+        it("should inform the user before throwing unknown error", async () => {
+          userInterfaceSession.informServerUnreachable.mockResolvedValue();
           cipherService.updateWithServer.mockRejectedValue(serverUnreachableError);
 
           const result = async () => await authenticator.makeCredential(params, windowReference);
 
           await expect(result).rejects.toThrow(Fido2AuthenticatorErrorCode.Unknown);
           expect(userInterfaceSession.informServerUnreachable).toHaveBeenCalledTimes(1);
-          expect(userInterfaceSession.confirmNewCredential).toHaveBeenCalledTimes(1);
         });
 
         it("should throw unknown error if the user interface is gone", async () => {
@@ -423,7 +410,6 @@ describe("FidoAuthenticatorService", () => {
           const result = async () => await authenticator.makeCredential(params, windowReference);
 
           await expect(result).rejects.toThrow(Fido2AuthenticatorErrorCode.Unknown);
-          expect(userInterfaceSession.confirmNewCredential).toHaveBeenCalledTimes(1);
         });
 
         it("should not inform the user when the server responds with an error", async () => {

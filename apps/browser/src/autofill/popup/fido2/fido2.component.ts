@@ -13,6 +13,7 @@ import {
   Subject,
   take,
   takeUntil,
+  timer,
 } from "rxjs";
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
@@ -67,6 +68,9 @@ const PasskeyActions = {
 } as const;
 
 type PasskeyActionValue = (typeof PasskeyActions)[keyof typeof PasskeyActions];
+
+/** How long, in milliseconds, the popout shows that the server could not be reached. */
+const serverUnreachableToastTimeout = 5000;
 
 interface ViewData {
   message: BrowserFido2Message;
@@ -174,14 +178,16 @@ export class Fido2Component implements OnInit, OnDestroy {
             return;
           }
 
-          // The logins stay as they are, and the background asks again which one to save to.
+          // The request has failed. The popout stays open for as long as the toast, then closes.
           if (message.type === BrowserFido2MessageTypes.InformServerUnreachableRequest) {
-            this.loading = false;
             this.toastService.showToast({
               variant: "error",
               title: this.i18nService.t("passkeyServerUnreachableTitle"),
               message: this.i18nService.t("passkeyServerUnreachableDesc"),
+              timeout: serverUnreachableToastTimeout,
             });
+            await firstValueFrom(timer(serverUnreachableToastTimeout));
+            this.abort(false);
             return;
           }
 
@@ -225,11 +231,6 @@ export class Fido2Component implements OnInit, OnDestroy {
 
             // @TODO fix new cipher creation for other fido2 registration message types and remove `showNewPasskeyButton` from the template
             this.showNewPasskeyButton = true;
-
-            // This request comes again after a save that failed, when there may be a search to keep.
-            if (this.hasSearched) {
-              await this.search();
-            }
 
             break;
           }

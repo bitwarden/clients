@@ -30,10 +30,7 @@ import {
   Fido2AuthenticatorService as Fido2AuthenticatorServiceAbstraction,
   PublicKeyCredentialDescriptor,
 } from "../../abstractions/fido2/fido2-authenticator.service.abstraction";
-import {
-  Fido2UserInterfaceService,
-  Fido2UserInterfaceSession,
-} from "../../abstractions/fido2/fido2-user-interface.service.abstraction";
+import { Fido2UserInterfaceService } from "../../abstractions/fido2/fido2-user-interface.service.abstraction";
 import { LogService } from "../../abstractions/log.service";
 import { SdkLoadService } from "../../abstractions/sdk/sdk-load.service";
 import { Utils } from "../../misc/utils";
@@ -166,86 +163,79 @@ export class Fido2AuthenticatorService<
       let userVerified = false;
       let credentialId: string;
       let pubKeyDer: Uint8Array<ArrayBuffer>;
-      // Runs again when the user is asked again after the server could not be reached.
-      while (true) {
-        const response = await userInterfaceSession.confirmNewCredential({
-          credentialName: params.rpEntity.name,
-          userName: params.userEntity.name,
-          userHandle: Fido2Utils.arrayToString(params.userEntity.id),
-          userVerification: params.requireUserVerification,
-          rpId: params.rpEntity.id,
-        });
-        const cipherId = response.cipherId;
-        userVerified = response.userVerified;
+      const response = await userInterfaceSession.confirmNewCredential({
+        credentialName: params.rpEntity.name,
+        userName: params.userEntity.name,
+        userHandle: Fido2Utils.arrayToString(params.userEntity.id),
+        userVerification: params.requireUserVerification,
+        rpId: params.rpEntity.id,
+      });
+      const cipherId = response.cipherId;
+      userVerified = response.userVerified;
 
-        if (cipherId === undefined) {
+      if (cipherId === undefined) {
+        this.logService?.warning(
+          `[Fido2Authenticator] Aborting because user confirmation was not received.`,
+        );
+        throw new Fido2AuthenticatorError(Fido2AuthenticatorErrorCode.NotAllowed);
+      }
+
+      try {
+        keyPair = await algorithm.generate();
+        pubKeyDer = keyPair.publicKey;
+        const activeUserId = await firstValueFrom(
+          this.accountService.activeAccount$.pipe(getUserId),
+        );
+
+        const encrypted = await firstValueFrom(
+          this.cipherService.ciphers$(activeUserId).pipe(
+            map((ciphers) => ciphers[cipherId as CipherId]),
+            filter((c) => c !== undefined),
+            timeout({
+              first: 5000,
+              with: () => {
+                this.logService?.error(
+                  `[Fido2Authenticator] Aborting because cipher with ID ${cipherId} could not be found within timeout.`,
+                );
+                throw new Fido2AuthenticatorError(Fido2AuthenticatorErrorCode.Unknown);
+              },
+            }),
+            map((c) => new Cipher(c, null)),
+          ),
+        );
+
+        cipher = await this.cipherService.decrypt(encrypted, activeUserId);
+
+        if (
+          !userVerified &&
+          (params.requireUserVerification || cipher.reprompt !== CipherRepromptType.None)
+        ) {
           this.logService?.warning(
-            `[Fido2Authenticator] Aborting because user confirmation was not received.`,
+            `[Fido2Authenticator] Aborting because user verification was unsuccessful.`,
           );
           throw new Fido2AuthenticatorError(Fido2AuthenticatorErrorCode.NotAllowed);
         }
 
-        try {
-          keyPair = await algorithm.generate();
-          pubKeyDer = keyPair.publicKey;
-          const activeUserId = await firstValueFrom(
-            this.accountService.activeAccount$.pipe(getUserId),
-          );
-
-          const encrypted = await firstValueFrom(
-            this.cipherService.ciphers$(activeUserId).pipe(
-              map((ciphers) => ciphers[cipherId as CipherId]),
-              filter((c) => c !== undefined),
-              timeout({
-                first: 5000,
-                with: () => {
-                  this.logService?.error(
-                    `[Fido2Authenticator] Aborting because cipher with ID ${cipherId} could not be found within timeout.`,
-                  );
-                  throw new Fido2AuthenticatorError(Fido2AuthenticatorErrorCode.Unknown);
-                },
-              }),
-              map((c) => new Cipher(c, null)),
-            ),
-          );
-
-          cipher = await this.cipherService.decrypt(encrypted, activeUserId);
-
-          if (
-            !userVerified &&
-            (params.requireUserVerification || cipher.reprompt !== CipherRepromptType.None)
-          ) {
-            this.logService?.warning(
-              `[Fido2Authenticator] Aborting because user verification was unsuccessful.`,
-            );
-            throw new Fido2AuthenticatorError(Fido2AuthenticatorErrorCode.NotAllowed);
-          }
-
-          fido2Credential = await createKeyView(params, algorithm, keyPair.privateKey);
-          cipher.login.fido2Credentials = [fido2Credential];
-          // update username if username is missing
-          if (Utils.isNullOrEmpty(cipher.login.username)) {
-            cipher.login.username = fido2Credential.userName;
-          }
-          await this.cipherService.updateWithServer(cipher, activeUserId);
-          credentialId = fido2Credential.credentialId;
-          break;
-        } catch (error) {
-          if (
-            isServerUnreachableError(error) &&
-            (await this.informServerUnreachable(userInterfaceSession))
-          ) {
-            this.logService?.warning(
-              `[Fido2Authenticator] Asking the user again because the server could not be reached when creating credential: ${error}`,
-            );
-            continue;
-          }
-
-          this.logService?.error(
-            `[Fido2Authenticator] Aborting because of unknown error when creating credential: ${error}`,
-          );
-          throw new Fido2AuthenticatorError(Fido2AuthenticatorErrorCode.Unknown);
+        fido2Credential = await createKeyView(params, algorithm, keyPair.privateKey);
+        cipher.login.fido2Credentials = [fido2Credential];
+        // update username if username is missing
+        if (Utils.isNullOrEmpty(cipher.login.username)) {
+          cipher.login.username = fido2Credential.userName;
         }
+        await this.cipherService.updateWithServer(cipher, activeUserId);
+        credentialId = fido2Credential.credentialId;
+      } catch (error) {
+        this.logService?.error(
+          `[Fido2Authenticator] Aborting because of unknown error when creating credential: ${error}`,
+        );
+        if (isServerUnreachableError(error)) {
+          try {
+            await userInterfaceSession.informServerUnreachable();
+          } catch {
+            // The user interface is already gone, so there is nobody left to tell.
+          }
+        }
+        throw new Fido2AuthenticatorError(Fido2AuthenticatorErrorCode.Unknown);
       }
 
       const authData = await generateAuthData({
@@ -439,21 +429,6 @@ export class Fido2AuthenticatorService<
       }
     } finally {
       userInterfaceSession.close();
-    }
-  }
-
-  /**
-   * Tells the user that the server could not be reached.
-   * @returns whether the user can be asked again where to save the new credential.
-   */
-  private async informServerUnreachable(
-    userInterfaceSession: Fido2UserInterfaceSession,
-  ): Promise<boolean> {
-    try {
-      return await userInterfaceSession.informServerUnreachable();
-    } catch {
-      // The user interface is gone, so there is nobody left to ask.
-      return false;
     }
   }
 

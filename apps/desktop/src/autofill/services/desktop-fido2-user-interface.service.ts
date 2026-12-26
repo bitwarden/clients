@@ -944,9 +944,8 @@ export class DesktopFido2UserInterfaceSession implements Fido2UserInterfaceSessi
   }
 
   /** Desktop has no message for this yet, so the request fails as it would for any other error. */
-  async informServerUnreachable(): Promise<boolean> {
+  async informServerUnreachable(): Promise<void> {
     this.logService.debug("informServerUnreachable");
-    return false;
   }
 
   async close() {

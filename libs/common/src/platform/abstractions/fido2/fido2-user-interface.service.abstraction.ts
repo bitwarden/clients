@@ -117,11 +117,9 @@ export abstract class Fido2UserInterfaceSession {
 
   /**
    * Inform the user that the new credential was not saved because the server could not be reached.
-   *
-   * @returns Whether the user can be asked again where to save the new credential. When `false`,
-   * the request fails.
+   * Resolves once the user has seen the message.
    */
-  abstract informServerUnreachable(): Promise<boolean>;
+  abstract informServerUnreachable(): Promise<void>;
 
   /**
    * Close the session, including any windows that may be open.
