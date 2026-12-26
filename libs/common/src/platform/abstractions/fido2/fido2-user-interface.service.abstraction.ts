@@ -116,6 +116,14 @@ export abstract class Fido2UserInterfaceSession {
   abstract informCredentialNotFound(abortController?: AbortController): Promise<void>;
 
   /**
+   * Inform the user that the new credential was not saved because the server could not be reached.
+   *
+   * @returns Whether the user can be asked again where to save the new credential. When `false`,
+   * the request fails.
+   */
+  abstract informServerUnreachable(): Promise<boolean>;
+
+  /**
    * Close the session, including any windows that may be open.
    */
   abstract close(): void;

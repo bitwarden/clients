@@ -943,6 +943,12 @@ export class DesktopFido2UserInterfaceSession implements Fido2UserInterfaceSessi
     throw new CredentialNotFound();
   }
 
+  /** Desktop has no message for this yet, so the request fails as it would for any other error. */
+  async informServerUnreachable(): Promise<boolean> {
+    this.logService.debug("informServerUnreachable");
+    return false;
+  }
+
   async close() {
     this.logService.debug("close");
   }

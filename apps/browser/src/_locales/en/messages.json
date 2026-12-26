@@ -6232,6 +6232,12 @@
   "noPasskeysFoundForThisApplication": {
     "message": "No passkeys found for this application."
   },
+  "passkeyServerUnreachableTitle": {
+    "message": "Passkey not saved"
+  },
+  "passkeyServerUnreachableDesc": {
+    "message": "Bitwarden can't reach its server. Check your network connection, then try saving the passkey again."
+  },
   "noMatchingPasskeyLogin": {
     "message": "You do not have a matching login for this site."
   },

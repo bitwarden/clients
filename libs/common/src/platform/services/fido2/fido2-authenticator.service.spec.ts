@@ -375,6 +375,56 @@ describe("FidoAuthenticatorService", () => {
         const result = async () => await authenticator.makeCredential(params, windowReference);
 
         await expect(result).rejects.toThrow(Fido2AuthenticatorErrorCode.Unknown);
+        expect(userInterfaceSession.informServerUnreachable).not.toHaveBeenCalled();
+      });
+
+      describe("when the server cannot be reached", () => {
+        const serverUnreachableError = Object.assign(
+          new Error("error in reqwest-middleware: error sending request"),
+          { name: "EditCipherError", variant: "Api" },
+        );
+
+        beforeEach(() => {
+          userInterfaceSession.confirmNewCredential.mockResolvedValue({
+            cipherId: existingCipher.id,
+            userVerified: false,
+          });
+        });
+
+        it("should ask the user again and save once the server can be reached", async () => {
+          userInterfaceSession.informServerUnreachable.mockResolvedValue(true);
+          cipherService.updateWithServer.mockRejectedValueOnce(serverUnreachableError);
+
+          const result = await authenticator.makeCredential(params, windowReference);
+
+          expect(result.credentialId).toBeDefined();
+          expect(userInterfaceSession.informServerUnreachable).toHaveBeenCalledTimes(1);
+          expect(userInterfaceSession.confirmNewCredential).toHaveBeenCalledTimes(2);
+          expect(cipherService.updateWithServer).toHaveBeenCalledTimes(2);
+        });
+
+        it("should throw unknown error if the user cannot be asked again", async () => {
+          userInterfaceSession.informServerUnreachable.mockResolvedValue(false);
+          cipherService.updateWithServer.mockRejectedValue(serverUnreachableError);
+
+          const result = async () => await authenticator.makeCredential(params, windowReference);
+
+          await expect(result).rejects.toThrow(Fido2AuthenticatorErrorCode.Unknown);
+          expect(userInterfaceSession.informServerUnreachable).toHaveBeenCalledTimes(1);
+          expect(userInterfaceSession.confirmNewCredential).toHaveBeenCalledTimes(1);
+        });
+
+        it("should throw unknown error if the user interface is gone", async () => {
+          userInterfaceSession.informServerUnreachable.mockRejectedValue(
+            new Error("Fido2UserInterfaceSession was closed"),
+          );
+          cipherService.updateWithServer.mockRejectedValue(serverUnreachableError);
+
+          const result = async () => await authenticator.makeCredential(params, windowReference);
+
+          await expect(result).rejects.toThrow(Fido2AuthenticatorErrorCode.Unknown);
+          expect(userInterfaceSession.confirmNewCredential).toHaveBeenCalledTimes(1);
+        });
       });
     });
 

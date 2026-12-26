@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { Component, OnDestroy, OnInit } from "@angular/core";
+import { Component, inject, OnDestroy, OnInit } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
 import {
@@ -20,6 +20,7 @@ import { NoResults } from "@bitwarden/assets/svg";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
+import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { Fido2Utils } from "@bitwarden/common/platform/services/fido2/fido2-utils";
@@ -42,6 +43,7 @@ import {
   SectionComponent,
   SectionHeaderComponent,
   SvgComponent,
+  ToastService,
 } from "@bitwarden/components";
 import { PasswordRepromptService } from "@bitwarden/vault";
 
@@ -95,6 +97,8 @@ interface ViewData {
 })
 export class Fido2Component implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
+  private i18nService = inject(I18nService);
+  private toastService = inject(ToastService);
   private message$ = new BehaviorSubject<BrowserFido2Message | null>(null);
   protected BrowserFido2MessageTypes = BrowserFido2MessageTypes;
   protected cipher: CipherView | null = null;
@@ -170,6 +174,17 @@ export class Fido2Component implements OnInit, OnDestroy {
             return;
           }
 
+          // The logins stay as they are, and the background asks again which one to save to.
+          if (message.type === BrowserFido2MessageTypes.InformServerUnreachableRequest) {
+            this.loading = false;
+            this.toastService.showToast({
+              variant: "error",
+              title: this.i18nService.t("passkeyServerUnreachableTitle"),
+              message: this.i18nService.t("passkeyServerUnreachableDesc"),
+            });
+            return;
+          }
+
           return message;
         }),
         filter((message) => !!message),
@@ -210,6 +225,11 @@ export class Fido2Component implements OnInit, OnDestroy {
 
             // @TODO fix new cipher creation for other fido2 registration message types and remove `showNewPasskeyButton` from the template
             this.showNewPasskeyButton = true;
+
+            // This request comes again after a save that failed, when there may be a search to keep.
+            if (this.hasSearched) {
+              await this.search();
+            }
 
             break;
           }
