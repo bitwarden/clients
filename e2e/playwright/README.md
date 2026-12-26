@@ -11,6 +11,9 @@ npx playwright install chromium
 
 ```
 npm run test:e2e:web       # webpack dev server + chromium
+npm run test:e2e:web:firefox  # the web suite in firefox
+npm run test:e2e:web:webkit   # the web suite in webkit
+npm run test:e2e:web:edge     # the web suite in the installed microsoft edge
 npm run test:e2e:browser   # builds the chrome extension, loads it unpacked
 npm run test:e2e:browser:firefox  # builds the firefox extension, loads it as a temporary add-on
 npm run test:e2e:desktop   # builds electron main/renderer/preload, launches the app
@@ -132,6 +135,36 @@ unprivileged as you, so it only accepts logins as you, and its second hop runs i
 shell. It is looked up in `/usr/sbin`, Homebrew and `/usr/local/sbin`; `E2E_SSHD` overrides.
 The agent's socket is a temp path, never `~/.bitwarden-ssh-agent.sock`.
 
+## Web browsers
+
+The web suite has four Playwright projects, each with its own script:
+
+| Script                 | Project   | Browser                      |
+| ---------------------- | --------- | ---------------------------- |
+| `test:e2e:web:chrome`  | `chrome`  | Playwright's Chromium        |
+| `test:e2e:web:firefox` | `firefox` | Playwright's Firefox         |
+| `test:e2e:web:webkit`  | `webkit`  | Playwright's WebKit          |
+| `test:e2e:web:edge`    | `edge`    | The installed Microsoft Edge |
+
+`test:e2e:web` runs the `chrome` project.
+
+Install the browsers once:
+
+```
+npx playwright install chromium firefox webkit msedge
+```
+
+The `webkit` project runs WebKit, the engine of Safari, not the Safari app. Playwright cannot
+drive the Safari app.
+
+On macOS, the `msedge` install puts Microsoft Edge in `/Applications` and asks for an
+administrator password. On Linux, it needs root access. Microsoft Edge for Linux is available
+only for x64, so on an Apple silicon Mac, run a Linux container with `--platform linux/amd64`.
+
+On macOS, Playwright's Firefox stops at start with `Could not find profile folder`. The
+`firefox` project therefore launches the copy of Firefox that the browser suite uses (see
+[Firefox extension](#firefox-extension)). Other platforms launch Playwright's Firefox.
+
 ## Firefox extension
 
 The browser suite has two Playwright projects: `chromium` and `firefox`. `test:e2e:browser`
@@ -165,7 +198,8 @@ build has a service worker, and an MV2 build, such as the Firefox build, has a b
 `.github/workflows/test-e2e-usdev.yml` runs every suite against usdev nightly, and on
 a PR when it is labeled `ci:km-e2e-tests`. The web suite drives the deployed usdev
 vault, so a PR's web changes are not under test; the others build their client from
-the PR.
+the PR. The nightly run tests the web suite in Chrome, Firefox, WebKit and Edge, and a PR run in
+Chrome only.
 
 ## Headless
 

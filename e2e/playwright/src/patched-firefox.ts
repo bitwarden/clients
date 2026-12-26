@@ -5,7 +5,7 @@ import { basename, dirname, join, relative } from "node:path";
 
 import { firefox } from "@playwright/test";
 
-import { PATCHED_FIREFOX_DIR } from "../../paths";
+import { PATCHED_FIREFOX_DIR } from "./paths";
 
 const OMNI_JA = "omni.ja";
 const JUGGLER_FRAME_CHILD = "chrome/juggler/content/content/JugglerFrameChild.jsm";
