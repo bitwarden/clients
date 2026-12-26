@@ -425,6 +425,20 @@ describe("FidoAuthenticatorService", () => {
           await expect(result).rejects.toThrow(Fido2AuthenticatorErrorCode.Unknown);
           expect(userInterfaceSession.confirmNewCredential).toHaveBeenCalledTimes(1);
         });
+
+        it("should not inform the user when the server responds with an error", async () => {
+          cipherService.updateWithServer.mockRejectedValue(
+            Object.assign(new Error("error in response: status code 503 Service Unavailable"), {
+              name: "EditCipherError",
+              variant: "Api",
+            }),
+          );
+
+          const result = async () => await authenticator.makeCredential(params, windowReference);
+
+          await expect(result).rejects.toThrow(Fido2AuthenticatorErrorCode.Unknown);
+          expect(userInterfaceSession.informServerUnreachable).not.toHaveBeenCalled();
+        });
       });
     });
 
