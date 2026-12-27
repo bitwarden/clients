@@ -9,6 +9,7 @@ import {
   Validators,
 } from "@angular/forms";
 import { Meta, StoryObj, moduleMetadata } from "@storybook/angular";
+import { expect, userEvent, within } from "storybook/test";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 
@@ -599,4 +600,31 @@ export const Textarea: Story = {
     `,
   }),
   args: {},
+};
+
+export const TextareaInScrollableForm: Story = {
+  render: () => ({
+    props: { notes: Array.from({ length: 12 }, (_, i) => `Line ${i + 1}`).join("\n") },
+    template: /*html*/ `
+      <div class="tw-h-40 tw-overflow-y-auto" role="region" aria-label="Scrollable form">
+        <bit-form-field>
+          <bit-label>Notes</bit-label>
+          <textarea bitInput rows="5" [value]="notes"></textarea>
+        </bit-form-field>
+      </div>
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const form = canvas.getByRole("region", { name: "Scrollable form" });
+    const notes = canvas.getByRole<HTMLTextAreaElement>("textbox", { name: "Notes" });
+    await userEvent.click(notes);
+    form.scrollTop = form.scrollHeight;
+    const scrollTop = form.scrollTop;
+    await expect(scrollTop).toBeGreaterThan(0);
+
+    await userEvent.keyboard("x");
+    await expect(notes.value).toContain("x");
+    await expect(form.scrollTop).toBe(scrollTop);
+  },
 };
