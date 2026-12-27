@@ -149,6 +149,7 @@ export class AppComponent implements OnInit, OnDestroy {
     window.addEventListener("focus", this.onWindowFocus);
     if (BrowserPopupUtils.inExtensionTab(window)) {
       document.addEventListener("visibilitychange", this.onTabVisibilityChange);
+      window.addEventListener("blur", this.onTabBlur);
     }
 
     this.authRequestAnsweringService.setupUnlockListenersForProcessingAuthRequests(this.destroy$);
@@ -320,6 +321,7 @@ export class AppComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     window.removeEventListener("focus", this.onWindowFocus);
     document.removeEventListener("visibilitychange", this.onTabVisibilityChange);
+    window.removeEventListener("blur", this.onTabBlur);
     this.destroy$.next();
     this.destroy$.complete();
   }
@@ -333,6 +335,11 @@ export class AppComponent implements OnInit, OnDestroy {
     if (document.hidden) {
       void this.recordActivity();
     }
+  };
+
+  // Switching to another app hides nothing, so visibilitychange does not fire.
+  private readonly onTabBlur = (): void => {
+    void this.recordActivity();
   };
 
   private async showVaultTimeoutNotice(): Promise<void> {

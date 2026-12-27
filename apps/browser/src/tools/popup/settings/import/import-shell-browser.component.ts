@@ -6,6 +6,7 @@ import { CollectionService } from "@bitwarden/admin-console/common";
 import { BitwardenLogo } from "@bitwarden/assets/svg";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getOptionalUserId } from "@bitwarden/common/auth/services/account.service";
+import { VaultTimeoutSettingsService } from "@bitwarden/common/key-management/vault-timeout";
 import { UserId } from "@bitwarden/common/types/guid";
 import { SvgModule, TypographyModule } from "@bitwarden/components";
 import {
@@ -20,6 +21,7 @@ import { PopupPageComponent } from "../../../../platform/popup/layout/popup-page
 import { VaultTimeoutNoticeService } from "../../../services/vault-timeout-notice.service";
 
 import { BrowserImportOutcomePresenter } from "./browser-import-outcome-presenter";
+import { ImportFilePickerExemption } from "./import-file-picker-exemption";
 
 @Component({
   templateUrl: "import-shell-browser.component.html",
@@ -52,12 +54,15 @@ export class ImportShellBrowserComponent {
 
     const vaultTimeoutNotice = inject(VaultTimeoutNoticeService);
     const accountService = inject(AccountService);
+    const vaultTimeoutSettingsService = inject(VaultTimeoutSettingsService);
 
     // Lets the background tell this user, and only this user, that a timeout ended their import.
     let userId: UserId | null = null;
     let destroyed = false;
+    let stopWatchingFilePicker: (() => void) | undefined;
     inject(DestroyRef).onDestroy(() => {
       destroyed = true;
+      stopWatchingFilePicker?.();
       if (userId != null) {
         void vaultTimeoutNotice.importClosed(userId).catch((): void => undefined);
       }
@@ -67,6 +72,10 @@ export class ImportShellBrowserComponent {
       .then(async (activeUserId) => {
         if (activeUserId != null && !destroyed) {
           userId = activeUserId;
+          stopWatchingFilePicker = new ImportFilePickerExemption(
+            vaultTimeoutSettingsService,
+            activeUserId,
+          ).watch(document, window);
           await vaultTimeoutNotice.importOpened(activeUserId);
         }
       })

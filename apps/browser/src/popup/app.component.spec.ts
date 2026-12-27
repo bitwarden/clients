@@ -231,13 +231,13 @@ describe("AppComponent (browser popup)", () => {
         expect(accountService.setAccountActivity).not.toHaveBeenCalled();
       });
 
-      it("does not record activity when the window loses focus", async () => {
+      it("records activity when the window loses focus", async () => {
         await component.ngOnInit();
 
         window.dispatchEvent(new Event("blur"));
         await flushAsync();
 
-        expect(accountService.setAccountActivity).not.toHaveBeenCalled();
+        expect(accountService.setAccountActivity).toHaveBeenCalledWith(userId, expect.any(Date));
       });
 
       it("stops listening after the component is destroyed", async () => {
@@ -246,10 +246,20 @@ describe("AppComponent (browser popup)", () => {
         setHidden(true);
 
         document.dispatchEvent(new Event("visibilitychange"));
+        window.dispatchEvent(new Event("blur"));
         await flushAsync();
 
         expect(accountService.setAccountActivity).not.toHaveBeenCalled();
       });
+    });
+
+    it("does not record activity when the toolbar popup loses focus", async () => {
+      await component.ngOnInit();
+
+      window.dispatchEvent(new Event("blur"));
+      await flushAsync();
+
+      expect(accountService.setAccountActivity).not.toHaveBeenCalled();
     });
 
     it("does not record activity on a hidden document in the toolbar popup", async () => {

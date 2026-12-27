@@ -4,6 +4,7 @@ import { mock, MockProxy } from "jest-mock-extended";
 import { Observable, of, Subject } from "rxjs";
 
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { VaultTimeoutSettingsService } from "@bitwarden/common/key-management/vault-timeout";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { UserId } from "@bitwarden/common/types/guid";
 import { TypographyModule } from "@bitwarden/components";
@@ -82,12 +83,18 @@ describe("ImportShellBrowserComponent import marker", () => {
   const flush = () => new Promise(process.nextTick);
 
   let notice: MockProxy<VaultTimeoutNoticeService>;
+  let settings: MockProxy<VaultTimeoutSettingsService>;
   let fixture: ComponentFixture<ImportShellBrowserComponent>;
 
   const create = async (activeAccount$: Observable<Account | null>) => {
     notice = mock<VaultTimeoutNoticeService>();
     notice.importOpened.mockResolvedValue();
     notice.importClosed.mockResolvedValue();
+    settings = mock<VaultTimeoutSettingsService>();
+    settings.getVaultTimeoutByUserId$.mockReturnValue(of(0));
+    settings.vaultTimeoutSuppressedUntil$.mockReturnValue(of(null));
+    settings.suppressVaultTimeout.mockResolvedValue();
+    settings.clearVaultTimeoutSuppression.mockResolvedValue();
 
     await TestBed.configureTestingModule({
       imports: [ImportShellBrowserComponent],
@@ -95,6 +102,7 @@ describe("ImportShellBrowserComponent import marker", () => {
         { provide: I18nService, useValue: mock<I18nService>({ t: (key: string) => key }) },
         { provide: VaultTimeoutNoticeService, useValue: notice },
         { provide: AccountService, useValue: { activeAccount$ } },
+        { provide: VaultTimeoutSettingsService, useValue: settings },
       ],
     })
       .overrideComponent(ImportShellBrowserComponent, stubbedTemplate)
@@ -126,6 +134,33 @@ describe("ImportShellBrowserComponent import marker", () => {
       fixture.destroy();
 
       expect(notice.importClosed).toHaveBeenCalledWith(userId);
+    });
+
+    it("suppresses the timeout for the active user while a file picker is open", async () => {
+      await create(of({ id: userId } as Account));
+      const fileInput = document.createElement("input");
+      fileInput.type = "file";
+      document.body.appendChild(fileInput);
+
+      fileInput.dispatchEvent(new Event("click", { bubbles: true }));
+      await flush();
+
+      expect(settings.suppressVaultTimeout).toHaveBeenCalledWith(expect.any(Number), userId);
+      fileInput.remove();
+    });
+
+    it("stops watching for file pickers when the shell closes", async () => {
+      await create(of({ id: userId } as Account));
+      const fileInput = document.createElement("input");
+      fileInput.type = "file";
+      document.body.appendChild(fileInput);
+
+      fixture.destroy();
+      fileInput.dispatchEvent(new Event("click", { bubbles: true }));
+      await flush();
+
+      expect(settings.suppressVaultTimeout).not.toHaveBeenCalled();
+      fileInput.remove();
     });
 
     it("marks nothing when no account is active", async () => {

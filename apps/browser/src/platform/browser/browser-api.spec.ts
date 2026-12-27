@@ -747,18 +747,16 @@ describe("BrowserApi", () => {
           chrome.windows.get = jest.fn().mockImplementation((_id, _opts, cb) => cb(win));
         };
 
-        beforeEach(() => {
-          (chrome as any).idle = { queryState: jest.fn().mockResolvedValue("active") };
-        });
-
-        afterEach(() => {
-          delete (chrome as any).idle;
-        });
-
-        it("returns true when the tab is selected in a window without OS focus (native file picker)", async () => {
-          mockTabAndWindow({ active: true, windowId: 1 }, { state: "normal", focused: false });
+        it("returns true when the tab is selected in a focused window", async () => {
+          mockTabAndWindow({ active: true, windowId: 1 }, { state: "normal", focused: true });
 
           expect(await BrowserApi.isAnyViewFocused()).toBe(true);
+        });
+
+        it("returns false when the tab is selected but its window has no OS focus (another app)", async () => {
+          mockTabAndWindow({ active: true, windowId: 1 }, { state: "normal", focused: false });
+
+          expect(await BrowserApi.isAnyViewFocused()).toBe(false);
         });
 
         it.each(["maximized", "fullscreen"])(
@@ -813,7 +811,7 @@ describe("BrowserApi", () => {
           expect(chrome.tabs.get).not.toHaveBeenCalled();
         });
 
-        it("returns true when any one of several extension tabs is selected", async () => {
+        it("returns true when any one of several extension tabs is selected in a focused window", async () => {
           (chrome.runtime as any).getContexts.mockResolvedValue([
             tabContext,
             { ...tabContext, tabId: 6 },
@@ -823,50 +821,9 @@ describe("BrowserApi", () => {
             .mockImplementation(async (id: number) => ({ active: id === 6, windowId: 1 }));
           chrome.windows.get = jest
             .fn()
-            .mockImplementation((_id, _opts, cb) => cb({ state: "normal", focused: false }));
+            .mockImplementation((_id, _opts, cb) => cb({ state: "normal", focused: true }));
 
           expect(await BrowserApi.isAnyViewFocused()).toBe(true);
-        });
-
-        describe("screen lock", () => {
-          it("returns false when the screen is locked", async () => {
-            mockTabAndWindow({ active: true, windowId: 1 }, { state: "normal", focused: true });
-            (chrome as any).idle.queryState = jest.fn().mockResolvedValue("locked");
-
-            expect(await BrowserApi.isAnyViewFocused()).toBe(false);
-            expect((chrome as any).idle.queryState).toHaveBeenCalledWith(15);
-          });
-
-          it("does not treat an idle (but unlocked) screen as not in use", async () => {
-            mockTabAndWindow({ active: true, windowId: 1 }, { state: "normal", focused: true });
-            (chrome as any).idle.queryState = jest.fn().mockResolvedValue("idle");
-
-            expect(await BrowserApi.isAnyViewFocused()).toBe(true);
-          });
-
-          it("ignores the screen lock when the idle API is unavailable", async () => {
-            mockTabAndWindow({ active: true, windowId: 1 }, { state: "normal", focused: true });
-            delete (chrome as any).idle;
-
-            expect(await BrowserApi.isAnyViewFocused()).toBe(true);
-          });
-
-          it("ignores the screen lock when the idle API fails", async () => {
-            mockTabAndWindow({ active: true, windowId: 1 }, { state: "normal", focused: true });
-            (chrome as any).idle.queryState = jest.fn().mockRejectedValue(new Error("failed"));
-
-            expect(await BrowserApi.isAnyViewFocused()).toBe(true);
-          });
-
-          it("does not apply to the toolbar popup", async () => {
-            (chrome.runtime as any).getContexts.mockResolvedValue([
-              { contextType: "POPUP", documentUrl: "chrome-extension://id/popup/index.html" },
-              tabContext,
-            ]);
-            (chrome as any).idle.queryState = jest.fn().mockResolvedValue("locked");
-
-            expect(await BrowserApi.isAnyViewFocused()).toBe(true);
-          });
         });
       });
     });
@@ -877,37 +834,24 @@ describe("BrowserApi", () => {
         delete (chrome.runtime as any).getContexts;
       });
 
-      it("returns true for a visible extension tab view even without document focus", async () => {
-        const tabView = {
-          location: { href: "chrome-extension://id/popup/index.html?uilocation=tab" },
-          document: {
-            hasFocus: jest.fn().mockReturnValue(false),
-            visibilityState: "visible",
-          },
-        };
-        chrome.extension.getViews = jest
-          .fn()
-          .mockReturnValueOnce([])
-          .mockReturnValueOnce([tabView]);
+      it.each([
+        [true, true],
+        [false, false],
+      ])(
+        "returns %s for an extension tab view whose document focus is %s",
+        async (hasFocus, expected) => {
+          const tabView = {
+            location: { href: "chrome-extension://id/popup/index.html?uilocation=tab" },
+            document: { hasFocus: jest.fn().mockReturnValue(hasFocus) },
+          };
+          chrome.extension.getViews = jest
+            .fn()
+            .mockReturnValueOnce([])
+            .mockReturnValueOnce([tabView]);
 
-        expect(await BrowserApi.isAnyViewFocused()).toBe(true);
-      });
-
-      it("returns false for a hidden extension tab view", async () => {
-        const tabView = {
-          location: { href: "chrome-extension://id/popup/index.html?uilocation=tab" },
-          document: {
-            hasFocus: jest.fn().mockReturnValue(true),
-            visibilityState: "hidden",
-          },
-        };
-        chrome.extension.getViews = jest
-          .fn()
-          .mockReturnValueOnce([])
-          .mockReturnValueOnce([tabView]);
-
-        expect(await BrowserApi.isAnyViewFocused()).toBe(false);
-      });
+          expect(await BrowserApi.isAnyViewFocused()).toBe(expected);
+        },
+      );
 
       it("ignores getContexts even when available (Firefox MV2 background page bug)", async () => {
         // Firefox 128+ exposes getContexts in MV2, but classifies the persistent
