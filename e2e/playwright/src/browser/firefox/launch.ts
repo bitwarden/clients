@@ -3,10 +3,10 @@ import { join } from "node:path";
 
 import { BrowserContext, firefox } from "@playwright/test";
 
+import { patchedFirefox } from "../../patched-firefox";
 import { BROWSER_BUILD_DIR, FIREFOX_PROFILE_DIR } from "../../paths";
 import { IS_DEV_SERVER } from "../../server";
 
-import { patchedFirefox } from "./patched-firefox";
 import { freePort, installTemporaryAddon } from "./remote-debugging";
 
 // Firefox generates a random add-on UUID only when "extensions.webextensions.uuids" has no entry
