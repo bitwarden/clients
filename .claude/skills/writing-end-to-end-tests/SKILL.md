@@ -42,5 +42,6 @@ npm run test:e2e:shared
 ```
 
 - One test: `cd e2e/playwright && npx playwright test -c playwright.<suite>.config.ts <path> -g "<title>"`. Rebuild the client first if its code changed.
+- The web and browser suites run every browser project without `--project`. Pass `--project=chrome` for the web suite, or `--project=chromium` for the browser suite, to run one browser.
 - Bug fix: run the test without the fix too. It must fail there.
 - On failure, read `e2e/playwright/test-results/<test>/` (screenshot, `error-context.md`, `trace.zip`) before changing the test. Fix the cause, not the timeout.
