@@ -42,7 +42,7 @@ describe("onePasswordErrorDisplay", () => {
 
   it("shows an email 1Password refuses in a toast that says so", () => {
     expect(onePasswordErrorDisplay(importError("OnePasswordInvalidEmail"))).toEqual({
-      messageKey: "enterValidEmailOrUseDifferentImportMethod",
+      messageKey: "onePasswordEmailNotAccepted",
     });
   });
 

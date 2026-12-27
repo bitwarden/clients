@@ -17906,8 +17906,8 @@
   "onePasswordUnsupportedSignIn": {
     "message": "This 1Password account uses a sign-in method that is not supported. Try again or use a different import method."
   },
-  "enterValidEmailOrUseDifferentImportMethod": {
-    "message": "Enter a valid email address or use a different import method."
+  "onePasswordEmailNotAccepted": {
+    "message": "1Password did not accept this email address. Check it for typos or use a different import method."
   },
   "onePasswordImportError": {
     "message": "An error has occurred. Try again or use a different import method."

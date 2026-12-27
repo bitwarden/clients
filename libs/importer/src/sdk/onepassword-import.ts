@@ -87,7 +87,7 @@ export function onePasswordErrorDisplay(error: unknown): OnePasswordErrorDisplay
     case "OnePasswordInvalidSecretKey":
       return { field: "secretKey", messageKey: "enterValidSecretKey" };
     case "OnePasswordInvalidEmail":
-      return { messageKey: "enterValidEmailOrUseDifferentImportMethod" };
+      return { messageKey: "onePasswordEmailNotAccepted" };
     case "OnePasswordInvalidSignInAddress":
       return { field: "signInAddress", messageKey: "enterValidSignInAddress" };
     // A step of signing in to the account the importer cannot take, such as an unsupported
