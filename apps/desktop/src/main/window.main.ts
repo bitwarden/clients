@@ -52,6 +52,14 @@ const mainWindowSizeKey = "mainWindowSize";
 const WindowEventHandlingDelay = 100;
 
 /**
+ * Longest time to leave the main process unisolated while Chromium reads the system theme. The read
+ * takes tens of milliseconds, or a few hundred when it has to start xdg-desktop-portal first. No
+ * theme arrives when there is no portal, or none of its backends provides settings, so startup must
+ * not depend on it.
+ */
+const SystemThemeTimeoutMs = 1000;
+
+/**
  * Every path prefix a Bitwarden snap's real binary can sit under — one per snap name per snapd
  * mount root, e.g. `/snap/bitwarden/` and `/var/lib/snapd/snap/bitwarden-beta/`. See
  * {@link SNAP_MOUNT_DIRS} for why there is more than one root.
@@ -141,6 +149,11 @@ export class WindowMain {
   private windowStates: { [key: string]: WindowState } = {};
   private enableAlwaysOnTop = false;
   private enableRendererProcessForceCrashReload = true;
+  // Settles when Chromium first applies the system theme. That can happen before `init()` runs, so
+  // start listening on construction.
+  private readonly systemThemeApplied = new Promise<void>((resolve) => {
+    nativeTheme.once("updated", () => resolve());
+  });
   session: Electron.Session;
 
   readonly defaultWidth = 950;
@@ -304,6 +317,7 @@ export class WindowMain {
             // portal, so it stays dumpable; the other Linux builds keep isolation and bypass the
             // portal for file dialogs instead, see shouldBypassXdgPortalFileDialogs().
             if (!isConfinedSnap()) {
+              await this.waitForSystemTheme();
               this.logService.info(
                 "[Process Isolation] Isolating process from debuggers and memory dumps",
               );
@@ -366,6 +380,30 @@ export class WindowMain {
         reject(e);
       }
     });
+  }
+
+  /**
+   * Gives Chromium time to read the system theme before process isolation.
+   *
+   * Chromium asks xdg-desktop-portal for the theme once, during startup. The portal identifies the
+   * caller through `/proc/<pid>/root`, which isolation makes unreadable, so an earlier isolation
+   * leaves the app light on a dark desktop until the theme next changes. Flatpak isolates every
+   * process from launch and its D-Bus proxy identifies the app, so waiting there gains nothing.
+   *
+   * This only delays isolation and must never prevent it: it cannot reject, and it is bounded by
+   * {@link SystemThemeTimeoutMs}. The window that can unlock a vault is only created afterwards.
+   */
+  private async waitForSystemTheme(): Promise<void> {
+    if (!isLinux() || isFlatpak()) {
+      return;
+    }
+
+    let timeout: NodeJS.Timeout | undefined;
+    const timedOut = new Promise<void>((resolve) => {
+      timeout = setTimeout(resolve, SystemThemeTimeoutMs);
+    });
+    await Promise.race([this.systemThemeApplied, timedOut]);
+    clearTimeout(timeout);
   }
 
   /// Show the window with main window styles

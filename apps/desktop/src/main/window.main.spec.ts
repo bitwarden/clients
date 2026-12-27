@@ -3,12 +3,13 @@ import { EventEmitter } from "node:events";
 import { pathToFileURL } from "node:url";
 import * as path from "path";
 
-import { app, BrowserWindow, ipcMain, session } from "electron";
+import { app, BrowserWindow, ipcMain, nativeTheme, session } from "electron";
 import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, NEVER, of } from "rxjs";
 
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { AbstractStorageService } from "@bitwarden/common/platform/abstractions/storage.service";
+import { processisolations } from "@bitwarden/desktop-napi";
 import { BiometricStateService } from "@bitwarden/key-management";
 
 import { SafeShell } from "../platform/main/safe-shell.main";
@@ -22,7 +23,7 @@ jest.mock("electron", () => ({
   app: {},
   BrowserWindow: jest.fn(),
   ipcMain: { on: jest.fn() },
-  nativeTheme: {},
+  nativeTheme: new (jest.requireActual("node:events").EventEmitter)(),
   screen: {},
   session: {},
   protocol: { registerSchemesAsPrivileged: jest.fn() },
@@ -43,6 +44,10 @@ import { isSnapStore } from "./platform-utils.main";
 import { isConfinedSnap, shouldBypassXdgPortalFileDialogs, WindowMain } from "./window.main";
 
 describe("WindowMain", () => {
+  afterEach(() => {
+    nativeTheme.removeAllListeners();
+  });
+
   describe("isLocalBundleUrl", () => {
     let sut: WindowMain;
     // Access the private method under test without widening its visibility
@@ -172,6 +177,120 @@ describe("WindowMain", () => {
       await sut.init(true);
 
       expect(createWindow).toHaveBeenCalledWith("full-app", true);
+    });
+
+    describe("process isolation", () => {
+      const originalPlatform = process.platform;
+      const originalExecPath = process.execPath;
+      const originalContainer = process.env.container;
+      const isolateProcess = jest.mocked(processisolations.isolateProcess);
+
+      const setPlatform = (platform: NodeJS.Platform) => {
+        Object.defineProperty(process, "platform", { value: platform, configurable: true });
+      };
+
+      beforeEach(() => {
+        // Time only passes when a test advances it, so `init()` hangs if it waits unexpectedly.
+        jest.useFakeTimers();
+        (global as any).BIT_ENVIRONMENT = "production";
+        setPlatform("linux");
+        delete process.env.container;
+        isolateProcess.mockReset().mockResolvedValue(undefined);
+        jest.mocked(processisolations.isCoreDumpingDisabled).mockResolvedValue(true);
+      });
+
+      afterEach(() => {
+        jest.useRealTimers();
+        setPlatform(originalPlatform);
+        Object.defineProperty(process, "execPath", { value: originalExecPath, configurable: true });
+        if (originalContainer === undefined) {
+          delete process.env.container;
+        } else {
+          process.env.container = originalContainer;
+        }
+      });
+
+      it("isolates before creating the window when the system theme is applied", async () => {
+        const initDone = sut.init(true);
+        await jest.advanceTimersByTimeAsync(100);
+        expect(isolateProcess).not.toHaveBeenCalled();
+        expect(createWindow).not.toHaveBeenCalled();
+
+        nativeTheme.emit("updated");
+        await initDone;
+
+        expect(isolateProcess).toHaveBeenCalledTimes(1);
+        expect(isolateProcess.mock.invocationCallOrder[0]).toBeLessThan(
+          createWindow.mock.invocationCallOrder[0],
+        );
+        expect(jest.getTimerCount()).toBe(0);
+      });
+
+      it("does not create the window when isolation has not finished", async () => {
+        let finishIsolation: () => void;
+        isolateProcess.mockReturnValue(new Promise((resolve) => (finishIsolation = resolve)));
+        nativeTheme.emit("updated");
+
+        const initDone = sut.init(true);
+        await jest.advanceTimersByTimeAsync(0);
+        expect(isolateProcess).toHaveBeenCalledTimes(1);
+        expect(createWindow).not.toHaveBeenCalled();
+
+        finishIsolation();
+        await initDone;
+        expect(createWindow).toHaveBeenCalledTimes(1);
+      });
+
+      it("isolates without waiting when the system theme was applied before init", async () => {
+        nativeTheme.emit("updated");
+
+        await sut.init(true);
+
+        expect(isolateProcess).toHaveBeenCalledTimes(1);
+      });
+
+      it("isolates before creating the window when no system theme arrives", async () => {
+        const initDone = sut.init(true);
+        await jest.advanceTimersByTimeAsync(1000);
+        await initDone;
+
+        expect(isolateProcess).toHaveBeenCalledTimes(1);
+        expect(isolateProcess.mock.invocationCallOrder[0]).toBeLessThan(
+          createWindow.mock.invocationCallOrder[0],
+        );
+      });
+
+      it.each(["win32", "darwin"] as const)(
+        "isolates without waiting when the platform is %s",
+        async (platform) => {
+          setPlatform(platform);
+
+          await sut.init(true);
+
+          expect(isolateProcess).toHaveBeenCalledTimes(1);
+        },
+      );
+
+      it("neither waits nor isolates when running in a confined snap", async () => {
+        Object.defineProperty(process, "execPath", {
+          value: "/snap/bitwarden/x1/opt/Bitwarden/bitwarden",
+          configurable: true,
+        });
+        jest.spyOn(fs, "readFileSync").mockReturnValue("0::/snap.bitwarden.bitwarden.scope\n");
+
+        await sut.init(true);
+
+        expect(isolateProcess).not.toHaveBeenCalled();
+        expect(createWindow).toHaveBeenCalledTimes(1);
+      });
+
+      it("isolates without waiting when running in Flatpak", async () => {
+        process.env.container = "flatpak";
+
+        await sut.init(true);
+
+        expect(isolateProcess).toHaveBeenCalledTimes(1);
+      });
     });
 
     describe("while the startup window is still being created", () => {
