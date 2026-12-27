@@ -14,7 +14,8 @@ const PARAMETER_PASSTHROUGH: &str = "%U";
 
 /// Values supplied by the Electron main process that the autostart implementations need.
 pub struct AutostartConfig {
-    /// Absolute path to the app executable (`app.getPath("exe")`).
+    /// Absolute path to launch at login: the launcher script, or the app executable when there is
+    /// no launcher.
     pub exec_path: String,
     /// The flag that marks an auto-start launch (`--autostart`).
     pub autostart_flag: String,
