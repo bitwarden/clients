@@ -120,6 +120,10 @@ import { Messenger } from "./messaging/messenger";
 
       return WebauthnUtils.mapCredentialRegistrationResult(response.result);
     } catch (error) {
+      if (options?.signal?.aborted) {
+        throw options.signal.reason;
+      }
+
       if (
         fallbackSupported &&
         error instanceof Object &&
@@ -209,6 +213,10 @@ import { Messenger } from "./messaging/messenger";
 
       return WebauthnUtils.mapCredentialAssertResult(response.result);
     } catch (error) {
+      if (options?.signal?.aborted) {
+        throw options.signal.reason;
+      }
+
       if (
         fallbackSupported &&
         error instanceof Object &&

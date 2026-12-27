@@ -170,6 +170,43 @@ describe("Fido2 Content Script", () => {
     });
   });
 
+  it.each([
+    [MessageTypes.CredentialCreationRequest, "fido2RegisterCredentialRequest"],
+    [MessageTypes.CredentialGetRequest, "fido2GetCredentialRequest"],
+  ])(
+    "aborts a pending request of type %s in the extension background",
+    async (type, requestCommand) => {
+      const message = mock<MessageWithMetadata>({
+        type,
+        data: mock<InsecureCreateCredentialParams>(),
+      });
+      const abortController = new AbortController();
+      let respond: (response: unknown) => void = () => {};
+      const sendMessageSpy = jest.spyOn(chrome.runtime, "sendMessage") as jest.Mock;
+      sendMessageSpy.mockReset();
+      sendMessageSpy.mockImplementation(({ command }) =>
+        command === requestCommand
+          ? new Promise((resolve) => (respond = resolve))
+          : Promise.resolve(undefined),
+      );
+
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      require("./fido2-content-script");
+
+      const result = messenger.handler!(message, abortController);
+      abortController.abort();
+
+      const { requestId } = sendMessageSpy.mock.calls[0][0];
+      expect(sendMessageSpy).toHaveBeenLastCalledWith({
+        command: "fido2AbortRequest",
+        abortedRequestId: requestId,
+      });
+
+      respond({ error: "aborted" });
+      await expect(result).rejects.toEqual("aborted");
+    },
+  );
+
   it("rejects credential requests and returns an error result", async () => {
     const errorMessage = "Test error";
     const message = mock<MessageWithMetadata>({
