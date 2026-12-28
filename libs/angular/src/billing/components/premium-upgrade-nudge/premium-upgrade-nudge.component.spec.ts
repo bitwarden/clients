@@ -348,7 +348,8 @@ describe("PremiumUpgradeNudgeComponent", () => {
       expect(dismissButton().textContent?.trim()).toBe("notNow");
       expect(priceLine()?.textContent).toContain("secureCheckoutViaStripe");
       expect(upgradeButton().querySelector(".bwi-external-link")).not.toBeNull();
-      expect(query("footer")).toBeNull();
+      expect(query("footer #premium-upgrade-nudge_button_upgrade")).not.toBeNull();
+      expect(query("footer #premium-upgrade-nudge_button_dismiss")).not.toBeNull();
     });
 
     it("renders the web modal with Close in the footer and no external checkout cues", async () => {
