@@ -120,11 +120,11 @@ _Alternative: fixed rules for strong signals._ Rejected: pages declare wrong val
 **Form group**, meaning all fields sharing a form, or all formless fields of a frame:
 
 - number of password fields (none, one, several), only one text field, more than four text fields;
-- contains a username field, a lone email, name fields, address fields, card fields, a search field, a text area;
+- contains a username field, a verification code, a lone email, name fields, address fields, card fields, a search field, a text area;
 - `new-password` or `current-password` declared;
 - words of login, sign-up, newsletter, search, contact, payment and recovery in the form's attributes, and in its nearest headings.
 
-"Contains a username field" was not in the experiment. It targets two-step logins. Address and title words are left out.
+"Contains a username field" and "contains a verification code" were not in the experiment. They target the first and second screen of two-step logins. Address and title words are left out.
 
 A field's result depends only on its own group. The fill path may filter page details down to one form before generating a script, and this property keeps its answer equal to the menu's.
 

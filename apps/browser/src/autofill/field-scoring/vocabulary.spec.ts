@@ -5,7 +5,7 @@ import {
 } from "../services/autofill-constants";
 
 import { FieldRole, FieldRoles } from "./types";
-import { Vocabulary } from "./vocabulary";
+import { FormTopic, FormVocabulary, Vocabulary } from "./vocabulary";
 
 /** Every word list of today's heuristics that describes a role, and the role it describes. */
 const roleOfList: Record<string, FieldRole> = {
@@ -60,12 +60,16 @@ const mixedLists = [
   "AutoFill.PasswordFieldExcludeList",
 ];
 
-/** Lists that say something about a form, an input type or a format, not about a role. */
-const listsWithoutARole = [
-  "AutoFill.RegistrationKeywords",
-  "AutoFill.StrongNonLoginKeywords",
-  "AutoFill.ComprehensiveNonLoginKeywords",
-  "AutoFill.StrongLoginHeadingKeywords",
+/** Lists that describe a form, and what they say about it. */
+const topicOfList: Record<string, FormTopic> = {
+  "AutoFill.RegistrationKeywords": "signUp",
+  "AutoFill.StrongNonLoginKeywords": "newsletter",
+  "AutoFill.ComprehensiveNonLoginKeywords": "newsletter",
+  "AutoFill.StrongLoginHeadingKeywords": "login",
+};
+
+/** Lists of attributes, input types and formats. */
+const listsWithoutWords = [
   "AutoFill.ExcludedAutofillLoginTypes",
   "AutoFill.ExcludedAutofillTypes",
   "AutoFill.ExcludedInlineMenuTypes",
@@ -101,13 +105,22 @@ describe("Vocabulary", () => {
 
   describe("the words of today's heuristics", () => {
     it("sorts every existing word list", () => {
-      const sorted = [...Object.keys(roleOfList), ...mixedLists, ...listsWithoutARole];
+      const sorted = [
+        ...Object.keys(roleOfList),
+        ...Object.keys(topicOfList),
+        ...mixedLists,
+        ...listsWithoutWords,
+      ];
 
       expect(Object.keys(wordLists).sort()).toEqual(sorted.sort());
     });
 
     it.each(Object.entries(roleOfList))("holds every word of %s for the role %s", (list, role) => {
       expect(Vocabulary[role].words).toEqual(expect.arrayContaining(wordLists[list]));
+    });
+
+    it.each(Object.entries(topicOfList))("holds every word of %s for %s forms", (list, topic) => {
+      expect(FormVocabulary[topic].words).toEqual(expect.arrayContaining(wordLists[list]));
     });
 
     it("holds every username word as a username or an email", () => {
@@ -140,13 +153,14 @@ describe("Vocabulary", () => {
       expect(Vocabulary[role].words).toEqual(expect.arrayContaining(words));
     });
 
-    it("leaves out only the account creation words that describe a form", () => {
-      const known = Object.values(Vocabulary).flatMap(({ words }) => words);
-      const unknown = AutoFillConstants.AccountCreationFieldKeywords.filter(
-        (word) => !known.includes(word),
+    it("holds the remaining account creation words for sign-up forms", () => {
+      const roleWords = Object.values(Vocabulary).flatMap(({ words }) => words);
+      const remaining = AutoFillConstants.AccountCreationFieldKeywords.filter(
+        (word) => !roleWords.includes(word),
       );
 
-      expect(unknown).toEqual(["register", "registration", "create an account"]);
+      expect(remaining).toEqual(["register", "registration", "create an account"]);
+      expect(FormVocabulary.signUp.words).toEqual(expect.arrayContaining(remaining));
     });
 
     it("holds every word that rules out a password as a word of another role", () => {

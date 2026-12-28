@@ -19,14 +19,14 @@ Tests come before the code they cover: each test must fail first. For groups 4 a
 
 ## 3. Classifier
 
-- [ ] 3.1 Test then implement field signals in `signals.ts`: text normalization, longest match, `autocomplete` tokens including `section-*` and `billing`, input types, card number nearby
-- [ ] 3.2 Test then implement grouping and form signals, including formless fields and "contains a username field"
-- [ ] 3.3 Test then implement scoring in `classifier.ts`; verify that each set of probabilities adds up to 1 and that very large scores do not overflow
-- [ ] 3.4 Test then implement reasons; verify that contributions add up to the score they explain
-- [ ] 3.5 Cover every scenario of the `field-classification` spec with hand-written page details, no captured pages; verify that `pnpm test apps/browser/src/autofill/field-scoring` passes
-- [ ] 3.6 Test that field values change nothing, and that filtering page details to one form gives the same result for its fields
-- [ ] 3.7 Verify the module stands alone: a test or lint rule fails if `field-scoring/` imports `autofill.service`, browser APIs or a third-party package
-- [ ] 3.8 Write `field-scoring/design.md` (how scores work, how to edit a weight, how to replace the fitted table) and link it and `field-scoring.allium` from `README.md`; verify that the links resolve
+- [x] 3.1 Test then implement field signals in `signals.ts`: text normalization, longest match, `autocomplete` tokens including `section-*` and `billing`, input types, card number nearby
+- [x] 3.2 Test then implement grouping and form signals, including formless fields and "contains a username field"
+- [x] 3.3 Test then implement scoring in `classifier.ts`; verify that each set of probabilities adds up to 1 and that very large scores do not overflow
+- [x] 3.4 Test then implement reasons; verify that contributions add up to the score they explain
+- [x] 3.5 Cover every scenario of the `field-classification` spec with hand-written page details, no captured pages; verify that `pnpm test apps/browser/src/autofill/field-scoring` passes
+- [x] 3.6 Test that field values change nothing, and that filtering page details to one form gives the same result for its fields
+- [x] 3.7 Verify the module stands alone: a test or lint rule fails if `field-scoring/` imports `autofill.service`, browser APIs or a third-party package
+- [x] 3.8 Write `field-scoring/design.md` (how scores work, how to edit a weight, how to replace the fitted table) and link it and `field-scoring.allium` from `README.md`; verify that the links resolve
 
 ## 4. Inline menu
 

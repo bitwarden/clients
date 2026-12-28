@@ -70,6 +70,8 @@ export const FormSignals = Object.freeze({
   /** More than four text fields. */
   ManyTextFields: "manyTextFields",
   HasUsernameField: "hasUsernameField",
+  /** A verification code outside a card form, as on the second screen of many logins. */
+  HasCodeField: "hasCodeField",
   /** An email field is the only text field and there is no password. */
   HasLoneEmail: "hasLoneEmail",
   HasNameFields: "hasNameFields",

@@ -15,9 +15,10 @@ export type RoleVocabulary = {
    */
   words: readonly string[];
   /**
-   * The subset of `words` to look for inside longer words as well, for languages that join words
-   * ("Privatadresse"). Leave out a word that is part of an unrelated one ("ort" in "import") and
-   * list the joined words in `words` instead.
+   * The subset of `words` to look for inside longer words as well: for languages that join words
+   * ("Privatadresse"), and for attributes written as one word ("loginpassword"). Leave out a word
+   * that is part of an unrelated one ("ort" in "import") and list the joined words in `words`
+   * instead.
    */
   insideWords?: readonly string[];
 };
@@ -114,7 +115,7 @@ export const Vocabulary: Record<FieldRole, RoleVocabulary> = {
       "nickname",
       "benutzer",
     ],
-    insideWords: ["benutzername"],
+    insideWords: ["username", "benutzername"],
   },
   password: {
     words: [
@@ -130,7 +131,7 @@ export const Vocabulary: Record<FieldRole, RoleVocabulary> = {
       "aktuelles passwort",
       "altes passwort",
     ],
-    insideWords: ["passwort", "kennwort"],
+    insideWords: ["password", "passwd", "passwort", "kennwort"],
   },
   newPassword: {
     words: [
@@ -212,6 +213,7 @@ export const Vocabulary: Record<FieldRole, RoleVocabulary> = {
       "recovery email",
       "backup email",
     ],
+    insideWords: ["email"],
   },
   phone: {
     words: [
@@ -396,6 +398,63 @@ export const Vocabulary: Record<FieldRole, RoleVocabulary> = {
       "search term",
       "suche",
       "suchbegriff",
+    ],
+  },
+};
+
+/** What a form's own words can say about its purpose. */
+export type FormTopic =
+  "login" | "signUp" | "newsletter" | "search" | "contact" | "payment" | "recovery";
+
+/** The words that name each topic, in a form's attributes and in the headings near it. */
+export const FormVocabulary: Record<FormTopic, RoleVocabulary> = {
+  login: {
+    words: [...AutoFillConstants.StrongLoginHeadingKeywords, "anmelden", "einloggen"],
+    insideWords: ["login", "signin"],
+  },
+  signUp: {
+    words: [
+      ...AutoFillConstants.RegistrationKeywords,
+      "registration",
+      "create account",
+      "create an account",
+      "create your account",
+      "new account",
+      "registrieren",
+      "registrierung",
+      "konto erstellen",
+    ],
+    insideWords: ["register", "signup"],
+  },
+  newsletter: {
+    words: [...AutoFillConstants.ComprehensiveNonLoginKeywords, "stay up to date"],
+    insideWords: ["newsletter"],
+  },
+  search: {
+    words: ["search", "find", "suche", "suchen"],
+  },
+  contact: {
+    words: ["contact", "contact us", "get in touch", "enquiry", "inquiry", "feedback", "kontakt"],
+    insideWords: ["kontakt"],
+  },
+  payment: {
+    words: ["payment", "pay", "checkout", "billing", "credit card", "card details", "zahlung"],
+    insideWords: ["checkout", "payment", "zahlung"],
+  },
+  recovery: {
+    words: [
+      "forgot",
+      "forgot password",
+      "forgot your password",
+      "reset password",
+      "reset your password",
+      "password reset",
+      "lost password",
+      "recover",
+      "recovery",
+      "account recovery",
+      "passwort vergessen",
+      "passwort zurücksetzen",
     ],
   },
 };
