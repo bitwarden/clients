@@ -50,7 +50,8 @@ type ClientIdCounter = Arc<AtomicU32>;
 /// Decides whether to serve a newly accepted client, before anything is read from it. A client it
 /// rejects is disconnected without the server ever reporting it.
 ///
-/// Runs on the client's connection task, so a slow check does not hold up other clients.
+/// Runs on Tokio's blocking thread pool, so it may make blocking calls, such as code signing or
+/// process lookups, without holding up the async runtime.
 pub type PeerCheck = Arc<dyn Fn(&LocalSocketStream) -> bool + Send + Sync>;
 
 /// IPC server that listens for client connections.
@@ -246,14 +247,33 @@ async fn handle_connection(
     client_senders: ClientSenders,
     peer_check: Option<PeerCheck>,
 ) -> Result<(), Box<dyn Error>> {
-    if peer_check.is_some_and(|check| !check(&client_stream)) {
-        // The check logs why it rejected the client.
-        debug!(
-            client_id,
-            "Client failed the peer check, dropping connection."
-        );
-        return Ok(());
-    }
+    let client_stream = match peer_check {
+        Some(check) => {
+            // The check only reads the socket's descriptor, so the socket can move to the blocking
+            // pool and back.
+            let checked = tokio::task::spawn_blocking(move || {
+                let accepted = check(&client_stream);
+                (client_stream, accepted)
+            })
+            .await;
+            match checked {
+                Ok((client_stream, true)) => client_stream,
+                Ok((_, false)) => {
+                    // The check logs why it rejected the client.
+                    debug!(
+                        client_id,
+                        "Client failed the peer check, dropping connection."
+                    );
+                    return Ok(());
+                }
+                Err(error) => {
+                    error!(client_id, %error, "Peer check did not complete, dropping connection.");
+                    return Ok(());
+                }
+            }
+        }
+        None => client_stream,
+    };
 
     let mut client_stream = crate::ipc::internal_ipc_codec(client_stream);
 
@@ -477,6 +497,30 @@ mod tests {
         let mut stream = connect_and_announce(&path).await;
 
         // The server closes the connection without reporting the client.
+        assert!(stream.next().await.is_none());
+        assert!(server_recv.try_recv().is_err());
+
+        server.stop();
+        let _ = std::fs::remove_file(path);
+    }
+
+    #[tokio::test]
+    async fn drops_a_client_whose_peer_check_panics() {
+        let path = std::env::temp_dir().join(format!(
+            "bw-ipc-server-peer-panics-test-{}.sock",
+            std::process::id()
+        ));
+        let (server_send, mut server_recv) = mpsc::channel(MESSAGE_CHANNEL_BUFFER);
+        let server = Server::start_with_peer_check(
+            vec![path.clone()],
+            server_send,
+            Arc::new(|_| panic!("peer check failed")),
+        )
+        .expect("server start");
+
+        let mut stream = connect_and_announce(&path).await;
+
+        // A check that does not complete is treated as a rejection.
         assert!(stream.next().await.is_none());
         assert!(server_recv.try_recv().is_err());
 
