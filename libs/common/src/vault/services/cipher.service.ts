@@ -62,6 +62,7 @@ import { CipherView } from "../models/view/cipher.view";
 import { PasswordHistoryView } from "../models/view/password-history.view";
 import { AddEditCipherInfo } from "../types/add-edit-cipher-info";
 import { CipherViewLike, CipherViewLikeUtils } from "../utils/cipher-view-like-utils";
+import { sameEditRequest } from "../utils/comparable-edit-request";
 import { hydrateCiphersWithLocalData } from "../utils/hydrate-ciphers-with-local-data";
 
 import {
@@ -973,7 +974,9 @@ export class CipherService implements CipherServiceAbstraction {
 
   /**
    * The save route for a change to an existing cipher (first match wins). A restricted request
-   * view can only change user fields; anything else is refused with no network call.
+   * view can only change user fields; anything else is refused with no network call. A change to
+   * user fields only takes the user fields route for editors too, so it does not bump the shared
+   * revision date or push an item update to every member.
    */
   private async resolveUpdateRoute(
     cipherView: CipherView,
@@ -986,12 +989,23 @@ export class CipherService implements CipherServiceAbstraction {
       }
       return CipherUpdateRoute.UserFields;
     }
-    return cipherView.edit ? CipherUpdateRoute.Item : CipherUpdateRoute.UserFields;
+    if (!cipherView.edit) {
+      return CipherUpdateRoute.UserFields;
+    }
+    // A restricted stored copy never matches a full request, so skip the decrypt.
+    if (
+      stored != null &&
+      !stored.isPartial &&
+      (await this.onlyUserFieldsChanged(cipherView, stored, userId))
+    ) {
+      return CipherUpdateRoute.UserFields;
+    }
+    return CipherUpdateRoute.Item;
   }
 
   /**
-   * True when the request differs from the stored cipher in user fields only. Compares the SDK
-   * edit requests, so every field the SDK would send is covered, new item types included.
+   * True when the request differs from the stored cipher in user fields only, compared with
+   * {@link sameEditRequest}.
    */
   private async onlyUserFieldsChanged(
     cipherView: CipherView,
@@ -1001,9 +1015,7 @@ export class CipherService implements CipherServiceAbstraction {
     const storedView = await this.decrypt(stored, userId);
     storedView.folderId = cipherView.folderId;
     storedView.favorite = cipherView.favorite;
-    const comparable = (view: CipherView) =>
-      JSON.stringify({ ...view.toSdkUpdateCipherRequest(), revisionDate: undefined });
-    return comparable(storedView) === comparable(cipherView);
+    return sameEditRequest(storedView, cipherView);
   }
 
   private async updateUserFieldsWithServer(
@@ -1314,6 +1326,26 @@ export class CipherService implements CipherServiceAbstraction {
     // Otherwise, subscribers to cipherViews$ can get stale data
     await new Promise((resolve) => setTimeout(resolve, 0));
     return res;
+  }
+
+  async updateUserFields(
+    id: CipherId,
+    fields: Pick<CipherData, "folderId" | "favorite" | "archivedDate">,
+    userId: UserId,
+  ): Promise<boolean> {
+    // Checked before the write so a cipher that is not stored does not clear the cache.
+    const stored = await firstValueFrom(this.encryptedCiphersState(userId).state$);
+    if (stored?.[id] == null) {
+      return false;
+    }
+
+    await this.updateEncryptedCipherState((current) => {
+      if (current[id] != null) {
+        current[id] = { ...current[id], ...fields };
+      }
+      return current;
+    }, userId);
+    return true;
   }
 
   async replace(ciphers: { [id: string]: CipherData }, userId: UserId): Promise<any> {
