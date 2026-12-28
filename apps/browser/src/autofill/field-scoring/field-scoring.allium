@@ -1,0 +1,773 @@
+-- allium: 3
+-- field-scoring.allium
+--
+-- Scope: what the browser extension may do with a classified form field. Two
+-- decisions are covered: which kind of item the inline menu offers on a field, and
+-- which fields a fill writes to.
+--
+-- The classification itself is an input. This file says "given these probabilities,
+-- what may happen", never how a probability is worked out.
+--
+-- Includes:
+--   - The inline menu's offer on a field, its sub-types, and the settings and
+--     protections that withhold it.
+--   - Which typed value goes to which property when the user adds an item from the
+--     menu.
+--   - Which fields receive a login's username, password and verification code, a
+--     generated password, and a card's or an identity's values.
+--   - The higher bar for a fill the user did not ask for.
+--
+-- Excludes:
+--   - Signals, words, weights and scoring. See the FieldClassifier contract for what
+--     this file relies on.
+--   - The feature flags inline-menu-field-scoring and autofill-field-scoring. They
+--     are temporary rollout gates, not part of the domain. Each rule here describes
+--     the behaviour with its flag on.
+--   - Which vault item is chosen, and what the menu looks like.
+--   - How a value is written: expiry formats, split codes, composed names, states and
+--     countries. These stay as they are.
+--   - How Fill Assist rules, custom fields, linked fields and SSH key items choose
+--     their fields. These stay as they are. They appear here only where they take a
+--     field before the classification does.
+--   - Master password reprompt and the insecure page and untrusted frame prompts.
+--     They run around field selection and are unchanged.
+
+------------------------------------------------------------
+-- Enumerations
+------------------------------------------------------------
+
+-- What a field holds. The names follow AutofillTargetingRuleTypes, so Fill Assist
+-- rules and the classifier share one vocabulary. `none` means nothing we can fill.
+enum FieldRole {
+    none |
+    username | password | new_password | one_time_code |
+    full_name | honorific_prefix | first_name | middle_name | last_name | honorific_suffix |
+    email | phone | phone_country_code | phone_area_code | phone_local | phone_extension |
+    organization |
+    street_address | address_line1 | address_line2 | address_line3 |
+    address_level1 | address_level2 | address_level3 | address_level4 |
+    postal_code | country |
+    birthdate | birthdate_day | birthdate_month | birthdate_year |
+    cardholder_name | card_number | card_expiration_date | card_expiration_month |
+    card_expiration_year | card_cvv | card_type |
+    consent_terms | consent_privacy | consent_user |
+    search_term
+}
+
+-- What a group of fields is for. Follows FormPurposeCategories, plus `other`.
+-- `signup` is a newsletter or similar. Opening an account is `account_creation`.
+enum FormCategory {
+    account_login | account_creation | account_recovery | account_update |
+    address | identity | payment_card | search | signup | other
+}
+
+-- The kind of item a field wants.
+enum FillType { login | account_creation | card | identity | none }
+
+-- What the inline menu offers on a field.
+enum OfferKind {
+    login |
+    -- The saved login's verification code.
+    verification_code |
+    -- The saved login, on the current password of a change-password form.
+    current_password_update |
+    password_generation |
+    account_creation_username |
+    card |
+    identity |
+    ssh_key
+}
+
+-- What settled an offer or a fill.
+enum DecidedBy { fill_assist | ssh_key_check | custom_field | classification }
+
+-- `generated_password` is a password the user has just generated. It is not saved in
+-- the vault yet, so the rules that protect a saved password do not apply to it.
+enum ItemKind { login | card | identity | ssh_key | generated_password }
+
+-- Who started a fill. `unspecified` is a caller that did not say. It is treated as
+-- automatic, so a new caller is held to the stricter rules until it says otherwise.
+-- `sign_in_policy` is automated login: an administrator approved the site, but no user
+-- asked for this fill. It is automatic too, because it also submits. A wrong guess would
+-- send the password without anyone seeing it first.
+enum FillInitiator { user | page_load | sign_in_policy | unspecified }
+
+------------------------------------------------------------
+-- Entities and Variants
+------------------------------------------------------------
+
+external entity Frame {
+    sandboxed: Boolean
+    -- True when a Fill Assist rule names a field in this frame. Such a frame is filled
+    -- by its rules alone.
+    has_targeted_fields: Boolean
+
+    groups: Set<FieldGroup> with frame = this
+    fields: Set<Field> with frame = this
+
+    has_login_group: groups.any(g => g.wants_login)
+}
+
+-- The fields that share a form, or all formless fields of a frame together.
+external entity FieldGroup {
+    frame: Frame
+    -- The most probable category.
+    category: FormCategory
+
+    fields: Set<Field> with group = this
+
+    current_password_fields: fields where role = password
+    new_password_fields: fields where role = new_password
+
+    wants_login: fields.any(f => f.fill_type = login)
+
+    -- The form changes or resets an existing password. The saved password is the old one
+    -- here, so it must stay out of the new password's field. A current password beside a
+    -- new one says so as well, because the category can be a close call and a wrong one would put
+    -- the saved password in the new password's field.
+    changes_password:
+        category in {account_update, account_recovery}
+        or (category != account_creation
+            and current_password_fields.count > 0
+            and new_password_fields.count > 0)
+}
+
+external entity Field {
+    frame: Frame
+    group: FieldGroup
+
+    -- The state of the page.
+    visible: Boolean
+    read_only: Boolean
+    disabled: Boolean
+    is_empty: Boolean
+    -- An input type the menu never appears on, such as a checkbox or a text area.
+    menu_ignores_input_type: Boolean
+    -- An input type a fill never writes to, such as a button or a file input.
+    fill_ignores_input_type: Boolean
+
+    -- Decided before the classification is asked.
+    -- What a Fill Assist rule that names this field offers on it.
+    targeted_offer: OfferKind?
+    is_ssh_key_field: Boolean
+
+    -- The classification.
+    -- The most probable role.
+    role: FieldRole
+    -- The most probable fill type.
+    fill_type: FillType
+    -- The most probable role among those that lead to `fill_type`. It usually equals
+    -- `role`, but it can differ. If username, email and new password score 0.3, 0.3 and
+    -- 0.4 in a login form, the fill type is login while the likeliest single role is
+    -- new password. Taking the role from here means every offer has a sub-type.
+    offer_role: FieldRole
+    login_probability: Decimal
+    card_probability: Decimal
+    identity_probability: Decimal
+
+    is_usable: visible and not read_only and not disabled
+    can_receive_value: is_usable and not fill_ignores_input_type
+
+    -- A site may ask for a username, an email or a phone number to sign in. A login's
+    -- username goes in any of them.
+    is_login_identifier: role in {username, email, phone}
+
+    -- What the menu would offer, before the user's settings are applied. Null when the
+    -- field wants nothing. The current password of a change-password form is settled
+    -- before password generation, so a close call never offers to replace it.
+    classified_offer:
+        if fill_type = none: null
+        else if fill_type = card: card
+        else if fill_type = identity: identity
+        else if role = password and group.changes_password: current_password_update
+        else if fill_type = account_creation and offer_role in {password, new_password}: password_generation
+        else if fill_type = account_creation: account_creation_username
+        else if offer_role = one_time_code: verification_code
+        else: login
+}
+
+-- The user's inline menu settings and entitlements.
+external entity MenuPreferences {
+    menu_enabled: Boolean
+    show_cards: Boolean
+    show_identities: Boolean
+    show_ssh_keys: Boolean
+    -- The user is entitled to verification codes in the menu.
+    can_use_codes: Boolean
+
+    -- Whether the user's settings let the menu offer this kind.
+    allows(kind):
+        menu_enabled
+        and (kind != card or show_cards)
+        and (kind != identity or show_identities)
+        and (kind != verification_code or can_use_codes)
+}
+
+external entity VaultItem {
+    kind: ItemKind
+    has_username: Boolean
+    has_password: Boolean
+    has_code: Boolean
+}
+
+-- An inline menu set up on a field.
+entity MenuOffer {
+    field: Field
+    kind: OfferKind
+    decided_by: DecidedBy
+    -- Whether identities are listed next to logins. Only a new account's username or
+    -- email can be taken from an identity.
+    lists_identities: Boolean
+}
+
+-- One request to fill one item into one frame.
+entity FillRequest {
+    item: VaultItem
+    frame: Frame
+    initiator: FillInitiator
+    -- The field the user opened the inline menu on, if that is where the fill came from.
+    focused_field: Field?
+
+    -- Set by the caller.
+    fill_new_passwords: Boolean
+    -- Leave a password field that already has a value. It covers passwords only, as today:
+    -- a username the page has filled in is overwritten.
+    only_empty_passwords: Boolean
+    allow_username_alone: Boolean
+    -- The caller allows codes, and the user or the item's organization is entitled to them.
+    allow_codes: Boolean
+
+    -- Fields that a custom or linked field of the item matches.
+    custom_field_matches: Set<Field>
+
+    fills: Set<FieldFill> with request = this
+
+    is_automatic: initiator != user
+
+    -- How probable the item's fill type must be for a field to be written.
+    minimum_probability: if is_automatic: config.automatic_fill_minimum else: 0.0
+
+    -- Whether a login is filled in this group. The user's focus decides. Without it,
+    -- every group that wants a login is filled, and other groups are considered only
+    -- when no group wants one.
+    fills_login_in(group):
+        if focused_field != null: group = focused_field.group
+        else: group.wants_login or not frame.has_login_group
+}
+
+-- One field that a fill writes to. It names the value and never carries it.
+entity FieldFill {
+    request: FillRequest
+    field: Field
+    -- Which of the item's values is written, named by the role it belongs to. `none`
+    -- for a custom field, whose value has no role.
+    value_role: FieldRole
+    decided_by: DecidedBy
+}
+
+-- A property of a new item, taken from what the user typed on the page.
+entity NewItemProperty {
+    kind: ItemKind
+    property: FieldRole
+    typed_in: Field
+}
+
+------------------------------------------------------------
+-- Given
+------------------------------------------------------------
+
+given {
+    preferences: MenuPreferences
+}
+
+------------------------------------------------------------
+-- Config
+------------------------------------------------------------
+
+config {
+    -- How probable the item's fill type must be before a fill the user did not ask for
+    -- writes to a field. A starting value, to be settled with the fill baseline.
+    automatic_fill_minimum: Decimal = 0.7
+}
+
+------------------------------------------------------------
+-- Contracts
+------------------------------------------------------------
+
+-- What this file relies on. The classifier's own behaviour is tested separately.
+contract FieldClassifier {
+    classify: (field: Field, group: FieldGroup) -> FieldRole
+
+    @invariant EveryFieldIsAnswered
+        -- Every field gets a role, a fill type and an offer role. Each set of
+        -- probabilities adds up to 1.
+
+    @invariant OfferRoleFitsFillType
+        -- offer_role always leads to fill_type under some category. It is none only
+        -- when fill_type is none.
+
+    @invariant OwnGroupOnly
+        -- A field's answer depends only on the fields of its own group. Narrowing a
+        -- page to one form does not change the answer for that form.
+
+    @invariant SameAnswerForMenuAndFill
+        -- The menu and the fill get the same answer for the same page details.
+
+    @invariant ValuesAreNotRead
+        -- What a field contains has no effect on its answer.
+}
+
+------------------------------------------------------------
+-- Rules: inline menu
+------------------------------------------------------------
+
+-- FieldEvaluated is raised when a field is collected, and again when a field that was
+-- hidden is shown. The three rules below cannot overlap: a Fill Assist rule wins over
+-- the SSH key check, which wins over the classification.
+
+rule OfferFromFillAssist {
+    when: FieldEvaluated(field)
+    requires: not field.frame.sandboxed
+    requires: not exists MenuOffer{field: field}
+    requires: field.is_usable
+    requires: field.targeted_offer != null
+    requires: preferences.menu_enabled
+
+    ensures: MenuOffer.created(
+        field: field,
+        kind: field.targeted_offer,
+        decided_by: fill_assist,
+        lists_identities: false
+    )
+
+    @guidance
+        -- The site rule decides. The settings that turn off cards and identities are
+        -- not applied to it, as today.
+}
+
+-- Checked before the ignored input types, because a public key goes in a text area.
+rule OfferSshKey {
+    when: FieldEvaluated(field)
+    requires: not field.frame.sandboxed
+    requires: not exists MenuOffer{field: field}
+    requires: field.is_usable
+    requires: field.targeted_offer = null
+    requires: field.is_ssh_key_field and preferences.show_ssh_keys
+    requires: preferences.menu_enabled
+
+    ensures: MenuOffer.created(
+        field: field,
+        kind: ssh_key,
+        decided_by: ssh_key_check,
+        lists_identities: false
+    )
+}
+
+-- Offers what the field most probably wants, or nothing. If the user has turned that
+-- type off, no menu appears. The next most probable type is not offered instead.
+rule OfferFromClassification {
+    when: FieldEvaluated(field)
+    requires: not field.frame.sandboxed
+    requires: not exists MenuOffer{field: field}
+    requires: field.is_usable
+    requires: field.targeted_offer = null
+    requires: not (field.is_ssh_key_field and preferences.show_ssh_keys)
+    requires: not field.menu_ignores_input_type
+    requires: field.classified_offer != null
+    requires: preferences.allows(field.classified_offer)
+
+    ensures: MenuOffer.created(
+        field: field,
+        kind: field.classified_offer,
+        decided_by: classification,
+        lists_identities:
+            field.classified_offer = account_creation_username and preferences.show_identities
+    )
+}
+
+-- A new login takes one identifier and one password. A new password wins over a current
+-- one, since it is the one that will work from now on.
+rule SaveTypedLogin {
+    when: UserAddsItemFromMenu(frame, kind)
+    requires: kind = login
+
+    let identifier = last_typed(frame, {username, email, phone})    -- black box
+    let new_password = last_typed(frame, {new_password})            -- black box
+    let current_password = last_typed(frame, {password})            -- black box
+    let password_field = new_password ?? current_password
+
+    ensures:
+        if identifier != null:
+            NewItemProperty.created(kind: login, property: username, typed_in: identifier)
+        if password_field != null:
+            NewItemProperty.created(kind: login, property: password, typed_in: password_field)
+
+    @guidance
+        -- last_typed returns the field with one of the given roles that the user typed
+        -- in most recently in this frame, or null.
+}
+
+-- A new card or identity takes each typed value under the property of the field's role.
+rule SaveTypedCardOrIdentity {
+    when: UserAddsItemFromMenu(frame, kind)
+    requires: kind in {card, identity}
+
+    for property in properties_of(kind):                            -- black box
+        let typed = last_typed(frame, {property})                   -- black box
+        requires: typed != null
+        ensures: NewItemProperty.created(kind: kind, property: property, typed_in: typed)
+
+    @guidance
+        -- properties_of lists the roles that a card or an identity has a property for.
+}
+
+------------------------------------------------------------
+-- Rules: fill
+------------------------------------------------------------
+
+-- A field is written with a value only if the value's role is the field's MOST PROBABLE
+-- role. Beating `none` is not enough. On a form with a "Last name" field and no "First
+-- name" field, first name still beats none on "Last name", and would be written there.
+-- It also follows that no field is wanted by two values.
+
+-- A frame with Fill Assist rules is filled by those rules alone.
+rule FillFromFillAssist {
+    when: FillRequested(request)
+    requires: request.frame.has_targeted_fields
+
+    ensures: FillAssistFillsFrame(request: request)
+
+    @guidance
+        -- Field selection for site rules is unchanged. See generateTargetedFillScript in
+        -- ../services/autofill.service.ts.
+}
+
+-- Custom and linked fields come first and keep their fields.
+rule FillCustomFields {
+    when: FillRequested(request)
+    requires: not request.frame.has_targeted_fields
+
+    for field in request.custom_field_matches where not read_only and not disabled:
+        ensures: FieldFill.created(
+            request: request,
+            field: field,
+            value_role: none,
+            decided_by: custom_field
+        )
+}
+
+-- One identifier per group: the most probable one. On page load a username is written
+-- only next to a password that is written too, so a lone email field is left alone.
+rule FillUsername {
+    when: FillRequested(request)
+    requires: not request.frame.has_targeted_fields
+    requires: request.item.kind = login and request.item.has_username
+
+    for group in request.frame.groups where request.fills_login_in(group):
+        let open_fields = group.fields - request.custom_field_matches
+        let identifiers = open_fields where can_receive_value
+            and is_login_identifier
+            and login_probability >= request.minimum_probability
+        let passwords = open_fields where can_receive_value
+            and role = password
+            and login_probability >= request.minimum_probability
+            and (is_empty or not request.only_empty_passwords)
+        requires: identifiers.count > 0
+        requires: request.allow_username_alone or passwords.count > 0
+
+        ensures: FieldFill.created(
+            request: request,
+            field: most_probable(identifiers, request.focused_field),   -- black box
+            value_role: username,
+            decided_by: classification
+        )
+
+    @guidance
+        -- most_probable returns the focused field if it is among the candidates,
+        -- otherwise the one whose role is most probable, otherwise the first in
+        -- document order.
+}
+
+-- Outside a change-password form, every password field of the group is written: a
+-- sign-up form may ask for the password twice.
+rule FillPassword {
+    when: FillRequested(request)
+    requires: not request.frame.has_targeted_fields
+    requires: request.item.kind = login and request.item.has_password
+
+    for group in request.frame.groups where request.fills_login_in(group):
+        requires: not group.changes_password
+        let candidates = (group.fields - request.custom_field_matches) where can_receive_value
+            and role = password
+            and login_probability >= request.minimum_probability
+            and (is_empty or not request.only_empty_passwords)
+
+        ensures:
+            for field in candidates:
+                FieldFill.created(
+                    request: request,
+                    field: field,
+                    value_role: password,
+                    decided_by: classification
+                )
+}
+
+-- On a change-password form, one field at most is written: the likeliest current
+-- password. If a new password field was mistaken for a current one, the saved password
+-- still goes in only one place.
+rule FillCurrentPasswordOnChangeForm {
+    when: FillRequested(request)
+    requires: not request.frame.has_targeted_fields
+    requires: request.item.kind = login and request.item.has_password
+
+    for group in request.frame.groups where request.fills_login_in(group):
+        requires: group.changes_password
+        let candidates = (group.fields - request.custom_field_matches) where can_receive_value
+            and role = password
+            and login_probability >= request.minimum_probability
+            and (is_empty or not request.only_empty_passwords)
+        requires: candidates.count > 0
+
+        ensures: FieldFill.created(
+            request: request,
+            field: most_probable(candidates, request.focused_field),    -- black box
+            value_role: password,
+            decided_by: classification
+        )
+}
+
+-- A saved password goes in a new password field only when the user asked for the fill,
+-- the caller asked for new passwords, and the form does not change a password.
+rule FillSavedPasswordAsNew {
+    when: FillRequested(request)
+    requires: not request.frame.has_targeted_fields
+    requires: request.item.kind = login and request.item.has_password
+    requires: request.fill_new_passwords
+    requires: not request.is_automatic
+
+    for group in request.frame.groups where request.fills_login_in(group):
+        requires: not group.changes_password
+        let candidates = (group.fields - request.custom_field_matches) where can_receive_value
+            and role = new_password
+            and (is_empty or not request.only_empty_passwords)
+
+        ensures:
+            for field in candidates:
+                FieldFill.created(
+                    request: request,
+                    field: field,
+                    value_role: password,
+                    decided_by: classification
+                )
+}
+
+-- Every code field of the group is written, since one code may be split over several
+-- inputs. A group with nothing but a code field counts: that is the second step of
+-- many logins.
+rule FillVerificationCode {
+    when: FillRequested(request)
+    requires: not request.frame.has_targeted_fields
+    requires: request.item.kind = login and request.item.has_code
+    requires: request.allow_codes
+
+    for group in request.frame.groups where request.fills_login_in(group):
+        let candidates = (group.fields - request.custom_field_matches) where can_receive_value
+            and role = one_time_code
+            and login_probability >= request.minimum_probability
+
+        ensures:
+            for field in candidates:
+                FieldFill.created(
+                    request: request,
+                    field: field,
+                    value_role: one_time_code,
+                    decided_by: classification
+                )
+}
+
+-- A generated password goes in every field of the focused group that the menu would
+-- offer to generate one on, so accepting the menu's offer always fills the field it was
+-- made on. On a change-password form these are the new passwords, never the current one.
+rule FillGeneratedPassword {
+    when: FillRequested(request)
+    requires: not request.frame.has_targeted_fields
+    requires: request.item.kind = generated_password
+    requires: not request.is_automatic
+    requires: request.focused_field != null
+
+    let candidates = request.focused_field.group.fields where can_receive_value
+        and classified_offer = password_generation
+
+    ensures:
+        for field in candidates:
+            FieldFill.created(
+                request: request,
+                field: field,
+                value_role: new_password,
+                decided_by: classification
+            )
+}
+
+-- The item was chosen by the user, so its type is taken as given: a card or an identity
+-- is filled wherever its roles are found, whatever the form seems to be for. Each value
+-- is written once in the frame.
+rule FillCardOrIdentity {
+    when: FillRequested(request)
+    requires: not request.frame.has_targeted_fields
+    requires: request.item.kind in {card, identity}
+
+    for value_role in value_roles(request.item):                        -- black box
+        let open_fields = request.frame.fields - request.custom_field_matches
+        let candidates = open_fields where can_receive_value
+            and role = value_role
+            and (if request.item.kind = card: card_probability else: identity_probability)
+                >= request.minimum_probability
+        requires: candidates.count > 0
+
+        ensures: FieldFill.created(
+            request: request,
+            field: most_probable(candidates, request.focused_field),    -- black box
+            value_role: value_role,
+            decided_by: classification
+        )
+
+    @guidance
+        -- value_roles lists the roles the item has a value for, including values
+        -- composed from others, such as a full name or a combined expiry date.
+        -- Here most_probable prefers a field in the focused field's group.
+}
+
+------------------------------------------------------------
+-- Invariants
+------------------------------------------------------------
+
+-- However certain the classification is, it never reaches a field the user cannot see
+-- or edit. (A Fill Assist rule or a custom field may name a field that is not visible,
+-- as today. Read-only and disabled fields are never written by any path.)
+invariant ClassificationNeverFillsUnusableField {
+    for fill in FieldFill:
+        fill.decided_by = classification implies fill.field.can_receive_value
+}
+
+invariant NothingFillsReadOnlyOrDisabledField {
+    for fill in FieldFill:
+        not fill.field.read_only and not fill.field.disabled
+}
+
+invariant MenuOnlyOnUsableField {
+    for offer in MenuOffer:
+        offer.field.is_usable and not offer.field.frame.sandboxed
+}
+
+invariant OneOfferPerField {
+    for a in MenuOffer:
+        for b in MenuOffer:
+            a != b implies a.field != b.field
+}
+
+-- A login the user did not ask for is written only where a login is very probable.
+invariant AutomaticFillIsCertain {
+    for fill in FieldFill:
+        (fill.decided_by = classification
+            and fill.request.is_automatic
+            and fill.request.item.kind = login)
+                implies fill.field.login_probability >= config.automatic_fill_minimum
+}
+
+invariant SavedPasswordStaysOutOfChangedPassword {
+    for fill in FieldFill:
+        (fill.decided_by = classification
+            and fill.request.item.kind = login
+            and fill.field.group.changes_password)
+                implies fill.field.role != new_password
+}
+
+invariant AutomaticFillNeverFillsNewPassword {
+    for fill in FieldFill:
+        (fill.decided_by = classification and fill.request.is_automatic)
+            implies fill.field.role != new_password
+}
+
+invariant OneValuePerField {
+    for a in FieldFill:
+        for b in FieldFill:
+            (a != b and a.request = b.request) implies a.field != b.field
+}
+
+invariant CodesOnlyWhenAllowed {
+    for fill in FieldFill:
+        (fill.decided_by = classification and fill.value_role = one_time_code)
+            implies fill.request.allow_codes
+}
+
+------------------------------------------------------------
+-- Actor Declarations
+------------------------------------------------------------
+
+-- The content script, which collects fields and hosts the menu.
+actor PageCollector {
+    identified_by: Frame where sandboxed = false
+}
+
+-- Whatever asks for a fill: a shortcut, the popup, the context menu, the inline menu, a
+-- page load or a sign-in policy.
+actor FillCaller {
+    identified_by: FillRequest where frame != null
+}
+
+------------------------------------------------------------
+-- Surfaces
+------------------------------------------------------------
+
+surface InlineMenu {
+    facing collector: PageCollector
+
+    context field: Field where frame = collector
+
+    let offer = MenuOffer{field: field}
+
+    exposes:
+        offer.kind when offer != null
+        offer.lists_identities when offer != null
+
+    provides:
+        FieldEvaluated(field)
+        UserAddsItemFromMenu(collector, kind)
+
+    contracts:
+        demands FieldClassifier
+
+    @guarantee SilentWhenUnsure
+        -- A field that most probably wants nothing gets no menu.
+
+    @guarantee NoSubstitute
+        -- Turning off a type removes its menus. It never puts another type in their
+        -- place.
+}
+
+surface Fill {
+    facing request: FillCaller
+
+    exposes:
+        for fill in request.fills:
+            fill.field
+            fill.value_role
+
+    provides:
+        FillRequested(request)
+
+    contracts:
+        demands FieldClassifier
+
+    @guarantee AutomaticUnlessSaid
+        -- A caller that does not say the user asked for the fill is treated as
+        -- automatic.
+
+    @guarantee ValuesStayInTheItem
+        -- Selecting fields handles roles, never values. Nothing here logs or returns
+        -- what the item holds.
+
+    @guarantee ChecksAroundTheFill
+        -- Reprompt, the insecure page prompt and the untrusted frame check still apply,
+        -- however certain the classification is.
+}
