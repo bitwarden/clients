@@ -218,6 +218,7 @@ apps/desktop/src/services/encrypted-message-handler.service.ts   @bitwarden/team
 
 ## UI Foundation ##
 .github/workflows/chromatic.yml                                  @bitwarden/team-ui-foundation
+.github/workflows/chromatic-fork-pr.yml                          @bitwarden/team-ui-foundation
 .storybook                                                       @bitwarden/team-ui-foundation
 libs/components                                                  @bitwarden/team-ui-foundation
 libs/storybook                                                   @bitwarden/team-ui-foundation
