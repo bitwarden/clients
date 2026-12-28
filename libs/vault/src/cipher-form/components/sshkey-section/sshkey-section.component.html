@@ -35,17 +35,6 @@
               {{ selectedAlgorithmOption().hintKey | i18n }}
             </bit-hint>
           </bit-form-field>
-          <button
-            type="button"
-            bitLink
-            linkType="primary"
-            startIcon="bwi-generate"
-            class="tw-mt-2"
-            data-testid="generate-key"
-            (click)="onGenerateClicked()"
-          >
-            {{ "sshKeyRegenerate" | i18n }}
-          </button>
         </div>
       } @else {
         @if (importedKeyAccepted()) {
@@ -56,17 +45,6 @@
           >
             {{ "sshKeyImportedMessage" | i18n }}
           </bit-callout>
-          <button
-            type="button"
-            bitLink
-            linkType="primary"
-            startIcon="bwi-refresh"
-            class="tw-mb-4"
-            data-testid="replace-key"
-            (click)="onReplaceKeyClicked()"
-          >
-            {{ "sshKeyReplace" | i18n }}
-          </button>
         } @else {
           @let importErrorText = importErrorMessage();
           @if (importFailure(); as failure) {
@@ -156,6 +134,32 @@
         <bit-label>{{ "sshFingerprint" | i18n }}</bit-label>
         <input id="keyFingerprint" bitInput formControlName="keyFingerprint" readonly />
       </bit-form-field>
+
+      @if (isNewKey()) {
+        @if (sshKeyForm.controls.keyMode.value === "generate") {
+          <button
+            type="button"
+            bitLink
+            linkType="primary"
+            startIcon="bwi-generate"
+            data-testid="generate-key"
+            (click)="onGenerateClicked()"
+          >
+            {{ "sshKeyRegenerate" | i18n }}
+          </button>
+        } @else if (importedKeyAccepted()) {
+          <button
+            type="button"
+            bitLink
+            linkType="primary"
+            startIcon="bwi-refresh"
+            data-testid="replace-key"
+            (click)="onReplaceKeyClicked()"
+          >
+            {{ "sshKeyReplace" | i18n }}
+          </button>
+        }
+      }
     }
   </bit-card>
 </section>

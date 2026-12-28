@@ -6340,7 +6340,7 @@
     "message": "An application"
   },
   "invalidSshKey": {
-    "message": "The SSH key is invalid"
+    "message": "The SSH key is invalid."
   },
   "sshKeyTypeNotAvailable": {
     "message": "This SSH key type isn't available in your vault yet.",
@@ -6431,7 +6431,7 @@
     "description": "Button that imports an SSH private key from the clipboard"
   },
   "sshKeyImportHint": {
-    "message": "Use an OpenSSH or PKCS#8 private key. If the key has a password, you'll be asked for it.",
+    "message": "Paste an OpenSSH or PKCS#8 private key, import the file, or drag and drop a key file here. If the key is protected with a password, you'll be asked to enter it.",
     "description": "Hint under the import buttons for an existing SSH private key"
   },
   "sshKeyImportedTitle": {
