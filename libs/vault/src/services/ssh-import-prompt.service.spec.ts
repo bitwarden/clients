@@ -340,6 +340,17 @@ describe("SshImportPromptService", () => {
   });
 
   describe("importSshKeyFromClipboard()", () => {
+    it("keeps the original invalid key message for unparseable clipboard text", async () => {
+      jest.spyOn(sdkInternal, "import_ssh_key").mockImplementation(() => {
+        throw { variant: "Parsing" };
+      });
+      platformUtilsService.readFromClipboard.mockResolvedValue("garbage");
+
+      expect(await sshImportPromptService.importSshKeyFromClipboard()).toBeNull();
+      expect(i18nService.t).toHaveBeenCalledWith("invalidSshKey");
+      expect(i18nService.t).not.toHaveBeenCalledWith("sshKeyInvalid");
+    });
+
     it("imports unencrypted ssh key", async () => {
       jest.spyOn(sdkInternal, "import_ssh_key").mockReturnValue(exampleSshKey);
       platformUtilsService.readFromClipboard.mockResolvedValue("ssh_key");
