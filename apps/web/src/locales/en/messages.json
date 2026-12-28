@@ -15933,7 +15933,7 @@
     "message": "Fingerprint"
   },
   "sshKeyFingerprint": {
-    "message": "Fingerprint"
+    "message": "SSH fingerprint"
   },
   "sshKeyPrivateKey": {
     "message": "Private key"
