@@ -16,6 +16,31 @@
     </bit-nav-item>
   }
 
+  @if (treeEnabled() && !personalOnly()) {
+    <ng-container [ngTemplateOutlet]="foldersSection"></ng-container>
+  }
+
+  <ng-template #foldersSection>
+    <bit-nav-section [label]="'folders' | i18n">
+      <!-- A group never navigates by its own route; the row click goes to My folders via `openFolders`. -->
+      <bit-nav-group
+        icon="bwi-folder"
+        [text]="'myFolders' | i18n"
+        [route]="foldersRoute"
+        [routerLinkActiveOptions]="defaultRouteOptions"
+        (mainContentClicked)="openFolders()"
+      >
+        <!-- Collapsed, the group hides its content, so the tree renders after the group below. -->
+        @if (sideNavOpen()) {
+          <vault-nav-tree [source]="foldersSource" />
+        }
+      </bit-nav-group>
+      @if (!sideNavOpen()) {
+        <vault-nav-tree [source]="foldersSource" />
+      }
+    </bit-nav-section>
+  </ng-template>
+
   <ng-template #vaultGroups>
     @for (vault of nav.vaults; track vault.id) {
       @if (vault.type === VaultNavItemType.Personal) {
@@ -36,6 +61,7 @@
       } @else {
         <!-- See `coachmarkExpands` for why the tour expands this for its whole run. -->
         <bit-nav-group
+          #orgGroup
           [text]="vault.label"
           [open]="nav.organizationDataOwnership || coachmarkExpands(vault)"
           bitHoverRevealContainer
@@ -92,6 +118,7 @@
             [route]="sharedFoldersRoute(vault)"
             [queryParamsHandling]="queryParamsHandling(sharedFoldersRoute(vault))"
             [hideActiveStyles]="pinnedFolderInView(vault)"
+            [routerLinkActiveOptions]="treeEnabled() ? exactRouteOptions : defaultRouteOptions"
             [bitPopoverAnchorFor]="
               coachmark.isStepActive('sharedFolders')
                 ? walkthroughSharedFoldersCoachmark.popover()
@@ -102,11 +129,28 @@
             [closeOnBackdropClick]="false"
             [spotlight]="coachmarkTargets(vault)"
           ></bit-nav-item>
-          <vault-pinned-nav
-            [organizationId]="organizationId(vault)"
-            (folderInViewChange)="setPinnedFolderInView(vault, $event)"
-          />
+          @if (treeEnabled()) {
+            <!--
+              Projected content is created even when the group is closed, so the tree waits for
+              the group to open. In the rail the tree renders after the group below.
+            -->
+            @if (sideNavOpen() && orgGroup.open()) {
+              @if (sharedFolderSource(vault); as source) {
+                <vault-nav-tree [source]="source" />
+              }
+            }
+          } @else {
+            <vault-pinned-nav
+              [organizationId]="organizationId(vault)"
+              (folderInViewChange)="setPinnedFolderInView(vault, $event)"
+            />
+          }
         </bit-nav-group>
+        @if (treeEnabled() && !sideNavOpen()) {
+          @if (sharedFolderSource(vault); as source) {
+            <vault-nav-tree [source]="source" />
+          }
+        }
       }
     }
   </ng-template>
@@ -129,6 +173,9 @@
         size="sm"
       />
     </bit-nav-item>
+    @if (treeEnabled()) {
+      <ng-container [ngTemplateOutlet]="foldersSection"></ng-container>
+    }
   } @else if (showsVaultsSection()) {
     <div
       [bitPopoverAnchorFor]="vaultListCoachmark.popover()"

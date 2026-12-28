@@ -1,4 +1,6 @@
-<bit-nav-item icon="bwi-folder" [text]="'myFolders' | i18n" route="folders"></bit-nav-item>
+@if (!treeEnabled()) {
+  <bit-nav-item icon="bwi-folder" [text]="'myFolders' | i18n" route="folders"></bit-nav-item>
+}
 <bit-nav-item
   icon="bwi-archive"
   [text]="'archiveNoun' | i18n"

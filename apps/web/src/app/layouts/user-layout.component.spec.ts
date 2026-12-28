@@ -23,6 +23,7 @@ import { GlobalStateProvider } from "@bitwarden/state";
 import {
   PinnedSharedFoldersService,
   VaultNavService,
+  VaultNavTreeService,
   VaultsNavViewModel,
   CoachmarkComponent,
   CoachmarkService,
@@ -193,6 +194,7 @@ describe("UserLayoutComponent", () => {
         { provide: I18nService, useValue: i18nService },
         { provide: ConfigService, useValue: configService },
         { provide: VaultNavService, useValue: vaultNavService },
+        { provide: VaultNavTreeService, useValue: { enabled: signal(false) } },
         {
           provide: OrganizationService,
           useValue: mock<OrganizationService>({ organizations$: () => of([]) }),
