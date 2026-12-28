@@ -1,8 +1,8 @@
 import { NgComponentOutlet, NgTemplateOutlet } from "@angular/common";
 import { ChangeDetectionStrategy, Component, computed, inject, signal, Type } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
+import { takeUntilDestroyed, toObservable, toSignal } from "@angular/core/rxjs-interop";
 import { isActive, IsActiveMatchOptions, QueryParamsHandling, Router } from "@angular/router";
-import { switchMap } from "rxjs";
+import { EMPTY, switchMap } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
@@ -16,6 +16,7 @@ import {
   IconTileOptions,
   NavigationModule,
   PopoverModule,
+  SideNavService,
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
@@ -24,6 +25,7 @@ import { VaultNavItemType, VaultNavItemViewModel } from "../../models/vault-nav-
 import {
   ALL_ITEMS_SCOPE,
   isPersonalOnly,
+  foldersListCommands,
   MY_ITEMS_ROUTE,
   sharedFoldersCommands,
   showsVaultsSection,
@@ -31,6 +33,7 @@ import {
   VaultScopeType,
 } from "../../models/vault-scope";
 import { EXACT_PATH } from "../../routing/exact-path";
+import { VaultNavTreeService } from "../../services/vault-nav-tree.service";
 import { VaultNavService } from "../../services/vault-nav.service";
 import {
   VAULT_NAV_ORGANIZATION_OPTIONS,
@@ -39,7 +42,13 @@ import {
 import { CoachmarkStep } from "../coachmark/coachmark-step";
 import { CoachmarkComponent } from "../coachmark/coachmark.component";
 import { CoachmarkService } from "../coachmark/coachmark.service";
+import {
+  VaultNavTreeComponent,
+  VaultNavTreeSource,
+} from "../vault-nav-tree/vault-nav-tree.component";
 import { VaultPinnedNavComponent } from "../vault-pinned-nav/vault-pinned-nav.component";
+
+import { deletedSelectionRedirect$ } from "./deleted-selection-redirect";
 
 /**
  * Renders the Password Manager side-nav Vaults section from the shared {@link VaultNavService}
@@ -61,6 +70,7 @@ import { VaultPinnedNavComponent } from "../vault-pinned-nav/vault-pinned-nav.co
     A11yTitleDirective,
     PopoverModule,
     VaultPinnedNavComponent,
+    VaultNavTreeComponent,
     CoachmarkComponent,
   ],
 })
@@ -70,7 +80,9 @@ export class VaultNavSectionComponent {
   private readonly vaultNavService = inject(VaultNavService);
   private readonly accountService = inject(AccountService);
   private readonly router = inject(Router);
+  private readonly vaultNavTreeService = inject(VaultNavTreeService);
   protected readonly coachmark = inject(CoachmarkService);
+  protected readonly sideNavOpen = inject(SideNavService).open;
 
   protected readonly organizationOptions = inject<Type<VaultNavOrganizationOptions>>(
     VAULT_NAV_ORGANIZATION_OPTIONS,
@@ -83,6 +95,62 @@ export class VaultNavSectionComponent {
       switchMap((userId) => this.vaultNavService.viewModel$(userId)),
     ),
   );
+
+  protected readonly treeEnabled = this.vaultNavTreeService.enabled;
+
+  constructor() {
+    toObservable(this.treeEnabled)
+      .pipe(
+        switchMap((enabled) =>
+          enabled
+            ? deletedSelectionRedirect$(
+                this.router,
+                this.vaultNavTreeService,
+                this.accountService.activeAccount$.pipe(getUserId),
+              )
+            : EMPTY,
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe((commands) => void this.router.navigate(commands, { replaceUrl: true }));
+  }
+
+  /** Held as a field so the tree's input stays the same object across change detection passes. */
+  protected readonly foldersSource: VaultNavTreeSource = { type: "folders" };
+
+  /** Where the Folders group reads the page in view from, to open itself on a folder page. */
+  protected readonly foldersRoute = foldersListCommands();
+
+  /**
+   * Clicking the Folders group row opens the My folders page, on top of the group expanding or
+   * collapsing itself. Already on that page, navigating again would drop its filters and sort.
+   */
+  protected async openFolders() {
+    const foldersUrl = this.router.createUrlTree(this.foldersRoute);
+    if (!this.router.isActive(foldersUrl, EXACT_PATH)) {
+      await this.router.navigateByUrl(foldersUrl);
+    }
+  }
+
+  private readonly sharedFolderSources = computed(
+    () =>
+      new Map<string, VaultNavTreeSource>(
+        this.vaultNav()
+          ?.vaults.filter((vault) => vault.type !== VaultNavItemType.Personal)
+          .map((vault) => [
+            vault.id,
+            {
+              type: "sharedFolders",
+              organizationId: vault.id as OrganizationId,
+              organizationName: vault.label,
+            },
+          ]) ?? [],
+      ),
+  );
+
+  protected sharedFolderSource(vault: VaultNavItemViewModel): VaultNavTreeSource | undefined {
+    return this.sharedFolderSources().get(vault.id);
+  }
 
   protected readonly allItemsRoute = vaultScopeCommands(ALL_ITEMS_SCOPE);
 
@@ -97,6 +165,14 @@ export class VaultNavSectionComponent {
    * nothing nests under the second.
    */
   protected readonly exactRouteOptions: IsActiveMatchOptions = EXACT_PATH;
+
+  /** `bit-nav-item`'s own default, for the Shared folders entry while the tree is off. */
+  protected readonly defaultRouteOptions: IsActiveMatchOptions = {
+    paths: "subset",
+    queryParams: "ignored",
+    fragment: "ignored",
+    matrixParams: "ignored",
+  };
 
   /**
    * Each vault's route commands, by vault id. Precomputed rather than built per call so the

@@ -11,6 +11,7 @@ export {
 export { CipherActionService } from "./services/cipher-action.service";
 export { PasswordRepromptService } from "./services/password-reprompt.service";
 export { PinnedSharedFoldersService } from "./services/pinned-shared-folders.service";
+export { VaultNavTreeService } from "./services/vault-nav-tree.service";
 export {
   CopyCipherFieldService,
   CopyAction,

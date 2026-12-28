@@ -17,10 +17,12 @@ import { I18nPipe } from "@bitwarden/ui-common";
 import { vaultScopeCommands, VaultScopeType } from "../../models/vault-scope";
 import { ARCHIVE_NUDGE_OPTIONS } from "../../premium-upgrade-nudge-options";
 import { EXACT_PATH } from "../../routing/exact-path";
+import { VaultNavTreeService } from "../../services/vault-nav-tree.service";
 
 /**
  * The vault's entries in the Password Manager side-nav Manage section — My folders, Archive, and
- * Trash.
+ * Trash. My folders is left out when the nav tree is on, because the Folders group in the vault nav
+ * already stands for it.
  *
  * Hosts project this into their own `bit-nav-section`, alongside whatever else that section holds.
  */
@@ -41,6 +43,8 @@ export class VaultManageNavComponent {
   private readonly premiumUpgradeNudgeService = inject(PremiumUpgradeNudgeService);
   private readonly premiumUpgradePromptService = inject(PremiumUpgradePromptService);
   private readonly router = inject(Router);
+
+  protected readonly treeEnabled = inject(VaultNavTreeService).enabled;
 
   protected readonly trashRoute = vaultScopeCommands({ type: VaultScopeType.Trash });
 

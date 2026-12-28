@@ -820,7 +820,7 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
         collectionIds = [scope.collectionId];
       }
     } else if (scope.type === VaultScopeType.Folder) {
-      folderId = scope.folderId;
+      folderId = scopedFolderId(scope);
     }
 
     const organization = organizationId

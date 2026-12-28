@@ -11,6 +11,7 @@ import { VaultsNavViewModel } from "../models/vault-nav-view-model";
 import {
   defaultUserCollectionId,
   MY_ITEMS_ROUTE,
+  scopedFolderId,
   VaultScope,
   vaultScopeCommands,
   VaultScopeType,
@@ -30,7 +31,7 @@ export function importStartedFrom(
     case VaultScopeType.Archive:
       return ImportStartedFrom.Archive;
     case VaultScopeType.Folder:
-      return scope.folderId;
+      return scopedFolderId(scope);
     case VaultScopeType.Organization: {
       const isMyItems =
         scope.collectionId === MY_ITEMS_ROUTE ||

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA } from "@angular/core";
+import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { Router, RouterModule } from "@angular/router";
@@ -30,6 +30,7 @@ import {
   CoachmarkService,
   VaultNavItemType,
   VaultNavService,
+  VaultNavTreeService,
   VaultsNavViewModel,
   VaultTourCalloutComponent,
 } from "@bitwarden/vault";
@@ -161,6 +162,7 @@ describe("DesktopLayoutComponent", () => {
         { provide: SendPolicyService, useValue: { disableSend$: of(false) } },
         { provide: ConfigService, useValue: configService },
         { provide: VaultNavService, useValue: vaultNavService },
+        { provide: VaultNavTreeService, useValue: { enabled: signal(false) } },
         {
           provide: OrganizationService,
           useValue: mock<OrganizationService>({ organizations$: () => of([]) }),

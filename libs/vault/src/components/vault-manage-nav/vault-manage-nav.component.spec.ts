@@ -1,3 +1,4 @@
+import { signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { Router, RouterModule } from "@angular/router";
@@ -19,6 +20,7 @@ import { GlobalStateProvider } from "@bitwarden/state";
 
 import { ARCHIVE_ROUTE, FOLDERS_ROUTE, TRASH_ROUTE } from "../../models/vault-scope";
 import { ARCHIVE_NUDGE_OPTIONS } from "../../premium-upgrade-nudge-options";
+import { VaultNavTreeService } from "../../services/vault-nav-tree.service";
 
 import { VaultManageNavComponent } from "./vault-manage-nav.component";
 
@@ -51,6 +53,7 @@ describe("VaultManageNavComponent", () => {
   const canArchive$ = new BehaviorSubject<boolean>(true);
   const archivedCiphers$ = new BehaviorSubject<unknown[]>([]);
   const upgradePathsFlag$ = new BehaviorSubject<boolean>(false);
+  const treeEnabled = signal(false);
 
   const i18nService = mock<I18nService>();
   const cipherArchiveService = mock<CipherArchiveService>();
@@ -71,6 +74,7 @@ describe("VaultManageNavComponent", () => {
     canArchive$.next(true);
     archivedCiphers$.next([]);
     upgradePathsFlag$.next(false);
+    treeEnabled.set(false);
 
     configService.getFeatureFlag$.mockImplementation((flag) =>
       flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths
@@ -106,6 +110,7 @@ describe("VaultManageNavComponent", () => {
         { provide: PremiumUpgradePromptService, useValue: premiumUpgradePromptService },
         { provide: PremiumUpgradeNudgeService, useValue: premiumUpgradeNudgeService },
         { provide: ConfigService, useValue: configService },
+        { provide: VaultNavTreeService, useValue: { enabled: treeEnabled } },
         {
           provide: BillingAccountProfileStateService,
           useValue: { hasPremiumFromAnySource$: () => of(false) },
@@ -129,6 +134,17 @@ describe("VaultManageNavComponent", () => {
       .map((el) => el.componentInstance.text());
 
     expect(text).toEqual(["myFolders", "archiveNoun", "trash"]);
+  });
+
+  it("leaves out My folders when the nav tree is on, since the Folders group replaces it", () => {
+    treeEnabled.set(true);
+    fixture.detectChanges();
+
+    const text = fixture.debugElement
+      .queryAll(By.css("bit-nav-item"))
+      .map((el) => el.componentInstance.text());
+
+    expect(text).toEqual(["archiveNoun", "trash"]);
   });
 
   it("links Trash to the trash vault scope", () => {

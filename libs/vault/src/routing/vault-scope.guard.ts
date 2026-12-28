@@ -21,6 +21,7 @@ import {
   VaultScopeType,
 } from "../models/vault-scope";
 import { VaultNavService } from "../services/vault-nav.service";
+import { NO_FOLDER } from "../utils/vault-filter-predicates";
 
 import { routeVaultScope } from "./route-vault-scope";
 import { VAULT_BASE_ROUTE } from "./vault-base-route";
@@ -98,7 +99,11 @@ export const vaultScopeGuard: CanActivateFn = async (route) => {
 
     // Uses encrypted folders, like the collections below, to avoid waiting on decryption
     const folders = await firstValueFrom(folderService.folders$(userId));
-    return folders.some((folder) => folder.id === scope.folderId) || myFolders();
+    return (
+      scope.folderId === NO_FOLDER ||
+      folders.some((folder) => folder.id === scope.folderId) ||
+      myFolders()
+    );
   }
 
   const nav = await firstValueFrom(vaultNavService.viewModel$(userId));

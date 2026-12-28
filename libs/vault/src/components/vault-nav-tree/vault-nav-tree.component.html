@@ -1,0 +1,29 @@
+<!-- In the rail an empty tree renders nothing, rather than its empty-state text. -->
+@if (nodes(); as nodes) {
+  @if (sideNavOpen() || nodes.length > 0) {
+    <bit-tree-view
+      [nodes]="nodes"
+      [rail]="!sideNavOpen()"
+      [ariaLabel]="ariaLabel()"
+      [navigation]="true"
+      [selectedId]="selectedId()"
+      [revealId]="selectedId()"
+      [expandedIds]="expandedIds()"
+      (expandedIdsChange)="setExpandedIds($event)"
+      [filterable]="sideNavOpen() && filterable()"
+      [filterLabel]="'navTreeFilterFolders' | i18n"
+      [filterPlaceholder]="'navTreeFilterFolders' | i18n"
+      [emptyText]="
+        (source().type === 'folders' ? 'navTreeNoFolders' : 'navTreeNoSharedFolders') | i18n
+      "
+      [noMatchText]="'navTreeNoMatches' | i18n"
+      (nodeActivated)="activate($event)"
+    >
+      @if (sideNavOpen() && source().type === "folders") {
+        <button type="button" bitLink slot="empty" class="tw-mt-1" (click)="addFolder()">
+          {{ "addFolder" | i18n }}
+        </button>
+      }
+    </bit-tree-view>
+  }
+}

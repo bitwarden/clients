@@ -1,0 +1,141 @@
+@if (filterable() && !rail()) {
+  <div class="tw-pb-1">
+    <input
+      bitInput
+      type="search"
+      class="tw-text-fg-nav"
+      [attr.aria-label]="filterLabel()"
+      [placeholder]="filterPlaceholder()"
+      [value]="filterText()"
+      (input)="onFilterInput($event)"
+      (keydown)="onFilterKeydown($event)"
+      data-testid="tree-view-filter"
+    />
+  </div>
+}
+
+<ng-template #treeBody>
+  <div role="tree" class="tw-flex tw-flex-col tw-gap-0.5" [attr.aria-label]="treeLabel()">
+    @for (row of rows(); track row.node.id) {
+      <div
+        [bitTreeRow]="row.node.id"
+        role="treeitem"
+        data-testid="tree-view-row"
+        [attr.tabindex]="row.node.id === tabbableId() ? 0 : -1"
+        [attr.aria-level]="row.level"
+        [attr.aria-setsize]="row.setSize"
+        [attr.aria-posinset]="row.posInSet"
+        [attr.aria-expanded]="row.expandable ? row.expanded : null"
+        [attr.aria-selected]="ariaSelected(row)"
+        [attr.aria-current]="ariaCurrent(row)"
+        [attr.aria-disabled]="row.node.disabled ? true : null"
+        [attr.aria-label]="row.node.accessibleName ?? null"
+        class="tw-relative tw-flex tw-h-10 tw-items-center tw-rounded-xl tw-bg-bg-nav tw-pe-2 tw-text-base tw-text-fg-nav tw-select-none focus-visible:tw-outline-none focus-visible:tw-ring focus-visible:tw-ring-inset focus-visible:tw-ring-border-nav-focus"
+        [class.hover:tw-bg-bg-nav-hover]="!row.node.disabled"
+        [class.tw-cursor-pointer]="!row.node.disabled"
+        [class.tw-opacity-50]="row.node.disabled"
+        [style]="
+          row.node.id === selectedId()
+            ? '--color-nav-bg-brand: var(--color-nav-bg-brand-soft);'
+            : ''
+        "
+        [style.padding-inline-start.rem]="indent(row.level)"
+        (click)="activate(row)"
+        (focus)="onRowFocus(row.node.id)"
+        (keydown)="onKeydown($event, row)"
+      >
+        @if (row.expandable) {
+          <span
+            class="tw-flex tw-size-6 tw-flex-none tw-items-center tw-justify-center"
+            aria-hidden="true"
+            data-testid="tree-view-expander"
+            (click)="toggle(row); $event.stopPropagation()"
+          >
+            <bit-icon
+              name="bwi-down-solid"
+              class="tw-text-xs"
+              [class.-tw-rotate-90]="!row.expanded"
+              [class.rtl:tw-rotate-90]="!row.expanded"
+            ></bit-icon>
+          </span>
+        } @else {
+          <span class="tw-size-6 tw-flex-none" aria-hidden="true"></span>
+        }
+        @if (row.node.icon; as icon) {
+          <bit-icon [name]="icon" class="tw-flex-none tw-text-lg" aria-hidden="true"></bit-icon>
+        }
+        <span class="tw-min-w-0 tw-flex-1 tw-truncate tw-ps-1" [bitTooltip]="row.node.label">
+          @if (row.parts; as parts) {
+            {{ parts.before }}<span class="tw-font-semibold">{{ parts.match }}</span
+            >{{ parts.after }}
+          } @else {
+            {{ row.node.label }}
+          }
+        </span>
+      </div>
+    }
+  </div>
+</ng-template>
+
+@if (rail()) {
+  <div role="group" [attr.aria-label]="ariaLabel()" class="tw-flex tw-flex-col tw-gap-1">
+    @for (node of nodes(); track node.id) {
+      <button
+        [bitTreeRailItem]="node.id"
+        type="button"
+        data-testid="tree-view-rail-item"
+        [attr.aria-label]="node.accessibleName ?? node.label"
+        [attr.aria-haspopup]="node.children?.length ? 'tree' : null"
+        [attr.aria-controls]="
+          node.children?.length && flyoutNode()?.id === node.id ? flyoutDomId : null
+        "
+        [attr.aria-expanded]="node.children?.length ? flyoutNode()?.id === node.id : null"
+        [attr.aria-current]="navigation() && node.id === selectedId() ? 'page' : null"
+        [disabled]="node.disabled"
+        class="tw-flex tw-size-10 tw-mx-auto tw-flex-none tw-items-center tw-justify-center tw-rounded-xl tw-border-none tw-bg-bg-nav tw-p-0 tw-text-fg-nav tw-cursor-pointer focus-visible:tw-outline-none focus-visible:tw-ring focus-visible:tw-ring-inset focus-visible:tw-ring-border-nav-focus disabled:tw-opacity-50 disabled:tw-cursor-default"
+        [class.hover:tw-bg-bg-nav-hover]="!node.disabled"
+        [style]="isHighlighted(node) ? '--color-nav-bg-brand: var(--color-nav-bg-brand-soft);' : ''"
+        [bitTooltip]="node.label"
+        tooltipPosition="right-center"
+        (click)="onRailClick(node)"
+        (keydown)="onRailKeydown($event, node)"
+      >
+        <bit-icon [name]="node.icon ?? 'bwi-folder'" class="tw-text-lg" aria-hidden="true" />
+      </button>
+    }
+  </div>
+  <ng-template
+    cdkConnectedOverlay
+    [cdkConnectedOverlayOpen]="!!flyoutNode()"
+    [cdkConnectedOverlayOrigin]="flyoutOrigin()!"
+    [cdkConnectedOverlayPositions]="flyoutPositions"
+    (overlayKeydown)="onFlyoutKeydown($event)"
+    (overlayOutsideClick)="onFlyoutOutsideClick($event)"
+    (detach)="onFlyoutDetached()"
+  >
+    <div
+      class="tw-max-h-96 tw-w-80 tw-overflow-y-auto tw-rounded-xl tw-bg-bg-nav tw-p-2 tw-text-fg-nav tw-shadow-lg"
+      data-testid="tree-view-flyout"
+      [id]="flyoutDomId"
+    >
+      <ng-container [ngTemplateOutlet]="treeBody" />
+    </div>
+  </ng-template>
+} @else if (rows().length > 0) {
+  <ng-container [ngTemplateOutlet]="treeBody" />
+} @else if (filtering()) {
+  <p
+    class="tw-m-0 tw-px-3 tw-py-2 tw-text-sm tw-text-fg-nav"
+    role="status"
+    data-testid="tree-view-no-match"
+  >
+    {{ noMatchText() }}
+  </p>
+} @else {
+  <div class="tw-px-3 tw-py-2 tw-text-sm tw-text-fg-nav" data-testid="tree-view-empty">
+    @if (emptyText()) {
+      <p class="tw-m-0">{{ emptyText() }}</p>
+    }
+    <ng-content select="[slot=empty]"></ng-content>
+  </div>
+}
