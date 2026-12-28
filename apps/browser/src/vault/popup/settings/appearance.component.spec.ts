@@ -64,6 +64,7 @@ describe("AppearanceComponent", () => {
   const enableCompactMode$ = new BehaviorSubject<boolean>(false);
   const showQuickCopyActions$ = new BehaviorSubject<boolean>(false);
   const clickItemsToAutofillSettingEnabled$ = new BehaviorSubject<boolean>(true);
+  const clickItemsToAutofillVaultView$ = new BehaviorSubject<boolean>(true);
   const hasPremiumFromAnySource$ = new BehaviorSubject<boolean>(false);
   const setSelectedTheme = jest.fn().mockResolvedValue(undefined);
   const setShowFavicons = jest.fn().mockResolvedValue(undefined);
@@ -87,6 +88,7 @@ describe("AppearanceComponent", () => {
     setShowAtRiskPasswordNotifications.mockClear();
     setClickItemsToAutofillVaultView.mockClear();
     clickItemsToAutofillSettingEnabled$.next(true);
+    clickItemsToAutofillVaultView$.next(true);
     hasPremiumFromAnySource$.next(false);
 
     await TestBed.configureTestingModule({
@@ -124,7 +126,7 @@ describe("AppearanceComponent", () => {
           provide: VaultSettingsService,
           useValue: {
             showAtRiskPasswordNotifications$: of(true),
-            clickItemsToAutofillVaultView$: of(true),
+            clickItemsToAutofillVaultView$,
             setClickItemsToAutofillVaultView,
             setShowAtRiskPasswordNotifications,
           },
@@ -227,9 +229,11 @@ describe("AppearanceComponent", () => {
 
   describe("clickItemsToAutofillVaultView", () => {
     it("loads the stored setting into the form", async () => {
+      clickItemsToAutofillVaultView$.next(false);
+
       await component.ngOnInit();
 
-      expect(component.appearanceForm.controls.clickItemsToAutofillVaultView.value).toBe(true);
+      expect(component.appearanceForm.controls.clickItemsToAutofillVaultView.value).toBe(false);
     });
 
     it("updates the clickItemsToAutofillVaultView setting when changed", async () => {
