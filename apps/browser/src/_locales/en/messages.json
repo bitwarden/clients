@@ -7668,6 +7668,10 @@
     "message": "Hide filters",
     "description": "Tooltip on the filters toggle button beside the vault search field when the filter row is shown."
   },
+  "deactivated": {
+    "message": "Deactivated",
+    "description": "Shown beside an organization in the vault filter when the organization is suspended."
+  },
   "clearSelection": {
     "message": "Clear selection",
     "description": "Button at the bottom of the vault type filter menu that clears the chosen type."

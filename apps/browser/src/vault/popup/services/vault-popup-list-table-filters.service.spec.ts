@@ -7,8 +7,10 @@ import { ViewCacheService } from "@bitwarden/angular/platform/view-cache";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { CollectionView } from "@bitwarden/common/admin-console/models/collections";
+import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { AvatarService } from "@bitwarden/common/auth/abstractions/avatar.service";
+import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import {
@@ -30,6 +32,7 @@ import { StateProvider } from "@bitwarden/state";
 import { ALL_ITEMS_SCOPE, VaultScopeType } from "@bitwarden/vault";
 
 import { VaultPopupListTableFiltersService } from "./vault-popup-list-table-filters.service";
+import { VaultQuickFilterSettingsService } from "./vault-quick-filter-settings.service";
 
 const USER_ID = "userId" as UserId;
 const OTHER_USER_ID = "otherUserId" as UserId;
@@ -38,20 +41,30 @@ const restricted$ = new BehaviorSubject<RestrictedCipherType[]>([]);
 const featureFlag$ = new BehaviorSubject<boolean>(false);
 const cipherListViews$ = new BehaviorSubject<{ type: CipherType }[]>([]);
 const folderViews$ = new BehaviorSubject<FolderView[]>([]);
+const memberOrganizations$ = new BehaviorSubject<Organization[]>([]);
+const organizationDataOwnership$ = new BehaviorSubject<boolean>(false);
+const quickFiltersEnabled$ = new BehaviorSubject<boolean>(true);
 let accountService: FakeAccountService;
 let stateProvider: FakeStateProvider;
+
+const org = (id: string, name: string, enabled = true) =>
+  ({ id, name, enabled, productTierType: ProductTierType.Teams }) as unknown as Organization;
 
 function setUpService(): VaultPopupListTableFiltersService {
   restricted$.next([]);
   featureFlag$.next(false);
   cipherListViews$.next([]);
   folderViews$.next([]);
+  memberOrganizations$.next([]);
+  organizationDataOwnership$.next(false);
+  quickFiltersEnabled$.next(true);
   accountService = mockAccountServiceWith(USER_ID);
   stateProvider = new FakeStateProvider(accountService);
 
   TestBed.configureTestingModule({
     providers: [
       VaultPopupListTableFiltersService,
+      { provide: VaultQuickFilterSettingsService, useValue: { enabled$: quickFiltersEnabled$ } },
       {
         provide: AccountService,
         useValue: accountService,
@@ -83,7 +96,7 @@ function setUpService(): VaultPopupListTableFiltersService {
       {
         provide: OrganizationService,
         useValue: {
-          memberOrganizations$: () => new BehaviorSubject([]),
+          memberOrganizations$: () => memberOrganizations$,
           organizations$: new BehaviorSubject([]),
         },
       },
@@ -96,7 +109,7 @@ function setUpService(): VaultPopupListTableFiltersService {
       },
       {
         provide: PolicyService,
-        useValue: { policyAppliesToUser$: jest.fn(() => new BehaviorSubject(false)) },
+        useValue: { policyAppliesToUser$: jest.fn(() => organizationDataOwnership$) },
       },
       {
         provide: AvatarService,
@@ -186,6 +199,88 @@ describe("VaultPopupListTableFiltersService — cipherTypes$", () => {
 
     const types = await firstValueFrom(service.cipherTypes$);
     expect(types.map((t) => t.value)).toContain(CipherType.BankAccount);
+  });
+
+  it("includes each type's icon, for the type filter's option tiles", async () => {
+    cipherListViews$.next([{ type: CipherType.Login }, { type: CipherType.Card }] as {
+      type: CipherType;
+    }[]);
+
+    const types = await firstValueFrom(service.cipherTypes$);
+    expect(types).toEqual([
+      { value: CipherType.Login, label: "typeLogin", icon: "bwi-globe" },
+      { value: CipherType.Card, label: "typeCard", icon: "bwi-credit-card" },
+    ]);
+  });
+
+  describe("organizations$", () => {
+    it("lists suspended organizations alongside enabled ones", async () => {
+      memberOrganizations$.next([org("org-b", "Globex", false), org("org-a", "Acme Corp")]);
+
+      const options = await firstValueFrom(service.organizations$);
+
+      expect(options.map((o) => o.label)).toEqual(["myVault", "Acme Corp", "Globex"]);
+      expect(options.find((o) => o.label === "Globex")?.value.enabled).toBe(false);
+    });
+
+    it("omits suspended organizations when the labeled filter row is off", async () => {
+      quickFiltersEnabled$.next(false);
+      memberOrganizations$.next([org("org-b", "Globex", false), org("org-a", "Acme Corp")]);
+
+      const options = await firstValueFrom(service.organizations$);
+
+      expect(options.map((o) => o.label)).toEqual(["myVault", "Acme Corp"]);
+    });
+
+    it("offers the same organizations as before the setting existed while the labeled filter row is off, even with a suspended one selected", async () => {
+      memberOrganizations$.next([org("org-b", "Globex", false), org("org-a", "Acme Corp")]);
+      service.saveFilters({ organization: ["org-b"] });
+      await new Promise((resolve) => setTimeout(resolve));
+      quickFiltersEnabled$.next(false);
+
+      const options = await firstValueFrom(service.organizations$);
+
+      expect(options.map((o) => o.label)).toEqual(["myVault", "Acme Corp"]);
+    });
+
+    it("puts My vault first", async () => {
+      memberOrganizations$.next([org("org-a", "Acme Corp")]);
+
+      const options = await firstValueFrom(service.organizations$);
+
+      expect(options[0].label).toBe("myVault");
+    });
+
+    it("omits My vault when the organization data ownership policy applies to several orgs", async () => {
+      organizationDataOwnership$.next(true);
+      memberOrganizations$.next([org("org-a", "Acme Corp"), org("org-b", "Globex")]);
+
+      const options = await firstValueFrom(service.organizations$);
+
+      expect(options.map((o) => o.label)).toEqual(["Acme Corp", "Globex"]);
+    });
+
+    it("offers nothing to choose between for a single org under data ownership", async () => {
+      organizationDataOwnership$.next(true);
+      memberOrganizations$.next([org("org-a", "Acme Corp")]);
+
+      expect(await firstValueFrom(service.organizations$)).toEqual([]);
+    });
+
+    it("offers nothing without organizations", async () => {
+      expect(await firstValueFrom(service.organizations$)).toEqual([]);
+    });
+  });
+
+  describe("organizationNames$", () => {
+    it("names every member organization, suspended ones included", async () => {
+      memberOrganizations$.next([org("org-a", "Acme Corp"), org("org-b", "Globex", false)]);
+
+      const names = await firstValueFrom(service.organizationNames$);
+
+      expect(names.get("org-a")).toBe("Acme Corp");
+      expect(names.get("org-b")).toBe("Globex");
+    });
   });
 
   describe("contributed filter selection", () => {

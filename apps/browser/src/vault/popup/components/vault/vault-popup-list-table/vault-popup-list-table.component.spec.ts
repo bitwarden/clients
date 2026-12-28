@@ -6,7 +6,7 @@ import { NoopAnimationsModule } from "@angular/platform-browser/animations";
 import { Router } from "@angular/router";
 import { RouterTestingModule } from "@angular/router/testing";
 import { mock } from "jest-mock-extended";
-import { BehaviorSubject, of, Subject } from "rxjs";
+import { BehaviorSubject, NEVER, of, Subject, switchMap } from "rxjs";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
 import { ViewCacheService } from "@bitwarden/angular/platform/view-cache";
@@ -35,6 +35,7 @@ import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/res
 import { SearchTextDebounceInterval } from "@bitwarden/common/vault/services/search.service";
 import { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import {
+  BitTableToolbarComponent,
   ChipFilterOption,
   CompactModeService,
   DialogService,
@@ -62,11 +63,13 @@ import {
 import { ImportUpgradeNavigationService } from "../../../../../tools/popup/settings/import/import-upgrade-navigation.service";
 import { VaultPopupAutofillService } from "../../../services/vault-popup-autofill.service";
 import { VaultPopupItemsService } from "../../../services/vault-popup-items.service";
+import { VaultPopupListFiltersService } from "../../../services/vault-popup-list-filters.service";
 import { VaultPopupListTableFiltersService } from "../../../services/vault-popup-list-table-filters.service";
 import { VaultPopupListTableService } from "../../../services/vault-popup-list-table.service";
 import { VaultPopupLoadingService } from "../../../services/vault-popup-loading.service";
 import { VaultPopupSectionService } from "../../../services/vault-popup-section.service";
 import { VaultPopupTourService } from "../../../services/vault-popup-tour.service";
+import { VaultQuickFilterSettingsService } from "../../../services/vault-quick-filter-settings.service";
 import { PopupCipherViewLike } from "../../../views/popup-cipher.view";
 import { VAULT_ROW_ICON, VaultRowIcon } from "../vault-row-slots/vault-row-icon.token";
 
@@ -242,14 +245,35 @@ describe("VaultPopupListTableComponent", () => {
 
   /** No tour step is active; the filters tour is covered by its own spec. */
   const coachmarkService = mock<CoachmarkService>({ isStepActive: () => false });
+  const filterVisibility$ = new BehaviorSubject<boolean>(true);
+  const quickFiltersEnabled$ = new BehaviorSubject<boolean>(false);
+  /** While `false`, the flag and setting have not resolved: `enabled$` has not emitted. */
+  const settingsResolved$ = new BehaviorSubject<boolean>(true);
+  /** While `false`, the stored filter row visibility has not loaded. */
+  const visibilityLoaded$ = new BehaviorSubject<boolean>(true);
   /** Whether the tour holds the filter dialog open. */
   const tourFilterDialogOpen = signal(false);
+  const filterRowHeldOpen = signal(false);
+  const vaultPopupListFiltersService = {
+    filterVisibilityState$: visibilityLoaded$.pipe(
+      switchMap((loaded) => (loaded ? filterVisibility$ : NEVER)),
+    ),
+    updateFilterVisibility: jest.fn(async (value: boolean) => filterVisibility$.next(value)),
+  };
 
   beforeEach(async () => {
     jest.clearAllMocks();
+    filterVisibility$.next(true);
+    quickFiltersEnabled$.next(false);
+    settingsResolved$.next(true);
+    visibilityLoaded$.next(true);
     tourFilterDialogOpen.set(false);
+    filterRowHeldOpen.set(false);
+    vaultPopupListTableFiltersService.filterDialogOpen.set(false);
     // `clearAllMocks` resets calls but not implementations, so restore the default open state.
     vaultPopupSectionService.getOpenDisplayStateForSection.mockReturnValue(() => true);
+    // Likewise nothing restored, so a test that seeds a filter doesn't leave it for the next.
+    vaultPopupListTableFiltersService.restoreFilters$.mockReturnValue(of({}));
     configService.getFeatureFlag.mockResolvedValue(false);
     currentTabIsOnBlocklist$.next(false);
     autoFillCiphers$.next([]);
@@ -289,9 +313,22 @@ describe("VaultPopupListTableComponent", () => {
       providers: [
         { provide: LogService, useValue: mock<LogService>() },
         { provide: CoachmarkService, useValue: coachmarkService },
+        { provide: VaultPopupListFiltersService, useValue: vaultPopupListFiltersService },
         {
           provide: VaultPopupTourService,
-          useValue: { sharedFoldersRow: signal(null), filterDialogOpen: tourFilterDialogOpen },
+          useValue: {
+            sharedFoldersRow: signal(null),
+            filterDialogOpen: tourFilterDialogOpen,
+            filterRowHeldOpen,
+          },
+        },
+        {
+          provide: VaultQuickFilterSettingsService,
+          useValue: {
+            enabled$: settingsResolved$.pipe(
+              switchMap((resolved) => (resolved ? quickFiltersEnabled$ : NEVER)),
+            ),
+          },
         },
         { provide: WINDOW, useValue: window },
         {
@@ -1375,6 +1412,490 @@ describe("VaultPopupListTableComponent", () => {
     });
   });
 
+  describe("labeled filter row", () => {
+    const menus = () =>
+      fixture.debugElement
+        .queryAll(By.directive(FilterMenuComponent))
+        .map((m) => m.componentInstance as FilterMenuComponent);
+    const menuFor = (key: string) => menus().find((m) => m.key() === key)!;
+    const optionsOf = (key: string) => menuFor(key)["allOptions"]() as FilterOptionRow[];
+    const toolbar = () =>
+      fixture.debugElement.query(By.directive(BitTableToolbarComponent))
+        .componentInstance as BitTableToolbarComponent;
+    const toggle = (): HTMLButtonElement =>
+      fixture.nativeElement.querySelector('[data-testid="table-toolbar-filter-toggle"]');
+    const filterRow = (): HTMLElement =>
+      fixture.nativeElement.querySelector('[data-testid="table-toolbar-filter-row"]');
+    const chipsRow = (): HTMLElement | null =>
+      fixture.nativeElement.querySelector('[data-testid="table-toolbar-applied-chips"]');
+    const chipLabels = () =>
+      Array.from((chipsRow()?.querySelectorAll("bit-chip") ?? []) as NodeListOf<HTMLElement>).map(
+        (chip) => chip.textContent?.trim(),
+      );
+    const settle = async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+
+    const org1 = { id: "org-1", name: "Acme Corp", enabled: true } as unknown as Organization;
+    const org2 = { id: "org-2", name: "Globex", enabled: false } as unknown as Organization;
+    const col = (id: string, organizationId: string) =>
+      ({ id, name: id, organizationId }) as unknown as CollectionView;
+
+    beforeEach(() => {
+      quickFiltersEnabled$.next(true);
+      cipherTypes$.next([
+        { value: CipherType.Login, label: "Login", icon: "bwi-globe" },
+        { value: CipherType.Card, label: "Card", icon: "bwi-credit-card" },
+      ] as ChipFilterOption<CipherType>[]);
+      organizations$.next([
+        { value: { id: "myVault" } as Organization, label: "My vault" },
+        { value: org1, label: "Acme Corp" },
+        { value: org2, label: "Globex" },
+      ]);
+      collections$.next([{ value: col("col-1", "org-1"), label: "Engineering" }]);
+      organizationNames$.next(new Map([["org-1", "Acme Corp"]]));
+      folders$.next([{ value: { id: "f-1", name: "Banking" } as FolderView, label: "Banking" }]);
+    });
+
+    describe("layout", () => {
+      beforeEach(() => fixture.detectChanges());
+
+      it("runs the toolbar in labeled mode", () => {
+        expect(toolbar().labeledFilterRow()).toBe(true);
+        expect(toggle()).not.toBeNull();
+        expect(filterRow().getAttribute("role")).toBe("group");
+      });
+
+      it("lists Type, Vault, Folder and Shared folder in that order", () => {
+        expect(menus().map((m) => m.key())).toEqual([
+          "cipherType",
+          "organization",
+          "folder",
+          "collection",
+        ]);
+      });
+
+      it("draws every filter as a labeled button with its own test id", () => {
+        const hosts = [
+          "vault-filter-cipherType",
+          "vault-filter-organization",
+          "vault-filter-folder",
+          "vault-filter-collection",
+        ].map((id) => fixture.nativeElement.querySelector(`[data-testid="${id}"]`));
+
+        expect(hosts.every((h) => h != null)).toBe(true);
+        expect(menus().every((m) => m.appearance() === "button")).toBe(true);
+      });
+
+      it("labels the filters with the VFO1 terms", () => {
+        expect(menus().map((m) => m.placeholderText())).toEqual([
+          "type",
+          expect.stringMatching(/vault/i),
+          expect.stringMatching(/folder/i),
+          expect.stringMatching(/collection|sharedFolders/i),
+        ]);
+      });
+
+      it("gives each button the icon the Filter dialog shows for it", () => {
+        expect(menus().map((m) => m.icon())).toEqual([
+          "bwi-list",
+          "bwi-vault",
+          "bwi-folder",
+          expect.stringMatching(/^bwi-(collection-shared|shared-folder)$/),
+        ]);
+      });
+
+      it("renders each icon in its trigger, hidden from assistive tech", () => {
+        const icons = fixture.nativeElement.querySelectorAll(
+          '[data-testid="filter-menu-trigger-icon"]',
+        );
+
+        expect(icons).toHaveLength(4);
+        expect(
+          Array.from(icons).every((i) => (i as Element).getAttribute("aria-hidden") === "true"),
+        ).toBe(true);
+      });
+
+      it("searches only the two tree filters", () => {
+        expect(menuFor("cipherType").searchable()).toBe(false);
+        expect(menuFor("organization").searchable()).toBe(false);
+        expect(menuFor("collection").searchable()).toBe(true);
+        expect(menuFor("folder").searchable()).toBe(true);
+      });
+
+      it("makes Type single-select without an All types row, and the others multi-select", () => {
+        expect(menuFor("cipherType").multiple()).toBe(false);
+        expect(menuFor("cipherType").unsetLabel()).toBe("all");
+        expect(menuFor("organization").multiple()).toBe(true);
+        expect(menuFor("collection").multiple()).toBe(true);
+        expect(menuFor("folder").multiple()).toBe(true);
+      });
+
+      it("shows no icon tiles on the type options", () => {
+        expect(optionsOf("cipherType").map((o) => o.iconTile())).toEqual([undefined, undefined]);
+      });
+
+      it("does not open a filter dialog", () => {
+        const open = jest.spyOn(DialogService.prototype, "open");
+        toggle().click();
+        toggle().click();
+        fixture.detectChanges();
+
+        expect(open).not.toHaveBeenCalled();
+        open.mockRestore();
+      });
+    });
+
+    describe("vault filter", () => {
+      beforeEach(() => fixture.detectChanges());
+
+      it("lists My vault first, then the organizations", () => {
+        expect(optionsOf("organization").map((o) => o.label())).toEqual([
+          "My vault",
+          "Acme Corp",
+          "Globex",
+        ]);
+      });
+
+      it("shows a suspended organization with a warning tile and a Deactivated note", () => {
+        const [, active, suspended] = optionsOf("organization");
+
+        expect(active.description()).toBeUndefined();
+        expect(suspended.description()).toBe("deactivated");
+        expect(suspended.iconTile()).toEqual(
+          expect.objectContaining({ icon: "bwi-exclamation-triangle", variant: "warning" }),
+        );
+      });
+
+      it("leaves a suspended organization selectable", () => {
+        const [, , suspended] = optionsOf("organization");
+
+        expect(suspended.disabled()).toBe(false);
+        menuFor("organization").setValue(["org-2"]);
+        fixture.detectChanges();
+
+        expect(menuFor("organization").isSelected("org-2")).toBe(true);
+      });
+
+      it("omits My vault when the data ownership policy leaves it out of the options", () => {
+        organizations$.next([
+          { value: org1, label: "Acme Corp" },
+          { value: org2, label: "Globex" },
+        ]);
+        fixture.detectChanges();
+
+        expect(optionsOf("organization").map((o) => o.label())).toEqual(["Acme Corp", "Globex"]);
+      });
+
+      it("is hidden when the page is scoped to one vault", () => {
+        listTableSvc.setScope({ type: VaultScopeType.MyVault });
+        fixture.detectChanges();
+
+        expect(menuFor("organization")).toBeUndefined();
+      });
+    });
+
+    describe("shared folder filter", () => {
+      it("qualifies each shared folder with its organization's name", () => {
+        fixture.detectChanges();
+
+        const nodes = component["nestedCollectionOptions"]();
+        expect(nodes.map((n) => n.qualifier)).toEqual(["Acme Corp"]);
+      });
+
+      it("qualifies nested shared folders too", () => {
+        collections$.next([
+          {
+            value: col("col-1", "org-1"),
+            label: "Engineering",
+            children: [{ value: col("col-2", "org-1"), label: "Platform" }],
+          },
+        ]);
+        fixture.detectChanges();
+
+        const [parent] = component["nestedCollectionOptions"]();
+        expect(parent.options?.map((n) => n.qualifier)).toEqual(["Acme Corp"]);
+      });
+
+      it("renders a flat tree for a single organization", () => {
+        fixture.detectChanges();
+
+        expect(component["groupCollectionsByOrg"]()).toBe(false);
+        expect(fixture.debugElement.queryAll(By.directive(FilterSectionComponent))).toHaveLength(0);
+      });
+
+      it("groups the tree per organization when several are in scope", () => {
+        collections$.next([
+          { value: col("col-1", "org-1"), label: "Engineering" },
+          { value: col("col-3", "org-3"), label: "Sales" },
+        ]);
+        organizationNames$.next(
+          new Map([
+            ["org-1", "Acme Corp"],
+            ["org-3", "Initech"],
+          ]),
+        );
+        fixture.detectChanges();
+
+        const sections = fixture.debugElement
+          .queryAll(By.directive(FilterSectionComponent))
+          .map((s) => (s.componentInstance as FilterSectionComponent).label());
+        expect(sections).toEqual(["Acme Corp", "Initech"]);
+      });
+    });
+
+    describe("folder filter", () => {
+      it("pins Items with no folder first", () => {
+        folders$.next([
+          {
+            value: { id: "", name: "itemsWithNoFolder" } as FolderView,
+            label: "itemsWithNoFolder",
+          },
+          { value: { id: "f-1", name: "Banking" } as FolderView, label: "Banking" },
+        ]);
+        filteredCiphers$.next([makeCipher({ id: "unfiled-1" })]);
+        activeCiphers$.next([makeCipher({ id: "unfiled-1" })]);
+        fixture.detectChanges();
+
+        const labels = menuFor("folder")
+          ["allOptions"]()
+          .map((o) => o.label());
+        expect(labels[0]).toBe("itemsWithNoFolder");
+        expect(optionsOf("folder")[0].value()).toBe(NO_FOLDER);
+      });
+
+      it("nests child folders under their parent", () => {
+        folders$.next([
+          {
+            value: { id: "f-1", name: "Banking" } as FolderView,
+            label: "Banking",
+            children: [
+              { value: { id: "f-2", name: "Banking/Joint" } as FolderView, label: "Joint" },
+            ],
+          },
+        ]);
+        fixture.detectChanges();
+
+        const banking = optionsOf("folder").find((o) => o.value() === "f-1")!;
+        expect(banking.children().map((c) => c.value())).toEqual(["f-2"]);
+      });
+    });
+
+    describe("applied chips", () => {
+      beforeEach(() => fixture.detectChanges());
+
+      it("is absent until a filter applies", () => {
+        expect(chipsRow()).toBeNull();
+      });
+
+      it("draws one labeled chip per selection, with the Shared folder's organization", async () => {
+        menuFor("cipherType").setValue(CipherType.Login);
+        menuFor("organization").setValue(["org-1"]);
+        menuFor("collection").setValue(["col-1"]);
+        menuFor("folder").setValue(["f-1"]);
+        await settle();
+
+        expect(chipLabels()).toEqual([
+          "Login",
+          expect.stringContaining("Acme Corp"),
+          "Banking",
+          expect.stringMatching(/^Engineering \(Acme Corp\)$/),
+        ]);
+      });
+
+      it("removes a selection from its chip", async () => {
+        menuFor("cipherType").setValue(CipherType.Login);
+        menuFor("folder").setValue(["f-1"]);
+        await settle();
+
+        chipsRow()!.querySelector<HTMLButtonElement>("button[bit-chip-dismiss-button]")!.click();
+        await settle();
+
+        expect(menuFor("cipherType").active()).toBe(false);
+        expect(menuFor("folder").value()).toEqual(["f-1"]);
+
+        chipsRow()!.querySelector<HTMLButtonElement>("button[bit-chip-dismiss-button]")!.click();
+        await settle();
+
+        expect(menuFor("folder").active()).toBe(false);
+        expect(chipsRow()).toBeNull();
+      });
+
+      it("counts the applied filters on the toggle's berry", async () => {
+        menuFor("cipherType").setValue(CipherType.Login);
+        menuFor("organization").setValue(["org-1", "org-2"]);
+        await settle();
+
+        const berry = fixture.nativeElement.querySelector(
+          '[data-testid="table-toolbar-filter-berry"]',
+        );
+        expect(berry?.textContent?.trim()).toBe("3");
+      });
+
+      it("saves the applied filters so they survive navigation", async () => {
+        await settle();
+        menuFor("cipherType").setValue(CipherType.Card);
+        await settle();
+
+        expect(vaultPopupListTableFiltersService.saveFilters).toHaveBeenLastCalledWith(
+          expect.objectContaining({ cipherType: CipherType.Card }),
+        );
+      });
+    });
+
+    describe("filter row visibility", () => {
+      const open = async (page: ComponentFixture<VaultPopupListTableComponent> = fixture) => {
+        page.detectChanges();
+        await page.whenStable();
+        page.detectChanges();
+      };
+
+      it("starts open when nothing has been stored", () => {
+        filterVisibility$.next(undefined as unknown as boolean);
+        fixture.detectChanges();
+
+        expect(toggle().getAttribute("aria-expanded")).toBe("true");
+        expect(filterRow().classList).not.toContain("tw-hidden");
+      });
+
+      describe("before the stored state has loaded", () => {
+        const pendingPage = () => {
+          visibilityLoaded$.next(false);
+          return TestBed.createComponent(VaultPopupListTableComponent);
+        };
+
+        it("renders no toolbar, so a collapsed row is never shown open first", async () => {
+          filterVisibility$.next(false);
+          const page = pendingPage();
+          await open(page);
+
+          expect(page.nativeElement.querySelector("bit-table-toolbar")).toBeNull();
+          expect(
+            page.nativeElement.querySelector('[data-testid="table-toolbar-filter-row"]'),
+          ).toBeNull();
+          page.destroy();
+        });
+
+        it("first renders the row collapsed once a collapsed state loads", async () => {
+          filterVisibility$.next(false);
+          const page = pendingPage();
+          await open(page);
+
+          visibilityLoaded$.next(true);
+          await open(page);
+
+          const row: HTMLElement = page.nativeElement.querySelector(
+            '[data-testid="table-toolbar-filter-row"]',
+          );
+          expect(row.classList).toContain("tw-hidden");
+          page.destroy();
+        });
+
+        it("does not hold up the legacy layout, which ignores the stored state", async () => {
+          quickFiltersEnabled$.next(false);
+          const page = pendingPage();
+          await open(page);
+
+          expect(page.nativeElement.querySelector("bit-table-toolbar")).not.toBeNull();
+          page.destroy();
+        });
+      });
+
+      describe("before the flag and setting have resolved", () => {
+        it("renders no toolbar, so neither layout is guessed", async () => {
+          settingsResolved$.next(false);
+          const page = TestBed.createComponent(VaultPopupListTableComponent);
+          await open(page);
+
+          expect(page.nativeElement.querySelector("bit-table-toolbar")).toBeNull();
+          expect(page.nativeElement.querySelector("bit-filter-menu")).toBeNull();
+          page.destroy();
+        });
+
+        it("renders the legacy toolbar once the flag resolves off", async () => {
+          settingsResolved$.next(false);
+          quickFiltersEnabled$.next(false);
+          const page = TestBed.createComponent(VaultPopupListTableComponent);
+          await open(page);
+
+          settingsResolved$.next(true);
+          await open(page);
+
+          const toolbarEl = page.debugElement.query(By.directive(BitTableToolbarComponent));
+          expect(toolbarEl.componentInstance.labeledFilterRow()).toBe(false);
+          page.destroy();
+        });
+      });
+
+      it("starts collapsed when the stored state says so", async () => {
+        filterVisibility$.next(false);
+        await open();
+
+        expect(toggle().getAttribute("aria-expanded")).toBe("false");
+        expect(filterRow().classList).toContain("tw-hidden");
+      });
+
+      it("starts open when the stored state says so", async () => {
+        filterVisibility$.next(true);
+        await open();
+
+        expect(toggle().getAttribute("aria-expanded")).toBe("true");
+      });
+
+      it("stores the state when the toggle collapses the row", async () => {
+        await open();
+
+        toggle().click();
+        await open();
+
+        expect(vaultPopupListFiltersService.updateFilterVisibility).toHaveBeenCalledWith(false);
+        expect(toggle().getAttribute("aria-expanded")).toBe("false");
+        expect(filterRow().classList).toContain("tw-hidden");
+      });
+
+      it("stores the state when the toggle reopens the row", async () => {
+        filterVisibility$.next(false);
+        await open();
+
+        toggle().click();
+        await open();
+
+        expect(vaultPopupListFiltersService.updateFilterVisibility).toHaveBeenLastCalledWith(true);
+        expect(toggle().getAttribute("aria-expanded")).toBe("true");
+      });
+
+      it("hides the applied chips with the row while collapsed, keeping the filter", async () => {
+        await open();
+        menuFor("cipherType").setValue(CipherType.Login);
+        toggle().click();
+        await open();
+
+        expect(filterRow().classList).toContain("tw-hidden");
+        expect(chipsRow()).toBeNull();
+        expect(menuFor("cipherType").value()).toBe(CipherType.Login);
+      });
+
+      it("restores the collapsed state in a recreated page", async () => {
+        await open();
+        toggle().click();
+        await open();
+        fixture.destroy();
+
+        const reopened = TestBed.createComponent(VaultPopupListTableComponent);
+        await open(reopened);
+
+        expect(
+          reopened.nativeElement
+            .querySelector('[data-testid="table-toolbar-filter-toggle"]')
+            .getAttribute("aria-expanded"),
+        ).toBe("false");
+        reopened.destroy();
+      });
+    });
+  });
+
   describe("filter dialog state", () => {
     // `DialogModule` provides its own instance, so spy on the class rather than the TestBed mock.
     let open: jest.SpyInstance;
@@ -1440,6 +1961,75 @@ describe("VaultPopupListTableComponent", () => {
 
       expect(tourFilterDialogOpen()).toBe(false);
       expect(vaultPopupListTableFiltersService.filterDialogOpen()).toBe(false);
+    });
+  });
+
+  describe("filter mode", () => {
+    const toolbar = () =>
+      fixture.debugElement.query(By.directive(BitTableToolbarComponent))
+        .componentInstance as BitTableToolbarComponent;
+    const menus = () =>
+      fixture.debugElement
+        .queryAll(By.directive(FilterMenuComponent))
+        .map((m) => m.componentInstance as FilterMenuComponent);
+    const toggle = () =>
+      fixture.nativeElement.querySelector('[data-testid="table-toolbar-filter-toggle"]');
+
+    beforeEach(() => {
+      cipherTypes$.next([
+        { value: CipherType.Login, label: "Login", icon: "bwi-globe" },
+      ] as ChipFilterOption<CipherType>[]);
+      folders$.next([{ value: { id: "f-1", name: "Banking" } as FolderView, label: "Banking" }]);
+    });
+
+    it("runs the legacy toolbar when quick filters are off", () => {
+      fixture.detectChanges();
+
+      expect(toolbar().labeledFilterRow()).toBe(false);
+      expect(toggle()).toBeNull();
+      expect(menus().map((m) => m.appearance())).toEqual(["chip", "chip"]);
+      expect(menus().map((m) => m.icon())).toEqual(["bwi-list", "bwi-folder"]);
+      expect(menus()[0].unsetLabel()).toBe("all");
+    });
+
+    it("runs the labeled row when quick filters are on", () => {
+      quickFiltersEnabled$.next(true);
+      fixture.detectChanges();
+
+      expect(toolbar().labeledFilterRow()).toBe(true);
+      expect(toggle()).not.toBeNull();
+      expect(menus().map((m) => m.appearance())).toEqual(["button", "button"]);
+      expect(menus()[0].unsetLabel()).toBe("all");
+    });
+
+    it("switches modes while the page is open", () => {
+      fixture.detectChanges();
+      expect(toolbar().labeledFilterRow()).toBe(false);
+
+      quickFiltersEnabled$.next(true);
+      fixture.detectChanges();
+      expect(toolbar().labeledFilterRow()).toBe(true);
+      expect(toggle()).not.toBeNull();
+
+      quickFiltersEnabled$.next(false);
+      fixture.detectChanges();
+      expect(toolbar().labeledFilterRow()).toBe(false);
+      expect(toggle()).toBeNull();
+    });
+
+    it("holds the filter row open for the tour without storing the state", async () => {
+      quickFiltersEnabled$.next(true);
+      filterVisibility$.next(false);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(toggle().getAttribute("aria-expanded")).toBe("false");
+
+      filterRowHeldOpen.set(true);
+      fixture.detectChanges();
+
+      expect(toggle().getAttribute("aria-expanded")).toBe("true");
+      expect(vaultPopupListFiltersService.updateFilterVisibility).not.toHaveBeenCalled();
     });
   });
 

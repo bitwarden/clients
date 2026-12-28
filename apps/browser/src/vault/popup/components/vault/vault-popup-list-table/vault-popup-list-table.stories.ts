@@ -22,6 +22,7 @@ import {
   startWith,
   timer,
 } from "rxjs";
+import { expect, userEvent, waitFor } from "storybook/test";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
 import { WINDOW } from "@bitwarden/angular/services/injection-tokens";
@@ -54,7 +55,9 @@ import { CipherAuthorizationService } from "@bitwarden/common/vault/services/cip
 import { NoopRevealedCipherService } from "@bitwarden/common/vault/services/noop-revealed-cipher.service";
 import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
 import {
+  BitwardenIcon,
   CalloutModule,
+  ChipFilterOption,
   CompactModeService,
   DialogService,
   I18nMockService,
@@ -85,6 +88,7 @@ import { PopupPageComponent } from "../../../../../platform/popup/layout/popup-p
 import { PopupRouterCacheService } from "../../../../../platform/popup/view-cache/popup-router-cache.service";
 import { VaultPopupAutofillService } from "../../../services/vault-popup-autofill.service";
 import { VaultPopupItemsService } from "../../../services/vault-popup-items.service";
+import { VaultPopupListFiltersService } from "../../../services/vault-popup-list-filters.service";
 import { VaultPopupListTableFiltersService } from "../../../services/vault-popup-list-table-filters.service";
 import {
   VaultPopupListTableService,
@@ -94,6 +98,7 @@ import { VaultPopupLoadingService } from "../../../services/vault-popup-loading.
 import { VaultPopupScrollPositionService } from "../../../services/vault-popup-scroll-position.service";
 import { VaultPopupSectionService } from "../../../services/vault-popup-section.service";
 import { VaultPopupTourService } from "../../../services/vault-popup-tour.service";
+import { VaultQuickFilterSettingsService } from "../../../services/vault-quick-filter-settings.service";
 import { PopupCipherViewLike } from "../../../views/popup-cipher.view";
 
 import { VaultPopupListTableComponent } from "./vault-popup-list-table.component";
@@ -288,8 +293,13 @@ type StoryArgs = {
   vfo1Enabled?: boolean;
   /** The vault the page is narrowed to. Defaults to All items. */
   scope?: VaultScope;
-  /** Shared folder filter options. Defaults to {@link COLLECTION_OPTIONS}. */
-  collectionOptions?: typeof COLLECTION_OPTIONS;
+  collectionOptions?: ChipFilterOption<CollectionView>[];
+  organizationOptions?: ChipFilterOption<Organization>[];
+  organizationNames?: Map<string, string>;
+  folderOptions?: ChipFilterOption<FolderView>[];
+  filtersExpanded?: boolean;
+  quickFilters?: boolean;
+  quickFiltersFlag?: boolean;
 };
 
 // Option sets for the toolbar's filter chips. A chip only renders when its stream has entries, so
@@ -402,10 +412,111 @@ const FOLDER_OPTIONS = [
 ];
 
 const CIPHER_TYPE_OPTIONS = [
-  { value: CipherType.Login, label: "Login" },
-  { value: CipherType.Card, label: "Card" },
-  { value: CipherType.Identity, label: "Identity" },
-  { value: CipherType.SecureNote, label: "Note" },
+  { value: CipherType.Login, label: "Login", icon: "bwi-globe" },
+  { value: CipherType.Card, label: "Card", icon: "bwi-credit-card" },
+  { value: CipherType.Identity, label: "Identity", icon: "bwi-id-card" },
+  { value: CipherType.SecureNote, label: "Note", icon: "bwi-sticky-note" },
+] satisfies { value: CipherType; label: string; icon: BitwardenIcon }[];
+
+// Ids derive from names so the fixtures are stable between Chromatic builds.
+const LARGE_ORGANIZATIONS = [
+  { id: "org-acme", name: "Acme Corp", tier: ProductTierType.Enterprise, enabled: true },
+  { id: "org-globex", name: "Globex", tier: ProductTierType.Teams, enabled: true },
+  { id: "org-initech", name: "Initech", tier: ProductTierType.Teams, enabled: true },
+  { id: "org-hooli", name: "Hooli", tier: ProductTierType.Families, enabled: true },
+  { id: "org-umbrella", name: "Umbrella Group", tier: ProductTierType.Enterprise, enabled: false },
+];
+
+const LARGE_ORGANIZATION_OPTIONS: ChipFilterOption<Organization>[] = [
+  ORGANIZATION_OPTIONS[0],
+  ...LARGE_ORGANIZATIONS.map((org) => ({
+    value: { id: org.id, name: org.name, enabled: org.enabled } as Organization,
+    label: org.name,
+    iconTile: orgIconTile(org.tier),
+  })),
+];
+
+const LARGE_ORGANIZATION_NAMES = new Map(LARGE_ORGANIZATIONS.map((org) => [org.id, org.name]));
+
+const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+
+const DEPARTMENTS = ["Engineering", "Marketing", "Finance"];
+const TEAMS = ["Platform", "Mobile", "Data"];
+
+const LARGE_SHARED_FOLDERS: ChipFilterOption<CollectionView>[] = LARGE_ORGANIZATIONS.flatMap(
+  (org) =>
+    DEPARTMENTS.map((department) => {
+      const id = `col-${slug(org.name)}-${slug(department)}`;
+      return {
+        value: new CollectionView({
+          id: id as CollectionId,
+          organizationId: org.id as OrganizationId,
+          name: department,
+        }),
+        label: department,
+        children: TEAMS.map((team) => ({
+          value: new CollectionView({
+            id: `${id}-${slug(team)}` as CollectionId,
+            organizationId: org.id as OrganizationId,
+            name: `${department}/${team}`,
+          }),
+          label: team,
+        })),
+      };
+    }),
+);
+
+const FOLDER_GROUPS = [
+  "Banking",
+  "Clients",
+  "Family",
+  "Health",
+  "Home",
+  "Insurance",
+  "Projects",
+  "Travel",
+  "Work",
+];
+const FOLDER_CHILDREN = ["2023", "2024", "2025", "Archive"];
+
+const LARGE_FOLDERS: ChipFilterOption<FolderView>[] = FOLDER_GROUPS.map((group) => ({
+  value: { id: `folder-${slug(group)}`, name: group } as FolderView,
+  label: group,
+  children: FOLDER_CHILDREN.map((child) => ({
+    value: { id: `folder-${slug(group)}-${slug(child)}`, name: `${group}/${child}` } as FolderView,
+    label: child,
+  })),
+}));
+
+const flattenOptions = <T>(options: ChipFilterOption<T>[]): ChipFilterOption<T>[] =>
+  options.flatMap((option) => [option, ...flattenOptions(option.children ?? [])]);
+
+const LARGE_CIPHERS: PopupCipherViewLike[] = [
+  ...LARGE_ORGANIZATIONS.flatMap((org) => {
+    const organization = new Organization(new OrganizationData({} as any, {} as any));
+    organization.id = org.id as OrganizationId;
+    organization.productTierType = org.tier;
+    return flattenOptions(
+      LARGE_SHARED_FOLDERS.filter((f) => f.value!.organizationId === org.id),
+    ).flatMap((folder) =>
+      [0, 1].map(() => {
+        const cipher = makeLogin();
+        cipher.organizationId = org.id as OrganizationId;
+        cipher.collectionIds = [folder.value!.id];
+        return Object.assign(cipher, {
+          organization,
+          collections: [folder.value!],
+        }) as PopupCipherViewLike;
+      }),
+    );
+  }),
+  ...flattenOptions(LARGE_FOLDERS).map((folder) => {
+    const cipher = makeLogin();
+    cipher.folderId = folder.value!.id;
+    return cipher as PopupCipherViewLike;
+  }),
+  makeCard() as PopupCipherViewLike,
+  makeIdentity() as PopupCipherViewLike,
 ];
 
 /** Avoids constructing the real service, which needs OrganizationService/CollectionService/etc. */
@@ -482,10 +593,10 @@ const buildProviders = (args: StoryArgs) => {
           folder: [] as string[],
         }),
         cipherTypes$: of(CIPHER_TYPE_OPTIONS),
-        organizations$: of(ORGANIZATION_OPTIONS),
-        organizationNames$: of(ORGANIZATION_NAMES),
+        organizations$: of(args.organizationOptions ?? ORGANIZATION_OPTIONS),
+        organizationNames$: of(args.organizationNames ?? ORGANIZATION_NAMES),
         collections$: of(args.collectionOptions ?? COLLECTION_OPTIONS),
-        folders$: of(FOLDER_OPTIONS),
+        folders$: of(args.folderOptions ?? FOLDER_OPTIONS),
       },
     },
     {
@@ -740,7 +851,24 @@ const buildProviders = (args: StoryArgs) => {
     { provide: CoachmarkService, useValue: mockCoachmarkService },
     {
       provide: VaultPopupTourService,
-      useValue: { sharedFoldersRow: signal(null), filterDialogOpen: signal(false) },
+      useValue: {
+        sharedFoldersRow: signal(null),
+        filterDialogOpen: signal(false),
+        filterRowHeldOpen: signal(false),
+      },
+    },
+    {
+      provide: VaultQuickFilterSettingsService,
+      useValue: {
+        enabled$: of((args.quickFiltersFlag ?? true) && (args.quickFilters ?? true)),
+      },
+    },
+    {
+      provide: VaultPopupListFiltersService,
+      useValue: {
+        filterVisibilityState$: of(args.filtersExpanded ?? true),
+        updateFilterVisibility: async () => {},
+      },
     },
     {
       provide: BillingAccountProfileStateService,
@@ -952,36 +1080,234 @@ export const SidebarRefresh: Story = {
   }),
 };
 
-// Filters pre-applied to `filterForm`: Type and Vault render active with their selection in the
-// chip label, while multi-select My folders shows a count berry. Narrow the viewport to see the
-// chip row collapse into the sliders trigger.
+const ALL_CIPHERS = [...AUTOFILL_CIPHERS, ...FAVORITE_CIPHERS, ...ALL_ITEM_CIPHERS];
+
+/** The popup's two widths: Appearance > Extension width > Narrow (380px) and the default (480px). */
+const framed = (width: number) => ({
+  template: `<div class="tw-flex tw-flex-col" style="height: 560px; width: ${width}px"><app-vault-popup-list-table></app-vault-popup-list-table></div>`,
+});
+
+const APPLIED_FILTERS = {
+  cipherType: CipherType.Login,
+  organization: [ORGANIZATION_OPTIONS[1].value.id],
+  folder: [FOLDER_OPTIONS[0].value.id, FOLDER_OPTIONS[1].value.id],
+};
+
 export const ActiveFilters: Story = {
   decorators: [
     applicationConfig({
       providers: buildProviders({
         autoFillCiphers: AUTOFILL_CIPHERS,
         favoriteCiphers: FAVORITE_CIPHERS,
-        filteredCiphers: [...AUTOFILL_CIPHERS, ...FAVORITE_CIPHERS, ...ALL_ITEM_CIPHERS],
+        filteredCiphers: ALL_CIPHERS,
         loading: false,
-        appliedFilters: {
-          cipherType: CipherType.Login,
-          organization: [ORGANIZATION_OPTIONS[1].value.id],
-          folder: [FOLDER_OPTIONS[0].value.id, FOLDER_OPTIONS[1].value.id],
-        },
+        appliedFilters: APPLIED_FILTERS,
       }),
     }),
   ],
-  render: () => ({
-    template: `<div class="tw-flex tw-flex-col" style="height: 500px"><app-vault-popup-list-table></app-vault-popup-list-table></div>`,
-  }),
+  render: () => framed(480),
   parameters: {
-    // The toolbar picks its presentation from the viewport (`matchMedia`), not the host width, so
-    // pin the widths rather than constraining with CSS. Every popup size is below the `md`
-    // breakpoint and collapses into the sliders trigger; 1280 covers the wide row for the sidebar.
     chromatic: {
       viewports: [PopupWidthOptions.narrow, PopupWidthOptions.default, 1280],
     },
   },
+};
+
+export const NarrowWidth: Story = {
+  decorators: [
+    applicationConfig({
+      providers: buildProviders({
+        autoFillCiphers: AUTOFILL_CIPHERS,
+        favoriteCiphers: FAVORITE_CIPHERS,
+        filteredCiphers: ALL_CIPHERS,
+        loading: false,
+      }),
+    }),
+  ],
+  render: () => framed(PopupWidthOptions.narrow),
+};
+
+export const NarrowWidthActiveFilters: Story = {
+  decorators: [
+    applicationConfig({
+      providers: buildProviders({
+        autoFillCiphers: AUTOFILL_CIPHERS,
+        favoriteCiphers: FAVORITE_CIPHERS,
+        filteredCiphers: ALL_CIPHERS,
+        loading: false,
+        appliedFilters: APPLIED_FILTERS,
+      }),
+    }),
+  ],
+  render: () => framed(PopupWidthOptions.narrow),
+};
+
+export const QuickFiltersOff: Story = {
+  decorators: [
+    applicationConfig({
+      providers: buildProviders({
+        autoFillCiphers: AUTOFILL_CIPHERS,
+        favoriteCiphers: FAVORITE_CIPHERS,
+        filteredCiphers: ALL_CIPHERS,
+        loading: false,
+        quickFilters: false,
+      }),
+    }),
+  ],
+  render: () => framed(480),
+};
+
+export const QuickFiltersFlagOff: Story = {
+  decorators: [
+    applicationConfig({
+      providers: buildProviders({
+        autoFillCiphers: AUTOFILL_CIPHERS,
+        favoriteCiphers: FAVORITE_CIPHERS,
+        filteredCiphers: ALL_CIPHERS,
+        loading: false,
+        quickFilters: true,
+        quickFiltersFlag: false,
+      }),
+    }),
+  ],
+  render: () => framed(480),
+};
+
+export const QuickFiltersOffNarrow: Story = {
+  decorators: [
+    applicationConfig({
+      providers: buildProviders({
+        autoFillCiphers: AUTOFILL_CIPHERS,
+        favoriteCiphers: FAVORITE_CIPHERS,
+        filteredCiphers: ALL_CIPHERS,
+        loading: false,
+        quickFilters: false,
+      }),
+    }),
+  ],
+  render: () => framed(360),
+};
+
+export const FiltersCollapsed: Story = {
+  decorators: [
+    applicationConfig({
+      providers: buildProviders({
+        autoFillCiphers: AUTOFILL_CIPHERS,
+        favoriteCiphers: FAVORITE_CIPHERS,
+        filteredCiphers: ALL_CIPHERS,
+        loading: false,
+        filtersExpanded: false,
+      }),
+    }),
+  ],
+  render: () => framed(480),
+};
+
+export const FiltersCollapsedActive: Story = {
+  decorators: [
+    applicationConfig({
+      providers: buildProviders({
+        autoFillCiphers: AUTOFILL_CIPHERS,
+        favoriteCiphers: FAVORITE_CIPHERS,
+        filteredCiphers: ALL_CIPHERS,
+        loading: false,
+        filtersExpanded: false,
+        appliedFilters: APPLIED_FILTERS,
+      }),
+    }),
+  ],
+  render: () => framed(480),
+};
+
+export const SuspendedOrganization: Story = {
+  decorators: [
+    applicationConfig({
+      providers: buildProviders({
+        autoFillCiphers: AUTOFILL_CIPHERS,
+        favoriteCiphers: FAVORITE_CIPHERS,
+        filteredCiphers: ALL_CIPHERS,
+        loading: false,
+        organizationOptions: [
+          ...ORGANIZATION_OPTIONS,
+          {
+            value: { id: "org-umbrella", name: "Umbrella Group", enabled: false } as Organization,
+            label: "Umbrella Group",
+            iconTile: orgIconTile(ProductTierType.Enterprise),
+          },
+        ],
+      }),
+    }),
+  ],
+  render: () => framed(480),
+  play: async ({ canvasElement }) => {
+    await openFilter(canvasElement, "organization");
+  },
+};
+
+const openFilter = async (canvasElement: HTMLElement, key: string) => {
+  const trigger = canvasElement.querySelector<HTMLElement>(
+    `[data-testid="vault-filter-${key}"] [data-testid="filter-menu-trigger"]`,
+  );
+  await waitFor(() => expect(trigger).not.toBeNull());
+  await userEvent.click(trigger!);
+  // The popover renders into the overlay container, outside the canvas.
+  await waitFor(() =>
+    expect(canvasElement.ownerDocument.querySelector("[data-filter-option-row]")).not.toBeNull(),
+  );
+};
+
+const LARGE_ARGS: StoryArgs = {
+  autoFillCiphers: [],
+  favoriteCiphers: [],
+  filteredCiphers: LARGE_CIPHERS,
+  loading: false,
+  organizationOptions: LARGE_ORGANIZATION_OPTIONS,
+  organizationNames: LARGE_ORGANIZATION_NAMES,
+  collectionOptions: LARGE_SHARED_FOLDERS,
+  folderOptions: LARGE_FOLDERS,
+};
+
+export const LargeAccount: Story = {
+  decorators: [applicationConfig({ providers: buildProviders(LARGE_ARGS) })],
+  render: () => framed(480),
+};
+
+export const LargeAccountNarrow: Story = {
+  decorators: [applicationConfig({ providers: buildProviders(LARGE_ARGS) })],
+  render: () => framed(PopupWidthOptions.narrow),
+};
+
+export const LargeAccountSharedFolderOpen: Story = {
+  decorators: [applicationConfig({ providers: buildProviders(LARGE_ARGS) })],
+  render: () => framed(480),
+  play: async ({ canvasElement }) => {
+    await openFilter(canvasElement, "collection");
+  },
+};
+
+export const LargeAccountFolderOpen: Story = {
+  decorators: [applicationConfig({ providers: buildProviders(LARGE_ARGS) })],
+  render: () => framed(PopupWidthOptions.narrow),
+  play: async ({ canvasElement }) => {
+    await openFilter(canvasElement, "folder");
+  },
+};
+
+export const LargeAccountActiveFilters: Story = {
+  decorators: [
+    applicationConfig({
+      providers: buildProviders({
+        ...LARGE_ARGS,
+        appliedFilters: {
+          cipherType: CipherType.Login,
+          organization: ["org-acme", "org-umbrella"],
+          collection: ["col-acme-engineering", "col-globex-finance"],
+          folder: ["folder-banking", "folder-work-2025"],
+        },
+      }),
+    }),
+  ],
+  render: () => framed(480),
 };
 
 // Both collapsible sections start closed, so only their headers render. The autofill section isn't

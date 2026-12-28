@@ -12,6 +12,7 @@ import {
   inject,
   Injector,
   isDevMode,
+  linkedSignal,
   viewChild,
 } from "@angular/core";
 import { takeUntilDestroyed, toObservable, toSignal } from "@angular/core/rxjs-interop";
@@ -80,12 +81,14 @@ import {
   VaultNavService,
   VaultScopeType,
   Vfo1I18nPipe,
+  Vfo1IconPipe,
 } from "@bitwarden/vault";
 
 import BrowserPopupUtils from "../../../../../platform/browser/browser-popup-utils";
 import { ImportUpgradeNavigationService } from "../../../../../tools/popup/settings/import/import-upgrade-navigation.service";
 import { VaultPopupAutofillService } from "../../../services/vault-popup-autofill.service";
 import { VaultPopupItemsService } from "../../../services/vault-popup-items.service";
+import { VaultPopupListFiltersService } from "../../../services/vault-popup-list-filters.service";
 import { VaultPopupListTableFiltersService } from "../../../services/vault-popup-list-table-filters.service";
 import {
   VaultPopupListTableService,
@@ -95,6 +98,7 @@ import { VaultPopupLoadingService } from "../../../services/vault-popup-loading.
 import { VaultPopupScrollPositionService } from "../../../services/vault-popup-scroll-position.service";
 import { VaultPopupSectionService } from "../../../services/vault-popup-section.service";
 import { VaultPopupTourService } from "../../../services/vault-popup-tour.service";
+import { VaultQuickFilterSettingsService } from "../../../services/vault-quick-filter-settings.service";
 import { collectionOptionsInScope, folderOptionsInScope } from "../../../utils/filter-options";
 import { PopupCipherViewLike } from "../../../views/popup-cipher.view";
 import { ItemCopyActionsComponent } from "../item-copy-action/item-copy-actions.component";
@@ -170,6 +174,7 @@ function contributedFilter(filter: VaultItemFilter | null): VaultItemFilter | nu
     VaultRowSubtitleComponent,
     OrgIconDirective,
     Vfo1I18nPipe,
+    Vfo1IconPipe,
     ButtonModule,
   ],
 })
@@ -184,6 +189,7 @@ export class VaultPopupListTableComponent {
   protected readonly listTableService = inject(VaultPopupListTableService);
   private readonly vaultPopupItemsService = inject(VaultPopupItemsService);
   private readonly listFiltersService = inject(VaultPopupListTableFiltersService);
+  private readonly listFilterVisibilityService = inject(VaultPopupListFiltersService);
   private readonly accountService = inject(AccountService);
   private readonly vaultNavService = inject(VaultNavService);
   private readonly vaultTourService = inject(VaultPopupTourService);
@@ -210,9 +216,52 @@ export class VaultPopupListTableComponent {
   /** The projected `bit-table-v2`, used to seed and observe chip selections. */
   private readonly tableEl = viewChild(BitTableV2Component);
 
+  /** The projected toolbar, once rendered, for the filters tour to anchor to. */
+  protected readonly toolbar = viewChild(BitTableToolbarComponent);
+
+  /** The stored open or collapsed choice; `undefined` until it has loaded. Open when never set. */
+  private readonly storedFilterVisibility = toSignal(
+    this.listFilterVisibilityService.filterVisibilityState$.pipe(map((visible) => visible ?? true)),
+  );
+
+  /** `undefined` until the flag and the setting have resolved. */
+  private readonly quickFiltersEnabled = toSignal(inject(VaultQuickFilterSettingsService).enabled$);
+
+  protected readonly labeledFilterRow = computed(() => this.quickFiltersEnabled() === true);
+
+  /**
+   * Whether the toolbar can render without guessing: the layout is known, and for the labeled row
+   * so is whether the user left it open. The legacy layout doesn't use the stored choice, so it
+   * doesn't wait for it.
+   */
+  protected readonly filterLayoutReady = computed(() => {
+    const enabled = this.quickFiltersEnabled();
+    return enabled === false || (enabled === true && this.storedFilterVisibility() !== undefined);
+  });
+
+  /** Whether the filter row under the search is open, as the user last left it. */
+  private readonly filtersExpanded = linkedSignal(() => this.storedFilterVisibility() ?? true);
+
+  /** The tour can hold the row open without overwriting the user's stored choice. */
+  protected readonly showFilterRow = computed(
+    () => this.filtersExpanded() || this.vaultTourService.filterRowHeldOpen(),
+  );
+
+  protected setFiltersExpanded(expanded: boolean) {
+    this.vaultTourService.filterRowHeldOpen.set(false);
+    this.filtersExpanded.set(expanded);
+    void this.listFilterVisibilityService.updateFilterVisibility(expanded);
+  }
+
   protected readonly CipherViewLikeUtils = CipherViewLikeUtils;
 
   protected readonly deactivatedIcon = DeactivatedOrg;
+
+  protected readonly suspendedIconTile: IconTileOptions = {
+    icon: "bwi-exclamation-triangle",
+    variant: "warning",
+    emphasis: "bold",
+  };
 
   protected searchText: string = "";
   private readonly searchText$ = new Subject<string>();
@@ -424,7 +473,8 @@ export class VaultPopupListTableComponent {
 
   /**
    * Organization names by id, including suspended organizations. {@link organizationOptions} omits
-   * those, so it can't label their collections — see {@link collectionsByOrg}.
+   * those unless the labeled filter row is on, so it can't always label their collections — see
+   * {@link collectionsByOrg}.
    */
   private readonly organizationNames = toSignal(this.listFiltersService.organizationNames$, {
     initialValue: new Map<string, string>(),
@@ -587,7 +637,12 @@ export class VaultPopupListTableComponent {
         .map((o) => o.value?.id)
         .filter((id): id is NonNullable<typeof id> => id != null),
     );
-    return this.toFilterOptionNodes(this.collectionTree(), visibleIds, "collection");
+    return this.toFilterOptionNodes(
+      this.collectionTree(),
+      visibleIds,
+      "collection",
+      this.collectionQualifier,
+    );
   });
 
   /**
@@ -604,10 +659,20 @@ export class VaultPopupListTableComponent {
       );
       return {
         ...group,
-        collections: this.toFilterOptionNodes(this.collectionTree(), visibleIds, "collection"),
+        collections: this.toFilterOptionNodes(
+          this.collectionTree(),
+          visibleIds,
+          "collection",
+          this.collectionQualifier,
+        ),
       };
     }),
   );
+
+  private readonly collectionQualifier = (collection: CollectionView) =>
+    this.labeledFilterRow()
+      ? this.organizationNames().get(collection.organizationId as string)
+      : undefined;
 
   /**
    * Prunes a `ChipFilterOption` tree to nodes in `visibleIds`, keeping ancestors with a visible
@@ -620,6 +685,7 @@ export class VaultPopupListTableComponent {
     tree: ChipFilterOption<T>[],
     visibleIds: ReadonlySet<string>,
     key: "collection" | "folder",
+    qualifierOf?: (value: T) => string | undefined,
   ): FilterOptionNode<string>[] {
     // Built first and counted after, so every node's count comes from one pass over the rows.
     const built: FilterOptionNode<string>[] = [];
@@ -636,6 +702,7 @@ export class VaultPopupListTableComponent {
         const node: FilterOptionNode<string> = {
           value: id,
           label: option.label ?? "",
+          qualifier: option.value ? qualifierOf?.(option.value) : undefined,
           options: children,
         };
         built.push(node);
