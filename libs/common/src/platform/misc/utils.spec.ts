@@ -650,6 +650,40 @@ describe("Utils Service", () => {
       const utf8String = Utils.fromArrayToUtf8(arr);
       expect(utf8String).toBe("日本");
     });
+
+    runInBothEnvironments(
+      "should collapse a truncated multi-byte UTF-8 lead sequence to a single U+FFFD",
+      () => {
+        // Truncated 2-byte lead sequence (e2 82 without its continuation byte).
+        // Node's TextDecoder (WHATWG maximal-subpart rule) emits a single U+FFFD here,
+        // which differs from the two U+FFFD that buffer@6.0.3 used to emit. This is an
+        // intentional behavior change from dropping the buffer/ dependency.
+        const arr = new Uint8Array([0xe2, 0x82]);
+        const utf8String = Utils.fromArrayToUtf8(arr);
+        expect(utf8String).toBe("�");
+      },
+    );
+
+    runInBothEnvironments("should replace a lone 0xFF byte with a single U+FFFD", () => {
+      const arr = new Uint8Array([0xff]);
+      const utf8String = Utils.fromArrayToUtf8(arr);
+      expect(utf8String).toBe("�");
+    });
+
+    runInBothEnvironments("should replace an overlong C0 80 encoding with two U+FFFD", () => {
+      const arr = new Uint8Array([0xc0, 0x80]);
+      const utf8String = Utils.fromArrayToUtf8(arr);
+      expect(utf8String).toBe("��");
+    });
+
+    runInBothEnvironments(
+      "should replace an encoded surrogate (ED A0 80) with three U+FFFD",
+      () => {
+        const arr = new Uint8Array([0xed, 0xa0, 0x80]);
+        const utf8String = Utils.fromArrayToUtf8(arr);
+        expect(utf8String).toBe("���");
+      },
+    );
   });
 
   describe("Base64 and ArrayBuffer round trip conversions", () => {
@@ -1180,6 +1214,40 @@ describe("Utils Service", () => {
         expect(str).toBe(Buffer.from(buffer).toString("utf8"));
       });
     });
+
+    runInBothEnvironments(
+      "should collapse a truncated multi-byte UTF-8 lead sequence to a single U+FFFD",
+      () => {
+        // Truncated 2-byte lead sequence (e2 82 without its continuation byte).
+        // Node's TextDecoder (WHATWG maximal-subpart rule) emits a single U+FFFD here,
+        // which differs from the two U+FFFD that buffer@6.0.3 used to emit. This is an
+        // intentional behavior change from dropping the buffer/ dependency.
+        const buffer = new Uint8Array([0xe2, 0x82]).buffer;
+        const str = Utils.fromBufferToUtf8(buffer);
+        expect(str).toBe("�");
+      },
+    );
+
+    runInBothEnvironments("should replace a lone 0xFF byte with a single U+FFFD", () => {
+      const buffer = new Uint8Array([0xff]).buffer;
+      const str = Utils.fromBufferToUtf8(buffer);
+      expect(str).toBe("�");
+    });
+
+    runInBothEnvironments("should replace an overlong C0 80 encoding with two U+FFFD", () => {
+      const buffer = new Uint8Array([0xc0, 0x80]).buffer;
+      const str = Utils.fromBufferToUtf8(buffer);
+      expect(str).toBe("��");
+    });
+
+    runInBothEnvironments(
+      "should replace an encoded surrogate (ED A0 80) with three U+FFFD",
+      () => {
+        const buffer = new Uint8Array([0xed, 0xa0, 0x80]).buffer;
+        const str = Utils.fromBufferToUtf8(buffer);
+        expect(str).toBe("���");
+      },
+    );
   });
 
   describe("fromUtf8ToB64(...)", () => {
@@ -1249,6 +1317,40 @@ describe("Utils Service", () => {
         expect(str).toBe(c.output);
       });
     });
+
+    runInBothEnvironments("should handle base64 without padding (unpadded)", () => {
+      const str = Utils.fromB64ToUtf8("aGVsbG8gd29ybGQ");
+      expect(str).toBe(asciiHelloWorld);
+    });
+
+    runInBothEnvironments("should handle base64 containing whitespace", () => {
+      const str = Utils.fromB64ToUtf8("aGVs bG8g\nd29ybGQ=");
+      expect(str).toBe(asciiHelloWorld);
+    });
+
+    runInBothEnvironments(
+      "should decode a url-safe base64 string once normalized via fromUrlB64ToB64",
+      () => {
+        // fromUrlB64ToUtf8 normalizes -/_ to +/ before calling fromB64ToUtf8, so
+        // url-safe input never reaches fromB64ToUtf8 unnormalized in production use.
+        const str = Utils.fromUrlB64ToUtf8("aGVsbG8_d29ybGQ");
+        expect(str).toBe("hello?world");
+      },
+    );
+
+    runInBothEnvironments(
+      "should throw on invalid characters (previously silently tolerated by Buffer)",
+      () => {
+        expect(() => Utils.fromB64ToUtf8("aGVsbG8!@#gd29ybGQ=")).toThrow();
+      },
+    );
+
+    runInBothEnvironments(
+      "should throw on trailing garbage after padding (previously silently tolerated by Buffer)",
+      () => {
+        expect(() => Utils.fromB64ToUtf8("aGVsbG8gd29ybGQ=garbage")).toThrow();
+      },
+    );
   });
 
   describe("chunkArray", () => {
