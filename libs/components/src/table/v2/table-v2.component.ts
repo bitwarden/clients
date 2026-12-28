@@ -193,14 +193,14 @@ type RenderItem<T> =
   | { kind: "groupDescription"; group: BitRowGroupComponent<T>; level: number };
 
 /**
- * Default line heights (px) of common row text sizes: rem size × 16px × the 1.5 line-height.
- * Rendered lines taller than these mean the browser enlarged text.
+ * Default line heights (px): rem size × 16px × the 1.5 line height. Taller rendered lines mean the
+ * browser enlarged text. A minimum font size grows small text first, so a probe must be no larger
+ * than the text it stands in for: `sm` for rows and top-level headers, `xs` for subgroup headers.
  */
 const TEXT_PROBES = [
-  { class: "tw-text-xs", defaultHeight: 18 },
-  { class: "tw-text-sm", defaultHeight: 21 },
-  { class: "tw-text-base", defaultHeight: 24 },
-];
+  { size: "xs", class: "tw-text-xs", defaultHeight: 18 },
+  { size: "sm", class: "tw-text-sm", defaultHeight: 21 },
+] as const;
 
 @Component({
   selector: "bit-table-v2",
@@ -1089,46 +1089,64 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
 
   private readonly textProbeElements = viewChildren<ElementRef<HTMLElement>>("textProbe");
 
-  /**
-   * How much the browser enlarged text (minimum or default font size), at least 1. Zoom doesn't
-   * change CSS pixels, so it leaves this at 1.
-   */
-  private readonly textScale = signal(1);
+  /** Rendered line height of each {@link TEXT_PROBES} entry, in the same order. */
+  private readonly textLineHeights = signal<number[]>(TEXT_PROBES.map((p) => p.defaultHeight));
 
-  private readonly _measureTextScaleEffect = effect((onCleanup) => {
+  private readonly _measureTextEffect = effect((onCleanup) => {
     const elements = this.textProbeElements().map((ref) => ref.nativeElement);
     if (elements.length === 0) {
       return;
     }
-    const observer = new ResizeObserver(() => {
-      const growth = elements.map(
-        (el, i) => el.getBoundingClientRect().height / TEXT_PROBES[i].defaultHeight,
-      );
-      this.textScale.set(Math.max(1, ...growth));
-    });
+    const observer = new ResizeObserver(() =>
+      this.textLineHeights.set(elements.map((el) => el.getBoundingClientRect().height)),
+    );
     elements.forEach((el) => observer.observe(el));
     onCleanup(() => observer.disconnect());
   });
 
-  private scaled(height: number): number {
-    return Math.ceil(height * this.textScale());
+  /** Rendered and default line height (px) of one line of `size` text. */
+  private lineHeight(size: (typeof TEXT_PROBES)[number]["size"]) {
+    const i = TEXT_PROBES.findIndex((p) => p.size === size);
+    return { rendered: this.textLineHeights()[i], default: TEXT_PROBES[i].defaultHeight };
   }
 
   /**
-   * {@link virtualRowHeight}, grown with enlarged text.
+   * Pixels the browser added to one line of `size` text. Never negative: smaller text keeps the set
+   * heights, because the icons and padding around it don't shrink with it.
+   */
+  private textGrowth(size: (typeof TEXT_PROBES)[number]["size"]): number {
+    const { rendered, default: base } = this.lineHeight(size);
+    return Math.max(0, rendered - base);
+  }
+
+  /**
+   * {@link virtualRowHeight}, multiplied by `text-sm` growth and never shrunk. Rows are the consumer's
+   * markup, so we can't tell text from padding and scale it all; rows of mostly `text-xs`, which grows
+   * slightly more, fit within that padding.
    * @internal
    */
   readonly scaledRowHeight = computed(() => {
     const height = this.virtualRowHeight();
-    return height === undefined ? undefined : this.scaled(height);
+    const { rendered, default: base } = this.lineHeight("sm");
+    return height === undefined ? undefined : Math.ceil(height * Math.max(1, rendered / base));
   });
 
-  /** @see {@link GROUP_DESCRIPTION_HEIGHT} */
-  protected readonly groupDescriptionHeight = computed(() => this.scaled(GROUP_DESCRIPTION_HEIGHT));
+  /**
+   * {@link GROUP_DESCRIPTION_HEIGHT} plus the growth of its two `text-sm` lines. We own this markup,
+   * so only its text grows; adding rather than multiplying keeps the padding fixed.
+   */
+  protected readonly groupDescriptionHeight = computed(
+    () => GROUP_DESCRIPTION_HEIGHT + Math.ceil(2 * this.textGrowth("sm")),
+  );
 
-  /** Virtualized height for a group header at `level` (0 = top, 1 = subgroup). */
+  /**
+   * Virtualized height for a group header at `level` (0 = top, 1 = subgroup): its set height plus
+   * the growth of its one line of text, like {@link groupDescriptionHeight}.
+   */
   protected headerHeight(level: number): number {
-    return this.scaled(level === 0 ? GROUP_HEADER_HEIGHT : SUBGROUP_HEADER_HEIGHT);
+    return level === 0
+      ? GROUP_HEADER_HEIGHT + Math.ceil(this.textGrowth("sm"))
+      : SUBGROUP_HEADER_HEIGHT + Math.ceil(this.textGrowth("xs"));
   }
 
   /** Total pixel height of every render item (rows + group headers). */

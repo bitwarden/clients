@@ -173,11 +173,11 @@ describe("BitTableV2Component enlarged text", () => {
       .injector.get(BitTableV2Component)
       .scaledRowHeight();
 
-  it("scales rows by the largest text growth", async () => {
+  it("scales rows by the text-sm growth", async () => {
     const fixture = await render();
 
-    // The 12px line grew to 15px (x1.25), more than the others.
-    measureProbes(fixture, [22.5, 21, 24]);
+    // The 14px line grew to 17.5px (x1.25); the 12px line's larger growth doesn't count.
+    measureProbes(fixture, [24, 26.25]);
 
     expect(rowHeight(fixture)).toBe(70);
   });
@@ -185,7 +185,7 @@ describe("BitTableV2Component enlarged text", () => {
   it("keeps `virtualRowHeight` when text is at or below its default size", async () => {
     const fixture = await render();
 
-    measureProbes(fixture, [15.75, 18.375, 21]);
+    measureProbes(fixture, [15.75, 18.375]);
 
     expect(rowHeight(fixture)).toBe(56);
   });
