@@ -8,7 +8,7 @@ import { CoverageTableSkeletonComponent } from "./coverage-table-skeleton.compon
 import { CoverageTilesSkeletonComponent } from "./coverage-tiles-skeleton.component";
 
 /**
- * The Admin Console's Coverage insights page, at `access-coverage`. Renders only its loading
+ * The Admin Console's Coverage page, labelled "Overview", at `overview`. Renders only its loading
  * skeleton for now: the placeholders are hidden from assistive technology, and a status message
  * announces the load instead.
  */

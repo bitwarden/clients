@@ -21,7 +21,7 @@ describe("CoveragePageComponent", () => {
             pamCoverageOverview: "Overview",
             pamCoverageSubtitle:
               "Review access rule coverage across shared folders and items, and close any gaps.",
-            pamCoverageLoading: "Loading coverage insights",
+            pamCoverageLoading: "Loading overview",
           }),
         },
       ],
@@ -92,6 +92,6 @@ describe("CoveragePageComponent", () => {
 
     expect(status.getAttribute("role")).toBe("status");
     expect(status.classList).toContain("tw-sr-only");
-    expect(status.textContent?.trim()).toBe("Loading coverage insights");
+    expect(status.textContent?.trim()).toBe("Loading overview");
   });
 });

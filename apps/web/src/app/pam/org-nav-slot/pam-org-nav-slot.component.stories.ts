@@ -29,7 +29,7 @@ const routes: Routes = [
   {
     path: "pam",
     children: [
-      { path: "access-coverage", component: StoryContentComponent },
+      { path: "overview", component: StoryContentComponent },
       { path: "access-rules", component: StoryContentComponent },
       { path: "audit", component: StoryContentComponent },
       { path: "rotation", component: StoryContentComponent },
@@ -155,13 +155,13 @@ export const RuleAuthorWithoutRotation: Story = {
   args: { organization: organization(true, true, false) },
 };
 
-/** Every item, in the design's order: Coverage insights first. */
+/** Every item, in the design's order: Overview first. */
 export const WithCoverage: Story = {
   decorators: [featureFlags({ rotationEnabled: true, coverageEnabled: true })],
   args: { organization: organization(true, true, true, true) },
 };
 
-/** Can read reports but holds no other PAM permission, so the group carries Coverage insights alone. */
+/** Can read reports but holds no other PAM permission, so the group carries Overview alone. */
 export const CoverageOnly: Story = {
   decorators: [featureFlags({ coverageEnabled: true })],
   args: { organization: organization(false, false, false, true) },

@@ -347,9 +347,9 @@ export class Organization {
   }
 
   /**
-   * Whether the member may open PAM's Coverage insights: Owners, Admins and Custom members holding
-   * `AccessReports`, in a PAM-enabled organization. Excludes providers, whom {@link isAdmin} counts
-   * as Owners.
+   * Whether the member may open PAM's Coverage page ("Overview" in the nav): Owners, Admins and
+   * Custom members holding `AccessReports`, in a PAM-enabled organization. Excludes providers, whom
+   * {@link isAdmin} counts as Owners.
    */
   get canAccessCoverage() {
     return this.usePam && this.canAccessReports && !this.isProviderUser;

@@ -23,7 +23,7 @@ export function pamLandingRoute(
   // Last, so it only catches a member who can open nothing else (AccessReports alone). Skipped
   // while the flag is off, so they are not sent to a page its route guard would refuse.
   if (coverageEnabled && organization.canAccessCoverage) {
-    return "access-coverage";
+    return "overview";
   }
   return undefined;
 }

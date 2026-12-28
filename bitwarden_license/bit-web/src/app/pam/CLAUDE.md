@@ -65,7 +65,7 @@ requester's leasing flow, and the approver's inbox. Gated behind `FeatureFlag.Pa
 - `rotation/`, the Admin Console's rotation pages at `rotation` (access connectors and
   managed credentials), lazy-loaded from `rotation.routes.ts` behind
   `FeatureFlag.PamAccessConnector`.
-- `access-coverage/`, the Admin Console's Coverage page at `access-coverage`, labelled "Overview"
+- `overview/`, the Admin Console's Coverage page at `overview`, labelled "Overview"
   in its page title, side nav item and tab, as in the Figma frames (one string,
   `pamCoverageOverview`). Behind `FeatureFlag.PamGovernanceCoverage` and
   `Organization.canAccessCoverage` (`usePam` + `canAccessReports`, never a provider user), so a
@@ -372,7 +372,7 @@ bind `NoopRevealedCipherService`, and `provide-pam.ts` overrides it with `PamRev
 `organizationPermissionsGuard((org) => org.canManageAccessRules)`, `audit`
 `organizationPermissionsGuard((org) => org.usePam && org.canAccessEventLogs && !org.isProviderUser)`,
 `rotation` both `canAccessFeature(FeatureFlag.PamAccessConnector)` and
-`organizationPermissionsGuard((org) => org.canManageRotation)`, and `access-coverage` both
+`organizationPermissionsGuard((org) => org.canManageRotation)`, and `overview` both
 `canAccessFeature(FeatureFlag.PamGovernanceCoverage)` and
 `organizationPermissionsGuard((org) => org.canAccessCoverage)`.
 

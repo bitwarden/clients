@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component } from "@angular/core";
 
 import { CardComponent, SkeletonComponent, SkeletonTextComponent } from "@bitwarden/components";
 
-/** Placeholder for the Coverage insights summary tiles: a label, a value and a sub-label each. */
+/** Placeholder for the Coverage summary tiles: a label, a value and a sub-label each. */
 @Component({
   selector: "app-pam-coverage-tiles-skeleton",
   templateUrl: "./coverage-tiles-skeleton.component.html",

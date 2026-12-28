@@ -25,14 +25,14 @@ const routes: Routes = [
         children: [],
       },
       {
-        path: "access-coverage",
+        path: "overview",
         canActivate: [
           canAccessFeature(FeatureFlag.PamGovernanceCoverage),
           organizationPermissionsGuard((org) => org.canAccessCoverage),
         ],
         data: { titleId: "pamCoverageOverview" },
         loadComponent: () =>
-          import("./access-coverage/coverage-page.component").then((m) => m.CoveragePageComponent),
+          import("./overview/coverage-page.component").then((m) => m.CoveragePageComponent),
       },
       {
         path: "audit",

@@ -19607,7 +19607,7 @@
     "message": "Review access rule coverage across shared folders and items, and close any gaps."
   },
   "pamCoverageLoading": {
-    "message": "Loading coverage insights"
+    "message": "Loading overview"
   },
   "pamSharedFolderRequiresRequest": {
     "message": "Items in this Shared folder require a request.",
