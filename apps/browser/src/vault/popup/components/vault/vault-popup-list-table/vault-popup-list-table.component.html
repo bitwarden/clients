@@ -15,104 +15,166 @@
     list. Has to stay outside the virtual scroll viewport: `bit-table-v2` renders the toolbar above
     it, so the height it gives up goes to that viewport rather than to the scrolled content.
   -->
-  <bit-table-toolbar
-    #toolbar
-    bitCollapseOnScroll
-    [filterDialogOpen]="showFilterDialog()"
-    (filterDialogOpenChange)="setFilterDialogOpen($event)"
-  >
-    <bit-search
-      class="tw-flex-1"
-      autocomplete="off"
-      [placeholder]="'search' | i18n"
-      [(ngModel)]="searchText"
-      (ngModelChange)="onSearchTextChanged()"
-      [appAutofocus]="autofocusSearch"
-    ></bit-search>
-
-    <bit-filter-menu
-      key="cipherType"
-      [placeholderText]="'type' | i18n"
-      [unsetLabel]="'all' | i18n"
-      icon="bwi-list"
+  @if (filterLayoutReady()) {
+    <bit-table-toolbar
+      bitCollapseOnScroll
+      [labeledFilterRow]="labeledFilterRow()"
+      [filtersExpanded]="showFilterRow()"
+      (filtersExpandedChange)="setFiltersExpanded($event)"
+      [filterDialogOpen]="showFilterDialog()"
+      (filterDialogOpenChange)="setFilterDialogOpen($event)"
     >
-      @for (option of cipherTypeOptions(); track option.value) {
-        <bit-filter-option [value]="option.value" [count]="optionCount('cipherType', option.value)">
-          {{ option.label }}
-        </bit-filter-option>
-      }
-    </bit-filter-menu>
+      <bit-search
+        class="tw-flex-1"
+        autocomplete="off"
+        [placeholder]="'search' | i18n"
+        [(ngModel)]="searchText"
+        (ngModelChange)="onSearchTextChanged()"
+        [appAutofocus]="autofocusSearch"
+      ></bit-search>
 
-    @if (organizationOptions().length && !vaultSelected()) {
       <bit-filter-menu
-        key="organization"
-        [placeholderText]="'vault' | vfo1I18n: 'vaults'"
-        multiple
-        icon="bwi-vault"
-      >
-        @for (option of organizationOptions(); track option.value.id) {
-          <bit-filter-option
-            [value]="option.value.id"
-            [iconTile]="option.iconTile"
-            [count]="optionCount('organization', [option.value.id])"
-            >{{ option.label }}</bit-filter-option
-          >
-        }
-      </bit-filter-menu>
-    }
-
-    @if (collectionOptions().length) {
-      <bit-filter-menu
-        key="collection"
-        [placeholderText]="'collection' | vfo1I18n: 'sharedFolders'"
+        key="cipherType"
+        data-testid="vault-filter-cipherType"
+        [appearance]="labeledFilterRow() ? 'button' : 'chip'"
+        [placeholderText]="'type' | i18n"
         [unsetLabel]="'all' | i18n"
-        multiple
-        virtualized
-        icon="bwi-shared-folder"
-        [options]="groupCollectionsByOrg() ? [] : nestedCollectionOptions()"
+        [searchable]="labeledFilterRow() ? false : undefined"
+        [showCounts]="!labeledFilterRow()"
+        icon="bwi-list"
       >
-        @if (groupCollectionsByOrg()) {
-          @for (org of nestedCollectionsByOrg(); track org.id) {
-            <bit-filter-section
-              [label]="org.name"
-              collapsible
-              [options]="org.collections"
-            ></bit-filter-section>
-          }
-        }
-      </bit-filter-menu>
-    }
-
-    @if (folderOptions().length) {
-      <bit-filter-menu
-        key="folder"
-        [placeholderText]="'folder' | vfo1I18n: 'myFolders'"
-        multiple
-        virtualized
-        icon="bwi-folder"
-        [options]="nestedFolderOptions()"
-      ></bit-filter-menu>
-    }
-
-    @if (itemFilter != null && contributedFilterOptions().length) {
-      <bit-filter-menu
-        [key]="itemFilter.key"
-        [placeholderText]="itemFilter.label"
-        multiple
-        [icon]="itemFilter.icon"
-      >
-        @for (option of contributedFilterOptions(); track option.id) {
+        @for (option of cipherTypeOptions(); track option.value) {
           <bit-filter-option
-            [value]="option.id"
-            [iconTile]="contributedFilterTiles().get(option.id)"
-            [count]="contributedFilterCount(option.id)"
-            >{{ option.name }}</bit-filter-option
+            [value]="option.value"
+            [count]="optionCount('cipherType', option.value)"
           >
+            {{ option.label }}
+          </bit-filter-option>
         }
       </bit-filter-menu>
-    }
-  </bit-table-toolbar>
-  <app-vault-filters-tour [toolbar]="toolbar" />
+
+      @if (organizationOptions().length && !vaultSelected()) {
+        <bit-filter-menu
+          key="organization"
+          data-testid="vault-filter-organization"
+          [appearance]="labeledFilterRow() ? 'button' : 'chip'"
+          [placeholderText]="'vault' | vfo1I18n: 'vaults'"
+          [searchable]="labeledFilterRow() ? false : undefined"
+          multiple
+          icon="bwi-vault"
+        >
+          @for (option of organizationOptions(); track option.value.id) {
+            <bit-filter-option
+              [value]="option.value.id"
+              [iconTile]="option.value.enabled === false ? suspendedIconTile : option.iconTile"
+              [description]="option.value.enabled === false ? ('deactivated' | i18n) : undefined"
+              [count]="optionCount('organization', [option.value.id])"
+              >{{ option.label }}</bit-filter-option
+            >
+          }
+        </bit-filter-menu>
+      }
+
+      <!-- The labeled row lists My folders before Shared folders, as in the designs. -->
+      @if (labeledFilterRow() && folderOptions().length) {
+        <bit-filter-menu
+          key="folder"
+          data-testid="vault-filter-folder"
+          appearance="button"
+          [placeholderText]="'folder' | vfo1I18n: 'myFolders'"
+          searchable
+          multiple
+          virtualized
+          icon="bwi-folder"
+          [options]="nestedFolderOptions()"
+        ></bit-filter-menu>
+      }
+
+      @if (labeledFilterRow() && collectionOptions().length) {
+        <bit-filter-menu
+          key="collection"
+          data-testid="vault-filter-collection"
+          appearance="button"
+          [placeholderText]="'collection' | vfo1I18n: 'sharedFolders'"
+          [unsetLabel]="'all' | i18n"
+          searchable
+          [icon]="'bwi-collection-shared' | vfo1Icon"
+          multiple
+          virtualized
+          [options]="groupCollectionsByOrg() ? [] : nestedCollectionOptions()"
+        >
+          @if (groupCollectionsByOrg()) {
+            @for (org of nestedCollectionsByOrg(); track org.id) {
+              <bit-filter-section
+                [label]="org.name"
+                collapsible
+                [options]="org.collections"
+              ></bit-filter-section>
+            }
+          }
+        </bit-filter-menu>
+      }
+
+      @if (!labeledFilterRow() && collectionOptions().length) {
+        <bit-filter-menu
+          key="collection"
+          data-testid="vault-filter-collection"
+          appearance="chip"
+          [placeholderText]="'collection' | vfo1I18n: 'sharedFolders'"
+          [unsetLabel]="'all' | i18n"
+          icon="bwi-shared-folder"
+          multiple
+          virtualized
+          [options]="groupCollectionsByOrg() ? [] : nestedCollectionOptions()"
+        >
+          @if (groupCollectionsByOrg()) {
+            @for (org of nestedCollectionsByOrg(); track org.id) {
+              <bit-filter-section
+                [label]="org.name"
+                collapsible
+                [options]="org.collections"
+              ></bit-filter-section>
+            }
+          }
+        </bit-filter-menu>
+      }
+
+      @if (!labeledFilterRow() && folderOptions().length) {
+        <bit-filter-menu
+          key="folder"
+          data-testid="vault-filter-folder"
+          appearance="chip"
+          [placeholderText]="'folder' | vfo1I18n: 'myFolders'"
+          multiple
+          virtualized
+          icon="bwi-folder"
+          [options]="nestedFolderOptions()"
+        ></bit-filter-menu>
+      }
+
+      @if (itemFilter != null && contributedFilterOptions().length) {
+        <bit-filter-menu
+          [key]="itemFilter.key"
+          [appearance]="labeledFilterRow() ? 'button' : 'chip'"
+          [placeholderText]="itemFilter.label"
+          multiple
+          [icon]="itemFilter.icon"
+        >
+          @for (option of contributedFilterOptions(); track option.id) {
+            <bit-filter-option
+              [value]="option.id"
+              [iconTile]="contributedFilterTiles().get(option.id)"
+              [count]="contributedFilterCount(option.id)"
+              >{{ option.name }}</bit-filter-option
+            >
+          }
+        </bit-filter-menu>
+      }
+    </bit-table-toolbar>
+  }
+  @if (toolbar(); as toolbarRef) {
+    <app-vault-filters-tour [toolbar]="toolbarRef" />
+  }
   <!--
     The suspended-organization state renders here rather than replacing the table, so
     the filter that caused it stays clearable.

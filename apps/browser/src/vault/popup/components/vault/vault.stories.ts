@@ -92,6 +92,7 @@ import { VaultPopupLoadingService } from "../../services/vault-popup-loading.ser
 import { VaultPopupScrollPositionService } from "../../services/vault-popup-scroll-position.service";
 import { VaultPopupSectionService } from "../../services/vault-popup-section.service";
 import { VaultPopupTourService } from "../../services/vault-popup-tour.service";
+import { VaultQuickFilterSettingsService } from "../../services/vault-quick-filter-settings.service";
 import { PopupCipherViewLike } from "../../views/popup-cipher.view";
 
 import { VaultComponent } from "./vault.component";
@@ -305,10 +306,10 @@ const FILTER_FOLDER_OPTIONS = [
 ];
 
 const FILTER_CIPHER_TYPE_OPTIONS = [
-  { value: CipherType.Login, label: "Login" },
-  { value: CipherType.Card, label: "Card" },
-  { value: CipherType.Identity, label: "Identity" },
-  { value: CipherType.SecureNote, label: "Note" },
+  { value: CipherType.Login, label: "Login", icon: "bwi-globe" },
+  { value: CipherType.Card, label: "Card", icon: "bwi-credit-card" },
+  { value: CipherType.Identity, label: "Identity", icon: "bwi-id-card" },
+  { value: CipherType.SecureNote, label: "Note", icon: "bwi-sticky-note" },
 ];
 
 /**
@@ -341,6 +342,8 @@ type StoryArgs = {
    * prior interaction recorded in state.
    */
   showAtRiskSecuredBanner?: boolean;
+  quickFilters?: boolean;
+  quickFiltersFlag?: boolean;
 };
 
 /** Avoids constructing the real service, which needs OrganizationService/CollectionService/etc. */
@@ -721,7 +724,17 @@ const buildProviders = (args: StoryArgs) => {
     { provide: CoachmarkService, useValue: mockCoachmarkService },
     {
       provide: VaultPopupTourService,
-      useValue: { sharedFoldersRow: signal(null), filterDialogOpen: signal(false) },
+      useValue: {
+        sharedFoldersRow: signal(null),
+        filterDialogOpen: signal(false),
+        filterRowHeldOpen: signal(false),
+      },
+    },
+    {
+      provide: VaultQuickFilterSettingsService,
+      useValue: {
+        enabled$: of((args.quickFiltersFlag ?? true) && (args.quickFilters ?? false)),
+      },
     },
     { provide: PasswordRepromptService, useValue: {} },
     { provide: ToastService, useValue: { showToast: () => {} } },
@@ -966,6 +979,13 @@ const buildStory = (args: StoryArgs): Story => ({
 
 /** Autofill suggestions, favorites, and the full item list, with no spotlights or banners. */
 export const Populated: Story = buildStory({});
+
+export const WithQuickFilters: Story = buildStory({ quickFilters: true });
+
+export const QuickFiltersFlagOff: Story = buildStory({
+  quickFilters: true,
+  quickFiltersFlag: false,
+});
 
 export const EmptyVault: Story = buildStory({ emptyVault: true });
 
