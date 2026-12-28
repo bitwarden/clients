@@ -47,7 +47,9 @@ export type EnvironmentSelectorSource = "global" | "activeAccount";
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [I18nPipe, IconModule, LinkModule, MenuModule, TooltipDirective],
   host: {
-    class: "tw-block tw-mt-2 tw-text-xs tw-text-fg-body",
+    class: "tw-block tw-mt-2 tw-text-xs",
+    "[class.tw-text-fg-body]": "!isReadOnly()",
+    "[class.tw-text-fg-inactive]": "isReadOnly()",
   },
 })
 export class EnvironmentSelectorComponent {

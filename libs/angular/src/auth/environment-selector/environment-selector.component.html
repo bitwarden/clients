@@ -39,14 +39,14 @@
   @if (isReadOnly()) {
     @if (readOnlyTooltip(); as tooltip) {
       <b
-        class="tw-font-medium tw-text-fg-heading"
+        class="tw-font-medium"
         tabindex="0"
         [bitTooltip]="tooltip"
         [addTooltipToDescribedby]="true"
         >{{ environmentName() }}</b
       >
     } @else {
-      <b class="tw-font-medium tw-text-fg-heading">{{ environmentName() }}</b>
+      <b class="tw-font-medium">{{ environmentName() }}</b>
     }
   } @else {
     <button
