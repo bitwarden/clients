@@ -3,10 +3,10 @@ import { join } from "node:path";
 
 import { BrowserContext, firefox } from "@playwright/test";
 
+import { patchedFirefox } from "../../patched-firefox";
 import { BROWSER_BUILD_DIR, FIREFOX_PROFILE_DIR } from "../../paths";
 import { IS_DEV_SERVER } from "../../server";
 
-import { patchedFirefox } from "./patched-firefox";
 import { freePort, installTemporaryAddon } from "./remote-debugging";
 
 // Firefox generates a random add-on UUID only when "extensions.webextensions.uuids" has no entry
@@ -32,6 +32,7 @@ function addonId(): string {
 export async function launchFirefox(
   baseURL: string | undefined,
   recordVideoDir: string,
+  headless: boolean,
 ): Promise<BrowserContext> {
   rmSync(FIREFOX_PROFILE_DIR, { recursive: true, force: true });
   mkdirSync(FIREFOX_PROFILE_DIR, { recursive: true });
@@ -41,7 +42,7 @@ export async function launchFirefox(
   const context = await firefox.launchPersistentContext(FIREFOX_PROFILE_DIR, {
     executablePath,
     env: { ...process.env, ...env },
-    headless: true,
+    headless,
     // The local dev server serves a self-signed certificate.
     ignoreHTTPSErrors: IS_DEV_SERVER,
     // Lets suites that also drive the web vault use relative URLs in this context.

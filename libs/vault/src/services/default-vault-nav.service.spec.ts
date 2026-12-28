@@ -13,13 +13,25 @@ import { AvatarService } from "@bitwarden/common/auth/abstractions/avatar.servic
 import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { buildTestOrganization } from "@bitwarden/common/spec";
-import { CollectionId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
+import { CipherId, CollectionId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
+import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import { CipherData } from "@bitwarden/common/vault/models/data/cipher.data";
 import { getAvatarDefaultColor } from "@bitwarden/components";
 import { newGuid } from "@bitwarden/guid";
 
 import { VaultNavItemType } from "../models/vault-nav-view-model";
 
 import { DefaultVaultNavService } from "./default-vault-nav.service";
+
+/** Build the encrypted cipher record keyed by id, with just the fields the service reads. */
+function makeCiphers(...ciphers: Partial<CipherData>[]): Record<CipherId, CipherData> {
+  return Object.fromEntries(
+    ciphers.map((cipher) => {
+      const id = newGuid() as CipherId;
+      return [id, { id, ...cipher } as CipherData];
+    }),
+  ) as Record<CipherId, CipherData>;
+}
 
 /** Build a minimal Organization with just the fields the service reads. */
 function makeOrg(
@@ -44,11 +56,13 @@ describe("DefaultVaultNavService", () => {
   let avatarService: MockProxy<AvatarService>;
   let collectionService: MockProxy<CollectionService>;
   let i18nService: MockProxy<I18nService>;
+  let cipherService: MockProxy<CipherService>;
 
   let memberOrgs$: BehaviorSubject<Organization[]>;
   let dataOwnership$: BehaviorSubject<boolean>;
   let avatarColor$: BehaviorSubject<string | null>;
   let defaultCollection$: BehaviorSubject<CollectionView | undefined>;
+  let ciphers$: BehaviorSubject<Record<CipherId, CipherData>>;
 
   beforeEach(() => {
     organizationService = mock<OrganizationService>();
@@ -56,11 +70,13 @@ describe("DefaultVaultNavService", () => {
     avatarService = mock<AvatarService>();
     collectionService = mock<CollectionService>();
     i18nService = mock<I18nService>();
+    cipherService = mock<CipherService>();
 
     memberOrgs$ = new BehaviorSubject<Organization[]>([]);
     dataOwnership$ = new BehaviorSubject<boolean>(false);
     avatarColor$ = new BehaviorSubject<string | null>(null);
     defaultCollection$ = new BehaviorSubject<CollectionView | undefined>(undefined);
+    ciphers$ = new BehaviorSubject<Record<CipherId, CipherData>>({});
 
     organizationService.memberOrganizations$.mockReturnValue(memberOrgs$);
     policyService.policyAppliesToUser$
@@ -69,6 +85,7 @@ describe("DefaultVaultNavService", () => {
     avatarService.getUserAvatarColor$.mockReturnValue(avatarColor$);
     collectionService.defaultUserCollection$.mockReturnValue(defaultCollection$);
     i18nService.t.mockImplementation((key: string) => key);
+    cipherService.ciphers$.calledWith(userId).mockReturnValue(ciphers$);
 
     TestBed.configureTestingModule({
       providers: [
@@ -78,6 +95,7 @@ describe("DefaultVaultNavService", () => {
         { provide: AvatarService, useValue: avatarService },
         { provide: CollectionService, useValue: collectionService },
         { provide: I18nService, useValue: i18nService },
+        { provide: CipherService, useValue: cipherService },
       ],
     });
 
@@ -160,6 +178,60 @@ describe("DefaultVaultNavService", () => {
       expect(vm.organizationDataOwnership).toBe(true);
       expect(vm.vaults).toHaveLength(1);
       expect(vm.vaults[0].id).toBe(org.id);
+    });
+
+    it("keeps the personal item under OrganizationDataOwnership while active personal items remain", async () => {
+      const org = makeOrg("Policy Org", ProductTierType.Enterprise);
+      memberOrgs$.next([org]);
+      dataOwnership$.next(true);
+      ciphers$.next(makeCiphers({ organizationId: org.id }, {}));
+
+      const vm = await firstValueFrom(service.viewModel$(userId));
+
+      expect(vm.organizationDataOwnership).toBe(true);
+      expect(vm.vaults.map((v) => v.type)).toEqual([
+        VaultNavItemType.Personal,
+        VaultNavItemType.Organization,
+      ]);
+    });
+
+    it("omits the personal item under OrganizationDataOwnership when its only items are trashed or archived", async () => {
+      const org = makeOrg("Policy Org", ProductTierType.Enterprise);
+      memberOrgs$.next([org]);
+      dataOwnership$.next(true);
+      ciphers$.next(
+        makeCiphers(
+          { deletedDate: "2026-01-01T00:00:00Z" },
+          { archivedDate: "2026-01-01T00:00:00Z" },
+        ),
+      );
+
+      const vm = await firstValueFrom(service.viewModel$(userId));
+
+      expect(vm.vaults).toHaveLength(1);
+      expect(vm.vaults[0].id).toBe(org.id);
+    });
+
+    it("drops the personal item once the last personal item is migrated", async () => {
+      const org = makeOrg("Policy Org", ProductTierType.Enterprise);
+      memberOrgs$.next([org]);
+      dataOwnership$.next(true);
+      ciphers$.next(makeCiphers({}));
+      const vm$ = service.viewModel$(userId);
+
+      expect((await firstValueFrom(vm$)).vaults).toHaveLength(2);
+
+      ciphers$.next(makeCiphers({ organizationId: org.id }));
+
+      expect((await firstValueFrom(vm$)).vaults).toHaveLength(1);
+    });
+
+    it("does not read ciphers when OrganizationDataOwnership does not apply", async () => {
+      memberOrgs$.next([makeOrg("Org", ProductTierType.Enterprise)]);
+
+      await firstValueFrom(service.viewModel$(userId));
+
+      expect(cipherService.ciphers$).not.toHaveBeenCalled();
     });
 
     it("sets the org's default user collection as its My items under data ownership", async () => {
