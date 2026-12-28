@@ -48,10 +48,10 @@
     type="button"
     bit-chip-action
     bitOverflowTrigger
-    variant="subtle"
+    [variant]="overflowVariant()"
     [size]="size()"
     [label]="'+' + overflow().length"
-    [attr.aria-label]="'showMoreCount' | i18n: overflow().length"
+    [attr.aria-label]="overflowLabelKey() | i18n: overflow().length"
     [bitPopoverTriggerFor]="overflowPopover"
   ></button>
 </div>
@@ -81,6 +81,18 @@
           (click)="selectOverflowChip(chip)"
         ></button>
       }
+    }
+    @if (clearAllLabel(); as label) {
+      <button
+        type="button"
+        data-testid="chip-group-clear-all"
+        bitButton
+        buttonType="subtleGhost"
+        size="small"
+        (click)="clearAllFromPopover()"
+      >
+        {{ label }}
+      </button>
     }
   </div>
 </bit-popover-panel>

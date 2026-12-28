@@ -443,6 +443,56 @@ a screen reader still hears which filter a chip belongs to.
 </bit-table-v2>
 ```
 
+### Labeled filter row
+
+Set `labeledFilterRow` for a compact toolbar built around `bit-filter-menu appearance="button"`
+filters. The search field and a sliders toggle share the top line. The toggle shows or hides a row
+of labeled dropdown buttons that wrap onto further lines as needed. It is solid while the row is
+open or collapsed, with the same neutral look either way, and a count badge sits on it whenever a
+filter is applied. A fully selected parent folder counts once. `filtersExpanded` is two-way so the
+consumer can persist it; the row stays instantiated while hidden, so filters and chips keep their
+state.
+
+While the filter row is open, applied filters show as one removable chip per selection (a parent
+with its whole subtree selected is one chip named for the parent; dismissing it removes the parent
+and its descendants), on a single line that never wraps. Collapsing the row hides the chips too; the
+toggle's badge still shows the count. The chips that fit are shown and the rest fold into a "+N"
+chip (`showMoreFilters`) that opens a popover listing them with their dismiss buttons, so the row
+keeps its height at any width. "Clear all" (`clearAllFilters`) is the last button in that popover,
+not a separate button in the row. A selection's `qualifier` is appended to its chip, e.g.
+`Shared folder: Docs (Acme)`. The dialog collapse and the item count are not used; each popover
+carries the count. Popovers anchor to a wrapper around the search line and filter row. Chips and
+filter popovers for the web keep the default layout.
+
+Labeled mode needs these i18n keys, which the library does not ship: the consuming app must define
+each one in its own `messages.json` (with a description, and a placeholder for `$COUNT$` or `$NAME$`
+where the string takes one) before it opts in. The browser extension defines them all. Web and
+desktop do not yet define `quickFilters`, `quickFiltersApplied`, `showFilters`,
+`showFiltersApplied`, `hideFilters`, `filterSelectedCount`, `clearSelection`, `showMoreFilters` and
+`clearAllFilters`, so they must add those first.
+
+- `quickFilters` and `quickFiltersApplied` (takes a count): the toggle's accessible name.
+- `showFilters`, `showFiltersApplied` (takes a count) and `hideFilters`: the toggle's tooltip.
+- `filterSelectedCount` (takes a count): read after a filter button's name, e.g. "Type, 2 selected".
+- `filtersSelected` (takes a count) and `clear`: the footer of a multi-select popover.
+- `clearSelection`: the footer button of a single-select popover.
+- `clearSearch`, `noFiltersMatchTerm` (takes the search term), `oneFilterResult` and `filterResults`
+  (takes a count): the in-menu search.
+- `removeItem` (takes the chip's label): each applied chip's dismiss button.
+- `showMoreFilters` (takes the hidden count): the "+N" chip's accessible name.
+- `showMore`: the accessible name of the overflow popover.
+- `clearAllFilters`: the "Clear all" button in the overflow popover.
+
+```html
+<bit-table-v2 [tableDef]="table">
+  <bit-table-toolbar labeledFilterRow [(filtersExpanded)]="expanded">
+    <bit-search placeholder="Search"></bit-search>
+    <bit-filter-menu appearance="button" key="type" placeholderText="Type">...</bit-filter-menu>
+  </bit-table-toolbar>
+  <bit-column>...</bit-column>
+</bit-table-v2>
+```
+
 ## Selection
 
 Pass a `[selection]` config to add a checkbox column, and listen to `(selectedChange)` for the
@@ -603,6 +653,11 @@ When no rows render — empty data, or a filter that excluded everything — the
   <bit-column>…</bit-column>
 </bit-table-v2>
 ```
+
+On every table, when the empty state is taller than the room the table gives it (a short
+fixed-height host such as the extension popup), any `slot="graphic"` inside it is hidden, so the
+title and any action stay in view instead of being clipped below the fold. When everything fits,
+nothing changes.
 
 ## URL sync
 

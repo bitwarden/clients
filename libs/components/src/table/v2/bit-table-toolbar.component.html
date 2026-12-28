@@ -1,112 +1,209 @@
 <!--
+  Each projection point is declared once and stamped from whichever layout is active:
+  `ng-content` in two branches would project into only the last.
+-->
+<ng-template #searchSlot><ng-content select="bit-search"></ng-content></ng-template>
+<ng-template #filterSlot>
+  <ng-content select="bit-filter-menu, bit-filter-toggle, bit-filter-divider"></ng-content>
+</ng-template>
+<ng-template #endSlot>
+  <bit-button-group
+    class="empty:tw-hidden"
+    [class]="endSlotClasses()"
+    [orientation]="endSlotOrientation()"
+    [fullWidth]="!endInline()"
+  >
+    @if (canCustomizeColumns()) {
+      <button
+        type="button"
+        data-testid="customize-columns"
+        bitButton
+        buttonType="secondary"
+        startIcon="bwi-grid"
+        (click)="openCustomizeColumns()"
+      >
+        {{ "customize" | i18n }}
+      </button>
+    }
+    <ng-content select="[slot=end]"></ng-content>
+  </bit-button-group>
+</ng-template>
+
+@if (labeledFilterRow()) {
+  <div class="tw-relative tw-flex tw-flex-col tw-min-w-0">
+    <div #filterAnchor>
+      <div #searchRow [class]="labeledSearchRowClasses()">
+        <div [class]="searchClasses()">
+          <ng-container *ngTemplateOutlet="searchSlot"></ng-container>
+        </div>
+        @if (hasFilters()) {
+          <div class="tw-relative tw-flex-none">
+            <button
+              type="button"
+              bitIconButton="bwi-sliders"
+              #filterButton
+              data-testid="table-toolbar-filter-toggle"
+              buttonType="secondary"
+              [class]="toggleClasses()"
+              [label]="
+                appliedCount() > 0
+                  ? ('quickFiltersApplied' | i18n: appliedCount())
+                  : ('quickFilters' | i18n)
+              "
+              [bitTooltip]="
+                filtersExpanded()
+                  ? ('hideFilters' | i18n)
+                  : appliedCount() > 0
+                    ? ('showFiltersApplied' | i18n: appliedCount())
+                    : ('showFilters' | i18n)
+              "
+              [attr.aria-expanded]="filtersExpanded()"
+              [attr.aria-controls]="filterRowId"
+              (click)="toggleFilterRow()"
+            ></button>
+            @if (appliedCount() > 0) {
+              <bit-berry
+                data-testid="table-toolbar-filter-berry"
+                aria-hidden="true"
+                class="tw-pointer-events-none tw-absolute -tw-top-1 -tw-end-1 tw-ring-2 tw-ring-bg-primary tw-rounded-full"
+                [value]="appliedCount()"
+              ></bit-berry>
+            }
+          </div>
+        }
+        <ng-container *ngTemplateOutlet="endSlot"></ng-container>
+      </div>
+      <!-- Always rendered, hidden when collapsed, so the filters stay alive to back the chips. -->
+      <div
+        [id]="filterRowId"
+        role="group"
+        data-testid="table-toolbar-filter-row"
+        [attr.aria-label]="'filters' | i18n"
+        [class]="labeledFilterRowClasses()"
+      >
+        <ng-container *ngTemplateOutlet="filterSlot"></ng-container>
+      </div>
+    </div>
+    @if (appliedCount() > 0 && filtersExpanded()) {
+      <div
+        #appliedChipsRow
+        data-testid="table-toolbar-applied-chips"
+        [class]="labeledChipsRowClasses()"
+      >
+        <bit-chip-group
+          class="tw-block tw-min-w-0 tw-flex-1"
+          dismissible
+          overflowVariant="primary"
+          overflowLabelKey="showMoreFilters"
+          [clearAllLabel]="'clearAllFilters' | i18n"
+          [chips]="activeChipItems()"
+          (chipDismiss)="clearChip($event)"
+          (clearAll)="clearAll()"
+        ></bit-chip-group>
+      </div>
+    }
+  </div>
+} @else {
+  <!--
   Two rows: the search and any `slot=end` dev controls share the top row; the
   filter chips get their own row beneath. The filter row is the unit that collapses
   into a single trigger + dialog.
   `tw-min-w-0` keeps it from growing past a `bitCollapseOnScroll` grid to fit the chip group.
 -->
-<div class="tw-relative tw-flex tw-flex-col tw-min-w-0">
-  <div #searchRow [class]="searchRowClasses()">
-    <div [class]="searchClasses()">
-      <ng-content select="bit-search"></ng-content>
-    </div>
-    <!-- Collapsed, the chip row is replaced by this single trigger + applied-count berry. -->
-    @if (showFilterTrigger()) {
-      <div class="tw-relative tw-flex-none">
-        <button
-          type="button"
-          bitIconButton="bwi-sliders"
-          #filterButton
-          [label]="'filters' | i18n"
-          (click)="openFilterDialog()"
-        ></button>
-        @if (appliedCount()) {
-          <bit-berry
-            class="tw-pointer-events-none tw-absolute tw-end-0 tw-top-0"
-            [value]="appliedCount()"
-          ></bit-berry>
-        }
+  <div class="tw-relative tw-flex tw-flex-col tw-min-w-0">
+    <div #searchRow [class]="searchRowClasses()">
+      <div [class]="searchClasses()">
+        <ng-container *ngTemplateOutlet="searchSlot"></ng-container>
       </div>
-    }
-    <bit-button-group
-      class="empty:tw-hidden"
-      [class]="endSlotClasses()"
-      [orientation]="endSlotOrientation()"
-      [fullWidth]="!endInline()"
-    >
-      @if (canCustomizeColumns()) {
-        <button
-          type="button"
-          data-testid="customize-columns"
-          bitButton
-          buttonType="secondary"
-          startIcon="bwi-grid"
-          (click)="openCustomizeColumns()"
-        >
-          {{ "customize" | i18n }}
-        </button>
+      <!-- Collapsed, the chip row is replaced by this single trigger + applied-count berry. -->
+      @if (showFilterTrigger()) {
+        <div class="tw-relative tw-flex-none">
+          <button
+            type="button"
+            bitIconButton="bwi-sliders"
+            #filterButton
+            data-testid="table-toolbar-filter-dialog-trigger"
+            buttonType="secondary"
+            [class]="toggleClasses()"
+            [label]="'filters' | i18n"
+            (click)="openFilterDialog()"
+          ></button>
+          @if (appliedCount()) {
+            <bit-berry
+              class="tw-pointer-events-none tw-absolute tw-end-0 tw-top-0"
+              [value]="appliedCount()"
+            ></bit-berry>
+          }
+        </div>
       }
-      <ng-content select="[slot=end]"></ng-content>
-    </bit-button-group>
-  </div>
-  <!--
+      <ng-container *ngTemplateOutlet="endSlot"></ng-container>
+    </div>
+    <!--
     The filter row: the projected chips and the item count. Hidden (not removed) while
     collapsed so the chips stay instantiated to back the dialog and the active-filter chips below.
   -->
-  <div #filterRow bitOverflowList [gap]="8" [items]="overflowItems()" [class]="filterRowClasses()">
-    <!--
+    <div
+      #filterRow
+      bitOverflowList
+      [gap]="8"
+      [items]="overflowItems()"
+      [class]="filterRowClasses()"
+    >
+      <!--
       Its own box so a popover can anchor to the chips alone. The `@if` keeps a search-only
       toolbar's row childless (absent a range label), so `empty:tw-hidden` collapses it.
     -->
-    @if (hasFilters()) {
-      <div #filterChips class="tw-flex tw-items-center tw-gap-2">
-        <ng-content select="bit-filter-menu, bit-filter-toggle, bit-filter-divider"></ng-content>
-        <!--
+      @if (hasFilters()) {
+        <div #filterChips class="tw-flex tw-items-center tw-gap-2">
+          <ng-container *ngTemplateOutlet="filterSlot"></ng-container>
+          <!--
           Hidden by class, not `@if`: a changed item set drops the overflow list's cached widths
           and flashes the row expanded. `tw-hidden` survives its measurement reveal.
         -->
-        <button
-          bitOverflowItem
-          [class.tw-hidden]="!appliedCount()"
-          id="bit-table-toolbar_button_clear-all"
-          bitButton
-          buttonType="subtleGhost"
-          size="small"
-          type="button"
-          startIcon="bwi-clear"
-          (click)="clearAll()"
+          <button
+            bitOverflowItem
+            [class.tw-hidden]="!appliedCount()"
+            id="bit-table-toolbar_button_clear-all"
+            bitButton
+            buttonType="subtleGhost"
+            size="small"
+            type="button"
+            startIcon="bwi-clear"
+            (click)="clearAll()"
+          >
+            {{ "clearAll" | i18n }}
+          </button>
+        </div>
+      }
+      @if (showCount()) {
+        <!-- Not an overflow item: its width is reserved, so the row collapses before it is crowded out. -->
+        <span
+          bitOverflowTrigger
+          alwaysShow
+          data-testid="table-toolbar-count"
+          class="tw-ms-auto tw-whitespace-nowrap tw-text-sm tw-tabular-nums tw-text-fg-body-subtle"
         >
-          {{ "clearAll" | i18n }}
-        </button>
+          @if (rangeParts(); as parts) {
+            <!-- No whitespace between the parts: it would render as spaces. -->
+            {{ parts.before
+            }}<span class="tw-font-semibold tw-text-fg-heading">{{ parts.range }}</span
+            >{{ parts.after }}
+          } @else {
+            {{ "itemCount" | i18n: itemCount() }}
+          }
+        </span>
+      }
+    </div>
+    <!-- Collapsed, a single row of just the active filters, overflowing behind a "+N" chip. -->
+    @if (collapsed() && activeFilters().length) {
+      <div #activeChipRow [class]="activeFilterRowClasses()">
+        <bit-chip-group
+          class="tw-block"
+          dismissible
+          [chips]="activeChipItems()"
+          (chipDismiss)="clearChip($event)"
+        ></bit-chip-group>
       </div>
     }
-    @if (showCount()) {
-      <!-- Not an overflow item: its width is reserved, so the row collapses before it is crowded out. -->
-      <span
-        bitOverflowTrigger
-        alwaysShow
-        data-testid="table-toolbar-count"
-        class="tw-ms-auto tw-whitespace-nowrap tw-text-sm tw-tabular-nums tw-text-fg-body-subtle"
-      >
-        @if (rangeParts(); as parts) {
-          <!-- No whitespace between the parts: it would render as spaces. -->
-          {{ parts.before
-          }}<span class="tw-font-semibold tw-text-fg-heading">{{ parts.range }}</span
-          >{{ parts.after }}
-        } @else {
-          {{ "itemCount" | i18n: itemCount() }}
-        }
-      </span>
-    }
   </div>
-  <!-- Collapsed, a single row of just the active filters, overflowing behind a "+N" chip. -->
-  @if (collapsed() && activeFilters().length) {
-    <div #activeChipRow [class]="activeFilterRowClasses()">
-      <bit-chip-group
-        class="tw-block"
-        dismissible
-        [chips]="activeChipItems()"
-        (chipDismiss)="clearChip($event)"
-      ></bit-chip-group>
-    </div>
-  }
-</div>
+}

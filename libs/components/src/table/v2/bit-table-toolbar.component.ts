@@ -1,5 +1,6 @@
-import { DOCUMENT } from "@angular/common";
+import { DOCUMENT, NgTemplateOutlet } from "@angular/common";
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
@@ -31,7 +32,13 @@ import {
   FilterDialogComponent,
   FilterDialogParams,
 } from "../../filter-menu/filter-dialog.component";
-import { FILTER_PRESENTER, selectionCount } from "../../filter-menu/filter-tokens";
+import {
+  FILTER_POPOVER_ANCHOR,
+  FILTER_PRESENTER,
+  FilterPresenter,
+  groupedSelectionCount,
+  selectionCount,
+} from "../../filter-menu/filter-tokens";
 import { IconButtonModule } from "../../icon-button";
 import { CollapseOnScrollDirective } from "../../layout/collapse-on-scroll.directive";
 import {
@@ -47,6 +54,8 @@ import { BREAKPOINTS } from "../../utils/responsive-utils";
 import { TableRowRange } from "./bit-table-paginator.component";
 import { BitTableV2Component } from "./table-v2.component";
 
+let nextFilterRowId = 0;
+
 /** The narrowest the search gets before the `slot=end` buttons move to their own row. */
 const SEARCH_MIN_REM = 15;
 
@@ -60,6 +69,7 @@ const SEARCH_MIN_REM = 15;
   templateUrl: "./bit-table-toolbar.component.html",
   imports: [
     I18nPipe,
+    NgTemplateOutlet,
     IconButtonModule,
     BerryComponent,
     ChipGroupComponent,
@@ -74,6 +84,15 @@ const SEARCH_MIN_REM = 15;
     class: "tw-block",
     "[class]": "hostClasses()",
   },
+  providers: [
+    {
+      provide: FILTER_POPOVER_ANCHOR,
+      useFactory: () => {
+        const toolbar = inject(BitTableToolbarComponent);
+        return () => toolbar.filterAnchorEl()?.nativeElement;
+      },
+    },
+  ],
 })
 export class BitTableToolbarComponent {
   private readonly dialogService = inject(DialogService);
@@ -86,8 +105,26 @@ export class BitTableToolbarComponent {
    */
   readonly rangeLabel = input<(range: TableRowRange) => string>();
 
+  /**
+   * Shows the filters as a row of labeled dropdown buttons under the search field, toggled by a
+   * button beside it, with the applied filters as removable chips beneath. Project
+   * `bit-filter-menu appearance="button"` filters. Replaces the responsive collapse to a dialog.
+   * Use one such toolbar per page. Off by default.
+   */
+  readonly labeledFilterRow = input(false, { transform: booleanAttribute });
+
   /** Whether the collapsed filter dialog is open. Two-way so a consumer can persist it. */
   readonly filterDialogOpen = model(false);
+
+  /**
+   * With {@link labeledFilterRow}, whether the filter row is shown. Two-way so a consumer can
+   * persist it.
+   */
+  readonly filtersExpanded = model(true);
+
+  protected readonly filterRowId = `bit-table-toolbar-filter-row-${nextFilterRowId++}`;
+
+  protected readonly filterAnchorEl = viewChild<ElementRef<HTMLElement>>("filterAnchor");
 
   private readonly dialogRef = signal<DialogRef<unknown, FilterDialogComponent> | undefined>(
     undefined,
@@ -95,14 +132,27 @@ export class BitTableToolbarComponent {
 
   private readonly filterRows = new Map<string, Signal<ElementRef<HTMLElement> | undefined>>();
 
-  /** The collapsed filter button, for anchoring a popover. `undefined` while chips show inline. */
+  /**
+   * The filter button, for anchoring a popover: the collapsed trigger, or in
+   * {@link labeledFilterRow} mode the toggle. `undefined` while chips show inline.
+   */
   readonly filterButton = viewChild("filterButton", { read: ElementRef<HTMLElement> });
 
-  /** The filter dialog's list-page row for `key`. `undefined` while closed or drilled in. */
+  /**
+   * The element for the filter `key`, for anchoring a popover: its trigger button in
+   * {@link labeledFilterRow} mode, otherwise its row in the filter dialog. `undefined` while
+   * the dialog is closed or drilled in.
+   */
   filterRow(key: string): Signal<ElementRef<HTMLElement> | undefined> {
     let row = this.filterRows.get(key);
     if (!row) {
-      row = computed(() => this.dialogRef()?.componentInstance?.row(key));
+      row = computed(() =>
+        this.labeledFilterRow()
+          ? this.filters()
+              .find((filter) => filter.key() === key)
+              ?.triggerElement?.()
+          : this.dialogRef()?.componentInstance?.row(key),
+      );
       this.filterRows.set(key, row);
     }
     return row;
@@ -120,10 +170,14 @@ export class BitTableToolbarComponent {
   /** Whether any filter chips are projected — false for a search-only toolbar. */
   protected readonly hasFilters = computed(() => this.filters().length > 0);
 
-  /** How many options are selected across the projected filters — the trigger's berry count. */
-  readonly appliedCount = computed(() =>
-    this.filters().reduce((total, filter) => total + selectionCount(filter), 0),
-  );
+  /**
+   * How many selections are applied across the projected filters — the trigger's berry count. In
+   * {@link labeledFilterRow} mode a fully selected subtree counts once.
+   */
+  readonly appliedCount = computed(() => {
+    const count = this.labeledFilterRow() ? groupedSelectionCount : selectionCount;
+    return this.filters().reduce((total, filter) => total + count(filter), 0);
+  });
 
   /** The filters with a selection — shown as dismissible chips on the collapsed filter row. */
   protected readonly activeFilters = computed(() => this.filters().filter((f) => f.active()));
@@ -131,6 +185,9 @@ export class BitTableToolbarComponent {
   /** One chip per active filter, or per selected option of a multi-select, each with its clear call. */
   private readonly activeChips = computed(() =>
     this.activeFilters().flatMap((filter): { chip: ChipGroupItem; clear: () => void }[] => {
+      if (this.labeledFilterRow()) {
+        return this.labeledChips(filter);
+      }
       if (filter.multiple() && filter.selections().length) {
         // Keyed on label so ids survive removals; repeated labels get a suffix.
         const seen = new Map<string, number>();
@@ -153,6 +210,35 @@ export class BitTableToolbarComponent {
       return [{ chip: { id: filter.key(), label }, clear: () => filter.clear() }];
     }),
   );
+
+  private labeledChips(filter: FilterPresenter): { chip: ChipGroupItem; clear: () => void }[] {
+    const groups =
+      filter.groupedSelections?.() ??
+      filter.selections().map((selection) => ({ ...selection, values: [selection.value] }));
+    const seen = new Map<string, number>();
+    return groups.map((group) => {
+      // The chip shows the value alone; the filter name rides in the tooltip and dismiss name.
+      const value = group.qualifier ? `${group.label} (${group.qualifier})` : group.label;
+      const full = `${filter.label()}: ${value}`;
+      const n = seen.get(group.label) ?? 0;
+      seen.set(group.label, n + 1);
+      return {
+        chip: {
+          id: `${filter.key()}:${group.label}${n ? `#${n}` : ""}`,
+          label: value,
+          accessibleName: full,
+          startIcon: filter.icon(),
+        },
+        clear: () => {
+          if (filter.multiple()) {
+            group.values.forEach((value) => filter.deselect(value));
+          } else {
+            filter.clear();
+          }
+        },
+      };
+    });
+  }
 
   protected readonly activeChipItems = computed(() => this.activeChips().map((c) => c.chip));
 
@@ -177,6 +263,7 @@ export class BitTableToolbarComponent {
   private readonly injector = inject(Injector);
   private readonly document = inject(DOCUMENT);
   private readonly activeChipRow = viewChild<ElementRef<HTMLElement>>("activeChipRow");
+  private readonly appliedChipsRow = viewChild<ElementRef<HTMLElement>>("appliedChipsRow");
 
   /** The host, not the filter row: a search-only toolbar hides that row. */
   private readonly toolbarWidth = observedWidth(inject(ElementRef<HTMLElement>));
@@ -199,6 +286,9 @@ export class BitTableToolbarComponent {
    * first paint doesn't flash the collapsed view.
    */
   protected readonly collapsed = computed(() => {
+    if (this.labeledFilterRow()) {
+      return false;
+    }
     if (this.compact()) {
       return true;
     }
@@ -211,18 +301,60 @@ export class BitTableToolbarComponent {
 
   /** On a wide toolbar the collapse decision isn't known until the chip row has been measured. */
   private readonly collapseSettled = computed(
-    () => this.compact() || (this.overflowList()?.ready() ?? false),
+    () => this.labeledFilterRow() || this.compact() || (this.overflowList()?.ready() ?? false),
   );
 
   /** Whether the filter row shows a count: always with filters, otherwise only for a range label. */
   protected readonly showCount = computed(
-    () => this.table != null && (this.hasFilters() || this.rangeLabel() != null),
+    () =>
+      !this.labeledFilterRow() &&
+      this.table != null &&
+      (this.hasFilters() || this.rangeLabel() != null),
   );
 
   /** Whether a filter row renders below the search row; gates the divider between the two. */
   protected readonly hasFilterRow = computed(() =>
     this.collapsed() ? this.activeFilters().length > 0 : this.hasFilters() || this.showCount(),
   );
+
+  /** Identical in both states: the design only differs by tooltip and the berry. */
+  protected readonly toggleClasses = computed(() => [
+    "!tw-size-8",
+    "!tw-rounded-lg",
+    "!tw-text-base",
+    "!tw-bg-bg-secondary",
+    "!tw-border-transparent",
+    "!tw-text-fg-brand",
+    "focus-visible:!tw-ring-2",
+    "focus-visible:!tw-ring-border-focus",
+  ]);
+
+  protected readonly labeledFilterRowClasses = computed(() => [
+    "tw-flex",
+    "tw-flex-wrap",
+    "tw-gap-2",
+    this.insetX(),
+    "tw-pb-3",
+    ...(this.filtersExpanded() ? [] : ["tw-hidden"]),
+  ]);
+
+  protected readonly labeledSearchRowClasses = computed(() => [
+    "tw-flex",
+    "tw-items-center",
+    "tw-gap-2",
+    this.isList() ? "tw-py-2" : "tw-py-3",
+    this.insetX(),
+  ]);
+
+  // No wrap, and the chip group grows to fill the row: its width must not depend on its own
+  // content, or hiding a chip would shrink the width the overflow list measures against.
+  protected readonly labeledChipsRowClasses = computed(() => [
+    "tw-flex",
+    "tw-items-center",
+    "tw-gap-1.5",
+    this.insetX(),
+    "tw-pb-2",
+  ]);
 
   /**
    * An enabled `bitCollapseOnScroll` on this element draws the page's seam, so the toolbar leaves
@@ -294,7 +426,7 @@ export class BitTableToolbarComponent {
     "tw-flex",
     "tw-min-w-0",
     "tw-flex-1",
-    ...(this.compact() ? [] : ["tw-max-w-[25rem]"]),
+    ...(!this.compact() && !this.labeledFilterRow() ? ["tw-max-w-[25rem]"] : []),
   ]);
 
   private readonly searchRow = viewChild.required<ElementRef<HTMLElement>>("searchRow");
@@ -316,6 +448,10 @@ export class BitTableToolbarComponent {
     // Compares against the buttons' natural width rather than where they currently wrap, so
     // moving them to their own row can't change the outcome.
     afterRenderEffect(() => {
+      if (this.labeledFilterRow()) {
+        this.endInline.set(true);
+        return;
+      }
       const rowWidth = this.searchRowWidth();
       const needed = this.endGroup()?.naturalWidth() ?? 0;
       const trigger = this.showFilterTrigger() ? this.filterButton()?.nativeElement : undefined;
@@ -341,6 +477,7 @@ export class BitTableToolbarComponent {
       for (const filter of this.filters()) {
         filter.active();
         filter.summary();
+        filter.groupedSelections?.();
       }
       this.countLength();
       this.overflowList()?.remeasure();
@@ -370,8 +507,9 @@ export class BitTableToolbarComponent {
 
   protected clearChip(chip: ChipGroupItem): void {
     const focused = this.document.activeElement;
-    const inRow =
-      focused instanceof HTMLElement && this.activeChipRow()?.nativeElement.contains(focused);
+    const currentRow = () =>
+      this.labeledFilterRow() ? this.appliedChipsRow() : this.activeChipRow();
+    const inRow = focused instanceof HTMLElement && currentRow()?.nativeElement.contains(focused);
     this.activeChips()
       .find((c) => c.chip.id === chip.id)
       ?.clear();
@@ -381,7 +519,7 @@ export class BitTableToolbarComponent {
         if (focused?.isConnected) {
           return null;
         }
-        const buttons = this.activeChipRow()?.nativeElement.querySelectorAll<HTMLElement>(
+        const buttons = currentRow()?.nativeElement.querySelectorAll<HTMLElement>(
           "bit-chip:not([hidden]) [bit-chip-dismiss-button]",
         );
         return buttons?.[buttons.length - 1] ?? this.filterButton()?.nativeElement;
@@ -433,6 +571,10 @@ export class BitTableToolbarComponent {
     this.filterDialogOpen.set(true);
   }
 
+  protected toggleFilterRow(): void {
+    this.filtersExpanded.set(!this.filtersExpanded());
+  }
+
   private showFilterDialog(): void {
     const ref = this.dialogService.open<unknown, FilterDialogParams, FilterDialogComponent>(
       FilterDialogComponent,
@@ -460,9 +602,12 @@ export class BitTableToolbarComponent {
   /** Reset every projected filter's selection. Excludes search. */
   protected clearAll(): void {
     this.filters().forEach((filter) => filter.clear());
-    // Clearing removes this button, so hand focus to the first chip in its row.
+    // Clearing removes this button, so hand focus to the first chip in its row, or in labeled
+    // mode, where the chips go too, to the toggle.
     focusAfterRender(this.injector, () =>
-      this.filterRowEl()?.nativeElement.querySelector<HTMLElement>("button[bit-chip-content]"),
+      this.labeledFilterRow()
+        ? this.filterButton()?.nativeElement
+        : this.filterRowEl()?.nativeElement.querySelector<HTMLElement>("button[bit-chip-content]"),
     );
   }
 }
