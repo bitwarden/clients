@@ -37,8 +37,8 @@ npm run test:e2e:browser   # builds the extension first
 npm run test:e2e:desktop   # builds desktop first
 npm run test:e2e:shared
 
-# Only the web suite is headless. On Linux without a display, wrap the
-# other three: xvfb-run -a npm run test:e2e:browser
+# Browsers run headless; pass --headed to watch. The desktop app always opens a window. On Linux
+# without a display, wrap the desktop and shared suites: xvfb-run -a npm run test:e2e:desktop
 ```
 
 - One test: `cd e2e/playwright && npx playwright test -c playwright.<suite>.config.ts <path> -g "<title>"`. Rebuild the client first if its code changed.

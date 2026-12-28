@@ -10,6 +10,8 @@ export abstract class EncryptedMigrator {
    *
    * If the master password is required but not provided, the migrations will not run, and the function will return early.
    * If migrations are already running, the migrations will not run again, and the function will return early.
+   * If the only pending migrations need data recovery, the migrations will not run, and the function will return early.
+   * Migrations that need data recovery are always skipped. Other pending migrations still run.
    *
    * @param userId The ID of the user to run migrations for.
    * @param masterPassword The user's current master password.
@@ -21,6 +23,10 @@ export abstract class EncryptedMigrator {
   /**
    * Checks if the user needs to run any migrations.
    * This is used to determine if the user should be prompted to run migrations.
+   *
+   * The result is the requirement with the highest precedence over all migrations:
+   * `needsMigrationWithMasterPassword` > `needsMigration` > `needsDataRecovery` > `noMigrationNeeded`.
+   * `needsDataRecovery` means that a migration cannot run until the user repairs vault data.
    * @param userId The ID of the user to check migrations for.
    */
   abstract needsMigrations(userId: UserId): Promise<MigrationRequirement>;

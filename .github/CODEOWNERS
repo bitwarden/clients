@@ -230,7 +230,7 @@ apps/browser/src/popup/components/extension-anon-layout-wrapper  @bitwarden/team
 apps/web/src/app/layouts                                         @bitwarden/team-ui-foundation
 
 ## QA / E2E test framework ##
-e2e/  @bitwarden/tech-leads @bitwarden/dept-qa @bitwarden/team-qa-coe-sdet
+e2e/  @bitwarden/tech-leads @bitwarden/dept-qa @bitwarden/team-qa-coe-sdet @bitwarden/dept-engineering
 
 ## Key management team files ##
 .github/workflows/test-e2e-usdev.yml              @bitwarden/team-key-management-dev
@@ -245,8 +245,9 @@ e2e/playwright/tests/shared/browser-desktop           @bitwarden/team-key-manage
 e2e/playwright/tests/shared/passkey-unlock.e2e.ts     @bitwarden/team-key-management-dev @bitwarden/dept-qa @bitwarden/team-qa-coe-sdet
 e2e/playwright/tests/shared/web-browser               @bitwarden/team-key-management-dev @bitwarden/dept-qa @bitwarden/team-qa-coe-sdet
 e2e/playwright/tests/web/login                        @bitwarden/team-key-management-dev @bitwarden/dept-qa @bitwarden/team-qa-coe-sdet
-e2e/playwright/tests/web/passkey.e2e.ts               @bitwarden/team-key-management-dev @bitwarden/dept-qa @bitwarden/team-qa-coe-sdet
+e2e/playwright/tests/web/passkey.e2e.ts               @bitwarden/team-key-management-dev @bitwarden/dept-qa @bitwarden/team-qa-coe-sdet @bitwarden/team-skunkworks @bitwarden/team-passkeys-dev
 apps/desktop/src/key-management                   @bitwarden/team-key-management-dev
+apps/desktop/src/app/accounts/settings/security   @bitwarden/team-key-management-dev
 apps/web/src/app/key-management                   @bitwarden/team-key-management-dev
 apps/browser/src/key-management                   @bitwarden/team-key-management-dev
 apps/cli/src/key-management                       @bitwarden/team-key-management-dev
@@ -280,6 +281,13 @@ e2e/playwright/src/seeder/scenes/organization-access-rule.scene.ts  @bitwarden/t
 e2e/playwright/src/web/pam                                          @bitwarden/team-pam-dev @bitwarden/dept-qa @bitwarden/team-qa-coe-sdet
 e2e/playwright/tests/web/pam                                        @bitwarden/team-pam-dev @bitwarden/dept-qa @bitwarden/team-qa-coe-sdet
 libs/pam                                                 @bitwarden/team-pam-dev
+
+# Passkey Team Files
+e2e/playwright/src/browser/passkey-popout.ts  @bitwarden/team-passkeys-dev @bitwarden/team-skunkworks @bitwarden/team-key-management-dev @bitwarden/dept-qa @bitwarden/team-qa-coe-sdet
+e2e/playwright/src/browser/relying-party      @bitwarden/team-passkeys-dev @bitwarden/team-skunkworks @bitwarden/team-key-management-dev @bitwarden/dept-qa @bitwarden/team-qa-coe-sdet
+e2e/playwright/tests/browser/passkeys         @bitwarden/team-passkeys-dev @bitwarden/team-skunkworks @bitwarden/team-key-management-dev @bitwarden/dept-qa @bitwarden/team-qa-coe-sdet
+libs/common/src/platform/abstractions/fido2   @bitwarden/team-passkeys-dev @bitwarden/team-skunkworks @bitwarden/team-platform-dev
+libs/common/src/platform/services/fido2       @bitwarden/team-passkeys-dev @bitwarden/team-skunkworks @bitwarden/team-platform-dev
 
 ## Automation driver ##
 ### Temporary Code-owner.

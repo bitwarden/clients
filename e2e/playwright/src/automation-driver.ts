@@ -33,3 +33,11 @@ export function automationDriver<T>(page: Page, capability: string): RemoteCapab
     },
   });
 }
+
+/** Whether the renderer's automation driver registers `capability`. */
+export function hasCapability(page: Page, capability: string): Promise<boolean> {
+  return page.evaluate(
+    (name) => (window as any).bitwardenAutomationDriver.get(name) != null,
+    capability,
+  );
+}

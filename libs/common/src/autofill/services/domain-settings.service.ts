@@ -221,18 +221,18 @@ export abstract class DomainSettingsService {
    * of the FillAssistDefaultOn flag, the user's shown marker is unset, and
    * this install has not been marked as a fresh install.
    *
-   * The consumer must call {@link markDefaultOnNotificationShown} and only
-   * display the notification when it returns `true`. The setter is atomic
-   * across concurrent subscribers, so exactly one caller sees `true`.
+   * The consumer must call {@link markDefaultOnNotificationShown} once the
+   * notification is dismissed by user interaction so future emissions are
+   * suppressed. The setter is atomic and idempotent; the first call wins
+   * the transition, later calls no-op.
    */
   defaultOnNotificationShouldShow$: Observable<void>;
 
   /**
    * Atomically transitions the active user's "default-on notification
    * shown" marker from unset to `true`. Returns `true` when this call made
-   * the transition (consumer should display the notification), `false`
-   * when the marker was already set (consumer must not display it). Safe
-   * to call concurrently. Exactly one caller wins the transition.
+   * the transition, `false` when the marker was already set. Safe to call
+   * concurrently. Exactly one caller wins the transition.
    */
   markDefaultOnNotificationShown: () => Promise<boolean>;
 

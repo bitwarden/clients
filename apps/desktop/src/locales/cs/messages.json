@@ -953,7 +953,7 @@
     "message": "Ověřovací klíč"
   },
   "authenticatorKeyDescription": {
-    "message": "Bitwarden ukládá ověřovací klíče, takže jsou v bezpečí, i když je Vaše zařízení ztraceno nebo odcizeno. S tarifem Premium získáte integrovanou funkci generování kódů TOTP."
+    "message": "Bitwarden ukládá ověřovací klíče, takže jsou v bezpečí, i když je Vaše zařízení ztraceno nebo odcizeno. S plánem Premium získáte integrovanou funkci generování kódů TOTP."
   },
   "deleteAuthenticatorKey": {
     "message": "Smazat ověřovací klíč"

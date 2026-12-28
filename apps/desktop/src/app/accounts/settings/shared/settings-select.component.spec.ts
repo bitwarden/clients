@@ -9,7 +9,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { Option } from "@bitwarden/components";
 
 import { SettingDeclaration } from "../definitions/setting-definition";
-import { SETTINGS_SECTIONS, SettingsStateService } from "../definitions/settings-state.service";
+import { SETTINGS_STATE_PAGES, SettingsStateService } from "../definitions/settings-state.service";
 
 import { SettingsSelectComponent } from "./settings-select.component";
 
@@ -59,14 +59,19 @@ describe("SettingsSelectComponent", () => {
       providers: [
         SettingsStateService,
         {
-          provide: SETTINGS_SECTIONS,
+          provide: SETTINGS_STATE_PAGES,
           useValue: [
             {
-              id: "test",
-              headingKey: "testHeader",
-              component: class {},
-              settings: SETTINGS,
-              setup: () => ({ hidden: { visible: signal(false) } }),
+              id: "general",
+              sections: [
+                {
+                  id: "test",
+                  headingKey: "testHeader",
+                  component: class {},
+                  settings: SETTINGS,
+                  setup: () => ({ hidden: { visible: signal(false) } }),
+                },
+              ],
             },
           ],
         },

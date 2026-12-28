@@ -32,6 +32,7 @@ function addonId(): string {
 export async function launchFirefox(
   baseURL: string | undefined,
   recordVideoDir: string,
+  headless: boolean,
 ): Promise<BrowserContext> {
   rmSync(FIREFOX_PROFILE_DIR, { recursive: true, force: true });
   mkdirSync(FIREFOX_PROFILE_DIR, { recursive: true });
@@ -41,7 +42,7 @@ export async function launchFirefox(
   const context = await firefox.launchPersistentContext(FIREFOX_PROFILE_DIR, {
     executablePath,
     env: { ...process.env, ...env },
-    headless: true,
+    headless,
     // The local dev server serves a self-signed certificate.
     ignoreHTTPSErrors: IS_DEV_SERVER,
     // Lets suites that also drive the web vault use relative URLs in this context.

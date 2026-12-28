@@ -19,6 +19,11 @@ export const OrganizationUserStatusType = Object.freeze({
 export type OrganizationUserStatusType =
   (typeof OrganizationUserStatusType)[keyof typeof OrganizationUserStatusType];
 
+/** The server's `Bit.Core.Models.Data.Permissions` that the tests set on a Custom member. */
+export type OrganizationUserPermissions = {
+  manageResetPassword?: boolean;
+};
+
 /** See `OrganizationUserScene.Request` in the server's util/Seeder/Scenes. */
 export type OrganizationUserArgs = {
   /** A seeded user, e.g. `SingleUserScene`'s `userId`. */
@@ -28,6 +33,8 @@ export type OrganizationUserArgs = {
   organizationKeyB64: string;
   organizationUserType: OrganizationUserType;
   organizationUserStatusType: OrganizationUserStatusType;
+  /** The permissions of a Custom member. */
+  permissions?: OrganizationUserPermissions;
   accessSecretsManager?: boolean;
   /** The member's PAM license. Unset follows the organization's `usePam`. */
   accessPam?: boolean;

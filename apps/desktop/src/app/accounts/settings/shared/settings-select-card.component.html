@@ -12,8 +12,11 @@
     /></span>
     <div class="tw-w-48 tw-shrink-0">
       <div bitFieldContainer [hasError]="field().hasError()">
-        <div class="tw-relative tw-size-full tw-min-w-0">
-          <ng-content />
+        <!-- Stretches to the field's height so the select fills it and stays centered, as in bit-form-field. -->
+        <div class="tw-flex tw-w-full tw-items-center">
+          <div class="tw-relative tw-size-full tw-min-w-0">
+            <ng-content />
+          </div>
         </div>
       </div>
     </div>

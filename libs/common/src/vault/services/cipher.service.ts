@@ -7,12 +7,16 @@ import {
   firstValueFrom,
   from,
   map,
+  merge,
   Observable,
   of,
+  skip,
   startWith,
   Subject,
   switchMap,
+  takeUntil,
   tap,
+  timer,
 } from "rxjs";
 
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
@@ -22,6 +26,7 @@ import { KeyService } from "@bitwarden/key-management";
 import { EncArrayBuffer, EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import { Measurement, PerfTrackGroup } from "@bitwarden/logging";
 import { CipherListView } from "@bitwarden/sdk-internal";
+import { StateProvider } from "@bitwarden/state";
 
 import { ApiService } from "../../abstractions/api.service";
 import { AccountService } from "../../auth/abstractions/account.service";
@@ -34,7 +39,6 @@ import { I18nService } from "../../platform/abstractions/i18n.service";
 import { LogService } from "../../platform/abstractions/log.service";
 import { uuidAsString } from "../../platform/abstractions/sdk/sdk.service";
 import { FileUploadType } from "../../platform/enums";
-import { StateProvider } from "../../platform/state";
 import { CipherId, CollectionId, OrganizationId, UserId } from "../../types/guid";
 import { OrgKey, UserKey } from "../../types/key";
 import { filterOutNullish, perUserCache$ } from "../../vault/utils/observable-utilities";
@@ -58,6 +62,7 @@ import { CipherView } from "../models/view/cipher.view";
 import { PasswordHistoryView } from "../models/view/password-history.view";
 import { AddEditCipherInfo } from "../types/add-edit-cipher-info";
 import { CipherViewLike, CipherViewLikeUtils } from "../utils/cipher-view-like-utils";
+import { sameEditRequest } from "../utils/comparable-edit-request";
 import { hydrateCiphersWithLocalData } from "../utils/hydrate-ciphers-with-local-data";
 
 import {
@@ -66,6 +71,9 @@ import {
   FAILED_DECRYPTED_CIPHERS,
   LOCAL_DATA_KEY,
 } from "./key-state/ciphers.state";
+
+/** How long cleared views may stay empty before they are loaded again. */
+export const CLEARED_VIEWS_RECOVERY_MS = 5000;
 
 const PERF_TRACK_GROUP = PerfTrackGroup.Unlock;
 const PERF_TRACK = "Vault Items";
@@ -287,10 +295,34 @@ export class CipherService implements CipherServiceAbstraction {
   }
 
   private redecryptTrigger$(userId: UserId): Observable<void> {
-    return this.redecryptCipherViewsForUser$.pipe(
-      filter((id) => id === userId),
+    const requested$ = this.redecryptCipherViewsForUser$.pipe(filter((id) => id === userId));
+
+    return merge(requested$, this.clearedWithoutChange$(userId, requested$)).pipe(
       map((): void => undefined),
       startWith(undefined),
+    );
+  }
+
+  /**
+   * Emits when the views were cleared and nothing decrypted them again. A write of identical data
+   * does this in the extension: chrome.storage.onChanged only fires when the value changes.
+   * https://developer.chrome.com/docs/extensions/reference/api/storage#event-onChanged
+   *
+   *   clear -> write -> onChanged -> decrypt         timer cancelled
+   *   clear -> identical write -> (no onChanged)     timer fires -> decrypt
+   */
+  private clearedWithoutChange$(
+    userId: UserId,
+    requested$: Observable<UserId>,
+  ): Observable<unknown> {
+    // Skips the replayed current value.
+    const changed$ = this.encryptedCiphersState(userId).state$.pipe(skip(1));
+
+    return this.clearCipherViewsForUser$.pipe(
+      filter((id) => id === userId),
+      switchMap(() =>
+        timer(CLEARED_VIEWS_RECOVERY_MS).pipe(takeUntil(merge(changed$, requested$))),
+      ),
     );
   }
 
@@ -303,9 +335,14 @@ export class CipherService implements CipherServiceAbstraction {
     try {
       return await write();
     } catch (e) {
-      this.redecryptCipherViewsForUser$.next(userId);
+      this.onWriteFailed(userId);
       throw e;
     }
+  }
+
+  /** Runs after a server write fails. Encrypted state is unchanged, so this decrypts again. */
+  protected onWriteFailed(userId: UserId): void {
+    this.redecryptCipherViewsForUser$.next(userId);
   }
 
   async clearCache(userId?: UserId): Promise<void> {
@@ -937,7 +974,9 @@ export class CipherService implements CipherServiceAbstraction {
 
   /**
    * The save route for a change to an existing cipher (first match wins). A restricted request
-   * view can only change user fields; anything else is refused with no network call.
+   * view can only change user fields; anything else is refused with no network call. A change to
+   * user fields only takes the user fields route for editors too, so it does not bump the shared
+   * revision date or push an item update to every member.
    */
   private async resolveUpdateRoute(
     cipherView: CipherView,
@@ -950,12 +989,23 @@ export class CipherService implements CipherServiceAbstraction {
       }
       return CipherUpdateRoute.UserFields;
     }
-    return cipherView.edit ? CipherUpdateRoute.Item : CipherUpdateRoute.UserFields;
+    if (!cipherView.edit) {
+      return CipherUpdateRoute.UserFields;
+    }
+    // A restricted stored copy never matches a full request, so skip the decrypt.
+    if (
+      stored != null &&
+      !stored.isPartial &&
+      (await this.onlyUserFieldsChanged(cipherView, stored, userId))
+    ) {
+      return CipherUpdateRoute.UserFields;
+    }
+    return CipherUpdateRoute.Item;
   }
 
   /**
-   * True when the request differs from the stored cipher in user fields only. Compares the SDK
-   * edit requests, so every field the SDK would send is covered, new item types included.
+   * True when the request differs from the stored cipher in user fields only, compared with
+   * {@link sameEditRequest}.
    */
   private async onlyUserFieldsChanged(
     cipherView: CipherView,
@@ -965,9 +1015,7 @@ export class CipherService implements CipherServiceAbstraction {
     const storedView = await this.decrypt(stored, userId);
     storedView.folderId = cipherView.folderId;
     storedView.favorite = cipherView.favorite;
-    const comparable = (view: CipherView) =>
-      JSON.stringify({ ...view.toSdkUpdateCipherRequest(), revisionDate: undefined });
-    return comparable(storedView) === comparable(cipherView);
+    return sameEditRequest(storedView, cipherView);
   }
 
   private async updateUserFieldsWithServer(
@@ -1242,6 +1290,23 @@ export class CipherService implements CipherServiceAbstraction {
       return stored;
     }
 
+    // Bug: saving identical data leaves the decrypted views null, and the popup keeps loading.
+    // E.g. two notifications for one cipher both fetch and save the same version:
+    //   save 1: clear views -> write -> onChanged -> decrypt views
+    //   save 2: clear views -> identical write -> no onChanged, views stay null
+    // chrome.storage only fires onChanged when the value changes:
+    // https://developer.chrome.com/docs/extensions/reference/api/storage#event-onChanged
+    //
+    // Workaround: skip both the clear and the write when every cipher is already stored. The stored
+    // copy went through JSON, which changes key order, so the incoming one does too before comparing.
+    // The check and the write are not atomic: overlapping saves can still both write.
+    const isStored = (c: CipherData) =>
+      JSON.stringify(stored[c.id as CipherId]) ===
+      JSON.stringify(CipherData.fromJSON(JSON.parse(JSON.stringify(c))));
+    if (ciphers.length > 0 && ciphers.every(isStored)) {
+      return stored;
+    }
+
     const kept: CipherId[] = [];
     const res = await this.updateEncryptedCipherState((current) => {
       ciphers.forEach((c) => {
@@ -1261,6 +1326,26 @@ export class CipherService implements CipherServiceAbstraction {
     // Otherwise, subscribers to cipherViews$ can get stale data
     await new Promise((resolve) => setTimeout(resolve, 0));
     return res;
+  }
+
+  async updateUserFields(
+    id: CipherId,
+    fields: Pick<CipherData, "folderId" | "favorite" | "archivedDate">,
+    userId: UserId,
+  ): Promise<boolean> {
+    // Checked before the write so a cipher that is not stored does not clear the cache.
+    const stored = await firstValueFrom(this.encryptedCiphersState(userId).state$);
+    if (stored?.[id] == null) {
+      return false;
+    }
+
+    await this.updateEncryptedCipherState((current) => {
+      if (current[id] != null) {
+        current[id] = { ...current[id], ...fields };
+      }
+      return current;
+    }, userId);
+    return true;
   }
 
   async replace(ciphers: { [id: string]: CipherData }, userId: UserId): Promise<any> {
@@ -1292,17 +1377,32 @@ export class CipherService implements CipherServiceAbstraction {
 
     await this.clearCache(userId);
 
-    const updatedCiphers = await this.stateProvider
-      .getUser(userId, ENCRYPTED_CIPHERS)
-      .update((current) => {
-        const result = update(current ?? {});
-        return result;
-      });
+    // Some storage, e.g. chrome.storage in the extension, emits nothing when the written value is
+    // identical. Then nothing decrypts the cleared views again, so detect that case here.
+    // `state$` replays the current value, so `skip(1)` counts only emissions after this point.
+    let stateEmitted = false;
+    const watch = this.encryptedCiphersState(userId)
+      .state$.pipe(skip(1))
+      .subscribe(() => (stateEmitted = true));
 
-    // Some state storage providers (e.g. Electron) don't update the state immediately, wait for next tick
-    // Otherwise, subscribers to cipherViews$ can get stale data
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    return updatedCiphers;
+    try {
+      const updatedCiphers = await this.stateProvider
+        .getUser(userId, ENCRYPTED_CIPHERS)
+        .update((current) => {
+          const result = update(current ?? {});
+          return result;
+        });
+
+      // Some state storage providers (e.g. Electron) don't update the state immediately, wait for next tick
+      // Otherwise, subscribers to cipherViews$ can get stale data
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      if (!stateEmitted) {
+        this.redecryptCipherViewsForUser$.next(userId);
+      }
+      return updatedCiphers;
+    } finally {
+      watch.unsubscribe();
+    }
   }
 
   async clear(userId?: UserId): Promise<void> {
@@ -1335,7 +1435,7 @@ export class CipherService implements CipherServiceAbstraction {
       });
     }
 
-    await this.clearCache();
+    await this.clearCache(userId);
     await this.encryptedCiphersState(userId).update(() => ciphers);
   }
 
@@ -1463,7 +1563,7 @@ export class CipherService implements CipherServiceAbstraction {
       (id as string[]).forEach(setDeletedDate);
     }
 
-    await this.clearCache();
+    await this.clearCache(userId);
     await this.encryptedCiphersState(userId).update(() => {
       if (ciphers == null) {
         ciphers = {};
@@ -1513,7 +1613,7 @@ export class CipherService implements CipherServiceAbstraction {
       clearDeletedDate(cipher as { id: string; revisionDate: string });
     }
 
-    await this.clearCache();
+    await this.clearCache(userId);
     await this.encryptedCiphersState(userId).update(() => {
       if (ciphers == null) {
         ciphers = {};

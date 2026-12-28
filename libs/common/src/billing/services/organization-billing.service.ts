@@ -2,6 +2,7 @@
 // @ts-strict-ignore
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService, EncString, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 import { UserId } from "@bitwarden/user-core";
 
 import { ApiService } from "../../abstractions/api.service";
@@ -117,7 +118,10 @@ export class OrganizationBillingService implements OrganizationBillingServiceAbs
   }
 
   private async makeOrganizationKeys(activeUserId: UserId): Promise<OrganizationKeys> {
-    const [encryptedKey, key] = await this.legacyCompatKeyService.makeOrgKey<OrgKey>(activeUserId);
+    const [encryptedKey, key] = await this.legacyCompatKeyService.makeOrgKey<OrgKey>(
+      activeUserId,
+      UnsignedSharedKeyNamespace.OrganizationKey,
+    );
     const [publicKey, encryptedPrivateKey] = await this.legacyCompatKeyService.makeKeyPair(key);
     const encryptedCollectionName = await this.encryptService.encryptString(
       this.i18nService.t("defaultSharedFolder"),

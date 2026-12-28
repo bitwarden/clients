@@ -35,13 +35,6 @@ class I18nStubPipe implements PipeTransform {
   }
 }
 
-@Pipe({ name: "vfo1I18n", standalone: false })
-class Vfo1I18nStubPipe implements PipeTransform {
-  transform(_: string, fallback: string): string {
-    return fallback;
-  }
-}
-
 const ORG_ID = "org-1" as OrganizationId;
 
 const cart = { passwordManager: {} } as unknown as Cart;
@@ -111,7 +104,7 @@ describe("TrialPaymentDialogComponent", () => {
     );
 
     TestBed.configureTestingModule({
-      declarations: [TrialPaymentDialogComponent, I18nStubPipe, Vfo1I18nStubPipe],
+      declarations: [TrialPaymentDialogComponent, I18nStubPipe],
       imports: [CartSummaryComponent],
       providers: [
         {

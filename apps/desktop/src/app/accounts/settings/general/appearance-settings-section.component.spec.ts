@@ -7,7 +7,7 @@ import { ThemeType } from "@bitwarden/common/platform/enums";
 import { ThemeStateService } from "@bitwarden/common/platform/theming/theme-state.service";
 
 import { settingElementId } from "../definitions/setting-definition";
-import { SETTINGS_SECTIONS, SettingsStateService } from "../definitions/settings-state.service";
+import { SETTINGS_STATE_PAGES, SettingsStateService } from "../definitions/settings-state.service";
 
 import { AppearanceSettingsSectionComponent } from "./appearance-settings-section.component";
 import { GENERAL_SETTINGS_SECTIONS } from "./general-settings.sections";
@@ -40,7 +40,7 @@ describe("AppearanceSettingsSectionComponent", () => {
       imports: [AppearanceSettingsSectionComponent],
       providers: [
         SettingsStateService,
-        { provide: SETTINGS_SECTIONS, useValue: [section] },
+        { provide: SETTINGS_STATE_PAGES, useValue: [{ id: "general", sections: [section] }] },
         { provide: I18nService, useValue: i18nService },
         { provide: ThemeStateService, useValue: themeStateService },
       ],
