@@ -122,6 +122,58 @@ describe("BrowserManagedConfigReader", () => {
     await expect(reader.init()).resolves.toBeUndefined();
   });
 
+  it("resolves init when the initial read never answers, then applies it if it arrives", async () => {
+    jest.useFakeTimers();
+    let answerRead!: (managed: Record<string, unknown>) => void;
+    getManagedStorage.mockReturnValue(
+      new Promise<Record<string, unknown>>((resolve) => (answerRead = resolve)),
+    );
+
+    const init = reader.init();
+    await jest.advanceTimersByTimeAsync(5_000);
+    await expect(init).resolves.toBeUndefined();
+    expect(managedSettingsService.updateProfile).not.toHaveBeenCalled();
+
+    answerRead({ environment: { base: "https://vault.example.com" } });
+    await jest.advanceTimersByTimeAsync(0);
+
+    expect(managedSettingsService.updateProfile).toHaveBeenCalledWith(
+      expect.objectContaining({
+        settings: new Map([["environment.base", '"https://vault.example.com"']]),
+      }),
+    );
+
+    jest.useRealTimers();
+  });
+
+  it("does not let a slow initial read overwrite a newer profile", async () => {
+    jest.useFakeTimers();
+    let answerInitialRead!: (managed: Record<string, unknown>) => void;
+    getManagedStorage.mockReturnValueOnce(
+      new Promise<Record<string, unknown>>((resolve) => (answerInitialRead = resolve)),
+    );
+
+    const init = reader.init();
+    await jest.advanceTimersByTimeAsync(5_000);
+    await init;
+
+    getManagedStorage.mockResolvedValue({ environment: { base: "https://new.example.com" } });
+    listener({}, "managed");
+    await jest.advanceTimersByTimeAsync(0);
+
+    answerInitialRead({ environment: { base: "https://old.example.com" } });
+    await jest.advanceTimersByTimeAsync(0);
+
+    expect(managedSettingsService.updateProfile).toHaveBeenCalledTimes(1);
+    expect(managedSettingsService.updateProfile).toHaveBeenCalledWith(
+      expect.objectContaining({
+        settings: new Map([["environment.base", '"https://new.example.com"']]),
+      }),
+    );
+
+    jest.useRealTimers();
+  });
+
   it("logs the managed setting count and key names", async () => {
     getManagedStorage.mockResolvedValue({
       environment: { base: "https://vault.example.com", api: "https://api.example.com" },
