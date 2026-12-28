@@ -1,0 +1,103 @@
+import {
+  AutofillTargetingRuleTypes,
+  FormPurposeCategories,
+} from "@bitwarden/common/autofill/constants";
+
+/**
+ * What a field holds. Shares its names with Fill Assist rules, plus `none` for a field that
+ * wants nothing we can fill.
+ */
+export const FieldRoles = Object.freeze({
+  none: "none",
+  ...AutofillTargetingRuleTypes,
+} as const);
+export type FieldRole = (typeof FieldRoles)[keyof typeof FieldRoles];
+
+/**
+ * What a group of fields is for. Shares its names with Fill Assist rules, plus `other` for a form
+ * with no purpose we know, such as a survey.
+ *
+ * `Signup` is a newsletter or similar. Opening an account is `AccountCreation`.
+ */
+export const FormCategories = Object.freeze({
+  ...FormPurposeCategories,
+  Other: "other",
+} as const);
+export type FormCategory = (typeof FormCategories)[keyof typeof FormCategories];
+
+/** The kind of vault item a field wants. */
+export const FillTypes = Object.freeze({
+  Login: "Login",
+  AccountCreation: "AccountCreation",
+  Card: "Card",
+  Identity: "Identity",
+  None: "none",
+} as const);
+export type FillType = (typeof FillTypes)[keyof typeof FillTypes];
+
+/** Evidence about a single field. Each has one weight, shared by all roles. */
+export const FieldSignals = Object.freeze({
+  /** The input type is `password`. */
+  PasswordType: "passwordType",
+  /** `autocomplete` names the role. */
+  Autocomplete: "autocomplete",
+  /** The field's group holds a card number. Counts for card roles only. */
+  CardNumberNearby: "cardNumberNearby",
+  /** A label holds one of the role's words. */
+  Label: "label",
+  /** The `name` or `id` attribute holds one of the role's words. */
+  NameOrId: "nameOrId",
+  /** The input type is `email` or `tel`. */
+  InputType: "inputType",
+  /** The placeholder or title holds one of the role's words. */
+  PlaceholderOrTitle: "placeholderOrTitle",
+  /** The role has the longest matching words of any role. */
+  LongestMatch: "longestMatch",
+} as const);
+export type FieldSignal = (typeof FieldSignals)[keyof typeof FieldSignals];
+
+/**
+ * Evidence about a group of fields. Each has one weight per form category.
+ *
+ * Exactly one of the three password counts is present in any group, so together they also act as
+ * the starting value of each category.
+ */
+export const FormSignals = Object.freeze({
+  NoPassword: "noPassword",
+  OnePassword: "onePassword",
+  SeveralPasswords: "severalPasswords",
+  SingleTextField: "singleTextField",
+  /** More than four text fields. */
+  ManyTextFields: "manyTextFields",
+  HasUsernameField: "hasUsernameField",
+  /** An email field is the only text field and there is no password. */
+  HasLoneEmail: "hasLoneEmail",
+  HasNameFields: "hasNameFields",
+  HasAddressFields: "hasAddressFields",
+  HasCardFields: "hasCardFields",
+  HasSearchField: "hasSearchField",
+  HasTextArea: "hasTextArea",
+  /** A field declares `autocomplete="new-password"`. */
+  DeclaresNewPassword: "declaresNewPassword",
+  /** A field declares `autocomplete="current-password"`. */
+  DeclaresCurrentPassword: "declaresCurrentPassword",
+
+  // Words in the form's own attributes
+  LoginWordsInForm: "loginWordsInForm",
+  SignUpWordsInForm: "signUpWordsInForm",
+  NewsletterWordsInForm: "newsletterWordsInForm",
+  SearchWordsInForm: "searchWordsInForm",
+  ContactWordsInForm: "contactWordsInForm",
+  PaymentWordsInForm: "paymentWordsInForm",
+  RecoveryWordsInForm: "recoveryWordsInForm",
+
+  // Words in the headings nearest to the form
+  LoginWordsInHeading: "loginWordsInHeading",
+  SignUpWordsInHeading: "signUpWordsInHeading",
+  NewsletterWordsInHeading: "newsletterWordsInHeading",
+  SearchWordsInHeading: "searchWordsInHeading",
+  ContactWordsInHeading: "contactWordsInHeading",
+  PaymentWordsInHeading: "paymentWordsInHeading",
+  RecoveryWordsInHeading: "recoveryWordsInHeading",
+} as const);
+export type FormSignal = (typeof FormSignals)[keyof typeof FormSignals];

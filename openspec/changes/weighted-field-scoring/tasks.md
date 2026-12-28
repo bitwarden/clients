@@ -10,12 +10,12 @@ Tests come before the code they cover: each test must fail first. For groups 4 a
 
 ## 2. Classifier data
 
-- [ ] 2.1 Create `field-scoring/types.ts` with roles, categories (plus `none` and `other`), fill types and signal names; verify with `pnpm run test:types`
-- [ ] 2.2 Test then implement `fill-type-table.ts`; verify that a test covers every category and role pair
-- [ ] 2.3 Test then implement `vocabulary.ts`; verify that a test finds every word of today's constants for each supported role, including the non-English ones, and that `none` covers security questions, captcha, coupon codes and comments
-- [ ] 2.4 Define `WeightTable` and `WeightOverrideTable`; verify with type tests (`@ts-expect-error`) that a missing weight, an unknown name and an override without a reason all fail
-- [ ] 2.5 Add `weights.ts` with hand-set starting values and an origin note saying so, and an empty `weight-overrides.ts`; test that an override wins and other weights are untouched
-- [ ] 2.6 Test that password type and `autocomplete` each outweigh every single text source after overrides; verify it passes with the starting values
+- [x] 2.1 Create `field-scoring/types.ts` with roles, categories (plus `none` and `other`), fill types and signal names; verify with `pnpm run test:types`
+- [x] 2.2 Test then implement `fill-type-table.ts`; verify that a test covers every category and role pair
+- [x] 2.3 Test then implement `vocabulary.ts`; verify that a test finds every word of today's constants for each supported role, including the non-English ones, and that `none` covers security questions, captcha, coupon codes and comments
+- [x] 2.4 Define `WeightTable` and `WeightOverrideTable`; verify with type tests (`@ts-expect-error`) that a missing weight, an unknown name and an override without a reason all fail
+- [x] 2.5 Add `weights.ts` with hand-set starting values and an origin note saying so, and an empty `weight-overrides.ts`; test that an override wins and other weights are untouched
+- [x] 2.6 Test that password type and `autocomplete` each outweigh every single text source after overrides; verify it passes with the starting values
 
 ## 3. Classifier
 

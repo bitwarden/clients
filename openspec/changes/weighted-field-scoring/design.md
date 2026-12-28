@@ -59,6 +59,7 @@ Read these as promising, not proven: the word lists and starting weights were ch
 | `fill-type-table.ts`   | Fill type for each form category and role                         |
 | `weights.ts`           | Fitted weights, replaced as a whole                               |
 | `weight-overrides.ts`  | Hand edits                                                        |
+| `weight-table.ts`      | Types of both weight tables, and how they are combined            |
 | `classifier.ts`        | Signals and weights to probabilities and reasons                  |
 | `field-scoring.allium` | Rules for the menu and for filling, given a classification        |
 
@@ -197,7 +198,7 @@ Being stricter must be the default. The fill options get an explicit "the user a
 | Password in a change form (Decision 9)     | Current password update                   |
 | Login, one-time code                       | Login with the code sub-type, if entitled |
 | Account creation, password or new password | Password generation                       |
-| Account creation, username, email or phone | Account creation username                 |
+| Account creation, username or email        | Account creation username                 |
 | Card, Identity                             | Card, Identity                            |
 
 - The role in this table is the most probable one **among those that lead to the fill type**. The likeliest role overall can belong to another fill type (username 0.3, email 0.3, new password 0.4 in a login form gives Login), which would leave the offer without a sub-type.
