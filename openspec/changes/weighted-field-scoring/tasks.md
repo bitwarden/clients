@@ -4,9 +4,9 @@ Tests come before the code they cover: each test must fail first. For groups 4 a
 
 ## 1. Feature flags
 
-- [ ] 1.1 Add `InlineMenuFieldScoring` and `AutofillFieldScoring` to the Autofill group of `libs/common/src/enums/feature-flag.enum.ts`, both defaulting to `FALSE`; verify with `pnpm run test:types`
-- [ ] 1.2 In the server repository, on its own branch, add both keys to the Autofill section of `src/Core/Constants.cs`; verify that the solution builds and a local `/config` response lists both keys
-- [ ] 1.3 Set both keys under `globalSettings.launchDarkly.flagValues` in the server's `dev/secrets.json`, run `dev/setup_secrets.ps1`, restart; verify that `/config` returns `true` for both
+- [x] 1.1 Add `InlineMenuFieldScoring` and `AutofillFieldScoring` to the Autofill group of `libs/common/src/enums/feature-flag.enum.ts`, both defaulting to `FALSE`; verify with `pnpm run test:types`
+- [x] 1.2 In the server repository, on its own branch, add both keys to the Autofill section of `src/Core/Constants.cs`; verify that the solution builds and a local `/config` response lists both keys
+- [x] 1.3 Set both keys under `globalSettings.launchDarkly.flagValues` in the server's `dev/secrets.json`, run `dev/setup_secrets.ps1`, restart; verify that `/config` returns `true` for both
 
 ## 2. Classifier data
 
