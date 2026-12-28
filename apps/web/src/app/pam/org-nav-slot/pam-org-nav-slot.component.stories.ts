@@ -96,7 +96,7 @@ export default {
               pamAccessRules: "Access rules",
               pamAuditLog: "Audit log",
               pamRotation: "Rotation",
-              pamCoverageInsights: "Coverage insights",
+              pamCoverageOverview: "Overview",
               submenu: "submenu",
               toggleCollapse: "toggle collapse",
               toggleSideNavigation: "Toggle side navigation",

@@ -30,7 +30,7 @@ const routes: Routes = [
           canAccessFeature(FeatureFlag.PamGovernanceCoverage),
           organizationPermissionsGuard((org) => org.canAccessCoverage),
         ],
-        data: { titleId: "pamCoverageInsights" },
+        data: { titleId: "pamCoverageOverview" },
         loadComponent: () =>
           import("./access-coverage/coverage-page.component").then((m) => m.CoveragePageComponent),
       },

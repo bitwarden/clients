@@ -64,7 +64,7 @@ describe("PamOrgNavSlotComponent", () => {
             pamAccessRules: "Access rules",
             pamAuditLog: "Audit log",
             pamRotation: "Rotation",
-            pamCoverageInsights: "Coverage insights",
+            pamCoverageOverview: "Overview",
           }),
         },
       ],
