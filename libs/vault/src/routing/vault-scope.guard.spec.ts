@@ -27,6 +27,7 @@ import {
 } from "../models/vault-nav-view-model";
 import { ARCHIVE_ROUTE, MY_ITEMS_ROUTE, MY_VAULT_ROUTE, TRASH_ROUTE } from "../models/vault-scope";
 import { VaultNavService } from "../services/vault-nav.service";
+import { NO_FOLDER } from "../utils/vault-filter-predicates";
 
 import { MY_ITEMS_ROUTE_DATA } from "./scoped-collection";
 import { vaultScopeGuard } from "./vault-scope.guard";
@@ -311,6 +312,10 @@ describe("vaultScopeGuard", () => {
       folderService.folders$.mockReturnValue(of([folder(folderId)]));
 
       await expect(runFolderGuard(folderId)).resolves.toBe(true);
+    });
+
+    it("allows No folder without a matching folder", async () => {
+      await expect(runFolderGuard(NO_FOLDER)).resolves.toBe(true);
     });
 
     // A folder's page lives outside the vault, so the list of folders is the nearest destination.

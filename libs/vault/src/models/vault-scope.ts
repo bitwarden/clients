@@ -10,6 +10,7 @@ import {
 import { isGuid } from "@bitwarden/guid";
 
 import { sharedFolderName } from "../utils/shared-folder-name";
+import { NO_FOLDER } from "../utils/vault-filter-predicates";
 
 import { VaultNavItemType, VaultsNavViewModel } from "./vault-nav-view-model";
 
@@ -162,7 +163,7 @@ function vaultScopeTitleKey(scope: VaultScope, nav: VaultsNavViewModel | undefin
     case VaultScopeType.Archive:
       return "archiveNoun";
     case VaultScopeType.Folder:
-      return null;
+      return scope.folderId === NO_FOLDER ? "noneFolder" : null;
     case VaultScopeType.Organization: {
       const page = organizationVaultPage(scope, nav);
       return page == null ? null : ORGANIZATION_PAGE_TITLE_KEYS[page];
@@ -214,7 +215,9 @@ export function parseVaultScope(
   folderSegment?: string | null,
 ): VaultScope | null {
   if (folderSegment != null) {
-    return segment == null && collectionSegment == null && isGuid(folderSegment)
+    return segment == null &&
+      collectionSegment == null &&
+      (isGuid(folderSegment) || folderSegment === NO_FOLDER)
       ? { type: VaultScopeType.Folder, folderId: folderSegment }
       : null;
   }
@@ -438,9 +441,14 @@ export function scopedSharedFolderId(scope: VaultScope): ScopedCollectionId | un
   return scope.type === VaultScopeType.Organization ? scope.collectionId : undefined;
 }
 
-/** The folder the scope names, or `undefined` for any scope that isn't a folder's page. */
+/**
+ * The folder the scope names, or `undefined` for any scope that isn't a real folder's page. The
+ * "No folder" page names {@link NO_FOLDER}, which is no folder id, so it yields `undefined` too.
+ */
 export function scopedFolderId(scope: VaultScope): string | undefined {
-  return scope.type === VaultScopeType.Folder ? scope.folderId : undefined;
+  return scope.type === VaultScopeType.Folder && scope.folderId !== NO_FOLDER
+    ? scope.folderId
+    : undefined;
 }
 
 /** The own name of the folder the scope names, or `undefined` if {@link folders} doesn't hold it. */
@@ -561,7 +569,13 @@ export function cipherInScope(cipher: CipherViewLike, scope: VaultScope): boolea
     case VaultScopeType.MyVault:
       return !deleted && !archived && organizationId == null;
     case VaultScopeType.Folder:
-      return !deleted && !archived && idString(cipher.folderId) === scope.folderId;
+      return (
+        !deleted &&
+        !archived &&
+        (scope.folderId === NO_FOLDER
+          ? !cipher.folderId
+          : idString(cipher.folderId) === scope.folderId)
+      );
     case VaultScopeType.Organization: {
       if (deleted || archived || organizationId !== scope.organizationId) {
         return false;

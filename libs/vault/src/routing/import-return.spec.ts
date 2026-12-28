@@ -4,6 +4,7 @@ import { CollectionId, OrganizationId } from "@bitwarden/common/types/guid";
 
 import { VaultNavItemType, VaultsNavViewModel } from "../models/vault-nav-view-model";
 import { MY_ITEMS_ROUTE, VaultScope, VaultScopeType } from "../models/vault-scope";
+import { NO_FOLDER } from "../utils/vault-filter-predicates";
 
 import { importStartedFrom, vaultCommandsAfterImport } from "./import-return";
 
@@ -36,6 +37,7 @@ describe("importStartedFrom", () => {
     [{ type: VaultScopeType.Trash }, "trash"],
     [{ type: VaultScopeType.Archive }, "archive"],
     [{ type: VaultScopeType.Folder, folderId }, folderId],
+    [{ type: VaultScopeType.Folder, folderId: NO_FOLDER }, undefined],
     [{ type: VaultScopeType.Organization, organizationId }, undefined],
     [
       { type: VaultScopeType.Organization, organizationId, collectionId: sharedFolderId },
