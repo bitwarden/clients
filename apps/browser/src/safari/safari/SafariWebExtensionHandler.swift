@@ -81,11 +81,6 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
                 }
             }
             break
-        case "sleep":
-            DispatchQueue.main.asyncAfter(deadline: .now() + 10) {
-                context.completeRequest(returningItems: [response], completionHandler: nil)
-            }
-            return
         case "authenticateWithBiometrics":
             let messageId = message?["messageId"] as? Int
             let laContext = LAContext()
