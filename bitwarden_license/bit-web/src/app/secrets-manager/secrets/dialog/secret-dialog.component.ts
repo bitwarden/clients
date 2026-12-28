@@ -21,6 +21,8 @@ import {
 } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
@@ -100,13 +102,17 @@ export class SecretDialogComponent implements OnInit, OnDestroy {
     }),
     peopleAccessPolicies: new FormControl([] as ApItemValueType[]),
     serviceAccountAccessPolicies: new FormControl([] as ApItemValueType[]),
+    // A UTC date string, or null when the secret never expires.
+    expiresAt: new FormControl<string | null>(null),
   });
+  protected secretExpirationEnabled = false;
   protected peopleAccessPolicyItems: ApItemViewType[];
   protected serviceAccountAccessPolicyItems: ApItemViewType[];
 
   private destroy$ = new Subject<void>();
   private currentPeopleAccessPolicies: ApItemViewType[];
   private originalSecretValue: string;
+  private originalExpiresAt: string | null = null;
 
   constructor(
     public dialogRef: DialogRef,
@@ -122,6 +128,7 @@ export class SecretDialogComponent implements OnInit, OnDestroy {
     private accessPolicyService: AccessPolicyService,
     private accessPolicySelectorService: AccessPolicySelectorService,
     private toastService: ToastService,
+    private configService: ConfigService,
   ) {}
 
   get title() {
@@ -138,8 +145,35 @@ export class SecretDialogComponent implements OnInit, OnDestroy {
     return this.data.operation === OperationType.Edit;
   }
 
+  /** True when the user picked a different expiration date than the one the secret had. */
+  private get expiresAtChanged(): boolean {
+    return (
+      this.secretExpirationEnabled &&
+      (this.formGroup.getRawValue().expiresAt ?? null) !== this.originalExpiresAt
+    );
+  }
+
+  /**
+   * True when the secret value was edited but its expiration date was left as it was.
+   * The dialog then reminds the user that the date did not move. This reminder is
+   * optional in the epic: to remove it, delete this getter and the callout that uses it.
+   */
+  protected get showExpirationReminder(): boolean {
+    return (
+      this.secretExpirationEnabled &&
+      this.data.operation === OperationType.Edit &&
+      this.originalExpiresAt != null &&
+      this.formGroup.controls.expiresAt.enabled &&
+      this.formGroup.value.value !== this.originalSecretValue &&
+      !this.expiresAtChanged
+    );
+  }
+
   async ngOnInit() {
     this.loading = true;
+    this.secretExpirationEnabled = await this.configService.getFeatureFlag(
+      FeatureFlag.SecretExpiration,
+    );
     if (this.data.operation === OperationType.Edit && this.data.secretId) {
       await this.loadEditDialog();
     } else if (this.data.operation !== OperationType.Add) {
@@ -241,6 +275,7 @@ export class SecretDialogComponent implements OnInit, OnDestroy {
   private async loadEditDialog() {
     const secret = await this.secretService.getBySecretId(this.data.secretId);
     this.originalSecretValue = secret.value;
+    this.originalExpiresAt = secret.expiresAt ?? null;
     await this.loadProjects(secret.projects);
 
     const currentAccessPolicies = await this.getCurrentAccessPolicies(
@@ -282,7 +317,13 @@ export class SecretDialogComponent implements OnInit, OnDestroy {
         id: m.id,
         permission: m.permission,
       })),
+      expiresAt: this.originalExpiresAt,
     });
+
+    // Someone who cannot edit the secret can see its expiration date but not change it.
+    if (secret.write === false) {
+      this.formGroup.controls.expiresAt.disable();
+    }
   }
 
   private async loadAddDialog() {
@@ -382,6 +423,7 @@ export class SecretDialogComponent implements OnInit, OnDestroy {
       secretView,
       secretAccessPoliciesView,
       valueChanged,
+      this.expiresAtChanged,
     );
     this.toastService.showToast({
       variant: "success",
@@ -396,6 +438,9 @@ export class SecretDialogComponent implements OnInit, OnDestroy {
     secretView.name = this.formGroup.value.name;
     secretView.value = this.formGroup.value.value;
     secretView.note = this.formGroup.value.notes;
+    if (this.secretExpirationEnabled) {
+      secretView.expiresAt = this.formGroup.getRawValue().expiresAt ?? null;
+    }
 
     const project = this.projects.find((p) => p.id == this.formGroup.value.project);
     secretView.projects = project != undefined ? [project] : [];

@@ -9,4 +9,8 @@ export class SecretRequest {
   projectIds?: string[];
   accessPoliciesRequests: SecretAccessPoliciesRequest;
   valueChanged?: boolean;
+  /** When the secret expires, as a UTC date string. Null removes the date. */
+  expiresAt?: string | null;
+  /** Update only. The server leaves the stored date alone unless this is true. */
+  expiresAtChanged?: boolean;
 }

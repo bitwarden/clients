@@ -1084,6 +1084,13 @@ export class EventService {
         msg = this.i18nService.t("editedSecretWithId", this.formatSecretId(ev, options));
         humanReadableMsg = this.i18nService.t("editedSecretWithId", this.getShortId(ev.secretId));
         break;
+      case EventType.Secret_ExpirationChanged:
+        msg = this.i18nService.t("changedSecretExpirationWithId", this.formatSecretId(ev, options));
+        humanReadableMsg = this.i18nService.t(
+          "changedSecretExpirationWithId",
+          this.getShortId(ev.secretId),
+        );
+        break;
       case EventType.Project_Retrieved:
         msg = this.i18nService.t(
           "accessedProjectWithIdentifier",

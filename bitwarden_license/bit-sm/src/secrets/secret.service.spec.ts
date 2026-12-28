@@ -15,6 +15,7 @@ import {
   SymmetricCryptoKey,
 } from "@bitwarden/legacy-crypto";
 
+import { SecretExpirationStatus } from "../models/secret-expiration-status";
 import { SecretAccessPoliciesView } from "../models/view/access-policies/secret-access-policies.view";
 import { SecretView } from "../models/view/secret.view";
 import { AccessPolicyService } from "../shared/access-policies/access-policy.service";
@@ -156,6 +157,87 @@ describe("SecretService", () => {
         true,
       );
       expect(result).toEqual(expectedSecretView);
+    });
+  });
+
+  describe("expiration", () => {
+    const expiresAt = "2027-06-01T16:45:12.345Z";
+
+    function sentRequest() {
+      return apiService.send.mock.calls[0][2];
+    }
+
+    it("reads the expiration date and status from a single secret", async () => {
+      apiService.send.mockResolvedValue({
+        ...mockedSecretResponse,
+        expiresAt,
+        expirationStatus: 1,
+      });
+
+      const result = await sut.getBySecretId("secret-id");
+
+      expect(result.expiresAt).toBe(expiresAt);
+      expect(result.expirationStatus).toBe(SecretExpirationStatus.ExpiringSoon);
+    });
+
+    it("reads a secret that never expires", async () => {
+      apiService.send.mockResolvedValue({
+        ...mockedSecretResponse,
+        expiresAt: null,
+        expirationStatus: null,
+      });
+
+      const result = await sut.getBySecretId("secret-id");
+
+      expect(result.expiresAt).toBeNull();
+      expect(result.expirationStatus).toBeNull();
+    });
+
+    it("sends nothing about expiration when creating a secret without a date", async () => {
+      apiService.send.mockResolvedValue(mockedSecretResponse);
+
+      await sut.create("organizationId", secretView);
+
+      expect(sentRequest()).not.toHaveProperty("expiresAt");
+      expect(sentRequest()).not.toHaveProperty("expiresAtChanged");
+    });
+
+    it("sends the expiration date when creating a secret with one", async () => {
+      apiService.send.mockResolvedValue(mockedSecretResponse);
+
+      await sut.create("organizationId", { ...secretView, expiresAt });
+
+      expect(sentRequest().expiresAt).toBe(expiresAt);
+      expect(sentRequest()).not.toHaveProperty("expiresAtChanged");
+    });
+
+    it("sends nothing about expiration when updating without a date change", async () => {
+      apiService.send.mockResolvedValue(mockedSecretResponse);
+
+      await sut.update("organizationId", { ...secretView, expiresAt }, undefined, true);
+
+      expect(sentRequest()).not.toHaveProperty("expiresAt");
+      expect(sentRequest()).not.toHaveProperty("expiresAtChanged");
+    });
+
+    it("sends the new date and marks it as changed when the date changed", async () => {
+      apiService.send.mockResolvedValue(mockedSecretResponse);
+
+      await sut.update("organizationId", { ...secretView, expiresAt }, undefined, false, true);
+
+      expect(sentRequest()).toEqual(
+        expect.objectContaining({ expiresAt, expiresAtChanged: true, valueChanged: false }),
+      );
+    });
+
+    it("sends an empty date and marks it as changed when the date was cleared", async () => {
+      apiService.send.mockResolvedValue(mockedSecretResponse);
+
+      await sut.update("organizationId", { ...secretView }, undefined, false, true);
+
+      expect(sentRequest()).toEqual(
+        expect.objectContaining({ expiresAt: null, expiresAtChanged: true }),
+      );
     });
   });
 });
