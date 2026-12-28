@@ -33,6 +33,10 @@ import { CurrentAccountComponent } from "../../../auth/popup/account-switching/c
 import { PopOutComponent } from "../../../platform/popup/components/pop-out.component";
 import { PopupHeaderComponent } from "../../../platform/popup/layout/popup-header.component";
 import { PopupPageComponent } from "../../../platform/popup/layout/popup-page.component";
+import {
+  QUICK_FILTERS_SETTING_FRAGMENT,
+  VaultQuickFilterSettingsService,
+} from "../../../vault/popup/services/vault-quick-filter-settings.service";
 
 @Component({
   templateUrl: "settings-v2.component.html",
@@ -102,6 +106,12 @@ export class SettingsV2Component {
     switchMap((userId) => this.autoConfirmService.canManageAutoConfirm$(userId)),
   );
 
+  protected readonly quickFiltersFragment = QUICK_FILTERS_SETTING_FRAGMENT;
+
+  /** Blue berry on the Appearance row until the quick filters setting is seen or changed. */
+  readonly showAppearanceBerry$: Observable<boolean> =
+    this.quickFilterSettingsService.showDiscoveryBerry$;
+
   constructor(
     private readonly nudgesService: NudgesService,
     private readonly accountService: AccountService,
@@ -109,6 +119,7 @@ export class SettingsV2Component {
     private readonly accountProfileStateService: BillingAccountProfileStateService,
     private readonly dialogService: DialogService,
     private readonly autofillSettingsService: AutofillSettingsServiceAbstraction,
+    private readonly quickFilterSettingsService: VaultQuickFilterSettingsService,
   ) {}
 
   protected openUpgradeDialog() {

@@ -21,6 +21,7 @@ import { GlobalStateProvider } from "@bitwarden/state";
 import { FakeGlobalStateProvider } from "@bitwarden/state-test-utils";
 
 import { CurrentAccountComponent } from "../../../auth/popup/account-switching/current-account.component";
+import { VaultQuickFilterSettingsService } from "../../../vault/popup/services/vault-quick-filter-settings.service";
 
 import { SettingsV2Component } from "./settings-v2.component";
 
@@ -40,6 +41,7 @@ describe("SettingsV2Component", () => {
     showNudgeBadge$: jest.Mock;
     dismissNudge: jest.Mock;
   };
+  let discoveryBerry$: BehaviorSubject<boolean>;
   let mockAutofillSettings: {
     defaultBrowserAutofillDisabled$: Subject<boolean>;
     isBrowserAutofillSettingOverridden: jest.Mock<Promise<boolean>>;
@@ -67,6 +69,7 @@ describe("SettingsV2Component", () => {
       dismissNudge: jest.fn().mockResolvedValue(undefined),
     };
 
+    discoveryBerry$ = new BehaviorSubject<boolean>(false);
     mockAutofillSettings = {
       defaultBrowserAutofillDisabled$: new BehaviorSubject<boolean>(false),
       isBrowserAutofillSettingOverridden: jest.fn().mockResolvedValue(false),
@@ -92,6 +95,10 @@ describe("SettingsV2Component", () => {
         { provide: AutomaticUserConfirmationService, useValue: mockAutoConfirmService },
         { provide: AutofillSettingsServiceAbstraction, useValue: mockAutofillSettingsService },
         { provide: DialogService, useValue: dialogService },
+        {
+          provide: VaultQuickFilterSettingsService,
+          useValue: { showDiscoveryBerry$: discoveryBerry$ },
+        },
         { provide: I18nService, useValue: { t: jest.fn((key: string) => key) } },
         { provide: GlobalStateProvider, useValue: new FakeGlobalStateProvider() },
         { provide: PlatformUtilsService, useValue: mock<PlatformUtilsService>() },
@@ -208,6 +215,34 @@ describe("SettingsV2Component", () => {
 
     const value = await firstValueFrom(component.showAutofillBadge$);
     expect(value).toBe(false);
+  });
+
+  it("shows the discovery berry and jump fragment on the Appearance row while unseen", async () => {
+    pushActiveAccount();
+    discoveryBerry$.next(true);
+
+    const fixture = TestBed.createComponent(SettingsV2Component);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('[data-testid="appearance-discovery-berry"]')).not.toBeNull();
+    expect(el.querySelector('a[href="/appearance#show-quick-filters"]')).not.toBeNull();
+  });
+
+  it("hides the discovery berry and fragment once seen", async () => {
+    pushActiveAccount();
+    discoveryBerry$.next(false);
+
+    const fixture = TestBed.createComponent(SettingsV2Component);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('[data-testid="appearance-discovery-berry"]')).toBeNull();
+    expect(el.querySelector('a[href="/appearance"]')).not.toBeNull();
   });
 
   it("dismissBadge dismisses when showVaultBadge$ emits true", async () => {

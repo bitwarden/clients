@@ -79,9 +79,24 @@
       </a>
     </bit-item>
     <bit-item>
-      <a bit-item-content routerLink="/appearance" [truncate]="false">
+      <a
+        bit-item-content
+        routerLink="/appearance"
+        [fragment]="(showAppearanceBerry$ | async) ? quickFiltersFragment : undefined"
+        [truncate]="false"
+      >
         <i slot="start" class="bwi bwi-brush" aria-hidden="true"></i>
-        {{ "appearance" | i18n }}
+        <div class="tw-flex tw-items-center tw-justify-center">
+          <p class="tw-pr-2">{{ "appearance" | i18n }}</p>
+          @if (showAppearanceBerry$ | async) {
+            <bit-berry
+              type="status"
+              variant="primary"
+              [attr.aria-label]="'nudgeBadgeAria' | i18n"
+              data-testid="appearance-discovery-berry"
+            ></bit-berry>
+          }
+        </div>
         <i slot="end" class="bwi bwi-angle-right" aria-hidden="true"></i>
       </a>
     </bit-item>

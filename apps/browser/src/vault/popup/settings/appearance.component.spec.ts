@@ -1,6 +1,7 @@
 import { Component, Input } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
+import { ActivatedRoute } from "@angular/router";
 import { mock } from "jest-mock-extended";
 import { BehaviorSubject, of } from "rxjs";
 
@@ -21,6 +22,7 @@ import { PopupCompactModeService } from "../../../platform/popup/layout/popup-co
 import { PopupHeaderComponent } from "../../../platform/popup/layout/popup-header.component";
 import { PopupPageComponent } from "../../../platform/popup/layout/popup-page.component";
 import { PopupSizeService } from "../../../platform/popup/layout/popup-size.service";
+import { VaultQuickFilterSettingsService } from "../services/vault-quick-filter-settings.service";
 
 import { AppearanceComponent } from "./appearance.component";
 
@@ -54,6 +56,7 @@ class MockPopupPageComponent {
 describe("AppearanceComponent", () => {
   let component: AppearanceComponent;
   let fixture: ComponentFixture<AppearanceComponent>;
+  let routeFragment: string | null;
 
   const showFavicons$ = new BehaviorSubject<boolean>(true);
   const enableBadgeCounter$ = new BehaviorSubject<boolean>(true);
@@ -61,6 +64,10 @@ describe("AppearanceComponent", () => {
   const enableRoutingAnimation$ = new BehaviorSubject<boolean>(true);
   const enableCompactMode$ = new BehaviorSubject<boolean>(false);
   const showQuickCopyActions$ = new BehaviorSubject<boolean>(false);
+  const showQuickFilters$ = new BehaviorSubject<boolean>(false);
+  const quickFiltersAvailable$ = new BehaviorSubject<boolean>(true);
+  const quickFiltersIsNew$ = new BehaviorSubject<boolean>(true);
+  const markSeen = jest.fn().mockResolvedValue(undefined);
   const hasPremiumFromAnySource$ = new BehaviorSubject<boolean>(false);
   const setSelectedTheme = jest.fn().mockResolvedValue(undefined);
   const setShowFavicons = jest.fn().mockResolvedValue(undefined);
@@ -69,6 +76,7 @@ describe("AppearanceComponent", () => {
   const setEnableCompactMode = jest.fn().mockResolvedValue(undefined);
   const setShowQuickCopyActions = jest.fn().mockResolvedValue(undefined);
   const setShowAtRiskPasswordNotifications = jest.fn().mockResolvedValue(undefined);
+  const setShowQuickFilters = jest.fn().mockResolvedValue(undefined);
 
   const mockWidthService: Partial<PopupSizeService> = {
     width$: new BehaviorSubject("default"),
@@ -81,10 +89,25 @@ describe("AppearanceComponent", () => {
     setEnableBadgeCounter.mockClear();
     setEnableRoutingAnimation.mockClear();
     setShowAtRiskPasswordNotifications.mockClear();
+    setShowQuickFilters.mockClear();
+    markSeen.mockClear();
+    quickFiltersIsNew$.next(true);
+    quickFiltersAvailable$.next(true);
+    showQuickFilters$.next(false);
 
     await TestBed.configureTestingModule({
       imports: [AppearanceComponent],
       providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: {
+              get fragment() {
+                return routeFragment;
+              },
+            },
+          },
+        },
         { provide: PlatformUtilsService, useValue: mock<PlatformUtilsService>() },
         { provide: MessagingService, useValue: mock<MessagingService>() },
         { provide: I18nService, useValue: { t: (key: string) => key } },
@@ -108,6 +131,16 @@ describe("AppearanceComponent", () => {
             showQuickCopyActions$,
             setShowQuickCopyActions,
           } as Partial<VaultCopyButtonsService>,
+        },
+        {
+          provide: VaultQuickFilterSettingsService,
+          useValue: {
+            available$: quickFiltersAvailable$,
+            showQuickFilters$,
+            isNew$: quickFiltersIsNew$,
+            markSeen,
+            setShowQuickFilters,
+          } as Partial<VaultQuickFilterSettingsService>,
         },
         {
           provide: PopupSizeService,
@@ -162,8 +195,163 @@ describe("AppearanceComponent", () => {
       theme: ThemeType.Light,
       enableCompactMode: false,
       showQuickCopyActions: false,
+      showQuickFilters: false,
       width: "default",
       showAtRiskNotifications: true,
+    });
+  });
+
+  describe("jump to quick filters setting", () => {
+    let scrollIntoView: jest.Mock;
+    const originalMatchMedia = window.matchMedia;
+    const originalScrollIntoView = Element.prototype.scrollIntoView;
+
+    beforeEach(() => {
+      scrollIntoView = jest.fn();
+      Element.prototype.scrollIntoView = scrollIntoView;
+    });
+
+    afterEach(() => {
+      routeFragment = null;
+      window.matchMedia = originalMatchMedia;
+      Element.prototype.scrollIntoView = originalScrollIntoView;
+    });
+
+    const open = async (fragment: string | null, reduceMotion = false) => {
+      routeFragment = fragment;
+      window.matchMedia = jest.fn().mockReturnValue({
+        matches: reduceMotion,
+        addListener: jest.fn(),
+        removeListener: jest.fn(),
+      });
+      const f = TestBed.createComponent(AppearanceComponent);
+      f.detectChanges();
+      await f.whenStable();
+      f.detectChanges();
+      await new Promise((resolve) => setTimeout(resolve));
+    };
+
+    it("scrolls to the setting when opened with the fragment", async () => {
+      await open("show-quick-filters");
+
+      expect(scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth", block: "center" });
+    });
+
+    it("does not animate under prefers-reduced-motion", async () => {
+      await open("show-quick-filters", true);
+
+      expect(scrollIntoView).toHaveBeenCalledWith({ behavior: "auto", block: "center" });
+    });
+
+    it("does not scroll without the fragment", async () => {
+      await open(null);
+
+      expect(scrollIntoView).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("quick filters checkbox", () => {
+    const checkbox = () =>
+      fixture.nativeElement.querySelector('input[formControlName="showQuickFilters"]');
+
+    it("is shown when the feature is available", () => {
+      expect(checkbox()).not.toBeNull();
+    });
+
+    it("is hidden without overwriting the stored setting when the feature is unavailable", async () => {
+      showQuickFilters$.next(true);
+      quickFiltersAvailable$.next(false);
+      fixture.detectChanges();
+
+      expect(checkbox()).toBeNull();
+      expect(setShowQuickFilters).not.toHaveBeenCalled();
+    });
+
+    it("appears and disappears while the page is open", () => {
+      quickFiltersAvailable$.next(false);
+      fixture.detectChanges();
+      expect(checkbox()).toBeNull();
+
+      quickFiltersAvailable$.next(true);
+      fixture.detectChanges();
+      expect(checkbox()).not.toBeNull();
+    });
+  });
+
+  describe("quick filters presentation", () => {
+    const row = () => fixture.nativeElement.querySelector('[data-testid="quick-filters-row"]');
+    const badge = () =>
+      fixture.nativeElement.querySelector('[data-testid="quick-filters-new-badge"]');
+
+    it("is the last control in the vault customization card", () => {
+      hasPremiumFromAnySource$.next(true);
+      fixture.detectChanges();
+
+      const controls = fixture.nativeElement.querySelectorAll(
+        "bit-card:last-of-type bit-form-control",
+      );
+      expect(controls[controls.length - 1]).toBe(row());
+      hasPremiumFromAnySource$.next(false);
+    });
+
+    it("shows the New badge and highlight while the setting is new", () => {
+      expect(badge()).not.toBeNull();
+      expect(row().classList.contains("tw-bg-primary-100")).toBe(true);
+    });
+
+    it("hides the New badge and highlight once seen", () => {
+      quickFiltersIsNew$.next(false);
+      fixture.detectChanges();
+
+      expect(badge()).toBeNull();
+      expect(row().classList.contains("tw-bg-primary-100")).toBe(false);
+    });
+
+    it("marks the setting as seen when the page is left", () => {
+      fixture.destroy();
+
+      expect(markSeen).toHaveBeenCalled();
+    });
+
+    it("does not mark the setting as seen when the feature is unavailable", () => {
+      quickFiltersAvailable$.next(false);
+      fixture.detectChanges();
+
+      fixture.destroy();
+
+      expect(markSeen).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("quick copy actions margin", () => {
+    const hasMargin = () =>
+      fixture.nativeElement
+        .querySelector('input[formControlName="showQuickCopyActions"]')
+        .closest("bit-form-control")
+        .classList.contains("tw-mb-4");
+
+    afterEach(() => hasPremiumFromAnySource$.next(false));
+
+    it("drops its margin for a non-premium user when it is the last control", () => {
+      quickFiltersAvailable$.next(false);
+      fixture.detectChanges();
+
+      expect(hasMargin()).toBe(false);
+    });
+
+    it("keeps its margin when the quick filters control follows it", () => {
+      quickFiltersAvailable$.next(true);
+      fixture.detectChanges();
+
+      expect(hasMargin()).toBe(true);
+    });
+
+    it("keeps its margin for a premium user", () => {
+      hasPremiumFromAnySource$.next(true);
+      quickFiltersAvailable$.next(false);
+      fixture.detectChanges();
+
+      expect(hasMargin()).toBe(true);
     });
   });
 
@@ -202,6 +390,12 @@ describe("AppearanceComponent", () => {
       component.appearanceForm.controls.showQuickCopyActions.setValue(true);
 
       expect(setShowQuickCopyActions).toHaveBeenCalledWith(true);
+    });
+
+    it("updates the quick filters setting", () => {
+      component.appearanceForm.controls.showQuickFilters.setValue(true);
+
+      expect(setShowQuickFilters).toHaveBeenCalledWith(true);
     });
 
     it("updates the width setting", () => {
