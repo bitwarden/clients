@@ -42,7 +42,7 @@ import {
 } from "@bitwarden/common/vault/types/cipher-menu-items";
 import { CipherViewLikeUtils } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import { getNestedFolderTree } from "@bitwarden/common/vault/utils/folder-utils";
-import { ChipFilterOption, getAvatarDefaultColor } from "@bitwarden/components";
+import { BitwardenIcon, ChipFilterOption, getAvatarDefaultColor } from "@bitwarden/components";
 import {
   StateProvider,
   UserKeyDefinition,
@@ -59,6 +59,8 @@ import {
   scopeKey,
   type VaultScope,
 } from "@bitwarden/vault";
+
+import { VaultQuickFilterSettingsService } from "./vault-quick-filter-settings.service";
 
 interface CachedTableFilterState {
   organizationIds?: string[];
@@ -134,6 +136,7 @@ export class VaultPopupListTableFiltersService {
   private readonly restrictedItemTypesService = inject(RestrictedItemTypesService);
   private readonly configService = inject(ConfigService);
   private readonly avatarService = inject(AvatarService);
+  private readonly quickFilterSettings = inject(VaultQuickFilterSettingsService);
   private readonly stateProvider = inject(StateProvider);
 
   private readonly activeUserId$ = this.accountService.activeAccount$.pipe(
@@ -470,6 +473,8 @@ export class VaultPopupListTableFiltersService {
         .map((item) => ({
           value: item.type,
           label: this.i18nService.t(item.labelKey),
+          // `cipher-menu-items` lives in libs/common, which can't import the components' icon type.
+          icon: item.icon as BitwardenIcon,
         }));
     }),
   );
@@ -501,7 +506,8 @@ export class VaultPopupListTableFiltersService {
   );
 
   /**
-   * Organizations, structured for `bit-filter-menu`.
+   * Organizations, structured for `bit-filter-menu`. Suspended organizations are only offered by
+   * the labeled filter row, which shows them as deactivated; the legacy dialog still omits them.
    */
   organizations$: Observable<ChipFilterOption<Organization>[]> =
     this.accountService.activeAccount$.pipe(
@@ -511,15 +517,18 @@ export class VaultPopupListTableFiltersService {
           this.organizationService.memberOrganizations$(userId),
           this.policyService.policyAppliesToUser$(PolicyType.OrganizationDataOwnership, userId),
           this.userAvatarColor$,
+          this.quickFilterSettings.enabled$,
         ]),
       ),
       map(
-        ([orgs, organizationDataOwnership, avatarColor]): [
+        ([orgs, organizationDataOwnership, avatarColor, showSuspended]): [
           Organization[],
           boolean,
           string | undefined,
         ] => [
-          orgs.filter((org) => org.enabled).sort(Utils.getSortFunction(this.i18nService, "name")),
+          orgs
+            .filter((org) => org.enabled || showSuspended)
+            .sort(Utils.getSortFunction(this.i18nService, "name")),
           organizationDataOwnership,
           avatarColor,
         ],

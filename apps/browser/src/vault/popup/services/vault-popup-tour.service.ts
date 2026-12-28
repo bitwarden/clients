@@ -43,6 +43,12 @@ export class VaultPopupTourService {
   readonly filterDialogOpen = signal(false);
 
   /**
+   * Whether the tour holds the labeled filter row open for its shared folders step. Applied on top
+   * of the user's stored open or collapsed choice, which it never writes.
+   */
+  readonly filterRowHeldOpen = signal(false);
+
+  /**
    * Starts the tour and marks it complete straight away: its progress lives only in memory, so a
    * user who closes the popup partway through doesn't get it again.
    */
