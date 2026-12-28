@@ -1,4 +1,4 @@
-import { mockContainerService, mockEnc } from "../../../../../spec";
+import { mockContainerService } from "../../../../../spec";
 import { SendTextData } from "../data/send-text.data";
 
 import { SendText } from "./send-text";
@@ -31,19 +31,6 @@ describe("SendText", () => {
     expect(secureNote).toEqual({
       hidden: false,
       text: { encryptedString: "encText", encryptionType: 0 },
-    });
-  });
-
-  it("Decrypt", async () => {
-    const secureNote = new SendText();
-    secureNote.text = mockEnc("text");
-    secureNote.hidden = true;
-
-    const view = await secureNote.decrypt(null);
-
-    expect(view).toEqual({
-      text: "text",
-      hidden: true,
     });
   });
 });

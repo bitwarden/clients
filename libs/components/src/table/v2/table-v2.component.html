@@ -1,20 +1,56 @@
+<ng-template #selectAllCheckbox let-sel>
+  <input
+    bitCheckbox
+    type="checkbox"
+    [attr.aria-label]="'selectAllRows' | i18n"
+    [checked]="sel.allSelected()"
+    [indeterminate]="sel.indeterminate()"
+    (change)="onToggleAll($event, sel)"
+  />
+</ng-template>
+
 <ng-template #headerCells>
   @if (selectionModel(); as sel) {
-    <label
-      role="columnheader"
-      class="tw-mb-0 tw-flex tw-h-12 tw-cursor-pointer tw-items-center tw-px-4 tw-py-0"
-    >
-      @if (sel.multiSelect) {
-        <input
-          bitCheckbox
-          type="checkbox"
-          [attr.aria-label]="'selectAllRows' | i18n"
-          [checked]="sel.allSelected()"
-          [indeterminate]="sel.indeterminate()"
-          (change)="onToggleAll($event, sel)"
-        />
-      }
-    </label>
+    @if (paginatedSelection()) {
+      <!-- The chevron sits outside the `label`, which would otherwise forward its clicks to the checkbox. -->
+      <div role="columnheader" class="tw-flex tw-h-12 tw-items-center tw-pe-4">
+        <label class="tw-mb-0 tw-flex tw-cursor-pointer tw-items-center tw-self-stretch tw-ps-4">
+          <ng-container
+            *ngTemplateOutlet="selectAllCheckbox; context: { $implicit: sel }"
+          ></ng-container>
+        </label>
+        <button
+          type="button"
+          bitIconButton="bwi-angle-down"
+          size="xsmall"
+          [label]="'selectionOptions' | i18n"
+          [bitMenuTriggerFor]="selectionMenu"
+        ></button>
+        <bit-menu #selectionMenu>
+          <button type="button" bitMenuItem (click)="selectCurrentPage(sel)">
+            {{ "selectCurrentPage" | i18n }}
+          </button>
+          <button type="button" bitMenuItem (click)="selectAllPages(sel)">
+            {{ selectAllLabel() ?? ("selectAll" | i18n) }}
+            <span slot="end">{{ selectableCount() }}</span>
+          </button>
+          <button type="button" bitMenuItem [disabled]="sel.count() === 0" (click)="sel.clear()">
+            {{ "deselectAll" | i18n }}
+          </button>
+        </bit-menu>
+      </div>
+    } @else {
+      <label
+        role="columnheader"
+        class="tw-mb-0 tw-flex tw-h-12 tw-cursor-pointer tw-items-center tw-px-4 tw-py-0"
+      >
+        @if (sel.multiSelect) {
+          <ng-container
+            *ngTemplateOutlet="selectAllCheckbox; context: { $implicit: sel }"
+          ></ng-container>
+        }
+      </label>
+    }
   }
   @for (col of effectiveColumns(); track col.name()) {
     @if (col.headerTemplate(); as tpl) {

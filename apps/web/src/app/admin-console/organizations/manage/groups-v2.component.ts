@@ -26,6 +26,7 @@ import {
 import { first } from "rxjs/operators";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
+import { SearchFolder } from "@bitwarden/assets/svg";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import {
@@ -69,6 +70,7 @@ import {
   type SortFn,
   type SortState,
   StatusLockupComponent,
+  SvgComponent,
   ToastService,
   TooltipDirective,
 } from "@bitwarden/components";
@@ -126,6 +128,7 @@ type GroupFilters = {
     BulkActionsBarComponent,
     BulkActionComponent,
     StatusLockupComponent,
+    SvgComponent,
     TooltipDirective,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -268,7 +271,13 @@ export class GroupsV2Component {
 
   protected readonly table = defineTable<GroupRow, "actions">(this.rows);
 
-  protected readonly hasNoGroups = computed(() => !this.loading() && this.rows().length === 0);
+  protected readonly noMatchesIcon = SearchFolder;
+
+  /**
+   * Read only while the table shows its empty state (no rows render). If the organization has
+   * groups, an empty table means the filters hide them all; otherwise there are no groups yet.
+   */
+  protected readonly noMatches = computed(() => this.rows().length > 0);
 
   /**
    * The collection filter has nothing to offer when the organization has no collections, so the
@@ -365,6 +374,13 @@ export class GroupsV2Component {
     }
     return this.i18nService.collator?.compare(first, second) ?? first.localeCompare(second);
   };
+
+  /** Resets every table filter, search included, to its cleared value. */
+  protected clearAllFilters() {
+    this.tableRef()
+      ?.filterControls()
+      .forEach((control) => control.setValue(control.clearedValue()));
+  }
 
   protected async goToCollection(chip: ChipGroupItem) {
     const organizationId = await firstValueFrom(this.organizationId$);

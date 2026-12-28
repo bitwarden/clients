@@ -42,9 +42,15 @@ describe("PrivilegedControlsAdjustSubscriptionComponent", () => {
 
   const formGroup = () => component["formGroup"];
 
-  const render = async (options: PrivilegedControlsSubscriptionOptions = buildOptions()) => {
+  const render = async (
+    options: PrivilegedControlsSubscriptionOptions = buildOptions(),
+    disabled?: boolean,
+  ) => {
     fixture.componentRef.setInput("organizationId", organizationId);
     fixture.componentRef.setInput("options", options);
+    if (disabled != null) {
+      fixture.componentRef.setInput("disabled", disabled);
+    }
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
@@ -451,6 +457,43 @@ describe("PrivilegedControlsAdjustSubscriptionComponent", () => {
 
       expect(organizationBillingClient.updatePrivilegedControlsSubscription).not.toHaveBeenCalled();
       expect(adjustedSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("disabled", () => {
+    const isDisabled = (id: string) =>
+      fixture.nativeElement.querySelector(id).getAttribute("aria-disabled") === "true";
+
+    it("disables its form and submit when disabled is true", async () => {
+      await render(buildOptions({ maxAutoscaleSeats: 20 }), true);
+
+      expect(formGroup().disabled).toBe(true);
+      expect(formGroup().getRawValue()).toEqual({
+        seatCount: 15,
+        limitSeats: true,
+        maxAutoscaleSeats: 20,
+      });
+      expect(isDisabled("#privileged-controls-adjust_button_save")).toBe(true);
+    });
+
+    it("disables Remove when disabled is true", async () => {
+      await render(buildOptions(), true);
+
+      expect(isDisabled("#privileged-controls-adjust_button_remove")).toBe(true);
+    });
+
+    it("re-enables the form, keeping the seat limit disabled when no limit is set", async () => {
+      await render(buildOptions(), true);
+
+      fixture.componentRef.setInput("disabled", false);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(formGroup().controls.seatCount.enabled).toBe(true);
+      expect(formGroup().controls.limitSeats.enabled).toBe(true);
+      expect(formGroup().controls.maxAutoscaleSeats.disabled).toBe(true);
+      expect(isDisabled("#privileged-controls-adjust_button_remove")).toBe(false);
     });
   });
 

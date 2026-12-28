@@ -236,6 +236,53 @@ describe("Button", () => {
 
       expect(group.displayMode()).toBe("dropdown");
     });
+
+    it("stays inline when content shrinks without the toggle count changing", async () => {
+      let resize: ResizeObserverCallback | undefined;
+      const originalResizeObserver = globalThis.ResizeObserver;
+      globalThis.ResizeObserver = class {
+        constructor(callback: ResizeObserverCallback) {
+          resize = callback;
+        }
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      };
+
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        imports: [AsyncTogglesTestComponent],
+        providers: [{ provide: I18nService, useValue: mock<I18nService>() }],
+      });
+      await TestBed.compileComponents();
+
+      const asyncFixture = TestBed.createComponent(AsyncTogglesTestComponent);
+      asyncFixture.detectChanges();
+
+      const groupDebug = asyncFixture.debugElement.query(By.directive(ToggleGroupComponent));
+      const groupHost = groupDebug.nativeElement as HTMLElement;
+      const group = groupDebug.componentInstance as ToggleGroupComponent<string>;
+
+      stubHostRect(groupHost, 500, 500);
+      asyncFixture.componentInstance.setOptions([
+        { value: "a", label: "First" },
+        { value: "b", label: "Second" },
+      ]);
+      asyncFixture.detectChanges();
+      await asyncFixture.whenStable();
+
+      expect(group.displayMode()).toBe("inline");
+
+      // An inline group shrinks with its content, e.g. when a berry hides.
+      stubHostRect(groupHost, 400, 400);
+      resize!(
+        [{ borderBoxSize: [{ inlineSize: 400 }] } as unknown as ResizeObserverEntry],
+        {} as ResizeObserver,
+      );
+      globalThis.ResizeObserver = originalResizeObserver;
+
+      expect(group.displayMode()).toBe("inline");
+    });
   });
 });
 

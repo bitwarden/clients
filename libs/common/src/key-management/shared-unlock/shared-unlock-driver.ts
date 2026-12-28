@@ -7,6 +7,8 @@ import { LockService, LockSource, UnlockService } from "@bitwarden/unlock";
 import { UserId as TSUserId } from "@bitwarden/user-core";
 
 import { AccountService } from "../../auth/abstractions/account.service";
+import { AuthService } from "../../auth/abstractions/auth.service";
+import { AuthenticationStatus } from "../../auth/enums/authentication-status";
 import { EnvironmentService } from "../../platform/abstractions/environment.service";
 import { PlatformUtilsService } from "../../platform/abstractions/platform-utils.service";
 import { asUuid, uuidAsString } from "../../platform/abstractions/sdk/sdk.service";
@@ -46,6 +48,7 @@ export class JsSharedUnlockDriver implements SharedUnlockDriver {
     private vaultTimeoutSettingsService: VaultTimeoutSettingsService,
     private environmentService: EnvironmentService,
     private stateProvider: StateProvider,
+    private authService: AuthService,
   ) {}
 
   async lock_user(user_id: UserId): Promise<void> {
@@ -59,9 +62,12 @@ export class JsSharedUnlockDriver implements SharedUnlockDriver {
     );
   }
 
+  /** Returns the logged-in users, locked or unlocked. Logged-out users are not included. */
   async list_users(): Promise<UserId[]> {
-    const accounts = await firstValueFrom(this.accountService.accounts$);
-    return Object.keys(accounts).map(asUuid<UserId>);
+    const statuses = await firstValueFrom(this.authService.authStatuses$);
+    return Object.entries(statuses)
+      .filter(([, status]) => status !== AuthenticationStatus.LoggedOut)
+      .map(([userId]) => asUuid<UserId>(userId));
   }
 
   async suppress_vault_timeout(
@@ -99,5 +105,14 @@ export class JsSharedUnlockDriver implements SharedUnlockDriver {
       this.stateProvider.getUserState$(LAST_MANUAL_LOCK, fromSdkUserId(user_id)),
     );
     return lockedAt ?? undefined;
+  }
+
+  async get_last_activity(user_id: UserId): Promise<number | undefined> {
+    const activity = await firstValueFrom(this.accountService.accountActivity$);
+    return activity[fromSdkUserId(user_id)]?.getTime();
+  }
+
+  async set_last_activity(user_id: UserId, active_at: number): Promise<void> {
+    await this.accountService.setAccountActivity(fromSdkUserId(user_id), new Date(active_at));
   }
 }

@@ -39,8 +39,9 @@ export class WebVaultPremiumUpgradePromptService implements PremiumUpgradePrompt
     if (!account) {
       return;
     }
+    // A user in a reverse Premium trial can still buy premium.
     const hasPremium = await firstValueFrom(
-      this.billingAccountProfileStateService.hasPremiumFromAnySource$(account.id),
+      this.billingAccountProfileStateService.hasPremiumFromPaidOrOrganization$(account.id),
     );
     if (hasPremium) {
       // Already has premium, don't prompt

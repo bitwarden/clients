@@ -14,6 +14,8 @@ import { Organization } from "@bitwarden/common/admin-console/models/domain/orga
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { MessageSender } from "@bitwarden/common/platform/messaging";
+import { mockAccountServiceWith } from "@bitwarden/common/spec";
 import { UserId } from "@bitwarden/common/types/guid";
 
 import { ApprovalPrivilegeService } from "../approvals/approval-privilege.service";
@@ -78,7 +80,11 @@ describe("DefaultPamNavBadgeService", () => {
       approverInboxChanged$: () => inboxPush$.asObservable(),
     };
     // The real one, so a push reaches the badge through it as in the app.
-    accessRefresh = new DefaultAccessRefreshService(accessEvents);
+    accessRefresh = new DefaultAccessRefreshService(
+      accessEvents,
+      mockAccountServiceWith("user-id" as UserId),
+      mock<MessageSender>(),
+    );
     approvalPrivileges = { canApprove$ } as unknown as ApprovalPrivilegeService;
 
     configService.getFeatureFlag$.mockReturnValue(enabled$ as never);

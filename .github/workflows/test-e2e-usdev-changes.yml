@@ -1,5 +1,5 @@
-# Runs the e2e suites (test-e2e-usdev.yml) on PRs that change e2e/. A `paths` filter there would
-# also gate its labeled runs, hence this caller.
+# Runs the e2e suites (test-e2e-usdev.yml) on PRs that change e2e/playwright/. A `paths` filter
+# there would also gate its labeled runs, hence this caller.
 
 name: Test E2E (usdev) on e2e changes
 
@@ -7,7 +7,7 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
     paths:
-      - 'e2e/**'
+      - 'e2e/playwright/**'
 
 permissions: {}
 

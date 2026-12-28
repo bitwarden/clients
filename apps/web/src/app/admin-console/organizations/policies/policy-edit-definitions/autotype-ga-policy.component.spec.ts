@@ -42,6 +42,10 @@ describe("DesktopAutotypeGaPolicy", () => {
     expect(policy.showDescription).toBe(false);
   });
 
+  it("requires the Single organization membership policy as a prerequisite", () => {
+    expect(policy.prerequisiteKey).toBe("requireSingleOrganizationPolicyVfo1");
+  });
+
   describe("display$", () => {
     let configService: MockProxy<ConfigService>;
 

@@ -206,7 +206,7 @@ describe("MemberActionConfirmDialogComponent", () => {
       [MemberConfirmAction.Revoke, "revokeThisMemberNoMasterPasswordWarning"],
       [MemberConfirmAction.Remove, "removeThisMemberNoMasterPasswordWarning"],
     ] as const)(
-      "keeps the simple dialog with the warning inline for %s without a master password",
+      "shows a default-size dialog with the warning inline for %s without a master password",
       async (action, warning) => {
         await setup({
           action,
@@ -214,8 +214,10 @@ describe("MemberActionConfirmDialogComponent", () => {
           single: true,
         });
 
-        expect(component["layout"]()).toBe("simple");
-        expect(query("bit-simple-dialog")).not.toBeNull();
+        expect(component["layout"]()).toBe("default");
+        expect(query("bit-simple-dialog")).toBeNull();
+        expect(query("bit-dialog")).not.toBeNull();
+        expect(query("bit-table-v2")).toBeNull();
         expect(
           query("[data-testid=member-action-confirm-no-master-password-warning]")?.textContent,
         ).toContain(warning);

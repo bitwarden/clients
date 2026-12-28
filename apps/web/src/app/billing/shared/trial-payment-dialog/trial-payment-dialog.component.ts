@@ -1,6 +1,8 @@
 import {
   Component,
+  computed,
   EventEmitter,
+  inject,
   Inject,
   OnDestroy,
   OnInit,
@@ -9,6 +11,7 @@ import {
   signal,
   ViewChild,
 } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
 import { FormGroup } from "@angular/forms";
 import { combineLatest, firstValueFrom, map, Subject, takeUntil } from "rxjs";
 import { debounceTime, startWith } from "rxjs/operators";
@@ -26,7 +29,9 @@ import { PaymentMethodType, PlanInterval, ProductTierType } from "@bitwarden/com
 import { ChangePlanFrequencyRequest } from "@bitwarden/common/billing/models/request/change-plan-frequency.request";
 import { OrganizationSubscriptionResponse } from "@bitwarden/common/billing/models/response/organization-subscription.response";
 import { PlanResponse } from "@bitwarden/common/billing/models/response/plan.response";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ListResponse } from "@bitwarden/common/models/response/list.response";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import {
   DIALOG_DATA,
@@ -80,6 +85,14 @@ interface OnSuccessArgs {
   standalone: false,
 })
 export class TrialPaymentDialogComponent implements OnInit, OnDestroy {
+  private readonly featureBasedUpgradePaths = toSignal(
+    inject(ConfigService).getFeatureFlag$(FeatureFlag.PM42214_FeatureBasedUpgradePaths),
+    { initialValue: false },
+  );
+  protected readonly premiumAccountsKey = computed(() =>
+    this.featureBasedUpgradePaths() ? "premiumAccountsV2" : "premiumAccounts",
+  );
+
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-signals
   @ViewChild(EnterPaymentMethodComponent) enterPaymentMethodComponent!: EnterPaymentMethodComponent;

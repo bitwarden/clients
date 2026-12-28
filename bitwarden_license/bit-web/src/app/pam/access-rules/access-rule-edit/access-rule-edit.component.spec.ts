@@ -162,7 +162,10 @@ describe("AccessRuleEditComponent: page furniture", () => {
       ),
     });
 
-    jest.spyOn(TestBed.inject(Router), "navigate").mockResolvedValue(true);
+    const router = TestBed.inject(Router);
+    jest.spyOn(router, "navigate").mockResolvedValue(true);
+    // At the test router's `/`, the list crumb's `..` matches and would take over the heading.
+    jest.spyOn(router, "isActive").mockReturnValue(false);
     const fixture = TestBed.createComponent(AccessRuleEditComponent);
     await fixture.whenStable();
     fixture.detectChanges();
@@ -208,7 +211,7 @@ describe("AccessRuleEditComponent: page furniture", () => {
     expect(trail.textContent).toContain("pamAccessRules");
   });
 
-  it("badges the saved rule as on, inside the heading", async () => {
+  it("badges the saved rule as on, in the header", async () => {
     const fixture = await render(
       { params: { accessRuleId: "11111111-1111-1111-1111-111111111111" } },
       {
@@ -220,7 +223,7 @@ describe("AccessRuleEditComponent: page furniture", () => {
       } as unknown as AccessRuleView,
     );
 
-    const badge = fixture.nativeElement.querySelector("h1 #access-rule-edit_badge_status");
+    const badge = fixture.nativeElement.querySelector("header #access-rule-edit_badge_status");
     expect(badge).not.toBeNull();
     expect(badge.textContent.trim()).toBe("on");
   });

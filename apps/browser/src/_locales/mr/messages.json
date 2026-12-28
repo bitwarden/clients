@@ -433,9 +433,6 @@
   "folderName": {
     "message": "फोल्डर नाव"
   },
-  "folderHintText": {
-    "message": "पालक फोल्डरचे नाव त्यानंतर “/” जोडून फोल्डर नेस्ट करा. उदाहरण: Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "कोणतेही फोल्डर जोडलेले नाहीत"
-  },
-  "createFoldersToOrganize": {
-    "message": "तुमच्या व्हॉल्ट आयटम आयोजित करण्यासाठी फोल्डर तयार करा"
   },
   "deleteFolderPermanently": {
     "message": "तुम्हाला हा फोल्डर कायमस्वरूपी हटवायचा आहे याची खात्री आहे?"
@@ -727,6 +718,12 @@
   "archiveVerb": {
     "message": "संग्रहित करा",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "Declutter your vault with Archive"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
   },
   "unArchive": {
     "message": "संग्रहणातून काढा"
@@ -1378,12 +1375,12 @@
   },
   "notificationViewAria": {
     "message": "$ITEMNAME$ पहा, नवीन विंडोमध्ये उघडते",
+    "description": "Aria label for the view button in notification bar confirmation message",
     "placeholders": {
       "itemName": {
         "content": "$1"
       }
-    },
-    "description": "Aria label for the view button in notification bar confirmation message"
+    }
   },
   "notificationNewItemAria": {
     "message": "नवीन आयटम, नवीन विंडोमध्ये उघडते",
@@ -1456,15 +1453,16 @@
   },
   "loginUpdateTaskSuccess": {
     "message": "छान काम! तुम्ही तुम्हाला आणि $ORGANIZATION$ ला अधिक सुरक्षित करण्यासाठी पावले उचलली.",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "loginUpdateTaskSuccessAdditional": {
     "message": "$ORGANIZATION$ ला अधिक सुरक्षित केल्याबद्दल धन्यवाद. तुमच्याकडे अद्यतनित करण्यासाठी $TASK_COUNT$ अधिक पासवर्ड आहेत.",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
@@ -1472,8 +1470,7 @@
       "task_count": {
         "content": "$2"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "nextSecurityTaskAction": {
     "message": "पुढील पासवर्ड बदला",
@@ -1534,6 +1531,15 @@
   },
   "aboutFillAssistLabelV2": {
     "message": "फिल असिस्टबद्दल"
+  },
+  "fillAssistDefaultOnDialogTitle": {
+    "message": "Autofill now works on more sites"
+  },
+  "fillAssistDefaultOnDialogBody": {
+    "message": "Fill assist is now on. It uses rules built for popular sites' login pages to help Bitwarden autofill more reliably. You can turn it off anytime in Settings."
+  },
+  "goToSettings": {
+    "message": "Go to Settings"
   },
   "honorDataBitwardenIgnoreAttributeLabel": {
     "message": "वेबसाइट्सना ऑटोफिल करण्यासाठी फील्ड वगळण्यास अनुमती द्या"
@@ -1704,6 +1710,9 @@
   "importSharedFolderRequired": {
     "message": "A shared folder is required."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+  },
   "importIntoOrganization": {
     "message": "Items will be imported into $ORGANIZATION$.",
     "placeholders": {
@@ -1715,15 +1724,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Move all items into a shared folder"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Items can't be imported into $ORGANIZATION$ without a shared folder, and you don't manage any in it. Choose another location.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Import $COUNT$ items",
@@ -1831,6 +1831,10 @@
     "message": "इशारा",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "Info",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "warningCapitalized": {
     "message": "इशारा",
     "description": "Warning (should maintain locale-relevant capitalization)"
@@ -1871,9 +1875,6 @@
   "bitwardenForBusinessPageDesc": {
     "message": "व्यवसायासाठी Bitwarden तुम्हाला संस्था वापरून तुमचे व्हॉल्ट आयटम इतरांसोबत सामायिक करण्यास अनुमती देते. bitwarden.com वेबसाइटवर अधिक जाणून घ्या."
   },
-  "moveToOrganization": {
-    "message": "संस्थेत हलवा"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ $ORGNAME$ मध्ये हलवले",
     "placeholders": {
@@ -1898,6 +1899,15 @@
   },
   "updateEncryptionSettingsTitle": {
     "message": "तुमची एन्क्रिप्शन सेटिंग्ज अद्यतनित करा"
+  },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "openWebApp": {
+    "message": "Open web app"
   },
   "updateEncryptionSettingsDesc": {
     "message": "नवीन शिफारस केलेली एन्क्रिप्शन सेटिंग्ज तुमची खाते सुरक्षा सुधारतील. आता अद्यतनित करण्यासाठी तुमचा मुख्य पासवर्ड प्रविष्ट करा."
@@ -2956,6 +2966,18 @@
   "selectRow": {
     "message": "रांग निवडा"
   },
+  "deselectAll": {
+    "message": "Deselect all"
+  },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
+  "selectAll": {
+    "message": "Select all"
+  },
   "showingItemRange": {
     "message": "$TOTAL$ पैकी $START$ - $END$ दाखवत आहे",
     "placeholders": {
@@ -3051,23 +3073,23 @@
   },
   "filterResults": {
     "message": "$COUNT$ निकाल",
+    "description": "Shown above a filter menu's option list when a search matches more than one option.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "5"
       }
-    },
-    "description": "Shown above a filter menu's option list when a search matches more than one option."
+    }
   },
   "noFiltersMatchTerm": {
     "message": "“$SEARCH$” शी जुळणारे फिल्टर नाहीत",
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes.",
     "placeholders": {
       "search": {
         "content": "$1",
         "example": "eng"
       }
-    },
-    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
+    }
   },
   "clearSearch": {
     "message": "शोध साफ करा"
@@ -3078,6 +3100,9 @@
   "selectedLowercase": {
     "message": "निवडले",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "No actions available"
   },
   "bulkActionsBar": {
     "message": "मोठ्या प्रमाणात क्रिया"
@@ -3719,23 +3744,23 @@
   },
   "atRiskChangePrompt": {
     "message": "या साइटसाठी तुमचा पासवर्ड धोक्यात आहे. $ORGANIZATION$ ने तो बदलण्याची विनंती केली आहे.",
+    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known."
+    }
   },
   "atRiskNavigatePromptV2": {
     "message": "या साइटसाठी तुमचा पासवर्ड धोक्यात आहे. $ORGANIZATION$ ने तुम्हाला तुमच्या खाते सेटिंग्जवर जाऊन तो बदलण्याची विनंती केली आहे.",
+    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided."
+    }
   },
   "reviewAndChangeAtRiskPassword": {
     "message": "एक धोक्यात असलेला पासवर्ड पुनरावलोकन करा आणि बदला"
@@ -3866,6 +3891,14 @@
   },
   "sendTypeFile": {
     "message": "फाइल"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Send files without the risk",
+    "description": "Title of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated."
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments.",
+    "description": "Body of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated. 'IDs' means identity documents."
   },
   "item": {
     "message": "Item"
@@ -6897,9 +6930,6 @@
   "autofillSuggestionsTip": {
     "message": "ऑटोफिल करण्यासाठी या साइटसाठी लॉगिन आयटम जतन करा"
   },
-  "yourVaultIsEmpty": {
-    "message": "तुमचा व्हॉल्ट रिकामा आहे"
-  },
   "noItemsMatchSearch": {
     "message": "तुमच्या शोधाशी जुळणारे कोणतेही आयटम नाहीत"
   },
@@ -7151,39 +7181,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "संग्रह $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "माझे फोल्डर $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "फोल्डर $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "मालक $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7293,21 +7296,6 @@
   "filters": {
     "message": "फिल्टर"
   },
-  "filterVault": {
-    "message": "व्हॉल्ट फिल्टर करा"
-  },
-  "filterApplied": {
-    "message": "एक फिल्टर लागू केला"
-  },
-  "filterAppliedPlural": {
-    "message": "$COUNT$ फिल्टर लागू केले",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
   "personalDetails": {
     "message": "वैयक्तिक तपशील"
   },
@@ -7335,6 +7323,30 @@
   },
   "authenticatorKey": {
     "message": "प्रमाणक की"
+  },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Delete authenticator key"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+  },
+  "totpCode": {
+    "message": "TOTP code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP code is inactive until you add an authenticator key."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade to unlock built-in TOTP codes."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
   },
   "autofillOptions": {
     "message": "ऑटोफिल पर्याय"
@@ -7369,6 +7381,10 @@
   "invalidAppPairing": {
     "message": "Invalid app pairing",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "वेबसाइट जोडली"
@@ -7465,14 +7481,8 @@
   "assign": {
     "message": "नियुक्त करा"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "या संग्रहांमध्ये प्रवेश असलेले संस्था सदस्यच हा आयटम पाहू शकतील."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "या सामायिक फोल्डरमध्ये प्रवेश असलेले व्हॉल्ट सदस्यच हा आयटम पाहू शकतील."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "या संग्रहांमध्ये प्रवेश असलेले संस्था सदस्यच हे आयटम पाहू शकतील."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "या सामायिक फोल्डरमध्ये प्रवेश असलेले व्हॉल्ट सदस्यच हे आयटम पाहू शकतील."
@@ -7575,23 +7585,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "नियुक्त करण्यासाठी संग्रह निवडा"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 आयटम निवडलेल्या संस्थेत कायमस्वरूपी हस्तांतरित केला जाईल. तुम्ही आता या आयटमचे मालक राहणार नाही."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 आयटम निवडलेल्या व्हॉल्टमध्ये कायमस्वरूपी हस्तांतरित केला जाईल. तुम्ही आता या आयटमचे मालक राहणार नाही."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ आयटम निवडलेल्या संस्थेत कायमस्वरूपी हस्तांतरित केले जातील. तुम्ही आता या आयटमचे मालक राहणार नाही.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ आयटम निवडलेल्या व्हॉल्टमध्ये कायमस्वरूपी हस्तांतरित केले जातील. तुम्ही आता या आयटमचे मालक राहणार नाही.",
@@ -7630,26 +7625,14 @@
   "successfullyAddedSharedFolders": {
     "message": "सामायिक फोल्डर यशस्वीरित्या जोडले"
   },
-  "itemMovedToCollection": {
-    "message": "आयटम संग्रहात हलवला"
-  },
   "itemAddedToSharedFolder": {
     "message": "आयटम सामायिक फोल्डरमध्ये जोडला"
-  },
-  "itemMovedToCollections": {
-    "message": "आयटम संग्रहांमध्ये हलवला"
   },
   "itemAddedToSharedFolders": {
     "message": "आयटम सामायिक फोल्डरमध्ये जोडला"
   },
-  "itemsMovedToCollection": {
-    "message": "आयटम संग्रहात हलवले"
-  },
   "itemsAddedToSharedFolder": {
     "message": "आयटम सामायिक फोल्डरमध्ये जोडले"
-  },
-  "itemsMovedToCollections": {
-    "message": "आयटम संग्रहांमध्ये हलवले"
   },
   "itemsAddedToSharedFolders": {
     "message": "आयटम सामायिक फोल्डरमध्ये जोडले"
@@ -7784,9 +7767,6 @@
   },
   "noItemsInTrash": {
     "message": "कचऱ्यात कोणतेही आयटम नाहीत"
-  },
-  "noItemsInTrashDesc": {
-    "message": "तुम्ही हटवलेले आयटम येथे दिसतील आणि 30 दिवसांनंतर कायमस्वरूपी हटवले जातील"
   },
   "noItemsInTrashDescription": {
     "message": "तुम्ही हटवलेले आयटम येथे दिसतील आणि 30 दिवसांनंतर कायमस्वरूपी हटवले जातील."
@@ -8061,9 +8041,6 @@
   "settingsVaultOptions": {
     "message": "व्हॉल्ट पर्याय"
   },
-  "emptyVaultDescription": {
-    "message": "व्हॉल्ट केवळ तुमच्या पासवर्डचे संरक्षण करत नाही. सुरक्षित लॉगिन, ओळखपत्रे, कार्ड आणि नोट्स येथे सुरक्षितपणे संग्रहित करा."
-  },
   "emptyVaultsDescription": {
     "message": "प्रारंभ करण्यासाठी लॉगिन, ओळखपत्रे, कार्ड आणि इतर आयटम जोडा."
   },
@@ -8179,18 +8156,15 @@
   },
   "newLoginNudgeBodyOne": {
     "message": "समाविष्ट करा",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyBold": {
     "message": "वेबसाइट",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyTwo": {
     "message": "जेणेकरून हे लॉगिन ऑटोफिल सूचना म्हणून दिसेल.",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newCardNudgeTitle": {
     "message": "सुलभ ऑनलाइन चेकआउट"
@@ -8215,26 +8189,22 @@
   },
   "newSshNudgeBodyOne": {
     "message": "तुमच्या की संग्रहित करा आणि वेगवान, एन्क्रिप्टेड प्रमाणीकरणासाठी SSH एजंटशी कनेक्ट करा.",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "newSshNudgeBodyTwo": {
     "message": "SSH एजंटबद्दल अधिक जाणून घ्या",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "generatorNudgeTitle": {
     "message": "पासवर्ड पटकन तयार करा"
   },
   "generatorNudgeBodyOne": {
     "message": "यावर क्लिक करून मजबूत आणि अद्वितीय पासवर्ड सहजपणे तयार करा",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyTwo": {
     "message": "तुमचे लॉगिन सुरक्षित ठेवण्यास मदत करण्यासाठी.",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyAria": {
     "message": "तुमचे लॉगिन सुरक्षित ठेवण्यास मदत करण्यासाठी पासवर्ड व्युत्पन्न करा बटणावर क्लिक करून मजबूत आणि अद्वितीय पासवर्ड सहजपणे तयार करा.",
@@ -8305,6 +8275,21 @@
   },
   "andMoreFeatures": {
     "message": "आणि अधिक!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Built-in verification codes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Reports on risky passwords"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Secure file storage and sharing"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Trusted emergency contacts"
+  },
+  "prioritySupport247": {
+    "message": "24/7 priority support"
   },
   "advancedOnlineSecurity": {
     "message": "प्रगत ऑनलाइन सुरक्षा"
@@ -9601,6 +9586,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9615,5 +9608,57 @@
   },
   "month": {
     "message": "month"
+  },
+  "excludedFromList": {
+    "message": "Excluded from list",
+    "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
+  },
+  "attachmentsUpgradeTitle": {
+    "message": "Store sensitive documents safely"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Store passports, IDs, digital receipts, and more in your vault with encryption."
+  },
+  "confirmingYourUpgrade": {
+    "message": "Confirming your upgrade",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "We're confirming your payment. If it went through, Premium features like $FEATURE$ will be available soon.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Upgraded to Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP verification codes",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendFeatureName": {
+    "message": "file sends",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "attachments",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "archive",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

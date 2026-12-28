@@ -21,6 +21,7 @@ import {
   LegacyCompatKeyService,
   SymmetricCryptoKey,
 } from "@bitwarden/legacy-crypto";
+import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 import { UnlockService } from "@bitwarden/unlock";
 
 import { AuthRequestService } from "./auth-request.service";
@@ -131,6 +132,7 @@ describe("AuthRequestService", () => {
       expect(encryptService.encapsulateKeyUnsigned).toHaveBeenCalledWith(
         new SymmetricCryptoKey(new Uint8Array(64)),
         expect.anything(),
+        UnsignedSharedKeyNamespace.AuthRequest,
       );
     });
   });
@@ -187,6 +189,7 @@ describe("AuthRequestService", () => {
       expect(encryptService.decapsulateKeyUnsigned).toHaveBeenCalledWith(
         new EncString(mockPubKeyEncryptedUserKey),
         mockPrivateKey,
+        UnsignedSharedKeyNamespace.AuthRequest,
       );
       expect(result).toEqual(mockDecryptedUserKey);
     });

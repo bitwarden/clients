@@ -433,9 +433,6 @@
   "folderName": {
     "message": "ឈ្មោះថត"
   },
-  "folderHintText": {
-    "message": "បង្កប់ថតដោយបន្ថែមឈ្មោះថតមេ បន្ទាប់មក “/”។ ឧទាហរណ៍៖ Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "គ្មានថតត្រូវបានបន្ថែម"
-  },
-  "createFoldersToOrganize": {
-    "message": "បង្កើតថតដើម្បីរៀបចំធាតុឃ្លាំងសម្ងាត់របស់អ្នក"
   },
   "deleteFolderPermanently": {
     "message": "តើអ្នកប្រាកដជាចង់លុបថតនេះជាអចិន្ត្រៃយ៍មែនទេ?"
@@ -727,6 +718,12 @@
   "archiveVerb": {
     "message": "ដាក់ក្នុងប័ណ្ណសារ",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "Declutter your vault with Archive"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
   },
   "unArchive": {
     "message": "ដកចេញពីប័ណ្ណសារ"
@@ -1378,12 +1375,12 @@
   },
   "notificationViewAria": {
     "message": "មើល $ITEMNAME$ បើកក្នុងបង្អួចថ្មី",
+    "description": "Aria label for the view button in notification bar confirmation message",
     "placeholders": {
       "itemName": {
         "content": "$1"
       }
-    },
-    "description": "Aria label for the view button in notification bar confirmation message"
+    }
   },
   "notificationNewItemAria": {
     "message": "ធាតុថ្មី បើកក្នុងបង្អួចថ្មី",
@@ -1456,15 +1453,16 @@
   },
   "loginUpdateTaskSuccess": {
     "message": "ល្អណាស់! អ្នកបានអនុវត្តជំហានដើម្បីធ្វើឱ្យអ្នក និង $ORGANIZATION$ កាន់តែសុវត្ថិភាព។",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "loginUpdateTaskSuccessAdditional": {
     "message": "សូមអរគុណសម្រាប់ការធ្វើឱ្យ $ORGANIZATION$ កាន់តែសុវត្ថិភាព។ អ្នកមានពាក្យសម្ងាត់ $TASK_COUNT$ ទៀតត្រូវធ្វើបច្ចុប្បន្នភាព។",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
@@ -1472,8 +1470,7 @@
       "task_count": {
         "content": "$2"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "nextSecurityTaskAction": {
     "message": "ផ្លាស់ប្តូរពាក្យសម្ងាត់បន្ទាប់",
@@ -1534,6 +1531,15 @@
   },
   "aboutFillAssistLabelV2": {
     "message": "អំពីជំនួយបំពេញ"
+  },
+  "fillAssistDefaultOnDialogTitle": {
+    "message": "Autofill now works on more sites"
+  },
+  "fillAssistDefaultOnDialogBody": {
+    "message": "Fill assist is now on. It uses rules built for popular sites' login pages to help Bitwarden autofill more reliably. You can turn it off anytime in Settings."
+  },
+  "goToSettings": {
+    "message": "Go to Settings"
   },
   "honorDataBitwardenIgnoreAttributeLabel": {
     "message": "អនុញ្ញាតឱ្យគេហទំព័របដិសេធវាលដែលមិនបំពេញដោយស្វ័យប្រវត្តិ"
@@ -1704,6 +1710,9 @@
   "importSharedFolderRequired": {
     "message": "A shared folder is required."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+  },
   "importIntoOrganization": {
     "message": "Items will be imported into $ORGANIZATION$.",
     "placeholders": {
@@ -1715,15 +1724,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Move all items into a shared folder"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Items can't be imported into $ORGANIZATION$ without a shared folder, and you don't manage any in it. Choose another location.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Import $COUNT$ items",
@@ -1831,6 +1831,10 @@
     "message": "ការព្រមាន",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "Info",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "warningCapitalized": {
     "message": "ការព្រមាន",
     "description": "Warning (should maintain locale-relevant capitalization)"
@@ -1871,9 +1875,6 @@
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden សម្រាប់អាជីវកម្មអនុញ្ញាតឱ្យអ្នកចែករំលែកធាតុឃ្លាំងសម្ងាត់របស់អ្នកជាមួយអ្នកផ្សេងដោយប្រើអង្គការ។ ស្វែងយល់បន្ថែមនៅគេហទំព័រ bitwarden.com។"
   },
-  "moveToOrganization": {
-    "message": "ផ្លាស់ទីទៅអង្គការ"
-  },
   "movedItemToOrg": {
     "message": "បានផ្លាស់ទី $ITEMNAME$ ទៅ $ORGNAME$",
     "placeholders": {
@@ -1898,6 +1899,15 @@
   },
   "updateEncryptionSettingsTitle": {
     "message": "ធ្វើបច្ចុប្បន្នភាពការកំណត់ឌិគ្រីបរបស់អ្នក"
+  },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "openWebApp": {
+    "message": "Open web app"
   },
   "updateEncryptionSettingsDesc": {
     "message": "ការកំណត់ឌិគ្រីបដែលបានណែនាំថ្មីនឹងធ្វើឱ្យសុវត្ថិភាពគណនីរបស់អ្នកប្រសើរឡើង។ បញ្ចូលពាក្យសម្ងាត់មេរបស់អ្នកដើម្បីធ្វើបច្ចុប្បន្នភាពឥឡូវនេះ។"
@@ -2956,6 +2966,18 @@
   "selectRow": {
     "message": "ជ្រើសរើសជួរ"
   },
+  "deselectAll": {
+    "message": "Deselect all"
+  },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
+  "selectAll": {
+    "message": "Select all"
+  },
   "showingItemRange": {
     "message": "កំពុងបង្ហាញ $START$ - $END$ ក្នុងចំណោម $TOTAL$",
     "placeholders": {
@@ -3051,23 +3073,23 @@
   },
   "filterResults": {
     "message": "លទ្ធផល $COUNT$",
+    "description": "Shown above a filter menu's option list when a search matches more than one option.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "5"
       }
-    },
-    "description": "Shown above a filter menu's option list when a search matches more than one option."
+    }
   },
   "noFiltersMatchTerm": {
     "message": "គ្មានតម្រងត្រូវនឹង “$SEARCH$” ទេ",
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes.",
     "placeholders": {
       "search": {
         "content": "$1",
         "example": "eng"
       }
-    },
-    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
+    }
   },
   "clearSearch": {
     "message": "សម្អាតការស្វែងរក"
@@ -3078,6 +3100,9 @@
   "selectedLowercase": {
     "message": "បានជ្រើសរើស",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "No actions available"
   },
   "bulkActionsBar": {
     "message": "សកម្មភាពជាក្រុម"
@@ -3719,23 +3744,23 @@
   },
   "atRiskChangePrompt": {
     "message": "ពាក្យសម្ងាត់របស់អ្នកសម្រាប់គេហទំព័រនេះមានហានិភ័យ។ $ORGANIZATION$ បានស្នើសុំឱ្យអ្នកផ្លាស់ប្តូរវា។",
+    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known."
+    }
   },
   "atRiskNavigatePromptV2": {
     "message": "ពាក្យសម្ងាត់របស់អ្នកសម្រាប់គេហទំព័រនេះមានហានិភ័យ។ $ORGANIZATION$ បានស្នើសុំឱ្យអ្នកចូលទៅការកំណត់គណនីរបស់អ្នក ហើយផ្លាស់ប្តូរវា។",
+    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided."
+    }
   },
   "reviewAndChangeAtRiskPassword": {
     "message": "ពិនិត្យ និងផ្លាស់ប្តូរពាក្យសម្ងាត់មានហានិភ័យមួយ"
@@ -3866,6 +3891,14 @@
   },
   "sendTypeFile": {
     "message": "ឯកសារ"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Send files without the risk",
+    "description": "Title of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated."
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments.",
+    "description": "Body of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated. 'IDs' means identity documents."
   },
   "item": {
     "message": "Item"
@@ -6897,9 +6930,6 @@
   "autofillSuggestionsTip": {
     "message": "រក្សាទុកធាតុចូលសម្រាប់គេហទំព័រនេះដើម្បីបំពេញដោយស្វ័យប្រវត្តិ"
   },
-  "yourVaultIsEmpty": {
-    "message": "ឃ្លាំងសម្ងាត់របស់អ្នកទទេ"
-  },
   "noItemsMatchSearch": {
     "message": "គ្មានធាតុត្រូវនឹងការស្វែងរករបស់អ្នកទេ"
   },
@@ -7151,39 +7181,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "កម្រង $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "ថតរបស់ខ្ញុំ $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "ថត $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "ម្ចាស់ $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7293,21 +7296,6 @@
   "filters": {
     "message": "តម្រង"
   },
-  "filterVault": {
-    "message": "ចម្រាញ់ឃ្លាំងសម្ងាត់"
-  },
-  "filterApplied": {
-    "message": "បានអនុវត្តតម្រងមួយ"
-  },
-  "filterAppliedPlural": {
-    "message": "បានអនុវត្តតម្រង $COUNT$",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
   "personalDetails": {
     "message": "ព័ត៌មានផ្ទាល់ខ្លួន"
   },
@@ -7335,6 +7323,30 @@
   },
   "authenticatorKey": {
     "message": "សោឧបករណ៍ផ្ទៀងផ្ទាត់"
+  },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Delete authenticator key"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+  },
+  "totpCode": {
+    "message": "TOTP code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP code is inactive until you add an authenticator key."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade to unlock built-in TOTP codes."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
   },
   "autofillOptions": {
     "message": "ជម្រើសបំពេញដោយស្វ័យប្រវត្តិ"
@@ -7369,6 +7381,10 @@
   "invalidAppPairing": {
     "message": "Invalid app pairing",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "បានបន្ថែមគេហទំព័រ"
@@ -7465,14 +7481,8 @@
   "assign": {
     "message": "កំណត់"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "មានតែសមាជិកអង្គការដែលមានសិទ្ធិចូលប្រើកម្រងទាំងនេះទេដែលអាចមើលឃើញធាតុនេះ។"
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "មានតែសមាជិកឃ្លាំងសម្ងាត់ដែលមានសិទ្ធិចូលប្រើថតដែលបានចែករំលែកទាំងនេះទេដែលអាចមើលឃើញធាតុនេះ។"
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "មានតែសមាជិកអង្គការដែលមានសិទ្ធិចូលប្រើកម្រងទាំងនេះទេដែលអាចមើលឃើញធាតុទាំងនេះ។"
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "មានតែសមាជិកឃ្លាំងសម្ងាត់ដែលមានសិទ្ធិចូលប្រើថតដែលបានចែករំលែកទាំងនេះទេដែលអាចមើលឃើញធាតុទាំងនេះ។"
@@ -7575,23 +7585,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "ជ្រើសរើសកម្រងដើម្បីកំណត់"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "ធាតុ 1 នឹងត្រូវបានផ្ទេរជាអចិន្ត្រៃយ៍ទៅអង្គការដែលបានជ្រើសរើស។ អ្នកនឹងលែងជាម្ចាស់ធាតុនេះទៀតទេ។"
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "ធាតុ 1 នឹងត្រូវបានផ្ទេរជាអចិន្ត្រៃយ៍ទៅឃ្លាំងសម្ងាត់ដែលបានជ្រើសរើស។ អ្នកនឹងលែងជាម្ចាស់ធាតុនេះទៀតទេ។"
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "ធាតុ $PERSONAL_ITEMS_COUNT$ នឹងត្រូវបានផ្ទេរជាអចិន្ត្រៃយ៍ទៅអង្គការដែលបានជ្រើសរើស។ អ្នកនឹងលែងជាម្ចាស់ធាតុទាំងនេះទៀតទេ។",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "ធាតុ $PERSONAL_ITEMS_COUNT$ នឹងត្រូវបានផ្ទេរជាអចិន្ត្រៃយ៍ទៅឃ្លាំងសម្ងាត់ដែលបានជ្រើសរើស។ អ្នកនឹងលែងជាម្ចាស់ធាតុទាំងនេះទៀតទេ។",
@@ -7630,26 +7625,14 @@
   "successfullyAddedSharedFolders": {
     "message": "បានបន្ថែមថតដែលបានចែករំលែកដោយជោគជ័យ"
   },
-  "itemMovedToCollection": {
-    "message": "បានផ្លាស់ទីធាតុទៅកម្រង"
-  },
   "itemAddedToSharedFolder": {
     "message": "បានបន្ថែមធាតុទៅថតដែលបានចែករំលែក"
-  },
-  "itemMovedToCollections": {
-    "message": "បានផ្លាស់ទីធាតុទៅកម្រង"
   },
   "itemAddedToSharedFolders": {
     "message": "បានបន្ថែមធាតុទៅថតដែលបានចែករំលែក"
   },
-  "itemsMovedToCollection": {
-    "message": "បានផ្លាស់ទីធាតុទៅកម្រង"
-  },
   "itemsAddedToSharedFolder": {
     "message": "បានបន្ថែមធាតុទៅថតដែលបានចែករំលែក"
-  },
-  "itemsMovedToCollections": {
-    "message": "បានផ្លាស់ទីធាតុទៅកម្រង"
   },
   "itemsAddedToSharedFolders": {
     "message": "បានបន្ថែមធាតុទៅថតដែលបានចែករំលែក"
@@ -7784,9 +7767,6 @@
   },
   "noItemsInTrash": {
     "message": "គ្មានធាតុក្នុងធុងសំរាមទេ"
-  },
-  "noItemsInTrashDesc": {
-    "message": "ធាតុដែលអ្នកលុបនឹងបង្ហាញនៅទីនេះ ហើយនឹងត្រូវបានលុបជាអចិន្ត្រៃយ៍បន្ទាប់ពី 30 ថ្ងៃ"
   },
   "noItemsInTrashDescription": {
     "message": "ធាតុដែលអ្នកលុបនឹងបង្ហាញនៅទីនេះ ហើយនឹងត្រូវបានលុបជាអចិន្ត្រៃយ៍បន្ទាប់ពី 30 ថ្ងៃ។"
@@ -8061,9 +8041,6 @@
   "settingsVaultOptions": {
     "message": "ជម្រើសឃ្លាំងសម្ងាត់"
   },
-  "emptyVaultDescription": {
-    "message": "ឃ្លាំងសម្ងាត់ការពារច្រើនជាងគ្រាន់តែពាក្យសម្ងាត់របស់អ្នក។ រក្សាទុកការចូល អត្តសញ្ញាណ កាត និងកំណត់ចំណាំដោយសុវត្ថិភាពនៅទីនេះ។"
-  },
   "emptyVaultsDescription": {
     "message": "បន្ថែមការចូល អត្តសញ្ញាណ កាត និងធាតុផ្សេងទៀតដើម្បីចាប់ផ្ដើម។"
   },
@@ -8179,18 +8156,15 @@
   },
   "newLoginNudgeBodyOne": {
     "message": "បញ្ចូល",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyBold": {
     "message": "គេហទំព័រ",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyTwo": {
     "message": "ដើម្បីឱ្យការចូលនេះបង្ហាញជាសំណើបំពេញដោយស្វ័យប្រវត្តិ។",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newCardNudgeTitle": {
     "message": "ការទូទាត់តាមអ៊ីនធឺណិតរលូន"
@@ -8215,26 +8189,22 @@
   },
   "newSshNudgeBodyOne": {
     "message": "រក្សាទុកសោរបស់អ្នក ហើយភ្ជាប់ជាមួយភ្នាក់ងារ SSH សម្រាប់ការផ្ទៀងផ្ទាត់ដែលរហ័ស និងបានឌិគ្រីប។",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "newSshNudgeBodyTwo": {
     "message": "ស្វែងយល់បន្ថែមអំពីភ្នាក់ងារ SSH",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "generatorNudgeTitle": {
     "message": "បង្កើតពាក្យសម្ងាត់យ៉ាងឆាប់រហ័ស"
   },
   "generatorNudgeBodyOne": {
     "message": "បង្កើតពាក្យសម្ងាត់រឹងមាំ និងប្លែកយ៉ាងងាយស្រួលដោយចុចលើ",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyTwo": {
     "message": "ដើម្បីជួយអ្នករក្សាការចូលរបស់អ្នកឱ្យមានសុវត្ថិភាព។",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyAria": {
     "message": "បង្កើតពាក្យសម្ងាត់រឹងមាំ និងប្លែកយ៉ាងងាយស្រួលដោយចុចលើប៊ូតុងបង្កើតពាក្យសម្ងាត់ ដើម្បីជួយអ្នករក្សាការចូលរបស់អ្នកឱ្យមានសុវត្ថិភាព។",
@@ -8305,6 +8275,21 @@
   },
   "andMoreFeatures": {
     "message": "និងច្រើនទៀត!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Built-in verification codes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Reports on risky passwords"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Secure file storage and sharing"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Trusted emergency contacts"
+  },
+  "prioritySupport247": {
+    "message": "24/7 priority support"
   },
   "advancedOnlineSecurity": {
     "message": "សុវត្ថិភាពអនឡាញកម្រិតខ្ពស់"
@@ -9601,6 +9586,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9615,5 +9608,57 @@
   },
   "month": {
     "message": "month"
+  },
+  "excludedFromList": {
+    "message": "Excluded from list",
+    "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
+  },
+  "attachmentsUpgradeTitle": {
+    "message": "Store sensitive documents safely"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Store passports, IDs, digital receipts, and more in your vault with encryption."
+  },
+  "confirmingYourUpgrade": {
+    "message": "Confirming your upgrade",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "We're confirming your payment. If it went through, Premium features like $FEATURE$ will be available soon.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Upgraded to Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP verification codes",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendFeatureName": {
+    "message": "file sends",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "attachments",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "archive",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }
