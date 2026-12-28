@@ -7618,6 +7618,20 @@
   "showQuickCopyActionsInVault": {
     "message": "Show quick copy actions in vault"
   },
+  "filterSelectedCount": {
+    "message": "$COUNT$ selected",
+    "description": "Read by screen readers on a filter button after its name, giving how many options are selected (1 or more), for example 'Type, 2 selected'.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "clearSelection": {
+    "message": "Clear selection",
+    "description": "Button at the bottom of the vault type filter menu that clears the chosen type."
+  },
   "systemDefault": {
     "message": "System default"
   },

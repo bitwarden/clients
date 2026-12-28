@@ -154,6 +154,37 @@ message shows when nothing matches. The term resets when the menu closes.
 Set `searchable` to show the search however few options the chip has, e.g. so related chips in one
 toolbar all offer it.
 
+## Button appearance
+
+Set `appearance="button"` for a labeled dropdown button in place of the chip. The button always
+shows `placeholderText` and never truncates it; it looks the same whether or not the filter has a
+selection, so the label stays "Type" or "Vault" and the button has no badge. A visually hidden "N
+selected" (`filterSelectedCount`) announces the selection to screen readers. The consuming app must
+define the `filterSelectedCount` string, among others; see the labeled filter row section of the
+table docs for the full list. Its popover is a 300px card (or the button's width if wider) under the
+clicked button, start- or end-aligned and 8px from the viewport edges, at most 340px tall, shrinking
+to leave 64px of the page uncovered below it, with the list scrolling inside and a faint scrim over
+the page. Picking an option applies it and closes the popover at once, returning focus to the
+button; reopen it to pick another. Expanding a folder, collapsing an organization and searching keep
+it open, as do Esc and an outside click, which close it. While the filter has a selection the footer
+of a multi-select menu shows "N selected" (`filtersSelected`) and a "Clear" button; a single-select
+menu shows a "Clear selection" button (`clearSelection`). There is no Done button. Options with a
+count of zero are dimmed (label only) but stay selectable. A parent whose whole subtree is selected
+counts, and draws its applied chip, once (`groupedSelections`).
+
+Set `[searchable]` to force the search field on or off; omitted, it appears past ten options. An
+option's `description` shows beside its label (e.g. "Deactivated"). Its `qualifier`, such as the
+owning organization, is not shown in the list; it only completes the applied chip's label.
+
+```html
+<bit-filter-menu appearance="button" key="type" placeholderText="Type" unsetLabel="All types">
+  <bit-filter-option value="login">Login</bit-filter-option>
+</bit-filter-menu>
+```
+
+Button appearance is meant for a `bit-table-toolbar` with `labeledFilterRow`, which shows the
+applied chips on one line and folds the ones that do not fit into a "+N" chip.
+
 ## Long lists
 
 A menu renders a row for every option, which makes a chip with hundreds or thousands of options slow

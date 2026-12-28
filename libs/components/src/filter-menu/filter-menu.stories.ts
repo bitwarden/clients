@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, inject, viewChildren } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  afterNextRender,
+  booleanAttribute,
+  inject,
+  input,
+  viewChild,
+  viewChildren,
+} from "@angular/core";
 import { Meta, StoryObj, applicationConfig, moduleMetadata } from "@storybook/angular";
 import { expect, findByLabelText, getAllByRole, userEvent, waitFor, within } from "storybook/test";
 
@@ -10,9 +19,15 @@ import { TOOLTIP_DELAY_MS } from "../tooltip";
 import { I18nMockService } from "../utils";
 
 import { FilterDialogComponent } from "./filter-dialog.component";
+import { FilterMenuComponent } from "./filter-menu.component";
 import { FilterMenuModule } from "./filter-menu.module";
 import { FilterOptionIconTile, FilterOptionNode } from "./filter-option.component";
-import { FILTER_PRESENTER } from "./filter-tokens";
+import { FILTER_HOST, FILTER_PRESENTER } from "./filter-tokens";
+
+const buttonDemoHost = {
+  registerFilter: () => {},
+  unregisterFilter: () => {},
+};
 
 /**
  * Each chip declares a `key` and owns its own selection — no `ngModel`. Inside a
@@ -434,6 +449,107 @@ class FilterMenuVirtualizedDemoComponent {
 })
 class FilterMenuDisabledReasonDemoComponent {}
 
+const largeFolderTree = (): FilterOptionNode<string>[] =>
+  ["Banking", "Travel", "Work"].map((parent) => ({
+    value: parent.toLowerCase(),
+    label: parent,
+    count: 8,
+    options: Array.from({ length: 7 }, (_, i) => ({
+      value: `${parent.toLowerCase()}-${i + 1}`,
+      label: `${parent} ${2018 + i}`,
+      count: 1,
+    })),
+  }));
+
+@Component({
+  selector: "filter-menu-button-demo",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FilterMenuModule],
+  providers: [{ provide: FILTER_HOST, useValue: buttonDemoHost }],
+  template: `
+    <div class="tw-flex tw-w-[480px] tw-gap-1.5 tw-p-4">
+      <bit-filter-menu
+        #type
+        key="type"
+        appearance="button"
+        placeholderText="Type"
+        unsetLabel="All types"
+        [searchable]="false"
+      >
+        <bit-filter-option [value]="'login'" [count]="12" [iconTile]="{ icon: 'bwi-globe' }"
+          >Login</bit-filter-option
+        >
+        <bit-filter-option [value]="'card'" [count]="3" [iconTile]="{ icon: 'bwi-credit-card' }"
+          >Card</bit-filter-option
+        >
+        <bit-filter-option [value]="'identity'" [count]="0" [iconTile]="{ icon: 'bwi-id-card' }"
+          >Identity</bit-filter-option
+        >
+      </bit-filter-menu>
+
+      <bit-filter-menu
+        #vault
+        key="vault"
+        appearance="button"
+        placeholderText="Vault"
+        multiple
+        [searchable]="false"
+      >
+        <bit-filter-option [value]="'mine'" [count]="20" [iconTile]="{ icon: 'bwi-user' }"
+          >My vault</bit-filter-option
+        >
+        <bit-filter-option [value]="'acme'" [count]="11" [iconTile]="{ icon: 'bwi-business' }"
+          >Acme Corp</bit-filter-option
+        >
+        <bit-filter-option
+          [value]="'umbrella'"
+          [count]="0"
+          description="Deactivated"
+          [iconTile]="{ icon: 'bwi-exclamation-triangle', variant: 'warning', emphasis: 'bold' }"
+          >Umbrella Group</bit-filter-option
+        >
+      </bit-filter-menu>
+
+      <bit-filter-menu
+        #collection
+        key="collection"
+        appearance="button"
+        placeholderText="Shared folder"
+        multiple
+        [searchable]="true"
+        [options]="tree"
+      />
+
+      <bit-filter-menu
+        key="folder"
+        appearance="button"
+        placeholderText="Folder"
+        multiple
+        [searchable]="true"
+        [options]="tree"
+      />
+    </div>
+  `,
+})
+class FilterMenuButtonDemoComponent {
+  readonly preselect = input(false, { transform: booleanAttribute });
+  protected readonly tree = largeFolderTree();
+
+  private readonly type = viewChild.required<FilterMenuComponent>("type");
+  private readonly vault = viewChild.required<FilterMenuComponent>("vault");
+  private readonly collection = viewChild.required<FilterMenuComponent>("collection");
+
+  constructor() {
+    afterNextRender(() => {
+      if (this.preselect()) {
+        this.type().setValue("login");
+        this.vault().setValue(["mine", "acme"]);
+        this.collection().setValue(["work-1"]);
+      }
+    });
+  }
+}
+
 const i18nMock = () =>
   new I18nMockService({
     all: "All",
@@ -451,6 +567,9 @@ const i18nMock = () =>
     filtersSelected: (count) => `${count} selected`,
     filter: "Filter",
     back: "Back",
+    itemCount: (count) => `${count} items`,
+    clearSelection: () => "Clear selection",
+    filterSelectedCount: (count) => `${count} selected`,
     done: "Done",
     close: "Close",
   });
@@ -462,6 +581,7 @@ export default {
       imports: [
         FilterMenuDemoComponent,
         FilterMenuDividerDemoComponent,
+        FilterMenuButtonDemoComponent,
         FilterMenuNestedDemoComponent,
         FilterMenuDataDrivenNestedDemoComponent,
         FilterMenuDeeplyNestedDemoComponent,
@@ -796,5 +916,70 @@ export const DisabledReason: Story = {
   parameters: {
     // test is flaky, muting for now
     chromatic: { disableSnapshot: true },
+  },
+};
+
+/**
+ * The button appearance used by a labeled filter row. Labels never truncate and never show the
+ * selection; the buttons share the row and flex to their content.
+ */
+export const ButtonAppearance: Story = {
+  render: () => ({
+    template: `<filter-menu-button-demo></filter-menu-button-demo>`,
+  }),
+};
+
+/** Filters with a selection look the same as unselected ones; the label stays as it was. */
+export const ButtonAppearanceSelected: Story = {
+  render: () => ({
+    template: `<filter-menu-button-demo preselect></filter-menu-button-demo>`,
+  }),
+};
+
+/** Single-select: each option with its icon tile and count; a Clear selection footer undoes a pick. */
+export const ButtonAppearanceSingleSelectOpen: Story = {
+  render: () => ({
+    template: `<filter-menu-button-demo></filter-menu-button-demo>`,
+  }),
+  play: async (context) => {
+    await userEvent.click(getAllByRole(context.canvasElement, "button")[0]);
+  },
+};
+
+/**
+ * Multi-select with a suspended organization: a warning tile and a Deactivated note, still
+ * selectable. A zero-count option is dimmed.
+ */
+export const ButtonAppearanceDeactivatedOpen: Story = {
+  render: () => ({
+    template: `<filter-menu-button-demo preselect></filter-menu-button-demo>`,
+  }),
+  play: async (context) => {
+    await userEvent.click(getAllByRole(context.canvasElement, "button")[1]);
+  },
+};
+
+/**
+ * A searchable tree with a selection: the popover is capped at about 340px and scrolls inside,
+ * and the footer offers Clear alongside Done.
+ */
+export const ButtonAppearanceTreeOpen: Story = {
+  render: () => ({
+    template: `<filter-menu-button-demo preselect></filter-menu-button-demo>`,
+  }),
+  play: async (context) => {
+    await userEvent.click(getAllByRole(context.canvasElement, "button")[2]);
+  },
+};
+
+/** Typing in a tree's search expands the ancestors of every match. */
+export const ButtonAppearanceTreeSearch: Story = {
+  render: () => ({
+    template: `<filter-menu-button-demo></filter-menu-button-demo>`,
+  }),
+  play: async (context) => {
+    await userEvent.click(getAllByRole(context.canvasElement, "button")[3]);
+    const search = await findByLabelText(document.body, "Search");
+    await userEvent.type(search, "2021");
   },
 };

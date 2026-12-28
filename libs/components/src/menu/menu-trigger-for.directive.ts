@@ -19,13 +19,22 @@ import {
   signal,
 } from "@angular/core";
 import { outputToObservable } from "@angular/core/rxjs-interop";
-import { merge, Subscription } from "rxjs";
+import { fromEvent, merge, Subscription } from "rxjs";
 import { filter, skip, take, takeUntil } from "rxjs/operators";
 
 import { TooltipDirective } from "../tooltip/tooltip.directive";
 
 import { MenuPositionIdentifier, defaultPositions } from "./default-positions";
 import { MenuComponent } from "./menu.component";
+
+/** Gap in px between an anchored menu and the anchor's edge it opens beside. */
+const ANCHORED_OFFSET_Y = 4;
+
+/** Default preferred width in px of a menu opened from an anchored trigger, unless the trigger is wider. */
+const ANCHORED_WIDTH = 300;
+
+/** Page left uncovered below an anchored menu, in px, so there is somewhere to click to dismiss it. */
+const ANCHORED_BOTTOM_MARGIN = 64;
 
 /** 16px from every edge; CDK counts overflow from 0 against the narrowed viewport, so start/top cover end/bottom too. */
 const viewportMargin = { start: 16, top: 16 };
@@ -61,6 +70,19 @@ export class MenuTriggerForDirective implements OnDestroy {
   /** Preferred opening position. CDK falls back through the remaining positions if the preferred one doesn't fit. */
   readonly menuPosition = input<MenuPositionIdentifier>();
 
+  /**
+   * Keeps the menu clear of this element (e.g. a whole filter row): it opens below the element's
+   * bottom edge, or above its top edge when there is no room below, while staying aligned to the
+   * trigger horizontally so it never covers sibling triggers.
+   */
+  readonly menuAnchor = input<HTMLElement | undefined>();
+
+  /** Preferred width in px of an anchored menu; the trigger's own width wins when it is larger. */
+  readonly menuAnchorWidth = input(ANCHORED_WIDTH);
+
+  /** Minimum distance in px kept between an anchored menu and the viewport edges. */
+  readonly menuAnchorInset = input(0);
+
   private overlayRef: OverlayRef | null = null;
 
   /**
@@ -78,7 +100,69 @@ export class MenuTriggerForDirective implements OnDestroy {
     return match ? [match, ...defaultPositions.filter((p) => p !== match)] : defaultPositions;
   }
 
+  /**
+   * The trigger is the CDK origin, so the offsets are relative to it. The vertical one is measured
+   * at open time to land the menu {@link ANCHORED_OFFSET_Y} past the anchor's edge. The horizontal
+   * one is resolved here rather than by CDK's push, which measures its right edge without the
+   * viewport margin's left half and so keeps twice the margin on that side.
+   */
+  private anchoredPositions(anchor: HTMLElement, width: number): ConnectedPosition[] {
+    const trigger = this.elementRef.nativeElement.getBoundingClientRect();
+    const rect = anchor.getBoundingClientRect();
+    const margin = this.menuAnchorInset();
+    const maxLeft = window.innerWidth - margin - width;
+    let left = trigger.left;
+    if (left > maxLeft) {
+      left = trigger.right - width;
+    }
+    left = Math.max(margin, Math.min(left, maxLeft));
+    const offsetX = left - trigger.left;
+    const below = rect.bottom - trigger.bottom + ANCHORED_OFFSET_Y;
+    const above = rect.top - trigger.top - ANCHORED_OFFSET_Y;
+    return [
+      {
+        originX: "start",
+        originY: "bottom",
+        overlayX: "start",
+        overlayY: "top",
+        offsetX,
+        offsetY: below,
+      },
+      {
+        originX: "start",
+        originY: "top",
+        overlayX: "start",
+        overlayY: "bottom",
+        offsetX,
+        offsetY: above,
+      },
+    ];
+  }
+
+  private anchoredWidth(): number {
+    const trigger = this.elementRef.nativeElement.getBoundingClientRect().width;
+    const available = window.innerWidth - 2 * this.menuAnchorInset();
+    return Math.max(0, Math.min(Math.max(trigger, this.menuAnchorWidth()), available));
+  }
+
   private get defaultMenuConfig(): OverlayConfig {
+    const anchor = this.menuAnchor();
+    if (anchor) {
+      const width = this.anchoredWidth();
+      return {
+        panelClass: ["bit-menu-panel", "[&>*]:tw-w-full"],
+        hasBackdrop: true,
+        backdropClass: ["tw-bg-black/15", "bit-menu-panel-backdrop"],
+        scrollStrategy: this.overlay.scrollStrategies.reposition(),
+        width,
+        positionStrategy: this.overlay
+          .position()
+          .flexibleConnectedTo(this.elementRef)
+          .withPositions(this.anchoredPositions(anchor, width))
+          .withFlexibleDimensions(false)
+          .withPush(true),
+      };
+    }
     return {
       panelClass: "bit-menu-panel",
       hasBackdrop: true,
@@ -94,6 +178,7 @@ export class MenuTriggerForDirective implements OnDestroy {
         .withViewportMargin(viewportMargin),
     };
   }
+  private resizeSub: Subscription | null = null;
   private closedEventsSub: Subscription | null = null;
   private keyDownEventsSub: Subscription | null = null;
   private menuCloseListenerSub: Subscription | null = null;
@@ -163,6 +248,9 @@ export class MenuTriggerForDirective implements OnDestroy {
 
     const templatePortal = new TemplatePortal(menu.templateRef(), this.viewContainerRef);
     this.overlayRef.attach(templatePortal);
+    if (!event) {
+      this.limitHeightToViewport();
+    }
 
     this.resizeObserver = new ResizeObserver(() => this.overlayRef?.updatePosition());
     this.resizeObserver.observe(this.overlayRef.overlayElement);
@@ -179,6 +267,27 @@ export class MenuTriggerForDirective implements OnDestroy {
         .keydownEvents()
         .subscribe((event: KeyboardEvent) => menuKeyManager.onKeydown(event));
     }
+  }
+
+  // Published as a CSS variable so the menu body can shrink and leave ANCHORED_BOTTOM_MARGIN uncovered.
+  private limitHeightToViewport() {
+    const anchor = this.menuAnchor();
+    const overlayRef = this.overlayRef;
+    if (!anchor || !overlayRef) {
+      return;
+    }
+    const apply = () => {
+      const rect = anchor.getBoundingClientRect();
+      const below = window.innerHeight - rect.bottom - ANCHORED_OFFSET_Y - ANCHORED_BOTTOM_MARGIN;
+      const above = rect.top - ANCHORED_OFFSET_Y - ANCHORED_BOTTOM_MARGIN;
+      const available = Math.max(below, above);
+      overlayRef.overlayElement.style.setProperty(
+        "--bit-menu-available-height",
+        `${Math.max(0, available)}px`,
+      );
+    };
+    apply();
+    this.resizeSub = fromEvent(window, "resize").subscribe(apply);
   }
 
   /**
@@ -268,6 +377,7 @@ export class MenuTriggerForDirective implements OnDestroy {
     this.closedEventsSub?.unsubscribe();
     this.keyDownEventsSub?.unsubscribe();
     this.menuCloseListenerSub?.unsubscribe();
+    this.resizeSub?.unsubscribe();
     this.resizeObserver?.disconnect();
     this.overlayRef?.dispose();
   }

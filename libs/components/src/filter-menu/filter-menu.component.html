@@ -1,13 +1,13 @@
-<bit-chip-content size="large">
+@if (isButton()) {
   <button
-    bit-chip-content
-    [startIcon]="icon()"
-    [endIcon]="active() ? undefined : menuTrigger.isOpen() ? 'bwi-angle-up' : 'bwi-angle-down'"
     type="button"
-    class="tw-w-full tw-truncate tw-border-none tw-bg-transparent tw-text-[length:inherit] tw-text-[color:inherit] tw-outline-none hover:tw-bg-transparent -tw-my-px"
-    [class]="triggerPaddingClass()"
+    data-testid="filter-menu-trigger"
+    class="tw-inline-flex tw-h-7 tw-items-center tw-justify-between tw-gap-1.5 tw-rounded-md tw-border tw-border-solid tw-border-border-base tw-bg-bg-primary tw-px-2 tw-text-[13px] tw-font-normal tw-text-fg-body focus-visible:tw-outline-none focus-visible:tw-ring-2 focus-visible:tw-ring-border-focus focus-visible:tw-ring-offset-1"
     [class.tw-cursor-not-allowed]="disabled()"
     [bitMenuTriggerFor]="menu"
+    [menuAnchor]="anchor()"
+    [menuAnchorInset]="8"
+    [menuAnchorWidth]="popoverWidth()"
     [attr.aria-disabled]="disabled() || null"
     [class.tw-pointer-events-auto]="showDisabledReason()"
     [bitTooltip]="triggerTooltip()"
@@ -15,20 +15,63 @@
     #menuTrigger="menuTrigger"
     #chipTrigger
   >
-    <span class="tw-block tw-min-w-0 tw-truncate">{{ displayLabel() }}</span>
+    <span class="tw-flex tw-min-w-0 tw-items-center tw-gap-1.5">
+      @if (icon(); as leadingIcon) {
+        <bit-icon
+          data-testid="filter-menu-trigger-icon"
+          [name]="leadingIcon"
+          class="tw-flex-none tw-text-base"
+          aria-hidden="true"
+        ></bit-icon>
+      }
+      <span class="tw-whitespace-nowrap">{{ placeholderText() }}</span>
+    </span>
+    @if (active()) {
+      <span class="tw-sr-only" data-testid="filter-menu-selected-count">{{
+        "filterSelectedCount" | i18n: groupCount()
+      }}</span>
+    }
+    <span class="tw-flex tw-flex-none tw-items-center">
+      <bit-icon
+        [name]="menuTrigger.isOpen() ? 'bwi-angle-up' : 'bwi-angle-down'"
+        class="tw-text-base"
+        aria-hidden="true"
+      ></bit-icon>
+    </span>
   </button>
-  <bit-berry slot="end" [value]="committedCount()"></bit-berry>
-  @if (active()) {
+} @else {
+  <bit-chip-content size="large">
     <button
-      bit-chip-dismiss-button
-      slot="end"
+      bit-chip-content
+      [startIcon]="icon()"
+      [endIcon]="active() ? undefined : menuTrigger.isOpen() ? 'bwi-angle-up' : 'bwi-angle-down'"
       type="button"
-      [attr.aria-label]="'removeItem' | i18n: displayLabel()"
-      [disabled]="disabled()"
-      (click)="clearFromChip()"
-    ></button>
-  }
-</bit-chip-content>
+      class="tw-w-full tw-truncate tw-border-none tw-bg-transparent tw-text-[length:inherit] tw-text-[color:inherit] tw-outline-none hover:tw-bg-transparent -tw-my-px"
+      [class]="triggerPaddingClass()"
+      [class.tw-cursor-not-allowed]="disabled()"
+      [bitMenuTriggerFor]="menu"
+      [attr.aria-disabled]="disabled() || null"
+      [class.tw-pointer-events-auto]="showDisabledReason()"
+      [bitTooltip]="triggerTooltip()"
+      [addTooltipToDescribedby]="showDisabledReason()"
+      #menuTrigger="menuTrigger"
+      #chipTrigger
+    >
+      <span class="tw-block tw-min-w-0 tw-truncate">{{ displayLabel() }}</span>
+    </button>
+    <bit-berry slot="end" [value]="committedCount()"></bit-berry>
+    @if (active()) {
+      <button
+        bit-chip-dismiss-button
+        slot="end"
+        type="button"
+        [attr.aria-label]="'removeItem' | i18n: displayLabel()"
+        [disabled]="disabled()"
+        (click)="clearFromChip()"
+      ></button>
+    }
+  </bit-chip-content>
+}
 
 <!-- Instantiates projected content so the chip can draw rows from it; data-driven options need no
      such trick, since they're plain rows built from `options()`, never stamped as components. -->
@@ -47,7 +90,7 @@
     >
       <input
         type="radio"
-        [class]="radioInputClasses"
+        [class]="isButton() ? 'tw-sr-only' : radioInputClasses"
         [attr.name]="radioName"
         [checked]="optionSelected(option)"
         [disabled]="option.disabled()"
@@ -65,7 +108,24 @@
           size="xs"
         />
       }
-      <span class="tw-min-w-0 tw-flex-1 tw-truncate">{{ option.label() }}</span>
+      <span
+        class="tw-min-w-0 tw-flex-1 tw-truncate"
+        [class.tw-text-fg-body-subtle]="dimmed(option)"
+        >{{ option.label() }}</span
+      >
+      @if (option.description(); as description) {
+        <span class="tw-flex-none tw-text-xs tw-font-normal tw-text-fg-body-subtle">{{
+          description
+        }}</span>
+      }
+      @if (isButton() && optionSelected(option)) {
+        <bit-icon
+          data-testid="filter-option-check"
+          name="bwi-check"
+          class="tw-flex-none tw-text-base tw-text-fg-brand"
+          aria-hidden="true"
+        ></bit-icon>
+      }
       @let count = optionCounts().get(option);
       @if (count != null) {
         <span class="tw-flex-none tw-text-xs tw-font-normal tw-text-fg-body-subtle">{{
@@ -108,6 +168,7 @@
     <div data-filter-search-row class="tw-p-1">
       <bit-search
         data-filter-search
+        data-testid="filter-menu-search"
         [ngModel]="searchTerm()"
         (ngModelChange)="setSearchTerm($event)"
       ></bit-search>
@@ -144,7 +205,7 @@
       data-filter-option-list
       data-filter-scroll
     >
-      @if (!multiple()) {
+      @if (!multiple() && !isButton()) {
         @let allSelected = isSelected(clearValue);
         <label
           data-filter-option-row
@@ -156,7 +217,7 @@
             [class]="radioInputClasses"
             [attr.name]="radioName"
             [checked]="allSelected"
-            (change)="toggle(clearValue)"
+            (change)="selectAll()"
           />
           <span class="tw-min-w-0 tw-flex-1 tw-truncate">{{ unsetLabel() ?? ("all" | i18n) }}</span>
           @if (unsetCount() != null) {
@@ -234,15 +295,54 @@
   <!-- The list bleeds into the menu's padding so its scrollbars and dividers reach the popover's edge.
        The 3.25rem keeps the menu, padding and border included, inside the 1rem viewport margins. -->
   <div
-    class="tw-flex tw-max-h-96 tw-min-w-72 tw-max-w-[min(32rem,calc(100vw-3.25rem))] tw-flex-col [&_[data-filter-scroll]]:-tw-mx-2 [&_[data-filter-scroll]]:-tw-mb-2 [&_[data-filter-scroll]]:tw-px-2 [&_[data-filter-scroll]]:tw-pb-2"
+    class="tw-flex tw-flex-col [&_[data-filter-scroll]]:-tw-mx-2 [&_[data-filter-scroll]]:-tw-mb-2 [&_[data-filter-scroll]]:tw-px-2 [&_[data-filter-scroll]]:tw-pb-2"
+    [class]="
+      isButton()
+        ? 'tw-w-full tw-max-h-[min(340px,calc(var(--bit-menu-available-height,9999px)_-_72px))]'
+        : 'tw-max-h-96 tw-min-w-72 tw-max-w-[min(32rem,calc(100vw-3.25rem))]'
+    "
   >
     <!-- Gated on open: the overlay keeps this view alive between openings, so ungated rows would
          outlive their popover and still count as the menu's once the dialog owns the options. -->
-    @if (menuTrigger.isOpen()) {
+    @if (menuOpen()) {
       <ng-container *ngTemplateOutlet="optionsBody"></ng-container>
     }
   </div>
-  @if (multiple() && active()) {
+  @if (isButton() && active()) {
+    @if (multiple()) {
+      <div slot="footer" class="tw-flex tw-items-center tw-gap-2">
+        <span
+          data-testid="filter-menu-footer-count"
+          class="tw-flex-1 tw-text-xs tw-font-normal tw-text-fg-body-subtle"
+          >{{ "filtersSelected" | i18n: selectedCount() }}</span
+        >
+        <button
+          data-testid="filter-menu-clear"
+          bitButton
+          buttonType="subtleGhost"
+          size="small"
+          type="button"
+          (click)="clearFromMenu($event)"
+        >
+          {{ "clear" | i18n }}
+        </button>
+      </div>
+    } @else {
+      <div slot="footer" class="tw-flex tw-items-center">
+        <button
+          data-testid="filter-menu-clear"
+          bitButton
+          buttonType="primaryGhost"
+          size="small"
+          type="button"
+          startIcon="bwi-clear"
+          (click)="clearFromMenu($event)"
+        >
+          {{ "clearSelection" | i18n }}
+        </button>
+      </div>
+    }
+  } @else if (!isButton() && multiple() && active()) {
     <div slot="footer" class="tw-flex tw-items-center tw-gap-2">
       <span class="tw-flex-1 tw-text-xs tw-font-normal tw-text-fg-body-subtle">{{
         "filtersSelected" | i18n: selectedCount()

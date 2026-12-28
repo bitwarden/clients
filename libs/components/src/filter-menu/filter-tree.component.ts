@@ -113,6 +113,8 @@ type FilterTreeRowState = {
   };
   /** An option's trailing count. */
   count?: number;
+  description?: string;
+  dimmed?: boolean;
   /** A section header's berry. */
   sectionSelectedCount?: number;
 };
@@ -421,6 +423,8 @@ export class FilterTreeComponent {
       };
     }
     state.count = this.owner.optionCounts().get(option);
+    state.description = option.description();
+    state.dimmed = this.owner.dimmed(option);
     return state;
   }
 

@@ -33,6 +33,7 @@ import {
   resolveIconTileColor,
   resolveIconTileVariant,
 } from "../icon-tile";
+import { MenuCloseDirective } from "../menu/menu-close.directive";
 import { MenuDividerComponent } from "../menu/menu-divider.component";
 import { MenuTriggerForDirective } from "../menu/menu-trigger-for.directive";
 import { MenuComponent } from "../menu/menu.component";
@@ -51,6 +52,7 @@ import {
   FILTER_ENTRY,
   FILTER_GROUP,
   FILTER_HOST,
+  FILTER_POPOVER_ANCHOR,
   FILTER_PRESENTER,
   FILTER_TREE_OWNER,
   FilterControl,
@@ -60,6 +62,7 @@ import {
   FilterGroup,
   FilterPresenter,
   FilterSelection,
+  FilterSelectionGroup,
   FilterTreeNode,
   FilterTreeOwner,
   buildDataEntries,
@@ -150,6 +153,7 @@ const CLEAR_FILTER = Symbol("clear-filter");
     ChipContentComponent,
     ChipDismissButtonComponent,
     MenuComponent,
+    MenuCloseDirective,
     MenuDividerComponent,
     MenuTriggerForDirective,
     SearchComponent,
@@ -166,7 +170,10 @@ const CLEAR_FILTER = Symbol("clear-filter");
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Trigger carries the padding, and -tw-my-px over the border, so the menu anchors to the
   // chip's outer edges.
-  host: { class: "!tw-ps-0 !tw-py-0" },
+  host: {
+    class: "!tw-ps-0 !tw-py-0",
+    "[class]": "hostClasses()",
+  },
   providers: [
     { provide: FILTER_GROUP, useExisting: forwardRef(() => FilterMenuComponent) },
     { provide: FILTER_TREE_OWNER, useExisting: forwardRef(() => FilterMenuComponent) },
@@ -217,16 +224,41 @@ export class FilterMenuComponent
   readonly icon = input<BitwardenIcon>();
 
   /**
-   * Shows the in-menu search however few options there are. Without it, the search shows once
-   * the menu has more than ten options.
+   * `chip` is the compact, removable chip. `button` is a labeled dropdown button that always
+   * shows {@link placeholderText} and looks the same with or without a selection; its popover is a
+   * card under the button that applies a pick and closes. While there is a selection its footer
+   * shows the selected count and Clear (multi-select) or a "Clear selection" button (single-select).
    */
-  readonly searchable = input(false, { transform: booleanAttribute });
+  readonly appearance = input<"chip" | "button">("chip");
+
+  /**
+   * Shows the in-menu search however few options there are, or hides it however many with
+   * `false`. Without it, the search shows once the menu has more than ten options.
+   */
+  readonly searchable = input<boolean | undefined, boolean | string | undefined>(undefined, {
+    transform: (value) => (value === undefined ? undefined : booleanAttribute(value)),
+  });
 
   /**
    * Renders only the options in view, for a list long enough to be slow to open — a few
    * hundred options or more. `multiple` only: a single-select chip ignores it.
    */
   readonly virtualized = input(false, { transform: booleanAttribute });
+
+  /**
+   * Shows the item count beside each option. Turn it off for a short, flat list whose rows read
+   * fine without one.
+   */
+  readonly showCounts = input(true, { transform: booleanAttribute });
+
+  protected readonly isButton = computed(() => this.appearance() === "button");
+
+  // The chip directive's chrome is overridden so the inner button draws the control.
+  protected readonly hostClasses = computed(() =>
+    this.isButton()
+      ? "tw-flex-auto tw-min-w-0 !tw-flex !tw-max-w-none !tw-rounded-none !tw-border-0 !tw-bg-transparent !tw-p-0 !tw-shadow-none"
+      : "",
+  );
 
   protected readonly baseChip = inject(BaseChipDirective, { host: true });
 
@@ -237,6 +269,9 @@ export class FilterMenuComponent
   /** The filterable surface this chip is projected into, if any. */
   private readonly filterHost = inject(FILTER_HOST, { optional: true });
   private readonly destroyRef = inject(DestroyRef);
+  private readonly popoverAnchor = inject(FILTER_POPOVER_ANCHOR, { optional: true });
+
+  protected readonly anchor = computed(() => this.popoverAnchor?.());
 
   /** The selection: a single value (single-select) or an array (multi-select). */
   private readonly _value = signal<unknown>(undefined);
@@ -374,6 +409,42 @@ export class FilterMenuComponent
   /** @see FilterPresenter.selections */
   readonly selections = this.selected.asReadonly();
 
+  readonly groupedSelections = computed<readonly FilterSelectionGroup[]>(() => {
+    const isSelected = this.selectionTest();
+    const roots = this.entries().flatMap((entry): readonly FilterOptionRow[] =>
+      entry.kind === "section"
+        ? (entry as FilterSectionComponent).children()
+        : entry.kind === "option"
+          ? [entry as FilterOptionRow]
+          : [],
+    );
+    const groups: FilterSelectionGroup[] = [];
+    const walk = (option: FilterOptionRow) => {
+      const children = option.children();
+      if (children.length > 0 && this.optionSelected(option)) {
+        groups.push({
+          values: this.subtreeValues(option),
+          label: option.label(),
+          qualifier: option.qualifier(),
+        });
+        return;
+      }
+      const own = this.optionValue(option);
+      if (own && isSelected(own.value)) {
+        groups.push({
+          values: [own.value],
+          label: option.label(),
+          qualifier: option.qualifier(),
+        });
+      }
+      children.forEach(walk);
+    };
+    roots.forEach(walk);
+    return groups;
+  });
+
+  protected readonly groupCount = computed(() => this.groupedSelections().length);
+
   /**
    * The menu body as a template, so the popover and the dialog's drill-in stamp the
    * same options.
@@ -385,7 +456,15 @@ export class FilterMenuComponent
 
   /** Whether to show the in-menu search box: opted in, or enough options to warrant it. */
   protected readonly showSearch = computed(
-    () => this.searchable() || this.allOptions().length > SEARCH_THRESHOLD,
+    () => this.searchable() ?? this.allOptions().length > SEARCH_THRESHOLD,
+  );
+
+  /**
+   * Width in px of the button-style popover. A flat list is narrow; a searchable or nested one needs
+   * room for the search field, the carets and right-aligned counts.
+   */
+  protected readonly popoverWidth = computed(() =>
+    this.showSearch() || this.hasNesting() ? 300 : 230,
   );
 
   /**
@@ -412,8 +491,24 @@ export class FilterMenuComponent
 
   protected readonly disabled = computed(() => this.baseChip.disabled());
 
-  // `read` is explicit: the button also hosts `bit-chip-content`.
+  // `read` is explicit: the chip-appearance button also hosts `bit-chip-content`.
   private readonly chipTriggerEl = viewChild("chipTrigger", { read: ElementRef<HTMLElement> });
+  private readonly menuTriggerDirective = viewChild(MenuTriggerForDirective);
+  private readonly menuRef = viewChild(MenuComponent);
+
+  readonly triggerElement = computed<ElementRef<HTMLElement> | undefined>(() =>
+    this.chipTriggerEl(),
+  );
+
+  protected readonly menuOpen = computed(() => this.menuTriggerDirective()?.isOpen() ?? false);
+
+  dimmed(row: FilterRow): boolean {
+    if (!this.isButton() || row.kind !== "option") {
+      return false;
+    }
+    const option = row as FilterOptionRow;
+    return this.optionCounts().get(option) === 0 && !this.optionSelected(option);
+  }
   private readonly injector = inject(Injector);
 
   /**
@@ -423,6 +518,9 @@ export class FilterMenuComponent
    */
   readonly optionCounts = computed(() => {
     const counts = new Map<FilterOptionRow, number | undefined>();
+    if (!this.showCounts()) {
+      return counts;
+    }
     const hostCounts = this.hostCounts().options;
     for (const option of this.allOptions()) {
       counts.set(option, option.count() ?? hostCounts.get(option));
@@ -495,7 +593,11 @@ export class FilterMenuComponent
       for (const option of options) {
         const resolved = this.optionValue(option);
         if (resolved && isSelected(resolved.value)) {
-          selected.push({ value: resolved.value, label: option.label() });
+          selected.push({
+            value: resolved.value,
+            label: option.label(),
+            qualifier: option.qualifier(),
+          });
         }
       }
       this.selected.set(selected);
@@ -755,6 +857,27 @@ export class FilterMenuComponent
 
   /** Selecting a row selects everything beneath it; clearing it clears the same set. */
   protected toggleOption(option: FilterOptionRow): void {
+    this.applyOption(option);
+    this.closeAfterSelect();
+  }
+
+  /**
+   * A button-style menu applies a pick and closes at once; reopening lets the user pick another.
+   * Expanding a folder, collapsing an organization and searching never reach this, so they keep
+   * the menu open. Closing emits the menu's own `closed`, which also returns focus to the trigger.
+   */
+  protected closeAfterSelect(): void {
+    if (this.isButton() && this.menuOpen()) {
+      this.menuRef()?.closed.emit();
+    }
+  }
+
+  protected selectAll(): void {
+    this.toggle(CLEAR_FILTER);
+    this.closeAfterSelect();
+  }
+
+  private applyOption(option: FilterOptionRow): void {
     const values = this.subtreeValues(option);
     if (!this.multiple() || values.length <= 1) {
       this.toggle(values[0]);

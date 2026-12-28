@@ -22,7 +22,7 @@ import { TooltipDirective } from "../tooltip";
 import { FilterMenuComponent } from "./filter-menu.component";
 import { FilterOptionComponent, FilterOptionNode } from "./filter-option.component";
 import { FilterSectionComponent } from "./filter-section.component";
-import { FILTER_HOST, FilterHost, FilterOptionRow } from "./filter-tokens";
+import { FILTER_HOST, FILTER_POPOVER_ANCHOR, FilterHost, FilterOptionRow } from "./filter-tokens";
 
 const mockI18nService = { t: (key: string) => key };
 
@@ -635,6 +635,568 @@ describe("FilterMenuComponent disabledTooltip", () => {
   });
 });
 
+const labeledI18nService = {
+  t: (key: string, p1?: string | number) => (p1 != null ? `${key}:${p1}` : key),
+};
+
+const buttonHost: FilterHost = {
+  registerFilter: () => {},
+  unregisterFilter: () => {},
+};
+
+let popoverAnchor: HTMLElement | undefined;
+
+@Component({
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FilterMenuComponent, FilterOptionComponent],
+  providers: [
+    { provide: FILTER_HOST, useValue: buttonHost },
+    { provide: FILTER_POPOVER_ANCHOR, useValue: () => popoverAnchor },
+  ],
+  template: `
+    <bit-filter-menu
+      #type
+      key="type"
+      placeholderText="Type"
+      appearance="button"
+      icon="bwi-list"
+      unsetLabel="All types"
+      [searchable]="false"
+    >
+      <bit-filter-option [value]="'login'" [count]="4">Login</bit-filter-option>
+      <bit-filter-option [value]="'card'" [count]="0">Card</bit-filter-option>
+    </bit-filter-menu>
+    <bit-filter-menu
+      #vault
+      key="organization"
+      placeholderText="Vault"
+      appearance="button"
+      multiple
+      [searchable]="searchable()"
+    >
+      <bit-filter-option [value]="'acme'" [count]="3">Acme Corp</bit-filter-option>
+      <bit-filter-option [value]="'globex'" [count]="0">Globex</bit-filter-option>
+      <bit-filter-option [value]="'initech'" description="Deactivated">Initech</bit-filter-option>
+    </bit-filter-menu>
+    <bit-filter-menu #chip key="folder" placeholderText="Folder" multiple>
+      <bit-filter-option [value]="'banking'">Banking</bit-filter-option>
+    </bit-filter-menu>
+    <bit-filter-menu
+      #shared
+      key="collection"
+      placeholderText="Shared folder"
+      multiple
+      [options]="sharedNodes"
+    />
+    <bit-filter-menu
+      #folders
+      key="folder-tree"
+      placeholderText="My folders"
+      appearance="button"
+      multiple
+      [options]="folderNodes"
+    />
+  `,
+})
+class ButtonAppearanceHostComponent {
+  readonly sharedNodes = [{ value: "eng", label: "Engineering", qualifier: "Acme" }];
+  readonly folderNodes = [
+    {
+      value: "work",
+      label: "Work",
+      options: [
+        { value: "work-a", label: "Alpha" },
+        { value: "work-b", label: "Beta" },
+      ],
+    },
+    { value: "home", label: "Home" },
+  ];
+  readonly folders = viewChild.required<FilterMenuComponent>("folders");
+  readonly shared = viewChild.required<FilterMenuComponent>("shared");
+  readonly type = viewChild.required<FilterMenuComponent>("type");
+  readonly vault = viewChild.required<FilterMenuComponent>("vault");
+  readonly chip = viewChild.required<FilterMenuComponent>("chip");
+  readonly searchable = signal<boolean | undefined>(undefined);
+}
+
+describe("FilterMenuComponent button appearance", () => {
+  let fixture: ComponentFixture<ButtonAppearanceHostComponent>;
+  let host: ButtonAppearanceHostComponent;
+
+  const triggers = () =>
+    Array.from(
+      fixture.nativeElement.querySelectorAll(
+        '[data-testid="filter-menu-trigger"]',
+      ) as NodeListOf<HTMLButtonElement>,
+    );
+  const typeTrigger = () => triggers()[0];
+  const vaultTrigger = () => triggers()[1];
+  const foldersTrigger = () => triggers()[2];
+  const berryIn = (trigger: HTMLElement) =>
+    trigger.querySelector("bit-berry") ?? trigger.parentElement!.querySelector("bit-berry");
+  const srCount = (trigger: HTMLElement) =>
+    trigger.querySelector('[data-testid="filter-menu-selected-count"]');
+  const inPopover = (testId: string) =>
+    document.body.querySelector(`[data-testid="${testId}"]`) as HTMLElement | null;
+
+  const popoverRow = () => document.body.querySelector<HTMLElement>("[data-filter-option-row]");
+
+  const settle = async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
+
+  const open = async (trigger: HTMLElement) => {
+    trigger.click();
+    await settle();
+  };
+
+  beforeEach(async () => {
+    popoverAnchor = undefined;
+    await TestBed.configureTestingModule({
+      imports: [ButtonAppearanceHostComponent],
+      providers: [{ provide: I18nService, useValue: labeledI18nService }],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(ButtonAppearanceHostComponent);
+    host = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    fixture.destroy();
+  });
+
+  describe("trigger", () => {
+    it("is a plain button with no chip chrome", () => {
+      expect(typeTrigger().tagName).toBe("BUTTON");
+      expect(typeTrigger().getAttribute("type")).toBe("button");
+      expect(typeTrigger().closest("bit-chip-content")).toBeNull();
+      expect(
+        fixture.nativeElement.querySelector("bit-filter-menu[key=type] [bit-chip-dismiss-button]"),
+      ).toBeNull();
+    });
+
+    it("leaves the chip appearance unchanged by default", () => {
+      const chipTrigger = fixture.nativeElement.querySelector(
+        "bit-filter-menu[key=folder] button[bit-chip-content]",
+      );
+
+      expect(chipTrigger).not.toBeNull();
+      expect(chipTrigger.getAttribute("data-testid")).not.toBe("filter-menu-trigger");
+    });
+
+    it("renders the leading icon before the label, hidden from assistive tech", () => {
+      const icon = typeTrigger().querySelector(
+        '[data-testid="filter-menu-trigger-icon"]',
+      ) as HTMLElement;
+
+      expect(icon.classList).toContain("bwi-list");
+      expect(icon.getAttribute("aria-hidden")).toBe("true");
+      expect(
+        icon.compareDocumentPosition(typeTrigger().querySelector("span.tw-whitespace-nowrap")!) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      expect(typeTrigger().textContent?.trim()).toBe("Type");
+    });
+
+    it("renders no icon slot when the filter has no icon", () => {
+      expect(vaultTrigger().querySelector('[data-testid="filter-menu-trigger-icon"]')).toBeNull();
+    });
+
+    it("keeps the chip appearance's own icon rendering unchanged", () => {
+      expect(
+        fixture.nativeElement.querySelector(
+          "bit-filter-menu[key=folder] [data-testid='filter-menu-trigger-icon']",
+        ),
+      ).toBeNull();
+    });
+
+    it("always shows the placeholder as its label", () => {
+      expect(typeTrigger().textContent).toContain("Type");
+      expect(vaultTrigger().textContent).toContain("Vault");
+    });
+
+    it("keeps the label after a selection, never showing the value or the unset label", () => {
+      host.type().setValue("login");
+      host.vault().setValue(["acme"]);
+      fixture.detectChanges();
+
+      expect(typeTrigger().textContent).toContain("Type");
+      expect(typeTrigger().textContent).not.toContain("Login");
+      expect(typeTrigger().textContent).not.toContain("All types");
+      expect(vaultTrigger().textContent).not.toContain("Acme Corp");
+    });
+
+    it("never truncates the label", () => {
+      const label = Array.from(typeTrigger().querySelectorAll("span")).find(
+        (el) => el.children.length === 0 && el.textContent?.includes("Type"),
+      );
+
+      expect(label?.className).toContain("tw-whitespace-nowrap");
+      expect(label?.className).not.toContain("tw-truncate");
+    });
+
+    it("stays neutral with or without a selection", () => {
+      expect(typeTrigger().className).toContain("tw-bg-bg-primary");
+
+      host.type().setValue("login");
+      fixture.detectChanges();
+
+      expect(typeTrigger().className).toContain("tw-bg-bg-primary");
+      expect(typeTrigger().className).not.toContain("tw-bg-bg-brand-softer");
+    });
+
+    it("draws no berry, with or without a selection, and keeps the full label", () => {
+      host.vault().setValue(["acme", "globex"]);
+      host.type().setValue("login");
+      fixture.detectChanges();
+
+      expect(berryIn(vaultTrigger())).toBeNull();
+      expect(berryIn(typeTrigger())).toBeNull();
+      expect(vaultTrigger().textContent).toContain("Vault");
+      expect(foldersTrigger().textContent).toContain("My folders");
+    });
+
+    it("names the button by its label, not an aria-label that hides the selection", () => {
+      expect(typeTrigger().hasAttribute("aria-label")).toBe(false);
+    });
+
+    it("announces the selection count to screen readers only while a selection exists", () => {
+      expect(srCount(vaultTrigger())).toBeNull();
+
+      host.vault().setValue(["acme", "globex"]);
+      host.type().setValue("login");
+      fixture.detectChanges();
+
+      expect(srCount(vaultTrigger())?.textContent?.trim()).toBe("filterSelectedCount:2");
+      expect(srCount(vaultTrigger())?.className).toContain("tw-sr-only");
+      expect(srCount(typeTrigger())?.textContent?.trim()).toBe("filterSelectedCount:1");
+    });
+
+    it("exposes haspopup alongside the expanded state", () => {
+      expect(typeTrigger().getAttribute("aria-haspopup")).toBeTruthy();
+      expect(typeTrigger().hasAttribute("aria-expanded")).toBe(true);
+    });
+
+    it("counts a parent with its whole subtree selected as one selection", () => {
+      host.folders().setValue(["work", "work-a", "work-b"]);
+      fixture.detectChanges();
+
+      expect(host.folders().groupedSelections()).toEqual([
+        { values: ["work", "work-a", "work-b"], label: "Work", qualifier: undefined },
+      ]);
+      expect(srCount(foldersTrigger())?.textContent?.trim()).toBe("filterSelectedCount:1");
+    });
+
+    it("lists the selected leaves of a partly selected subtree individually", () => {
+      host.folders().setValue(["work-a", "home"]);
+      fixture.detectChanges();
+
+      expect(
+        host
+          .folders()
+          .groupedSelections()
+          .map((g) => g.label),
+      ).toEqual(["Alpha", "Home"]);
+    });
+
+    it("is the element the filter exposes as its trigger", () => {
+      expect(host.type().triggerElement()?.nativeElement).toBe(typeTrigger());
+      expect(host.vault().triggerElement()?.nativeElement).toBe(vaultTrigger());
+    });
+
+    it("reports its open state to assistive technology", async () => {
+      expect(typeTrigger().getAttribute("aria-expanded")).not.toBe("true");
+
+      await open(typeTrigger());
+
+      expect(typeTrigger().getAttribute("aria-expanded")).toBe("true");
+    });
+  });
+
+  describe("popover anchor", () => {
+    it("anchors the popover to the surface's element, inset from its edges", () => {
+      popoverAnchor = document.createElement("div");
+      fixture.destroy();
+      fixture = TestBed.createComponent(ButtonAppearanceHostComponent);
+      fixture.detectChanges();
+
+      const directive = fixture.debugElement
+        .queryAll(By.directive(MenuTriggerForDirective))[0]
+        .injector.get(MenuTriggerForDirective);
+
+      expect(directive.menuAnchor()).toBe(popoverAnchor);
+      expect(directive.menuAnchorInset()).toBe(8);
+    });
+
+    it("falls back to the trigger when the surface provides no element", () => {
+      const directive = fixture.debugElement
+        .queryAll(By.directive(MenuTriggerForDirective))[0]
+        .injector.get(MenuTriggerForDirective);
+
+      expect(directive.menuAnchor()).toBeUndefined();
+    });
+  });
+
+  describe("search field", () => {
+    const showSearch = (menu: FilterMenuComponent) => menu["showSearch"]();
+
+    it("follows `searchable` when set, whatever the option count", () => {
+      host.searchable.set(true);
+      fixture.detectChanges();
+      expect(showSearch(host.vault())).toBe(true);
+
+      host.searchable.set(false);
+      fixture.detectChanges();
+      expect(showSearch(host.vault())).toBe(false);
+    });
+
+    it("keeps the option-count threshold when `searchable` is unset", () => {
+      expect(showSearch(host.vault())).toBe(false);
+    });
+
+    it("renders the search field in the popover only when searchable", async () => {
+      host.searchable.set(true);
+      fixture.detectChanges();
+      await open(vaultTrigger());
+
+      expect(inPopover("filter-menu-search")).not.toBeNull();
+    });
+
+    it("omits the search field from a non-searchable popover", async () => {
+      await open(typeTrigger());
+
+      expect(inPopover("filter-menu-search")).toBeNull();
+    });
+  });
+
+  describe("popover", () => {
+    it("keeps the popover within about 340px so the list scrolls inside", async () => {
+      await open(vaultTrigger());
+
+      const body = popoverRow()!.closest("bit-menu, [role=dialog]") ?? document.body;
+      const capped = Array.from(body.querySelectorAll("div")).find((el) =>
+        el.className.includes("tw-max-h-[min(340px"),
+      );
+      expect(capped?.className).toContain("--bit-menu-available-height");
+      expect(capped?.className).toContain("tw-w-full");
+      expect(body.querySelector("[data-filter-scroll]")?.className).toContain("tw-overflow-y-auto");
+    });
+
+    it("has no footer, count or Done while nothing is selected", async () => {
+      await open(typeTrigger());
+      expect(inPopover("filter-menu-clear")).toBeNull();
+      expect(inPopover("filter-menu-footer-count")).toBeNull();
+      expect(inPopover("filter-menu-done")).toBeNull();
+
+      await open(vaultTrigger());
+      expect(inPopover("filter-menu-done")).toBeNull();
+    });
+
+    it("offers a blue Clear selection footer on the type menu once a type is chosen", async () => {
+      host.type().setValue("login");
+      await open(typeTrigger());
+
+      const clear = inPopover("filter-menu-clear")!;
+      expect(clear.textContent?.trim()).toBe("clearSelection");
+      expect(clear.getAttribute("aria-label")).toBeNull();
+      expect(inPopover("filter-menu-footer-count")).toBeNull();
+    });
+
+    it("clears the type from Clear selection", async () => {
+      host.type().setValue("login");
+      await open(typeTrigger());
+
+      inPopover("filter-menu-clear")!.click();
+      await settle();
+
+      expect(host.type().active()).toBe(false);
+    });
+
+    it("shows N selected on the left and Clear on the right of a multi-select menu", async () => {
+      host.vault().setValue(["acme", "globex"]);
+      await open(vaultTrigger());
+
+      expect(inPopover("filter-menu-footer-count")?.textContent?.trim()).toBe("filtersSelected:2");
+      expect(inPopover("filter-menu-clear")!.textContent?.trim()).toBe("clear");
+    });
+
+    it("clears a multi-select from Clear and keeps the popover open", async () => {
+      host.vault().setValue(["acme", "globex"]);
+      await open(vaultTrigger());
+
+      inPopover("filter-menu-clear")!.click();
+      await settle();
+
+      expect(host.vault().active()).toBe(false);
+      expect(popoverRow()).not.toBeNull();
+    });
+
+    it("closes on Escape and returns focus to the trigger", async () => {
+      await open(vaultTrigger());
+
+      document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      await settle();
+
+      expect(popoverRow()).toBeNull();
+      expect(document.activeElement).toBe(vaultTrigger());
+    });
+
+    it("closes on an outside click", async () => {
+      await open(vaultTrigger());
+
+      document.body.querySelector<HTMLElement>(".bit-menu-panel-backdrop")!.click();
+      await settle();
+
+      expect(popoverRow()).toBeNull();
+    });
+
+    it("dims an unselected zero-count option and leaves it selectable", async () => {
+      await open(vaultTrigger());
+
+      const rows = Array.from(
+        document.body.querySelectorAll<HTMLElement>("[data-filter-option-row]"),
+      );
+      const globex = rows.find((r) => r.textContent?.includes("Globex"))!;
+      const acme = rows.find((r) => r.textContent?.includes("Acme Corp"))!;
+
+      const labelOf = (row: HTMLElement) => row.querySelector("[data-filter-row-label]")!;
+      expect(labelOf(globex).className).toContain("tw-text-fg-body-subtle");
+      expect(labelOf(acme).className).not.toContain("tw-text-fg-body-subtle");
+      expect(globex.className).not.toContain("tw-opacity-50");
+      expect(globex.getAttribute("aria-disabled")).toBeNull();
+
+      globex.click();
+      await settle();
+
+      expect(host.vault().isSelected("globex")).toBe(true);
+    });
+
+    it("does not dim a zero-count option once it is selected", async () => {
+      host.vault().setValue(["globex"]);
+      await open(vaultTrigger());
+
+      const globex = Array.from(
+        document.body.querySelectorAll<HTMLElement>("[data-filter-option-row]"),
+      ).find((r) => r.textContent?.includes("Globex"))!;
+
+      expect(globex.querySelector("[data-filter-row-label]")!.className).not.toContain(
+        "tw-text-fg-body-subtle",
+      );
+    });
+
+    it("shows an option's description beside its label", async () => {
+      await open(vaultTrigger());
+
+      const initech = Array.from(
+        document.body.querySelectorAll<HTMLElement>("[data-filter-option-row]"),
+      ).find((r) => r.textContent?.includes("Initech"))!;
+
+      expect(initech.textContent).toContain("Deactivated");
+    });
+
+    it("closes a single-select popover after choosing, without an All row", async () => {
+      await open(typeTrigger());
+
+      const rows = Array.from(
+        document.body.querySelectorAll<HTMLElement>("[data-filter-option-row]"),
+      );
+      expect(rows[0].textContent).not.toContain("All types");
+
+      const login = rows.find((r) => r.textContent?.includes("Login"))!;
+      (login.querySelector("input") as HTMLInputElement).click();
+      await settle();
+
+      expect(host.type().isSelected("login")).toBe(true);
+      expect(popoverRow()).toBeNull();
+      expect(document.activeElement).toBe(typeTrigger());
+    });
+
+    it("closes a multi-select popover after a pick, and reopening lets the user pick another", async () => {
+      await open(vaultTrigger());
+      const pick = async (name: string) => {
+        const row = Array.from(
+          document.body.querySelectorAll<HTMLElement>("[data-filter-option-row]"),
+        ).find((r) => r.textContent?.includes(name))!;
+        (row.querySelector("input") as HTMLInputElement).click();
+        await settle();
+      };
+
+      await pick("Acme Corp");
+      expect(host.vault().isSelected("acme")).toBe(true);
+      expect(popoverRow()).toBeNull();
+
+      await open(vaultTrigger());
+      await pick("Globex");
+      expect(host.vault().isSelected("acme")).toBe(true);
+      expect(host.vault().isSelected("globex")).toBe(true);
+    });
+
+    it("keeps the popover open when a folder is expanded", async () => {
+      await open(foldersTrigger());
+
+      document.body.querySelector<HTMLElement>("[data-filter-expander]")!.click();
+      await settle();
+
+      expect(popoverRow()).not.toBeNull();
+    });
+
+    it("keeps the popover open while searching", async () => {
+      host.searchable.set(true);
+      fixture.detectChanges();
+      await open(vaultTrigger());
+
+      host.vault().setSearchTerm("acme");
+      await settle();
+
+      expect(popoverRow()).not.toBeNull();
+    });
+
+    it("marks the selected single-select row with a check mark", async () => {
+      host.type().setValue("login");
+      await open(typeTrigger());
+
+      const rows = Array.from(
+        document.body.querySelectorAll<HTMLElement>("[data-filter-option-row]"),
+      );
+      const checked = rows.filter((r) => r.querySelector("[data-testid='filter-option-check']"));
+      expect(checked.length).toBe(1);
+      expect(checked[0].textContent).toContain("Login");
+    });
+
+    it("clears a single-select from the footer", async () => {
+      host.type().setValue("login");
+      await open(typeTrigger());
+
+      document.body.querySelector<HTMLElement>("[data-testid='filter-menu-clear']")!.click();
+      await settle();
+
+      expect(host.type().active()).toBe(false);
+    });
+  });
+
+  describe("selection qualifiers", () => {
+    it("carries an option's qualifier on its selection", () => {
+      host.shared().setValue(["eng"]);
+      fixture.detectChanges();
+
+      expect(host.shared().selections()).toEqual([
+        { value: "eng", label: "Engineering", qualifier: "Acme" },
+      ]);
+    });
+
+    it("leaves the qualifier off a selection whose option has none", () => {
+      host.vault().setValue(["acme"]);
+      fixture.detectChanges();
+
+      expect(host.vault().selections()).toEqual([{ value: "acme", label: "Acme Corp" }]);
+    });
+  });
+});
+
 @Component({
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -648,11 +1210,15 @@ describe("FilterMenuComponent disabledTooltip", () => {
       <bit-filter-option value="org-1">Org 1</bit-filter-option>
       <bit-filter-option value="org-2">Org 2</bit-filter-option>
     </bit-filter-menu>
+    <bit-filter-menu #uncounted key="plain" placeholderText="Plain" [showCounts]="false">
+      <bit-filter-option value="a">A</bit-filter-option>
+    </bit-filter-menu>
   `,
 })
 class CountedHostComponent {
   readonly single = viewChild.required<FilterMenuComponent>("single");
   readonly multi = viewChild.required<FilterMenuComponent>("multi");
+  readonly uncounted = viewChild.required<FilterMenuComponent>("uncounted");
 }
 
 describe("FilterMenuComponent host counts", () => {
@@ -683,6 +1249,12 @@ describe("FilterMenuComponent host counts", () => {
     expect(menu["unsetCount"]()).toBe(10);
     expect([...menu["optionCounts"]().values()]).toEqual([11, 12]);
     expect(filterHost.optionCounts).toHaveBeenCalledWith("type", [null, "login", "card"]);
+  });
+
+  it("shows no option counts when showCounts is off", () => {
+    const menu = fixture.componentInstance.uncounted();
+
+    expect([...menu["optionCounts"]().values()]).toEqual([]);
   });
 
   it("does not ask for an All row count on a multi-select chip, which has no All row", () => {

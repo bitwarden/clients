@@ -28,6 +28,10 @@ export type FilterOptionNode<T = unknown> = {
   label: string;
   /** Overrides the host's automatic count — see {@link FilterOptionComponent.count}. */
   count?: number;
+  /** Secondary text shown beside the label, e.g. "Deactivated". */
+  description?: string;
+  /** Owning context (e.g. an org name), used only to disambiguate the applied-chip label. */
+  qualifier?: string;
   options?: readonly FilterOptionNode<T>[];
   /**
    * Draws a divider immediately before this node. Only meaningful at the top level of
@@ -72,6 +76,12 @@ export class FilterOptionComponent<T = unknown> implements FilterOptionRow {
    * count itself.
    */
   readonly count = input<number>();
+
+  /** Optional secondary text shown beside the label. */
+  readonly description = input<string>();
+
+  /** Owning context used only to disambiguate the applied-chip label, e.g. an org name. */
+  readonly qualifier = input<string>();
 
   /** Whether the option is selectable. */
   readonly disabled = input(false, { transform: booleanAttribute });

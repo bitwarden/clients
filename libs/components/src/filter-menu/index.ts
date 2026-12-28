@@ -21,4 +21,5 @@ export {
   type FilterOptionRow,
   type FilterPresenter,
   type FilterSelection,
+  type FilterSelectionGroup,
 } from "./filter-tokens";

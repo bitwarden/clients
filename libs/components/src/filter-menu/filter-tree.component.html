@@ -96,6 +96,7 @@
       <span
         data-filter-row-label
         class="tw-me-auto tw-min-w-16 tw-line-clamp-1 tw-break-all"
+        [class.!tw-text-fg-body-subtle]="state.dimmed"
         [bitTooltip]="state.label"
         >{{ state.label }}</span
       >
@@ -115,10 +116,17 @@
           ></bit-icon>
         </span>
       }
-    } @else if (state.count != null) {
-      <span class="tw-flex-none tw-text-xs tw-font-normal tw-text-fg-body-subtle">{{
-        state.count
-      }}</span>
+    } @else {
+      @if (state.description; as description) {
+        <span class="tw-flex-none tw-text-xs tw-font-normal tw-text-fg-body-subtle">{{
+          description
+        }}</span>
+      }
+      @if (state.count != null) {
+        <span class="tw-flex-none tw-text-xs tw-font-normal tw-text-fg-body-subtle">{{
+          state.count
+        }}</span>
+      }
     }
   </div>
 </ng-template>

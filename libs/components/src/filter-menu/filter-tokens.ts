@@ -1,4 +1,5 @@
 import {
+  ElementRef,
   InjectionToken,
   Signal,
   TemplateRef,
@@ -71,6 +72,20 @@ export const FILTER_GROUP = new InjectionToken<FilterGroup>("FilterGroup");
 export interface FilterSelection {
   readonly value: unknown;
   readonly label: string;
+  /** Disambiguates same-named selections in a surface that draws them out of context, e.g. the owning org. */
+  readonly qualifier?: string;
+}
+
+/**
+ * One applied selection as the user thinks of it: a parent whose entire subtree is selected
+ * counts once, carrying every stored value beneath it, so dismissing it removes them all.
+ */
+export interface FilterSelectionGroup {
+  /** The stored values the group stands for: the parent's and all of its descendants'. */
+  readonly values: readonly unknown[];
+  readonly label: string;
+  /** Disambiguates same-named groups, e.g. the owning org. */
+  readonly qualifier?: string;
 }
 
 /** How a filter presents itself in the responsive filter dialog. */
@@ -93,6 +108,12 @@ export interface FilterPresenter {
    */
   readonly selections: Signal<readonly FilterSelection[]>;
   /**
+   * {@link selections} with each fully selected subtree folded into its root, so a parent and its
+   * descendants read as one selection. Absent for a filter with no nesting, where every
+   * selection stands alone.
+   */
+  readonly groupedSelections?: Signal<readonly FilterSelectionGroup[]>;
+  /**
    * The options to stamp on a drill-in page. `undefined` means the filter has no
    * drill-in (a toggle), so its row flips it in place via {@link flip}.
    */
@@ -107,7 +128,17 @@ export interface FilterPresenter {
   deselect(value: unknown): void;
   /** Reset this filter's selection. */
   clear(): void;
+  /** The element that opens the filter's popover, for surfaces that anchor to or focus it. */
+  readonly triggerElement?: Signal<ElementRef<HTMLElement> | undefined>;
 }
+
+/**
+ * Provided by a surface that wants filter popovers anchored to a wider element than the
+ * trigger button. Returns `undefined` until the element exists.
+ */
+export const FILTER_POPOVER_ANCHOR = new InjectionToken<() => HTMLElement | undefined>(
+  "FilterPopoverAnchor",
+);
 
 /** Provided by a filter chip / toggle; injected by the responsive filter dialog. */
 export const FILTER_PRESENTER = new InjectionToken<FilterPresenter>("FilterPresenter");
@@ -115,6 +146,12 @@ export const FILTER_PRESENTER = new InjectionToken<FilterPresenter>("FilterPrese
 /** Options selected in a filter; a toggle has no labels, so its active state counts as one. */
 export function selectionCount(filter: FilterPresenter): number {
   return Math.max(filter.selections().length, filter.active() ? 1 : 0);
+}
+
+/** Like {@link selectionCount}, but a fully selected subtree counts once. */
+export function groupedSelectionCount(filter: FilterPresenter): number {
+  const groups = filter.groupedSelections?.();
+  return groups ? Math.max(groups.length, filter.active() ? 1 : 0) : selectionCount(filter);
 }
 
 /** A top-level entry projected into a `bit-filter-menu` — an option, a section, or a divider. */
@@ -146,6 +183,8 @@ export interface FilterOptionRow extends FilterRow {
   readonly kind: "option";
   value(): unknown;
   count(): number | undefined;
+  description(): string | undefined;
+  qualifier(): string | undefined;
   readonly iconTile: Signal<FilterOptionIconTile | undefined>;
 }
 
@@ -202,6 +241,14 @@ export class FilterOptionDataRow implements FilterOptionRow {
 
   count(): number | undefined {
     return this.node.count;
+  }
+
+  description(): string | undefined {
+    return this.node.description;
+  }
+
+  qualifier(): string | undefined {
+    return this.node.qualifier;
   }
 
   label(): string {
@@ -288,6 +335,7 @@ export interface FilterTreeOwner {
   rowChecked(row: FilterRow): "true" | "false" | "mixed" | null;
   /** How many of a section's options are selected, nesting included. */
   sectionSelectedCount(section: FilterSectionComponent): number;
+  dimmed(row: FilterRow): boolean;
   /** Toggles an option, or expands a section header. */
   activateNode(node: FilterTreeNode): void;
 }
