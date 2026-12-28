@@ -1893,6 +1893,7 @@ export default class MainBackground {
       this.unlockService,
       this.configService,
       this.stateProvider,
+      this.authService,
     );
 
     this.endUserNotificationService = new DefaultEndUserNotificationService(
