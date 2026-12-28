@@ -18,6 +18,7 @@ import {
 
 import { I18nPipe } from "@bitwarden/ui-common";
 
+import { ButtonComponent } from "../../button";
 import { OverflowItemDirective } from "../../overflow-list/overflow-item.directive";
 import { OverflowListDirective } from "../../overflow-list/overflow-list.directive";
 import { OverflowTriggerDirective } from "../../overflow-list/overflow-trigger.directive";
@@ -72,6 +73,7 @@ export type ChipGroupItem = {
   selector: "bit-chip-group",
   templateUrl: "chip-group.component.html",
   imports: [
+    ButtonComponent,
     ChipActionComponent,
     ChipComponent,
     PopoverModule,
@@ -99,6 +101,21 @@ export class ChipGroupComponent {
    * Omit when a nearby heading or column header already supplies that context.
    */
   readonly accessibleName = input<string>();
+
+  /** Variant of the "+N" overflow chip. Pass `primary` to match the row's chips. */
+  readonly overflowVariant = input<ReturnType<BaseChipDirective["variant"]>>("subtle");
+
+  /** i18n key (taking the hidden count) for the "+N" chip's accessible name. */
+  readonly overflowLabelKey = input("showMoreCount");
+
+  /**
+   * When set, the overflow popover ends with a button of this label that emits {@link clearAll}
+   * and closes the popover.
+   */
+  readonly clearAllLabel = input<string>();
+
+  /** Emits when the overflow popover's clear-all button is activated. */
+  readonly clearAll = output<void>();
 
   /** Renders every chip with a dismiss button, emitting through {@link chipDismiss}. */
   readonly dismissible = input(false, { transform: booleanAttribute });
@@ -208,6 +225,11 @@ export class ChipGroupComponent {
       }
     }
     return undefined;
+  }
+
+  protected clearAllFromPopover() {
+    this.popoverTrigger().closePopover();
+    this.clearAll.emit();
   }
 
   /**

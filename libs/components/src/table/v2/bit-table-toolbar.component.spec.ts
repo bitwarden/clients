@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, signal, viewChild } from "@angular/core";
-import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { ComponentFixture, TestBed, fakeAsync, flush, tick } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { MockProxy, mock } from "jest-mock-extended";
 import { Observable, Subject } from "rxjs";
@@ -295,6 +295,21 @@ describe("BitTableToolbarComponent", () => {
       dialogService.open.mockReturnValue(ref as unknown as DialogRef);
     });
 
+    it("styles the collapsed trigger as the design's 32px rounded brand button", async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      const trigger = fixture.nativeElement.querySelector(
+        '[data-testid="table-toolbar-filter-dialog-trigger"]',
+      ) as HTMLElement | null;
+
+      expect(trigger).not.toBeNull();
+      expect(trigger!.classList).toContain("!tw-size-8");
+      expect(trigger!.classList).toContain("!tw-rounded-lg");
+      expect(trigger!.classList).toContain("!tw-bg-bg-secondary");
+      expect(trigger!.classList).toContain("!tw-text-fg-brand");
+    });
+
     it("opens the filter dialog once when set to true", () => {
       setOpen(true);
       setOpen(true);
@@ -541,6 +556,779 @@ describe("BitTableToolbarComponent active filter chips", () => {
 
     const filterButton = fixture.nativeElement.querySelector("button[bitIconButton]");
     expect(document.activeElement).toBe(filterButton);
+  });
+});
+
+@Component({
+  imports: [BitTableToolbarComponent, FilterMenuComponent, SearchComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <bit-table-toolbar>
+      <bit-search placeholder="Search"></bit-search>
+      <bit-filter-menu
+        #folders
+        key="folders"
+        placeholderText="Folders"
+        multiple
+        [options]="nodes"
+      />
+    </bit-table-toolbar>
+  `,
+})
+class LegacyNestedHostComponent {
+  readonly folders = viewChild.required<FilterMenuComponent>("folders");
+  readonly nodes = [
+    {
+      value: "work",
+      label: "Work",
+      options: [
+        { value: "work-a", label: "Alpha" },
+        { value: "work-b", label: "Beta" },
+      ],
+    },
+  ];
+}
+
+describe("BitTableToolbarComponent legacy toolbar with a nested selection", () => {
+  it("still counts and draws every stored value, ungrouped", async () => {
+    await TestBed.configureTestingModule({
+      imports: [LegacyNestedHostComponent],
+      providers: [
+        {
+          provide: I18nService,
+          useFactory: () =>
+            new I18nMockService({
+              filters: "Filters",
+              clearAll: "Clear all",
+              showMore: "Show more",
+              showMoreCount: (count?: string) => `Show ${count} more`,
+              search: "Search",
+              resetSearch: "Reset search",
+              removeItem: (name?: string) => `Remove ${name}`,
+              clear: "Clear",
+              filtersSelected: (count?: string) => `${count} selected`,
+            }),
+        },
+        { provide: DialogService, useValue: mock<DialogService>() },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(LegacyNestedHostComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.folders().setValue(["work", "work-a", "work-b"]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const toolbar = fixture.debugElement.query(By.directive(BitTableToolbarComponent))
+      .componentInstance as BitTableToolbarComponent;
+    const labels = fixture.debugElement
+      .queryAll(By.directive(ChipComponent))
+      .map((el) => (el.componentInstance as ChipComponent).label());
+
+    expect(toolbar.appliedCount()).toBe(3);
+    expect(labels).toEqual(["Work", "Alpha", "Beta"]);
+  });
+});
+
+@Component({
+  imports: [BitTableToolbarComponent, FilterMenuComponent, FilterOptionComponent, SearchComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <bit-table-toolbar labeledFilterRow [(filtersExpanded)]="expanded">
+      <bit-search placeholder="Search"></bit-search>
+      <bit-filter-menu
+        #type
+        key="type"
+        placeholderText="Type"
+        icon="bwi-list"
+        appearance="button"
+        unsetLabel="All types"
+        [searchable]="false"
+      >
+        <bit-filter-option [value]="'login'" [count]="4">Login</bit-filter-option>
+        <bit-filter-option [value]="'card'" [count]="0">Card</bit-filter-option>
+      </bit-filter-menu>
+      <bit-filter-menu
+        #vault
+        key="vault"
+        placeholderText="Vault"
+        icon="bwi-vault"
+        appearance="button"
+        multiple
+      >
+        <bit-filter-option [value]="'acme'">Acme Corp</bit-filter-option>
+        <bit-filter-option [value]="'globex'">Globex</bit-filter-option>
+      </bit-filter-menu>
+      <bit-filter-menu
+        #collection
+        key="collection"
+        placeholderText="Shared folder"
+        icon="bwi-collection"
+        appearance="button"
+        multiple
+      >
+        <bit-filter-option [value]="'eng'" qualifier="Acme">Engineering</bit-filter-option>
+      </bit-filter-menu>
+      <bit-filter-menu
+        #folders
+        key="folders"
+        placeholderText="My folders"
+        appearance="button"
+        multiple
+        [options]="folderNodes"
+      ></bit-filter-menu>
+    </bit-table-toolbar>
+  `,
+})
+class LabeledRowHostComponent {
+  readonly expanded = signal(true);
+  readonly type = viewChild.required<FilterMenuComponent>("type");
+  readonly vault = viewChild.required<FilterMenuComponent>("vault");
+  readonly collection = viewChild.required<FilterMenuComponent>("collection");
+  readonly folders = viewChild.required<FilterMenuComponent>("folders");
+  readonly folderNodes = [
+    {
+      value: "work",
+      label: "Work",
+      options: [
+        { value: "work-a", label: "Alpha" },
+        { value: "work-b", label: "Beta" },
+      ],
+    },
+  ];
+}
+
+describe("BitTableToolbarComponent labeledFilterRow", () => {
+  let fixture: ComponentFixture<LabeledRowHostComponent>;
+  let host: LabeledRowHostComponent;
+
+  const byTestId = <T extends HTMLElement = HTMLElement>(id: string) =>
+    fixture.nativeElement.querySelector(`[data-testid="${id}"]`) as T | null;
+  const toggle = () => byTestId<HTMLButtonElement>("table-toolbar-filter-toggle")!;
+  const berry = () => byTestId("table-toolbar-filter-berry");
+  const row = () => byTestId("table-toolbar-filter-row")!;
+  const chipsRow = () => byTestId("table-toolbar-applied-chips");
+  const clearAll = () =>
+    document.querySelector<HTMLButtonElement>(
+      '.cdk-overlay-container [data-testid="chip-group-clear-all"]',
+    );
+  const toolbar = () =>
+    fixture.debugElement.query(By.directive(BitTableToolbarComponent))
+      .componentInstance as BitTableToolbarComponent;
+  const chipLabels = () =>
+    fixture.debugElement
+      .queryAll(By.directive(ChipComponent))
+      .map((el) => (el.componentInstance as ChipComponent).label());
+  const dismissButtons = () =>
+    Array.from(
+      fixture.nativeElement.querySelectorAll(
+        "bit-chip button[bit-chip-dismiss-button]",
+      ) as NodeListOf<HTMLButtonElement>,
+    );
+
+  const configure = async () => {
+    await TestBed.configureTestingModule({
+      imports: [LabeledRowHostComponent],
+      providers: [
+        {
+          provide: I18nService,
+          useFactory: () =>
+            new I18nMockService({
+              filters: "Filters",
+              showFilters: "Show filters",
+              hideFilters: "Hide filters",
+              showFiltersApplied: (count?: string) => `Show filters (${count} applied)`,
+              quickFilters: "Quick filters",
+              quickFiltersApplied: (count?: string) => `Quick filters, ${count} applied`,
+              clearAll: "Clear all",
+              clear: "Clear",
+              done: "Done",
+              itemCount: (count?: string) => `${count} items`,
+              clearSelection: () => "Clear selection",
+              search: "Search",
+              resetSearch: "Reset search",
+              showMore: "Show more",
+              showMoreCount: (count?: string) => `Show ${count} more`,
+              showMoreFilters: (count?: string) => `Show ${count} more filters`,
+              clearAllFilters: "Clear all filters",
+              removeItem: (name?: string) => `Remove ${name}`,
+              filtersSelected: (count?: string) => `${count} selected`,
+              filterSelectedCount: (count?: string) => `${count} selected`,
+            }),
+        },
+        { provide: DialogService, useValue: mock<DialogService>() },
+      ],
+    }).compileComponents();
+  };
+
+  const create = () => {
+    fixture = TestBed.createComponent(LabeledRowHostComponent);
+    host = fixture.componentInstance;
+    fixture.detectChanges();
+  };
+
+  beforeEach(async () => {
+    await configure();
+    create();
+  });
+
+  describe("filter toggle", () => {
+    it("sits on the search line as a button", () => {
+      const button = toggle();
+
+      expect(button.tagName).toBe("BUTTON");
+      expect(button.getAttribute("type")).toBe("button");
+      expect(button.closest("bit-table-toolbar")).not.toBeNull();
+    });
+
+    it("is open by default and announces it", () => {
+      expect(toggle().getAttribute("aria-expanded")).toBe("true");
+      expect(toggle().getAttribute("aria-label")).toBe("Quick filters");
+    });
+
+    it("controls the filter row", () => {
+      const controls = toggle().getAttribute("aria-controls")!;
+
+      expect(controls).toBeTruthy();
+      expect(row().id).toBe(controls);
+    });
+
+    it("gives every toolbar instance its own controlled id", () => {
+      const other = TestBed.createComponent(LabeledRowHostComponent);
+      other.detectChanges();
+      const otherToggle = other.nativeElement.querySelector(
+        '[data-testid="table-toolbar-filter-toggle"]',
+      ) as HTMLElement;
+
+      expect(otherToggle.getAttribute("aria-controls")).not.toBe(
+        toggle().getAttribute("aria-controls"),
+      );
+    });
+
+    it("collapses and reopens the row, writing the state back to the consumer", () => {
+      toggle().click();
+      fixture.detectChanges();
+
+      expect(host.expanded()).toBe(false);
+      expect(toggle().getAttribute("aria-expanded")).toBe("false");
+      expect(toggle().getAttribute("aria-label")).toBe("Quick filters");
+
+      toggle().click();
+      fixture.detectChanges();
+
+      expect(host.expanded()).toBe(true);
+      expect(toggle().getAttribute("aria-label")).toBe("Quick filters");
+    });
+
+    it("follows the consumer's state", () => {
+      host.expanded.set(false);
+      fixture.detectChanges();
+
+      expect(toggle().getAttribute("aria-expanded")).toBe("false");
+      expect(row().classList).toContain("tw-hidden");
+    });
+
+    it("never opens the filter dialog", () => {
+      toggle().click();
+      toggle().click();
+      fixture.detectChanges();
+
+      expect(TestBed.inject(DialogService).open).not.toHaveBeenCalled();
+    });
+
+    it("is reachable and activates from the keyboard", () => {
+      toggle().focus();
+      expect(document.activeElement).toBe(toggle());
+
+      // A native button turns Enter and Space into a click, which JSDOM does not synthesize.
+      toggle().click();
+      fixture.detectChanges();
+
+      expect(host.expanded()).toBe(false);
+    });
+
+    it("is what the tour anchors to", () => {
+      expect(toolbar().filterButton()?.nativeElement).toBe(toggle());
+    });
+
+    describe("styling", () => {
+      const classes = () => toggle().className;
+
+      it("is 32px square with the same look open, collapsed, with or without filters", () => {
+        const initial = classes();
+        expect(initial).toContain("!tw-size-8");
+        expect(initial).toContain("!tw-bg-bg-secondary");
+        expect(initial).toContain("!tw-text-fg-brand");
+
+        host.type().setValue("login");
+        host.expanded.set(false);
+        fixture.detectChanges();
+
+        expect(classes()).toBe(initial);
+      });
+    });
+
+    describe("count badge", () => {
+      it("is absent when nothing is applied", () => {
+        expect(berry()).toBeNull();
+
+        host.expanded.set(false);
+        fixture.detectChanges();
+
+        expect(berry()).toBeNull();
+      });
+
+      it("counts every selection, open or collapsed", () => {
+        host.type().setValue("login");
+        host.vault().setValue(["acme", "globex"]);
+        fixture.detectChanges();
+
+        expect(berry()?.textContent?.trim()).toBe("3");
+
+        host.expanded.set(false);
+        fixture.detectChanges();
+
+        expect(berry()?.textContent?.trim()).toBe("3");
+      });
+
+      it("sits on the toggle's corner", () => {
+        host.type().setValue("login");
+        fixture.detectChanges();
+
+        expect(berry()!.parentElement).toBe(toggle().parentElement);
+        expect(berry()!.className).toContain("tw-absolute");
+      });
+
+      it("is hidden from assistive technology, which reads the count from the toggle's name", () => {
+        host.type().setValue("login");
+        fixture.detectChanges();
+
+        expect(berry()!.getAttribute("aria-hidden")).toBe("true");
+        expect(toggle().getAttribute("aria-label")).toBe("Quick filters, 1 applied");
+      });
+
+      it("is hidden again once the filters are cleared", () => {
+        host.type().setValue("login");
+        fixture.detectChanges();
+        dismissButtons()[0].click();
+        fixture.detectChanges();
+
+        expect(berry()).toBeNull();
+      });
+    });
+
+    it("keeps one accessible name whichever way it is toggled", () => {
+      toggle().click();
+      fixture.detectChanges();
+
+      expect(toggle().getAttribute("aria-label")).toBe("Quick filters");
+      expect(toggle().getAttribute("aria-expanded")).toBe("false");
+    });
+
+    describe("tooltip", () => {
+      const tooltip = () =>
+        fixture.debugElement
+          .query(By.css('[data-testid="table-toolbar-filter-toggle"]'))
+          .injector.get(TooltipDirective)
+          .tooltipContent();
+
+      it("says Hide filters while open", () => {
+        expect(tooltip()).toBe("Hide filters");
+      });
+
+      it("says Show filters when collapsed with nothing applied", () => {
+        host.expanded.set(false);
+        fixture.detectChanges();
+
+        expect(tooltip()).toBe("Show filters");
+      });
+
+      it("includes the applied count when collapsed", () => {
+        host.type().setValue("login");
+        host.expanded.set(false);
+        fixture.detectChanges();
+
+        expect(tooltip()).toBe("Show filters (1 applied)");
+      });
+    });
+
+    describe("accessible name", () => {
+      it("omits the count when nothing is applied", () => {
+        expect(toggle().getAttribute("aria-label")).toBe("Quick filters");
+        expect(toggle().hasAttribute("aria-describedby")).toBe(false);
+      });
+
+      it("includes the applied count", () => {
+        host.vault().setValue(["acme", "globex"]);
+        host.type().setValue("login");
+        fixture.detectChanges();
+
+        expect(toggle().getAttribute("aria-label")).toBe("Quick filters, 3 applied");
+      });
+    });
+  });
+
+  describe("filter row", () => {
+    it("is a labeled group", () => {
+      expect(row().getAttribute("role")).toBe("group");
+      expect(row().getAttribute("aria-label")).toBe("Filters");
+    });
+
+    it("holds the projected filter menus", () => {
+      expect(row().querySelectorAll("bit-filter-menu").length).toBe(4);
+    });
+
+    it("is visible when open", () => {
+      expect(row().classList).not.toContain("tw-hidden");
+    });
+
+    it("stays in the DOM when collapsed so the menus keep their state", () => {
+      host.type().setValue("login");
+      host.expanded.set(false);
+      fixture.detectChanges();
+
+      expect(row().classList).toContain("tw-hidden");
+      expect(row().querySelectorAll("bit-filter-menu").length).toBe(4);
+      expect(host.type().isSelected("login")).toBe(true);
+    });
+
+    it("keeps one wrapping row of buttons", () => {
+      expect(row().classList).toContain("tw-flex");
+      expect(row().classList).toContain("tw-flex-wrap");
+    });
+
+    it("sizes buttons to their content at any width", () => {
+      for (const width of [380, 480, 600]) {
+        setRowWidth(width);
+        fixture.detectChanges();
+
+        expect(row().className).not.toContain("tw-basis-[calc(50%");
+        expect(row().className).not.toContain("tw-grow");
+      }
+    });
+
+    it("does not render the overflow list or the dialog trigger", () => {
+      expect(fixture.nativeElement.querySelector("[bitOverflowList]")).toBeNull();
+      expect(fixture.nativeElement.querySelector("#bit-table-toolbar_button_clear-all")).toBeNull();
+    });
+
+    it("exposes each menu's trigger button for the tour", () => {
+      const trigger = fixture.nativeElement.querySelector(
+        'bit-filter-menu[key="collection"] [data-testid="filter-menu-trigger"]',
+      ) as HTMLElement;
+
+      expect(toolbar().filterRow("collection")()?.nativeElement).toBe(trigger);
+    });
+  });
+
+  describe("applied chips row", () => {
+    it("is absent when nothing is applied", () => {
+      expect(chipsRow()).toBeNull();
+      expect(byTestId("table-toolbar-clear-all")).toBeNull();
+    });
+
+    it("appears under the filter row once a filter is applied", () => {
+      host.type().setValue("login");
+      fixture.detectChanges();
+
+      expect(chipsRow()).not.toBeNull();
+      expect(row().compareDocumentPosition(chipsRow()!) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+    });
+
+    it("hides with the filter row when collapsed, keeping the filters applied", () => {
+      host.type().setValue("login");
+      host.expanded.set(false);
+      fixture.detectChanges();
+
+      expect(chipsRow()).toBeNull();
+      expect(row().classList).toContain("tw-hidden");
+      expect(host.type().value()).toBe("login");
+      expect(toggle().getAttribute("aria-label")).toBe("Quick filters, 1 applied");
+
+      host.expanded.set(true);
+      fixture.detectChanges();
+
+      expect(chipLabels()).toEqual(["Login"]);
+    });
+
+    it("draws one chip per selection, showing the value alone", () => {
+      host.type().setValue("login");
+      host.vault().setValue(["acme", "globex"]);
+      fixture.detectChanges();
+
+      expect(chipLabels()).toEqual(["Login", "Acme Corp", "Globex"]);
+    });
+
+    it("qualifies a selection that has a qualifier", () => {
+      host.collection().setValue(["eng"]);
+      fixture.detectChanges();
+
+      expect(chipLabels()).toEqual(["Engineering (Acme)"]);
+    });
+
+    it("names each remove button after its chip", () => {
+      host.type().setValue("login");
+      host.collection().setValue(["eng"]);
+      fixture.detectChanges();
+
+      expect(dismissButtons().map((b) => b.getAttribute("aria-label"))).toEqual([
+        "Remove Type: Login",
+        "Remove Shared folder: Engineering (Acme)",
+      ]);
+    });
+
+    it("puts the filter name in each chip's tooltip", () => {
+      host.type().setValue("login");
+      fixture.detectChanges();
+
+      const chip = fixture.debugElement.query(By.css("bit-chip"));
+      expect(chip.injector.get(TooltipDirective).tooltipContent()).toBe("Type: Login");
+    });
+
+    it("removes only the dismissed selection", () => {
+      host.vault().setValue(["acme", "globex"]);
+      fixture.detectChanges();
+
+      dismissButtons()[0].click();
+      fixture.detectChanges();
+
+      expect(chipLabels()).toEqual(["Globex"]);
+      expect(host.vault().isSelected("acme")).toBe(false);
+      expect(host.vault().isSelected("globex")).toBe(true);
+    });
+
+    it("clears a single-select filter when its chip is removed", () => {
+      host.type().setValue("login");
+      fixture.detectChanges();
+
+      dismissButtons()[0].click();
+      fixture.detectChanges();
+
+      expect(host.type().active()).toBe(false);
+      expect(chipsRow()).toBeNull();
+    });
+
+    it("has no always-visible Clear all button", () => {
+      host.type().setValue("login");
+      fixture.detectChanges();
+
+      expect(byTestId("table-toolbar-clear-all")).toBeNull();
+      expect(chipsRow()!.querySelector("button[bitButton]")).toBeNull();
+    });
+
+    it("moves focus to the toggle when the last chip is removed", () => {
+      host.type().setValue("login");
+      fixture.detectChanges();
+
+      dismissButtons()[0].focus();
+      dismissButtons()[0].click();
+      fixture.detectChanges();
+
+      expect(document.activeElement).toBe(toggle());
+    });
+
+    it("moves focus to the previous chip when the last of several is removed", () => {
+      host.vault().setValue(["acme", "globex"]);
+      fixture.detectChanges();
+
+      dismissButtons()[1].focus();
+      dismissButtons()[1].click();
+      fixture.detectChanges();
+
+      expect(document.activeElement).toBe(dismissButtons()[0]);
+    });
+  });
+
+  describe("a parent with its whole subtree selected", () => {
+    beforeEach(() => {
+      host.folders().setValue(["work", "work-a", "work-b"]);
+      fixture.detectChanges();
+    });
+
+    it("counts once on the toggle's berry", () => {
+      expect(berry()?.textContent?.trim()).toBe("1");
+      expect(toolbar().appliedCount()).toBe(1);
+    });
+
+    it("draws one chip named for the parent", () => {
+      expect(chipLabels()).toEqual(["Work"]);
+    });
+
+    it("clears the parent and every descendant when its chip is dismissed", () => {
+      dismissButtons()[0].click();
+      fixture.detectChanges();
+
+      expect(host.folders().value()).toEqual([]);
+      expect(chipsRow()).toBeNull();
+    });
+
+    it("draws leaf chips for a partial subtree selection", () => {
+      host.folders().setValue(["work-a"]);
+      fixture.detectChanges();
+
+      expect(chipLabels()).toEqual(["Alpha"]);
+      expect(toolbar().appliedCount()).toBe(1);
+
+      dismissButtons()[0].click();
+      fixture.detectChanges();
+
+      expect(host.folders().value()).toEqual([]);
+    });
+
+    describe("on one line", () => {
+      const CHIP_WIDTH = 200;
+      const TRIGGER_WIDTH = 40;
+      const originalRect = Element.prototype.getBoundingClientRect;
+
+      beforeEach(() => {
+        Element.prototype.getBoundingClientRect = function (this: Element): DOMRect {
+          const width = this.hasAttribute("bitoverflowtrigger")
+            ? TRIGGER_WIDTH
+            : this.tagName === "BIT-CHIP"
+              ? CHIP_WIDTH
+              : 0;
+          return {
+            width,
+            height: 0,
+            top: 0,
+            left: 0,
+            right: width,
+            bottom: 0,
+            x: 0,
+            y: 0,
+          } as DOMRect;
+        };
+      });
+
+      afterEach(() => {
+        Element.prototype.getBoundingClientRect = originalRect;
+      });
+
+      const settle = () => {
+        fixture.detectChanges();
+        tick();
+        fixture.detectChanges();
+      };
+      const applyFour = () => {
+        host.type().setValue("login");
+        host.vault().setValue(["acme"]);
+        host.collection().setValue(["eng"]);
+        host.folders().setValue(["work", "work-a", "work-b"]);
+        settle();
+      };
+      const visibleChips = () =>
+        Array.from(chipsRow()!.querySelectorAll<HTMLElement>("bit-chip")).filter(
+          (el) => !el.hidden,
+        );
+      const overflowTrigger = () =>
+        chipsRow()!.querySelector<HTMLButtonElement>("[bitOverflowTrigger]")!;
+      const popoverChips = () =>
+        Array.from(document.querySelectorAll<HTMLElement>(".cdk-overlay-container bit-chip"));
+
+      it("never wraps", () => {
+        expect(chipsRow()!.classList.contains("tw-flex-wrap")).toBe(false);
+      });
+
+      it("shows the chips that fit and folds the rest into +N", fakeAsync(() => {
+        setRowWidth(480);
+        applyFour();
+
+        expect(visibleChips().length).toBe(2);
+        expect(overflowTrigger().hidden).toBe(false);
+        expect(overflowTrigger().textContent?.trim()).toBe("+2");
+        expect(overflowTrigger().getAttribute("aria-label")).toBe("Show 2 more filters");
+        flush();
+      }));
+
+      it("shows more chips and a smaller N when widened", fakeAsync(() => {
+        setRowWidth(480);
+        applyFour();
+        setRowWidth(900);
+        settle();
+
+        expect(visibleChips().length).toBe(4);
+        expect(overflowTrigger().hidden).toBe(true);
+        flush();
+      }));
+
+      it("ends the overflow popover with Clear all filters, which clears every filter", fakeAsync(() => {
+        setRowWidth(480);
+        applyFour();
+
+        overflowTrigger().click();
+        settle();
+        expect(clearAll()?.textContent?.trim()).toBe("Clear all filters");
+
+        clearAll()!.click();
+        settle();
+
+        expect(host.type().active()).toBe(false);
+        expect(host.vault().active()).toBe(false);
+        expect(host.collection().active()).toBe(false);
+        expect(host.folders().active()).toBe(false);
+        expect(chipsRow()).toBeNull();
+        flush();
+      }));
+
+      it("lists the hidden chips in the overflow menu and dismisses from it", fakeAsync(() => {
+        setRowWidth(480);
+        applyFour();
+
+        overflowTrigger().click();
+        settle();
+        expect(popoverChips().map((c) => c.textContent?.trim())).toEqual([
+          "Engineering (Acme)",
+          "Work",
+        ]);
+
+        popoverChips()[0]
+          .querySelector<HTMLButtonElement>("button[bit-chip-dismiss-button]")!
+          .click();
+        settle();
+
+        expect(host.collection().value()).toEqual([]);
+        expect(overflowTrigger().textContent?.trim()).toBe("+1");
+        flush();
+      }));
+
+      it("counts a fully selected folder tree as one chip", fakeAsync(() => {
+        setRowWidth(900);
+        host.folders().setValue(["work", "work-a", "work-b"]);
+        settle();
+
+        expect(visibleChips().length).toBe(1);
+        expect(toolbar().appliedCount()).toBe(1);
+        flush();
+      }));
+
+      it("hides the chips when collapsed but still counts every selection", fakeAsync(() => {
+        setRowWidth(480);
+        applyFour();
+        toolbar().filtersExpanded.set(false);
+        settle();
+
+        expect(chipsRow()).toBeNull();
+        expect(toolbar().appliedCount()).toBe(4);
+        flush();
+      }));
+    });
+  });
+
+  describe("menu trigger buttons", () => {
+    const trigger = (key: string) =>
+      fixture.nativeElement.querySelector(
+        `bit-filter-menu[key="${key}"] [data-testid="filter-menu-trigger"]`,
+      ) as HTMLButtonElement;
+
+    it("keeps the label while a value is selected", () => {
+      host.type().setValue("login");
+      fixture.detectChanges();
+
+      expect(trigger("type").textContent).toContain("Type");
+      expect(trigger("type").textContent).not.toContain("Login");
+    });
   });
 });
 

@@ -52,6 +52,7 @@ import { BitRowGroupComponent } from "./bit-row-group.component";
 import { BitRowComponent } from "./bit-row.component";
 import { BitTablePaginatorComponent, TableRowRange } from "./bit-table-paginator.component";
 import { ColumnName } from "./column";
+import { CompactWhenClippedDirective } from "./compact-when-clipped.directive";
 import {
   CustomizeColumnsDialogComponent,
   CustomizeColumnsDialogParams,
@@ -223,6 +224,7 @@ type RenderItem<T> =
     SkeletonTextComponent,
     SvgComponent,
     SyncScrollLeftDirective,
+    CompactWhenClippedDirective,
     TooltipDirective,
     I18nPipe,
   ],
