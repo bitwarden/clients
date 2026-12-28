@@ -5,6 +5,7 @@ import {
   computed,
   inject,
   input,
+  linkedSignal,
   signal,
   viewChild,
 } from "@angular/core";
@@ -32,7 +33,11 @@ import { BulkAdditionalActionComponent } from "../../bulk-actions-bar/bulk-addit
 import { ButtonModule } from "../../button";
 import { ChipActionComponent } from "../../chips/chip-action";
 import { DialogModule } from "../../dialog";
-import { FilterMenuModule, type FilterOptionIconTile } from "../../filter-menu";
+import {
+  FilterMenuModule,
+  type FilterOptionIconTile,
+  type FilterOptionNode,
+} from "../../filter-menu";
 import { FormFieldModule } from "../../form-field";
 import { HoverRevealDirective } from "../../hover-reveal";
 import { IconButtonModule } from "../../icon-button";
@@ -435,6 +440,208 @@ class DemoFilterableTableComponent {
   }
 
   protected readonly typeName = typeLabel;
+}
+
+type LargeVaultRow = {
+  id: number;
+  name: string;
+  type: VaultItemType;
+  vault: string;
+  collectionIds: string[];
+  folderId: string;
+};
+
+type LargeVaultFilters = {
+  search?: string;
+  type?: VaultItemType;
+  vault?: string[];
+  collection?: string[];
+  folder?: string[];
+};
+
+const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+
+const LARGE_ORGS = [
+  { id: "acme", name: "Acme Corp", enabled: true },
+  { id: "globex", name: "Globex", enabled: true },
+  { id: "initech", name: "Initech", enabled: true },
+  { id: "hooli", name: "Hooli", enabled: true },
+  { id: "umbrella", name: "Umbrella Group", enabled: false },
+];
+
+const LARGE_DEPARTMENTS = ["Engineering", "Marketing", "Finance"];
+const LARGE_TEAMS = ["Platform", "Mobile", "Data"];
+
+const LARGE_COLLECTION_ORGS = LARGE_ORGS.map((org) => ({
+  ...org,
+  collections: LARGE_DEPARTMENTS.map((department) => {
+    const id = `${org.id}-${slug(department)}`;
+    return {
+      value: id,
+      label: department,
+      qualifier: org.name,
+      options: LARGE_TEAMS.map((team) => ({
+        value: `${id}-${slug(team)}`,
+        label: team,
+        qualifier: org.name,
+      })),
+    };
+  }),
+}));
+
+const LARGE_FOLDER_GROUPS = [
+  "Banking",
+  "Clients",
+  "Family",
+  "Health",
+  "Home",
+  "Insurance",
+  "Projects",
+  "Travel",
+  "Work",
+];
+const LARGE_FOLDER_YEARS = ["2022", "2023", "2024", "2025"];
+
+const LARGE_FOLDERS: FilterOptionNode[] = [
+  { value: "none", label: "Items with no folder" },
+  ...LARGE_FOLDER_GROUPS.map((group, i) => ({
+    value: slug(group),
+    label: group,
+    dividerBefore: i === 0,
+    options: LARGE_FOLDER_YEARS.map((year) => ({ value: `${slug(group)}-${year}`, label: year })),
+  })),
+];
+
+const LARGE_ROWS: LargeVaultRow[] = (() => {
+  const collections = LARGE_COLLECTION_ORGS.flatMap((org) =>
+    org.collections.flatMap((c) => [c.value, ...c.options.map((o) => o.value)]),
+  );
+  const folders = LARGE_FOLDERS.flatMap((f) => [
+    f.value as string,
+    ...(f.options ?? []).map((o) => o.value as string),
+  ]);
+  return Array.from({ length: 180 }, (_, i) => {
+    const org = LARGE_ORGS[i % (LARGE_ORGS.length + 1)];
+    const collection = collections.filter((c) => org != null && c.startsWith(`${org.id}-`))[i % 12];
+    return {
+      id: i,
+      name: `Item ${i + 1}`,
+      type: VAULT_ITEM_TYPES[i % VAULT_ITEM_TYPES.length].value,
+      vault: org?.id ?? "mine",
+      collectionIds: collection ? [collection] : [],
+      folderId: folders[(i * 7) % folders.length],
+    };
+  });
+})();
+
+@Component({
+  selector: "demo-labeled-filter-table",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    BitTableV2Component,
+    BitColumnComponent,
+    BitCellDefDirective,
+    BitHeaderCellComponent,
+    BitCellComponent,
+    BitTableToolbarComponent,
+    FilterMenuModule,
+    SearchModule,
+  ],
+  template: `
+    <div class="tw-flex tw-flex-col tw-h-[560px]" [style.width.px]="width()">
+      <bit-table-v2
+        [tableDef]="table"
+        [filter]="filter"
+        [filters]="applied()"
+        presentation="list"
+        height="fill"
+      >
+        <bit-table-toolbar labeledFilterRow [(filtersExpanded)]="expanded">
+          <bit-search class="tw-flex-1" placeholder="Search" aria-label="Search"></bit-search>
+
+          <bit-filter-menu
+            key="type"
+            appearance="button"
+            placeholderText="Type"
+            unsetLabel="All types"
+            [searchable]="false"
+          >
+            @for (option of typeOptions; track option.value) {
+              <bit-filter-option [value]="option.value">{{ option.label }}</bit-filter-option>
+            }
+          </bit-filter-menu>
+
+          <bit-filter-menu
+            key="vault"
+            appearance="button"
+            placeholderText="Vault"
+            multiple
+            [searchable]="false"
+          >
+            <bit-filter-option [value]="'mine'">My vault</bit-filter-option>
+            @for (org of orgs; track org.id) {
+              @if (org.enabled) {
+                <bit-filter-option [value]="org.id">{{ org.name }}</bit-filter-option>
+              } @else {
+                <bit-filter-option
+                  [value]="org.id"
+                  description="Deactivated"
+                  [iconTile]="{ icon: 'bwi-exclamation-triangle', variant: 'warning' }"
+                  >{{ org.name }}</bit-filter-option
+                >
+              }
+            }
+          </bit-filter-menu>
+
+          <bit-filter-menu
+            key="collection"
+            appearance="button"
+            placeholderText="Shared folder"
+            multiple
+            [searchable]="true"
+          >
+            @for (org of collectionOrgs; track org.id) {
+              <bit-filter-section [label]="org.name" collapsible [options]="org.collections" />
+            }
+          </bit-filter-menu>
+
+          <bit-filter-menu
+            key="folder"
+            appearance="button"
+            placeholderText="Folder"
+            multiple
+            [searchable]="true"
+            [options]="folders"
+          />
+        </bit-table-toolbar>
+
+        <bit-column>
+          <bit-header-cell>Name</bit-header-cell>
+          <bit-cell *bitCellDef="table.columns.name; let row">{{ row.name }}</bit-cell>
+        </bit-column>
+      </bit-table-v2>
+    </div>
+  `,
+})
+class DemoLabeledFilterTableComponent {
+  readonly width = input(480);
+  readonly collapsed = input(false);
+  readonly applied = input<Partial<LargeVaultFilters>>({});
+
+  protected readonly expanded = linkedSignal(() => !this.collapsed());
+
+  protected readonly table = defineTable<LargeVaultRow>(signal(LARGE_ROWS));
+  protected readonly typeOptions = VAULT_ITEM_TYPES;
+  protected readonly orgs = LARGE_ORGS;
+  protected readonly collectionOrgs = LARGE_COLLECTION_ORGS;
+  protected readonly folders = LARGE_FOLDERS;
+
+  protected readonly filter = (row: LargeVaultRow, f: Partial<LargeVaultFilters>) =>
+    (!f.search || row.name.toLowerCase().includes(f.search.toLowerCase())) &&
+    (f.type == null || row.type === f.type) &&
+    (!f.vault?.length || f.vault.includes(row.vault)) &&
+    (!f.collection?.length || f.collection.some((c) => row.collectionIds.includes(c))) &&
+    (!f.folder?.length || f.folder.includes(row.folderId));
 }
 
 @Component({
@@ -1180,6 +1387,7 @@ export default {
         SkeletonTextComponent,
         DemoStatusColumnComponent,
         DemoFilterableTableComponent,
+        DemoLabeledFilterTableComponent,
         DemoFilterCoachmarkTableComponent,
         DemoKitchenSinkTableComponent,
         DemoLongLabelFiltersTableComponent,
@@ -1259,6 +1467,13 @@ export default {
               showMore: "Show more",
               showMoreCount: (count) => `Show ${count} more`,
               filtersSelected: (count) => `${count} selected`,
+              showFilters: "Show filters",
+              hideFilters: "Hide filters",
+              showFiltersApplied: (count) => `Show filters (${count} applied)`,
+              quickFilters: "Quick filters",
+              quickFiltersApplied: (count) => `Quick filters, ${count} applied`,
+              clearSelection: () => "Clear selection",
+              filterSelectedCount: (count) => `${count} selected`,
               previousPage: "Previous page",
               nextPage: "Next page",
               goToPage: "Go to page",
@@ -2539,4 +2754,78 @@ export const Manual: Story = {
       </bit-table-v2>
     `,
   }),
+};
+
+/**
+ * The labeled filter row at the default popup width, open: the filter toggle sits beside the
+ * search, and the four dropdown buttons share one row.
+ */
+export const LabeledFilterRow: Story = {
+  render: () => ({
+    template: `<demo-labeled-filter-table [width]="480"></demo-labeled-filter-table>`,
+  }),
+};
+
+/** At the narrow popup width the four buttons wrap to two rows of two. */
+export const LabeledFilterRowNarrow: Story = {
+  render: () => ({
+    template: `<demo-labeled-filter-table [width]="380"></demo-labeled-filter-table>`,
+  }),
+};
+
+const LABELED_APPLIED = {
+  type: "login" as VaultItemType,
+  vault: ["acme", "umbrella"],
+  collection: ["acme-engineering", "globex-finance-data"],
+  folder: ["banking", "work-2025"],
+};
+
+/**
+ * Filters applied with the row open: the dropdown buttons, the toggle's
+ * berry, and one removable chip per selection ending with Clear all.
+ */
+export const LabeledFilterRowApplied: Story = {
+  render: () => ({
+    props: { applied: LABELED_APPLIED },
+    template: `<demo-labeled-filter-table [width]="480" [applied]="applied"></demo-labeled-filter-table>`,
+  }),
+};
+
+export const LabeledFilterRowAppliedNarrow: Story = {
+  render: () => ({
+    props: { applied: LABELED_APPLIED },
+    template: `<demo-labeled-filter-table [width]="380" [applied]="applied"></demo-labeled-filter-table>`,
+  }),
+};
+
+/** Collapsed with nothing applied: a plain toggle and no chips. */
+export const LabeledFilterRowCollapsed: Story = {
+  render: () => ({
+    template: `<demo-labeled-filter-table [width]="480" collapsed></demo-labeled-filter-table>`,
+  }),
+};
+
+/** Collapsed with filters applied: the toggle carries a berry. */
+export const LabeledFilterRowCollapsedApplied: Story = {
+  render: () => ({
+    props: { applied: LABELED_APPLIED },
+    template: `<demo-labeled-filter-table [width]="480" collapsed [applied]="applied"></demo-labeled-filter-table>`,
+  }),
+};
+
+/**
+ * Five organizations (one suspended), 60 nested shared folders grouped per organization and 45
+ * nested folders. Open the Shared folder or Folder dropdown to see the popover scroll inside its
+ * height cap; typing in its search expands the ancestors of each match.
+ */
+export const LabeledFilterRowLargeData: Story = {
+  render: () => ({
+    template: `<demo-labeled-filter-table [width]="480"></demo-labeled-filter-table>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const trigger = canvasElement.querySelector<HTMLElement>(
+      'bit-filter-menu[key="collection"] [data-testid="filter-menu-trigger"]',
+    );
+    await userEvent.click(trigger!);
+  },
 };

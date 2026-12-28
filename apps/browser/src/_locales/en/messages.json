@@ -7628,6 +7628,38 @@
       }
     }
   },
+  "showFilters": {
+    "message": "Show filters",
+    "description": "Tooltip on the filters toggle button beside the vault search field when the filter row is hidden."
+  },
+  "showFiltersApplied": {
+    "message": "Show filters ($COUNT$ applied)",
+    "description": "Tooltip on the filters toggle button beside the vault search field when the filter row is hidden and filters are applied.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "quickFilters": {
+    "message": "Quick filters",
+    "description": "Accessible name of the filters toggle button beside the vault search field."
+  },
+  "quickFiltersApplied": {
+    "message": "Quick filters, $COUNT$ applied",
+    "description": "Accessible name of the filters toggle button beside the vault search field when filters are applied.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "hideFilters": {
+    "message": "Hide filters",
+    "description": "Tooltip on the filters toggle button beside the vault search field when the filter row is shown."
+  },
   "clearSelection": {
     "message": "Clear selection",
     "description": "Button at the bottom of the vault type filter menu that clears the chosen type."
@@ -8156,6 +8188,18 @@
   },
   "showMore": {
     "message": "Show more"
+  },
+  "showMoreFilters": {
+    "message": "Show $COUNT$ more filters",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "clearAllFilters": {
+    "message": "Clear all filters"
   },
   "showMoreCount": {
     "message": "Show $COUNT$ more",

@@ -223,7 +223,8 @@
           Scrolls in `fill` mode, so a tall empty state can't crush the header.
         -->
         <div
-          class="tw-overflow-auto"
+          bitCompactWhenClipped
+          class="tw-overflow-auto [&[data-compact]_[slot=graphic]]:tw-hidden"
           [class]="listInset()"
           [class.tw-flex-1]="isFill()"
           [class.tw-min-h-0]="isFill()"
