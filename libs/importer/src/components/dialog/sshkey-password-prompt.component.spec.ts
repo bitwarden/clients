@@ -39,6 +39,14 @@ describe("SshKeyPasswordPromptComponent", () => {
     expect(fixture.nativeElement.textContent).not.toContain("confirmSshKeyPassword");
   });
 
+  it("marks the field as required", () => {
+    const label = fixture.debugElement.query(By.css("bit-label")).nativeElement as HTMLElement;
+    const input = fixture.debugElement.query(By.css("input")).nativeElement as HTMLInputElement;
+
+    expect(label.parentElement?.textContent).toContain("*");
+    expect(input.required).toBe(true);
+  });
+
   it("shows no error before the user has interacted", () => {
     control().markAsTouched();
     fixture.detectChanges();

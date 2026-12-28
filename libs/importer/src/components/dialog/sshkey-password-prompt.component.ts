@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { Component } from "@angular/core";
+import { AfterViewInit, Component } from "@angular/core";
 import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
@@ -27,7 +27,7 @@ import {
     ReactiveFormsModule,
   ],
 })
-export class SshKeyPasswordPromptComponent {
+export class SshKeyPasswordPromptComponent implements AfterViewInit {
   protected formGroup = this.formBuilder.group({
     sshKeyPassword: [""],
   });
@@ -36,6 +36,14 @@ export class SshKeyPasswordPromptComponent {
     public dialogRef: DialogRef,
     protected formBuilder: FormBuilder,
   ) {}
+
+  ngAfterViewInit() {
+    // The `required` attribute makes the form field show its required marker, but it also attaches a
+    // required validator that would show "Input is required." as soon as the field is blurred empty.
+    // The error is only set on submit instead.
+    this.formGroup.controls.sshKeyPassword.clearValidators();
+    this.formGroup.controls.sshKeyPassword.updateValueAndValidity();
+  }
 
   submit = () => {
     const control = this.formGroup.controls.sshKeyPassword;
