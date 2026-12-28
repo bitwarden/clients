@@ -31,8 +31,8 @@ const routes: Routes = [
           organizationPermissionsGuard((org) => org.canAccessCoverage),
         ],
         data: { titleId: "pamCoverageInsights" },
-        loadComponent: () =>
-          import("./access-coverage/coverage-page.component").then((m) => m.CoveragePageComponent),
+        loadChildren: () =>
+          import("./access-coverage/coverage.routes").then((m) => m.coverageRoutes),
       },
       {
         path: "audit",

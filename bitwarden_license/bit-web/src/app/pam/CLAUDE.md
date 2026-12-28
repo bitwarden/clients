@@ -69,8 +69,23 @@ requester's leasing flow, and the approver's inbox. Gated behind `FeatureFlag.Pa
   "Coverage insights" like its side nav item and tab (the Figma frames read "Overview"; the name is
   still open with design). Behind `FeatureFlag.PamGovernanceCoverage` and `Organization.canAccessCoverage`
   (`usePam` + `canAccessReports`, never a provider user), so a Custom member holding only
-  `AccessReports` reaches it. It renders only its loading skeleton so far
-  (`coverage-tiles-skeleton`, `coverage-table-skeleton`).
+  `AccessReports` reaches it. Lazy-loaded through `coverage.routes.ts`, whose route provides the
+  page's services so stories and specs can stand in their own. It lists the coverage gaps (items an
+  enabled rule governs in one shared folder that stay reachable, ungoverned, through another) in a
+  `bit-table-v2` with search, a shared folder filter and an alphabetical sort; it never reloads on
+  its own. Each row shows the item's icon and subtitle (the username, for a login) the way the vault
+  table does, and each folder column shows its first shared folder as an action chip with the rest
+  behind a "+N" popover (`coverage-folder-chips`); activating a folder filters the table to it.
+  Controlled folders use the chip's `accent-tertiary` (purple) variant, added to the component
+  library for this page. The server sends ids only
+  (`CoverageDataService`), so `CoverageService` names them from local state: the synced vault
+  through `AccessNameResolverService` first, then, for a viewer allowed to read the whole
+  organization, `getAllFromApiForOrganization` and `collectionAdminViews$`. An unresolved name
+  falls back to "Unknown item (…)" / "Unknown shared folder (…)" and the row still loads. Until
+  the server endpoint ships, the route binds `MockCoverageDataService` (real ids from a local dev
+  organization; `?coverageMock=empty|error` shows those states); swap it for an SDK-backed
+  implementation. The summary tiles come with their own story; `coverage-tiles-skeleton` waits
+  for them.
 - `cipher-view-banner/`, the requester's entry point on an open gated cipher (it lives in
   `bit-pam-components`, with each state's card under `cards/`, the form in `request-access-form/`,
   the popup's sheet around it in `request-access-sheet/`, and the human path's window picker in

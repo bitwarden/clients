@@ -19,6 +19,7 @@ export const CHIP_VARIANTS = [
   "subtle",
   "accent-primary",
   "accent-secondary",
+  "accent-tertiary",
   "filter",
 ] as const;
 export type ChipVariant = (typeof CHIP_VARIANTS)[number];
@@ -109,6 +110,18 @@ const variantStyles: Record<ChipVariant, string[]> = {
     "has-[button:focus-visible:not([bit-chip-dismiss-button])]:tw-bg-bg-accent-secondary-medium",
     "has-[a:focus-visible]:tw-bg-bg-accent-secondary-medium",
     "has-[[aria-expanded=true]]:tw-bg-bg-accent-secondary-medium",
+  ],
+  "accent-tertiary": [
+    "tw-bg-bg-accent-tertiary-soft",
+    "tw-border-border-accent-tertiary-soft",
+    "tw-text-fg-accent-tertiary-strong",
+    "[&:is(button,a)]:hover:tw-bg-bg-accent-tertiary-medium",
+    "[&:is(button,a)]:focus-visible:tw-bg-bg-accent-tertiary-medium",
+    "has-[button:hover:not([bit-chip-dismiss-button])]:tw-bg-bg-accent-tertiary-medium",
+    "has-[a:hover]:tw-bg-bg-accent-tertiary-medium",
+    "has-[button:focus-visible:not([bit-chip-dismiss-button])]:tw-bg-bg-accent-tertiary-medium",
+    "has-[a:focus-visible]:tw-bg-bg-accent-tertiary-medium",
+    "has-[[aria-expanded=true]]:tw-bg-bg-accent-tertiary-medium",
   ],
 };
 

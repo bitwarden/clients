@@ -19609,6 +19609,96 @@
   "pamCoverageLoading": {
     "message": "Loading coverage insights"
   },
+  "pamCoverageSearchPlaceholder": {
+    "message": "Search items and shared folders"
+  },
+  "pamCoverageSharedFolders": {
+    "message": "Shared folders"
+  },
+  "pamCoverageNoSharedFolders": {
+    "message": "No shared folders to filter by"
+  },
+  "pamCoverageGapsHeading": {
+    "message": "Coverage gaps"
+  },
+  "pamCoverageGapsDescription": {
+    "message": "These items are in at least 1 shared folder without an access rule."
+  },
+  "pamCoverageFilterByFolder": {
+    "message": "Show items in $FOLDER$",
+    "description": "Screen reader label for a shared folder chip in the coverage table. Activating it filters the table to that folder.",
+    "placeholders": {
+      "folder": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "pamCoverageShowMoreFolders": {
+    "message": "Show $COUNT$ more shared folders",
+    "description": "Screen reader label for the +N chip that lists an item's remaining shared folders.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "pamCoverageColumnItem": {
+    "message": "Item"
+  },
+  "pamCoverageColumnAccessibleIn": {
+    "message": "Accessible in",
+    "description": "Column header: the shared folders no access rule governs, where members can open the item without a request."
+  },
+  "pamCoverageColumnControlledIn": {
+    "message": "Controlled in",
+    "description": "Column header: the shared folders an access rule governs."
+  },
+  "pamCoverageUnknownItem": {
+    "message": "Unknown item ($ID$)",
+    "description": "Shown when the viewer cannot read an item's name. The placeholder is the start of the item's id.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "2f0fc7bc"
+      }
+    }
+  },
+  "pamCoverageUnknownSharedFolder": {
+    "message": "Unknown shared folder ($ID$)",
+    "description": "Shown when the viewer cannot read a shared folder's name. The placeholder is the start of the folder's id.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "ee1cae58"
+      }
+    }
+  },
+  "pamCoverageLoadFailedTitle": {
+    "message": "Coverage couldn’t load"
+  },
+  "pamCoverageLoadFailedDescription": {
+    "message": "An error occurred. Please try again."
+  },
+  "pamCoverageNoGapsTitle": {
+    "message": "No coverage gaps"
+  },
+  "pamCoverageNoGapsDescription": {
+    "message": "Every item in a shared folder with an access rule can only be opened through that rule."
+  },
+  "pamCoverageNoSearchResults": {
+    "message": "No items match “$QUERY$”",
+    "placeholders": {
+      "query": {
+        "content": "$1",
+        "example": "Database"
+      }
+    }
+  },
+  "pamCoverageNoFilterResults": {
+    "message": "No items match your filters"
+  },
   "pamSharedFolderRequiresRequest": {
     "message": "Items in this Shared folder require a request.",
     "description": "Names the restriction on a shared folder governed by an access rule: its items cannot be opened until the user requests access and an approver grants it. Shared verbatim by the lock indicator in the vault's Filters sidebar and the callout shown when the shared folder is opened; the two must always say the same thing. 'Shared folder' is the product name for a collection and stays capitalised."

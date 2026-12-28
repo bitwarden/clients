@@ -2,20 +2,151 @@
   <div slot="subtitle">{{ "pamCoverageSubtitle" | i18n }}</div>
 </app-header>
 
-<div class="tw-sr-only" role="status" aria-live="polite" data-testid="coverage-loading-status">
-  {{ "pamCoverageLoading" | i18n }}
-</div>
-
-<div class="tw-flex tw-flex-col tw-gap-8">
-  <!-- One section per insight, so more can be added alongside this one. -->
-  <section class="tw-flex tw-flex-col tw-gap-6" aria-busy="true" data-testid="coverage-section">
-    <app-pam-coverage-tiles-skeleton />
-
-    <div class="tw-flex tw-flex-col tw-gap-2" aria-hidden="true">
-      <bit-skeleton class="tw-h-6 tw-w-48"></bit-skeleton>
-      <bit-skeleton-text class="tw-w-96 tw-max-w-full"></bit-skeleton-text>
-    </div>
-
+@if (state() === "loading") {
+  <div class="tw-sr-only" role="status" aria-live="polite" data-testid="coverage-loading-status">
+    {{ "pamCoverageLoading" | i18n }}
+  </div>
+  <section aria-busy="true" data-testid="coverage-section">
     <app-pam-coverage-table-skeleton />
   </section>
-</div>
+} @else {
+  <section data-testid="coverage-section">
+    <bit-section-header>
+      <h2 bitTypography="h5">{{ "pamCoverageGapsHeading" | i18n }}</h2>
+      <p bitTypography="body2" class="tw-mb-0 tw-text-fg-body">
+        {{ "pamCoverageGapsDescription" | i18n }}
+      </p>
+    </bit-section-header>
+    <bit-table-v2
+      [tableDef]="table"
+      [filter]="filter"
+      [optionValues]="optionValues"
+      data-testid="coverage-table"
+    >
+      <bit-table-toolbar>
+        <bit-search
+          class="tw-flex-1"
+          id="coverage_input_search"
+          [placeholder]="'pamCoverageSearchPlaceholder' | i18n"
+          [attr.aria-label]="'pamCoverageSearchPlaceholder' | i18n"
+        />
+        <bit-filter-menu
+          key="folders"
+          multiple
+          searchable
+          [placeholderText]="'pamCoverageSharedFolders' | i18n"
+          [disabledTooltip]="'pamCoverageNoSharedFolders' | i18n"
+          [disabled]="folderOptions().length === 0"
+        >
+          @for (option of folderOptions(); track option.id) {
+            <bit-filter-option [value]="option.id">{{ option.label }}</bit-filter-option>
+          }
+        </bit-filter-menu>
+      </bit-table-toolbar>
+
+      <div slot="empty" data-testid="coverage-empty">
+        @switch (emptyState()) {
+          @case ("error") {
+            <bit-status-lockup data-testid="coverage-error">
+              <bit-svg slot="graphic" [content]="reportBreachSvg" />
+              <span slot="title">{{ "pamCoverageLoadFailedTitle" | i18n }}</span>
+              <span slot="description">{{ "pamCoverageLoadFailedDescription" | i18n }}</span>
+              <button
+                slot="button"
+                type="button"
+                bitButton
+                buttonType="primary"
+                id="coverage_button_try-again"
+                (click)="load()"
+              >
+                {{ "tryAgain" | i18n }}
+              </button>
+            </bit-status-lockup>
+          }
+          @case ("no-gaps") {
+            <bit-status-lockup data-testid="coverage-no-gaps">
+              <bit-svg slot="graphic" [content]="partySvg" />
+              <span slot="title">{{ "pamCoverageNoGapsTitle" | i18n }}</span>
+              <span slot="description">{{ "pamCoverageNoGapsDescription" | i18n }}</span>
+            </bit-status-lockup>
+          }
+          @case ("no-search") {
+            <bit-status-lockup data-testid="coverage-no-search">
+              <bit-svg slot="graphic" [content]="noResultsSvg" />
+              <span slot="title">{{ "pamCoverageNoSearchResults" | i18n: search() }}</span>
+              <button
+                slot="button"
+                type="button"
+                bitButton
+                buttonType="secondary"
+                id="coverage_button_clear-search"
+                (click)="clearSearch()"
+              >
+                {{ "clearSearch" | i18n }}
+              </button>
+            </bit-status-lockup>
+          }
+          @case ("no-filter") {
+            <bit-status-lockup data-testid="coverage-no-filter">
+              <bit-svg slot="graphic" [content]="noResultsSvg" />
+              <span slot="title">{{ "pamCoverageNoFilterResults" | i18n }}</span>
+              <button
+                slot="button"
+                type="button"
+                bitButton
+                buttonType="secondary"
+                id="coverage_button_clear-filters"
+                (click)="clearFilters()"
+              >
+                {{ "clearAll" | i18n }}
+              </button>
+            </bit-status-lockup>
+          }
+        }
+      </div>
+
+      <bit-column sortable defaultSort="asc" [sortFn]="sortByItem">
+        <bit-header-cell>{{ "pamCoverageColumnItem" | i18n }}</bit-header-cell>
+        <bit-cell *bitCellDef="table.columns.cipherName; let row" data-testid="coverage-item">
+          @if (row.cipher; as cipher) {
+            <app-vault-icon slot="start" [cipher]="cipher" />
+          } @else {
+            <span slot="start" class="tw-flex tw-size-6 tw-items-center tw-justify-center">
+              <bit-icon name="bwi-globe" class="tw-text-lg tw-text-fg-body-subtle" />
+            </span>
+          }
+          <span data-testid="coverage-item-name">{{ labels.item(row) }}</span>
+          @if (subtitle(row); as itemSubtitle) {
+            <span slot="secondary" data-testid="coverage-item-subtitle">{{ itemSubtitle }}</span>
+          }
+        </bit-cell>
+      </bit-column>
+
+      <bit-column>
+        <bit-header-cell>{{ "pamCoverageColumnAccessibleIn" | i18n }}</bit-header-cell>
+        <bit-cell *bitCellDef="table.columns.ungatedFolders; let row">
+          <app-pam-coverage-folder-chips
+            [folders]="row.ungatedFolders"
+            kind="accessible"
+            [label]="folderLabel"
+            [rowId]="row.cipherId"
+            (folderSelect)="filterByFolder($event)"
+          />
+        </bit-cell>
+      </bit-column>
+
+      <bit-column>
+        <bit-header-cell>{{ "pamCoverageColumnControlledIn" | i18n }}</bit-header-cell>
+        <bit-cell *bitCellDef="table.columns.gatedFolders; let row">
+          <app-pam-coverage-folder-chips
+            [folders]="row.gatedFolders"
+            kind="controlled"
+            [label]="folderLabel"
+            [rowId]="row.cipherId"
+            (folderSelect)="filterByFolder($event)"
+          />
+        </bit-cell>
+      </bit-column>
+    </bit-table-v2>
+  </section>
+}
