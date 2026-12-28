@@ -12,7 +12,7 @@ pub mod autofill {
         threadsafe_function::{ThreadsafeFunction, ThreadsafeFunctionCallMode},
     };
     use serde::{de::DeserializeOwned, Deserialize, Serialize};
-    use tracing::error;
+    use tracing::{error, info};
 
     #[napi]
     pub async fn run_command(value: String) -> napi::Result<String> {
@@ -201,7 +201,9 @@ pub mod autofill {
                 }
             });
 
-            let paths = desktop_core::ipc::all_paths(&name);
+            // The autofill provider is reached only through the OS, which tells it where the socket
+            // is, so the server listens at that one path rather than at every alternative path.
+            let paths = vec![desktop_core::ipc::path(&name)];
 
             // On macOS, only the app's own autofill extension may connect.
             #[cfg(target_os = "macos")]
@@ -340,10 +342,15 @@ pub mod autofill {
         }
 
         /// Sends a response to the client that made the request.
+        ///
+        /// A client that has disconnected, such as when the user dismissed the passkey prompt, or
+        /// that cannot take more messages, has nothing left to do with the response, so it is
+        /// logged and dropped rather than reported as an error.
         fn send(&self, client_id: u32, message: String) -> napi::Result<()> {
-            self.server.send_to(client_id, message).map_err(|e| {
-                napi::Error::from_reason(format!("Error sending to client {client_id}: {e:?}"))
-            })
+            if let Err(error) = self.server.send_to(client_id, message) {
+                info!(client_id, %error, "Dropping autofill IPC response");
+            }
+            Ok(())
         }
     }
 }

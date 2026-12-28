@@ -1,10 +1,11 @@
 //! Restricts the autofill IPC server to this app's own autofill extension, on macOS.
 //!
-//! The extension's code requirement is read once, from the copy bundled with the running app, and
-//! each client is checked against it by the code signature of the process on the other end of the
-//! socket.
+//! The extension's location and code requirement are read once, from the copy bundled with the
+//! running app. Each client is checked against both, using the code signature and on-disk location
+//! of the process on the other end of the socket.
 
 use std::{
+    mem::MaybeUninit,
     os::fd::{AsFd, AsRawFd, BorrowedFd},
     path::{Path, PathBuf},
     sync::Arc,
@@ -46,16 +47,29 @@ extern "C" {
     ) -> OSStatus;
 }
 
+/// The autofill extension a client must be: where it lives on disk, and the code requirement its
+/// signature must satisfy.
+struct ExpectedExtension {
+    /// Canonical path of the extension bundle.
+    path: PathBuf,
+    /// The extension's designated requirement, in text form.
+    requirement: String,
+}
+
 /// A [`PeerCheck`] that accepts only this app's own autofill extension.
 ///
-/// If the bundled extension's requirement cannot be read, a release build accepts no client at
-/// all. A debug build, such as one run from `npm start` with no extension bundled, accepts every
-/// client instead, so that local development keeps working.
+/// If the bundled extension cannot be read, a release build accepts no client at all. A debug
+/// build, such as one run from `npm start` with no extension bundled, accepts every client
+/// instead, so that local development keeps working.
 pub fn autofill_extension_peer_check() -> PeerCheck {
-    match bundled_extension_path().and_then(|path| designated_requirement(&path)) {
-        Ok(requirement) => {
-            info!(%requirement, "Autofill IPC clients must satisfy the autofill extension's requirement");
-            Arc::new(move |stream| match check_peer(stream, &requirement) {
+    match bundled_extension() {
+        Ok(expected) => {
+            info!(
+                path = %expected.path.display(),
+                requirement = %expected.requirement,
+                "Autofill IPC clients must be the bundled autofill extension"
+            );
+            Arc::new(move |stream| match check_peer(stream, &expected) {
                 Ok(()) => true,
                 Err(error) => {
                     warn!("Autofill IPC client is not the autofill extension: {error:#}");
@@ -66,14 +80,14 @@ pub fn autofill_extension_peer_check() -> PeerCheck {
         Err(error) if cfg!(debug_assertions) => {
             warn!(
                 "Accepting any autofill IPC client in this debug build, as the autofill \
-                 extension's requirement could not be read: {error:#}"
+                 extension could not be read: {error:#}"
             );
             Arc::new(|_| true)
         }
         Err(error) => {
             error!(
-                "Rejecting every autofill IPC client, as the autofill extension's requirement \
-                 could not be read: {error:#}"
+                "Rejecting every autofill IPC client, as the autofill extension could not be \
+                 read: {error:#}"
             );
             Arc::new(|_| false)
         }
@@ -81,13 +95,21 @@ pub fn autofill_extension_peer_check() -> PeerCheck {
 }
 
 /// The autofill extension inside the bundle of the running app.
-fn bundled_extension_path() -> Result<PathBuf> {
+fn bundled_extension() -> Result<ExpectedExtension> {
     let executable = std::env::current_exe()?.canonicalize()?;
     let app = executable
         .ancestors()
         .find(|path| path.extension().is_some_and(|extension| extension == "app"))
         .ok_or_else(|| anyhow!("This process is not inside an app bundle"))?;
-    Ok(app.join(EXTENSION_PATH))
+    let path = app.join(EXTENSION_PATH);
+    let path = path.canonicalize().with_context(|| {
+        format!(
+            "Could not find the autofill extension at {}",
+            path.display()
+        )
+    })?;
+    let requirement = designated_requirement(&path)?;
+    Ok(ExpectedExtension { path, requirement })
 }
 
 /// The designated requirement of the signed code at `path`, in its text form.
@@ -105,42 +127,54 @@ fn designated_requirement(path: &Path) -> Result<String> {
     let code = SecStaticCode::from_path(&url, Flags::NONE)
         .with_context(|| format!("Could not read the signed code at {}", path.display()))?;
 
-    let mut requirement: SecRequirementRef = std::ptr::null_mut();
-    // SAFETY: `code` is a live static code object, and `requirement` is a valid out-pointer.
-    let status = unsafe {
-        SecCodeCopyDesignatedRequirement(
-            code.as_concrete_TypeRef(),
-            Flags::NONE.bits(),
-            &raw mut requirement,
-        )
+    let requirement = {
+        let mut requirement_ref = MaybeUninit::<SecRequirementRef>::uninit();
+        // SAFETY: `code` is a live static code object, and `requirement_ref` is a valid
+        // out-pointer.
+        let status = unsafe {
+            SecCodeCopyDesignatedRequirement(
+                code.as_concrete_TypeRef(),
+                Flags::NONE.bits(),
+                requirement_ref.as_mut_ptr(),
+            )
+        };
+        if status != errSecSuccess {
+            return Err(security_framework::base::Error::from_code(status))
+                .context("Could not read the designated requirement");
+        }
+        // SAFETY: The call succeeded, so it initialized `requirement_ref` with a requirement that
+        // follows the create rule, and ownership is transferred.
+        unsafe { SecRequirement::wrap_under_create_rule(requirement_ref.assume_init()) }
     };
-    if status != errSecSuccess || requirement.is_null() {
-        return Err(security_framework::base::Error::from_code(status))
-            .context("Could not read the designated requirement");
-    }
-    // SAFETY: The returned requirement follows the create rule, so ownership is transferred.
-    let requirement = unsafe { SecRequirement::wrap_under_create_rule(requirement) };
 
-    let mut text: CFStringRef = std::ptr::null();
-    // SAFETY: `requirement` is a live requirement object, and `text` is a valid out-pointer.
-    let status = unsafe {
-        SecRequirementCopyString(
-            requirement.as_concrete_TypeRef(),
-            Flags::NONE.bits(),
-            &raw mut text,
-        )
+    let text = {
+        let mut text_ref = MaybeUninit::<CFStringRef>::uninit();
+        // SAFETY: `requirement` is a live requirement object, and `text_ref` is a valid
+        // out-pointer.
+        let status = unsafe {
+            SecRequirementCopyString(
+                requirement.as_concrete_TypeRef(),
+                Flags::NONE.bits(),
+                text_ref.as_mut_ptr(),
+            )
+        };
+        if status != errSecSuccess {
+            return Err(security_framework::base::Error::from_code(status))
+                .context("Could not read the designated requirement's text");
+        }
+        // SAFETY: The call succeeded, so it initialized `text_ref` with a string that follows the
+        // create rule, and ownership is transferred.
+        unsafe { CFString::wrap_under_create_rule(text_ref.assume_init()) }
     };
-    if status != errSecSuccess || text.is_null() {
-        return Err(security_framework::base::Error::from_code(status))
-            .context("Could not read the designated requirement's text");
-    }
-    // SAFETY: The returned string follows the create rule, so ownership is transferred.
-    Ok(unsafe { CFString::wrap_under_create_rule(text) }.to_string())
+
+    Ok(text.to_string())
 }
 
-/// Checks the process on the other end of `stream` against the requirement in `requirement`.
-fn check_peer(stream: &LocalSocketStream, requirement: &str) -> Result<()> {
-    let requirement: SecRequirement = requirement
+/// Checks that the process on the other end of `stream` is the `expected` extension: its signature
+/// satisfies the extension's requirement, and it runs from the extension's location.
+fn check_peer(stream: &LocalSocketStream, expected: &ExpectedExtension) -> Result<()> {
+    let requirement: SecRequirement = expected
+        .requirement
         .parse()
         .context("Could not parse the requirement")?;
 
@@ -156,6 +190,27 @@ fn check_peer(stream: &LocalSocketStream, requirement: &str) -> Result<()> {
         .context("Could not look up the client's code")?;
     code.check_validity(Flags::NONE, &requirement)
         .context("The client does not satisfy the requirement")?;
+
+    // Another copy of the extension, such as one inside an older copy of the app, satisfies the
+    // same requirement, so its location is checked too. The location comes from the same code
+    // object as the signature, so it belongs to the same process.
+    let path = code
+        .path(Flags::NONE)
+        .context("Could not read the client's location")?
+        .to_path()
+        .ok_or_else(|| anyhow!("The client's location is not a file path"))?;
+    let path = path
+        .canonicalize()
+        .with_context(|| format!("Could not resolve the client's location {}", path.display()))?;
+    // The location of bundled code is its bundle, so anything inside the extension's bundle, which
+    // its signature seals, counts as the extension.
+    if !path.starts_with(&expected.path) {
+        return Err(anyhow!(
+            "The client runs from {}, not from {}",
+            path.display(),
+            expected.path.display()
+        ));
+    }
     Ok(())
 }
 
@@ -219,11 +274,34 @@ mod tests {
         (accepted.expect("accept"), connected.expect("connect"))
     }
 
+    /// The test process, which is on the other end of every connection made by these tests.
+    fn this_process(requirement: &str) -> ExpectedExtension {
+        ExpectedExtension {
+            path: std::env::current_exe()
+                .and_then(|path| path.canonicalize())
+                .expect("test executable"),
+            requirement: requirement.to_owned(),
+        }
+    }
+
     #[tokio::test]
-    async fn accepts_a_client_that_satisfies_the_requirement() {
+    async fn accepts_a_client_that_satisfies_the_requirement_and_location() {
         let (server_end, _client_end) = connection_from_self("accepts").await;
 
-        assert!(check_peer(&server_end, "always").is_ok());
+        assert!(check_peer(&server_end, &this_process("always")).is_ok());
+    }
+
+    #[tokio::test]
+    async fn rejects_a_client_at_another_location() {
+        let (server_end, _client_end) = connection_from_self("location").await;
+        // The test process satisfies "always", but does not run from here.
+        let expected = ExpectedExtension {
+            path: PathBuf::from("/System/Applications/Calculator.app"),
+            requirement: "always".to_owned(),
+        };
+
+        let error = check_peer(&server_end, &expected).expect_err("rejected");
+        assert!(error.to_string().contains("runs from"), "{error:#}");
     }
 
     #[tokio::test]
@@ -233,7 +311,7 @@ mod tests {
         let requirement = designated_requirement(Path::new("/System/Applications/Calculator.app"))
             .expect("requirement");
 
-        let error = check_peer(&server_end, &requirement).expect_err("rejected");
+        let error = check_peer(&server_end, &this_process(&requirement)).expect_err("rejected");
         let error = error
             .downcast_ref::<security_framework::base::Error>()
             .expect("code signing error");
