@@ -1,13 +1,18 @@
 import { ActivatedRoute, RouterModule } from "@angular/router";
 import { Meta, StoryObj, moduleMetadata } from "@storybook/angular";
-import { BehaviorSubject, of } from "rxjs";
+import { of } from "rxjs";
 
+import { EnvironmentSelectorComponentService } from "@bitwarden/angular/auth/environment-selector/environment-selector-component.service";
 import { DeactivatedOrg } from "@bitwarden/assets/svg";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { EventCollectionService } from "@bitwarden/common/dirt/event-logs";
 import { ClientType } from "@bitwarden/common/enums";
-import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
+import { AvailableRegionsService } from "@bitwarden/common/platform/abstractions/available-regions.service";
+import {
+  EnvironmentService,
+  Region,
+} from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { UserId } from "@bitwarden/common/types/guid";
@@ -64,6 +69,7 @@ export default {
           useFactory: () =>
             new I18nMockService({
               accessing: "Accessing",
+              selfHostedServer: "self-hosted",
               appLogoLabel: "Bitwarden logo",
               phishingPageTitleV2: "Phishing attempt detected",
               phishingPageCloseTabV2: "Close this tab",
@@ -84,12 +90,25 @@ export default {
         {
           provide: EnvironmentService,
           useValue: {
-            environment$: new BehaviorSubject({
-              getHostname() {
-                return "bitwarden.com";
-              },
-            }).asObservable(),
+            environment$: of({
+              getRegion: () => Region.US,
+              getHostname: () => "bitwarden.com",
+            }),
+            availableRegions: () => [{ key: Region.US, domain: "bitwarden.com", urls: {} }],
           },
+        },
+        {
+          provide: AvailableRegionsService,
+          useValue: {
+            availableRegions$: of([]),
+          } as Partial<AvailableRegionsService>,
+        },
+        {
+          provide: EnvironmentSelectorComponentService,
+          useValue: {
+            showSelfHostedOption: true,
+            canChangeEnvironment: true,
+          } satisfies EnvironmentSelectorComponentService,
         },
         mockActivatedRoute({ phishingUrl: "http://malicious-example.com" }),
         {
