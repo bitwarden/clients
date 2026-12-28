@@ -299,7 +299,7 @@ describe("SshImportPromptService", () => {
 
       await sshImportPromptService.importSshKey("garbage");
 
-      expect(i18nService.t).toHaveBeenCalledWith("invalidSshKey");
+      expect(i18nService.t).toHaveBeenCalledWith("sshKeyInvalid");
     });
   });
 

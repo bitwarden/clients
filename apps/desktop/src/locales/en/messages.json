@@ -745,6 +745,9 @@
     "message": "RSA 4096-Bit"
   },
   "sshKeyGenerated": {
+    "message": "A new SSH key was generated"
+  },
+  "sshKeyGeneratedStatus": {
     "message": "New $ALGORITHM$ key generated",
     "description": "Confirmation shown after an SSH key is generated",
     "placeholders": {
@@ -6340,6 +6343,9 @@
     "message": "An application"
   },
   "invalidSshKey": {
+    "message": "The SSH key is invalid"
+  },
+  "sshKeyInvalid": {
     "message": "The SSH key is invalid."
   },
   "sshKeyTypeNotAvailable": {
@@ -6434,7 +6440,7 @@
     "message": "Paste an OpenSSH or PKCS#8 private key, import the file, or drag and drop a key file here. If the key is protected with a password, you'll be asked to enter it.",
     "description": "Hint under the import buttons for an existing SSH private key"
   },
-  "sshKeyFingerprint": {
+  "sshKeyFingerprintLabel": {
     "message": "SSH fingerprint",
     "description": "Label for the fingerprint of an SSH key"
   },

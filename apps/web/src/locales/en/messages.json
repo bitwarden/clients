@@ -15881,7 +15881,7 @@
     "message": "Regenerate key",
     "description": "Label of the link button that creates a new SSH key of the selected type"
   },
-  "sshKeyGenerated": {
+  "sshKeyGeneratedStatus": {
     "message": "New $ALGORITHM$ key generated",
     "description": "Confirmation shown after an SSH key is generated",
     "placeholders": {
@@ -15933,6 +15933,9 @@
     "message": "Fingerprint"
   },
   "sshKeyFingerprint": {
+    "message": "Fingerprint"
+  },
+  "sshKeyFingerprintLabel": {
     "message": "SSH fingerprint"
   },
   "sshKeyPrivateKey": {
@@ -16453,6 +16456,9 @@
     "message": "Enter password"
   },
   "invalidSshKey": {
+    "message": "The SSH key is invalid"
+  },
+  "sshKeyInvalid": {
     "message": "The SSH key is invalid."
   },
   "sshKeyTypeNotAvailable": {

@@ -507,7 +507,7 @@ describe("SshKeySectionComponent", () => {
 
       expect(mockI18nService.t).toHaveBeenCalledWith("sshKeyImportedTypeEd25519");
       expect(mockI18nService.t).not.toHaveBeenCalledWith("sshKeyTypeEd25519");
-      expect(component.statusMessage()).toBe("sshKeyGenerated");
+      expect(component.statusMessage()).toBe("sshKeyGeneratedStatus");
     });
 
     it("clears the live region before a repeated generate announces again", async () => {
@@ -524,7 +524,7 @@ describe("SshKeySectionComponent", () => {
       await pending;
       fixture.detectChanges();
 
-      expect(query("key-status").nativeElement.textContent.trim()).toBe("sshKeyGenerated");
+      expect(query("key-status").nativeElement.textContent.trim()).toBe("sshKeyGeneratedStatus");
     });
 
     it("logs a generate failure through the log service", async () => {
@@ -936,7 +936,7 @@ describe("SshKeySectionComponent", () => {
         fixture.detectChanges();
       });
 
-      it.each(["invalidSshKey", "sshKeyTypeUnsupported"])(
+      it.each(["sshKeyInvalid", "sshKeyTypeUnsupported"])(
         "shows %s in an error callout without a toast and keeps both import buttons",
         async (message) => {
           sshImportPromptService.importSshKey.mockImplementation(failWith(message));
@@ -952,12 +952,12 @@ describe("SshKeySectionComponent", () => {
 
       it("shows a clipboard import failure from the service in the callout", async () => {
         platformUtilsService.readFromClipboard.mockResolvedValue("CLIP");
-        sshImportPromptService.importSshKey.mockImplementation(failWith("invalidSshKey"));
+        sshImportPromptService.importSshKey.mockImplementation(failWith("sshKeyInvalid"));
 
         await component.onImportFromClipboardClicked();
         fixture.detectChanges();
 
-        expectImportFailureCallout("invalidSshKey");
+        expectImportFailureCallout("sshKeyInvalid");
       });
 
       describe("wrong password", () => {
@@ -1091,14 +1091,14 @@ describe("SshKeySectionComponent", () => {
       });
 
       it("clears the error on the next successful import", async () => {
-        sshImportPromptService.importSshKey.mockImplementationOnce(failWith("invalidSshKey"));
+        sshImportPromptService.importSshKey.mockImplementationOnce(failWith("sshKeyInvalid"));
         sshImportPromptService.importSshKey.mockResolvedValueOnce({
           privateKey: "iPriv",
           publicKey: "ssh-ed25519 AAAA",
           keyFingerprint: "SHA256:short",
         });
         await importFile();
-        expectImportFailureCallout("invalidSshKey");
+        expectImportFailureCallout("sshKeyInvalid");
 
         await importFile();
 
@@ -1107,7 +1107,7 @@ describe("SshKeySectionComponent", () => {
       });
 
       it("clears the error when the next import starts", async () => {
-        sshImportPromptService.importSshKey.mockImplementationOnce(failWith("invalidSshKey"));
+        sshImportPromptService.importSshKey.mockImplementationOnce(failWith("sshKeyInvalid"));
         await importFile();
         let finishImport: (key: null) => void = () => undefined;
         sshImportPromptService.importSshKey.mockReturnValueOnce(
@@ -1122,16 +1122,16 @@ describe("SshKeySectionComponent", () => {
       });
 
       it("clears a stale import error when choosing a file again and when switching mode", async () => {
-        sshImportPromptService.importSshKey.mockImplementationOnce(failWith("invalidSshKey"));
+        sshImportPromptService.importSshKey.mockImplementationOnce(failWith("sshKeyInvalid"));
         await importFile();
-        expectImportFailureCallout("invalidSshKey");
+        expectImportFailureCallout("sshKeyInvalid");
 
         await component.onChooseFileClicked({ click: jest.fn() } as any);
         component.sshKeyForm.markAllAsTouched();
         fixture.detectChanges();
         expectImportErrorBelowDropzone("sshKeyImportRequired");
 
-        sshImportPromptService.importSshKey.mockImplementationOnce(failWith("invalidSshKey"));
+        sshImportPromptService.importSshKey.mockImplementationOnce(failWith("sshKeyInvalid"));
         await importFile();
         await component.setKeyMode("generate");
         await component.setKeyMode("import");

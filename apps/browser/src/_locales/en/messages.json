@@ -8054,6 +8054,9 @@
     "message": "Enter password"
   },
   "invalidSshKey": {
+    "message": "The SSH key is invalid"
+  },
+  "sshKeyInvalid": {
     "message": "The SSH key is invalid."
   },
   "sshKeyTypeNotAvailable": {
@@ -8132,7 +8135,7 @@
     "message": "Regenerate key",
     "description": "Label of the link button that creates a new SSH key of the selected type"
   },
-  "sshKeyGenerated": {
+  "sshKeyGeneratedStatus": {
     "message": "New $ALGORITHM$ key generated",
     "description": "Confirmation shown after an SSH key is generated",
     "placeholders": {
@@ -8158,7 +8161,7 @@
     "message": "Paste an OpenSSH or PKCS#8 private key, import the file, or drag and drop a key file here. If the key is protected with a password, you'll be asked to enter it.",
     "description": "Hint under the import buttons for an existing SSH private key"
   },
-  "sshKeyFingerprint": {
+  "sshKeyFingerprintLabel": {
     "message": "SSH fingerprint",
     "description": "Label for the fingerprint of an SSH key"
   },

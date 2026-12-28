@@ -241,7 +241,7 @@ export class DefaultSshImportPromptService implements SshImportPromptService {
   private sshImportErrorVariantToI18nKey(variant: string): string {
     switch (variant) {
       case "Parsing":
-        return "invalidSshKey";
+        return "sshKeyInvalid";
       case "UnsupportedKeyType":
         return "sshKeyTypeUnsupported";
       case "PasswordRequired":

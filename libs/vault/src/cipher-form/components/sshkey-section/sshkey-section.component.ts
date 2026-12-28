@@ -553,7 +553,7 @@ export class SshKeySectionComponent implements OnInit, OnDestroy {
     }
     this.statusMessage.set(
       this.i18nService.t(
-        "sshKeyGenerated",
+        "sshKeyGeneratedStatus",
         this.i18nService.t(this.selectedAlgorithmOption().nameKey),
       ),
     );
