@@ -1,9 +1,14 @@
+import { Dialog as CdkDialog } from "@angular/cdk/dialog";
+import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { Router } from "@angular/router";
+import { provideRouter, Router } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
 import { of, Subject, throwError } from "rxjs";
 
-import { PremiumUpgradeNudgeComponent } from "@bitwarden/angular/billing/components/premium-upgrade-nudge/premium-upgrade-nudge.component";
+import {
+  PremiumUpgradeNudgeComponent,
+  PremiumUpgradeNudgeDialogData,
+} from "@bitwarden/angular/billing/components/premium-upgrade-nudge/premium-upgrade-nudge.component";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
 import { PremiumUpgradeNudgeOptions } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
@@ -12,7 +17,7 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { UserId } from "@bitwarden/common/types/guid";
-import { DialogService } from "@bitwarden/components";
+import { DIALOG_DATA, DialogConfig, DialogService } from "@bitwarden/components";
 
 import {
   UnifiedUpgradeDialogComponent,
@@ -21,6 +26,22 @@ import {
 } from "../individual/upgrade/unified-upgrade-dialog/unified-upgrade-dialog.component";
 
 import { WebPremiumUpgradeNudgeService } from "./web-premium-upgrade-nudge.service";
+
+@Component({
+  selector: "app-stub-nudge",
+  template: "",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class StubNudgeComponent {
+  readonly data = inject<PremiumUpgradeNudgeDialogData>(DIALOG_DATA);
+}
+
+@Component({
+  selector: "app-stub-other-dialog",
+  template: "",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class StubOtherDialogComponent {}
 
 describe("WebPremiumUpgradeNudgeService", () => {
   let service: WebPremiumUpgradeNudgeService;
@@ -119,6 +140,106 @@ describe("WebPremiumUpgradeNudgeService", () => {
       "Null or undefined account",
     );
     expect(nudgeOpen).not.toHaveBeenCalled();
+  });
+
+  describe("with a nudge already open", () => {
+    let cdkDialog: CdkDialog;
+
+    const latestOptions: PremiumUpgradeNudgeOptions = {
+      titleKey: "latestTitle",
+      descriptionKey: "latestDescription",
+    };
+
+    const openNudgeOptions = () =>
+      cdkDialog.openDialogs.map(
+        (ref) => (ref.componentInstance as StubNudgeComponent).data.options,
+      );
+
+    beforeEach(() => {
+      nudgeOpen.mockImplementation(
+        (dialogs: DialogService, config: DialogConfig<PremiumUpgradeNudgeDialogData>) =>
+          dialogs.open(StubNudgeComponent, config),
+      );
+
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [
+          WebPremiumUpgradeNudgeService,
+          DialogService,
+          provideRouter([]),
+          { provide: AccountService, useValue: accountService },
+          {
+            provide: BillingAccountProfileStateService,
+            useValue: billingAccountProfileStateService,
+          },
+          { provide: PlatformUtilsService, useValue: platformUtilsService },
+          { provide: SyncService, useValue: syncService },
+          { provide: LogService, useValue: logService },
+        ],
+      });
+
+      service = TestBed.inject(WebPremiumUpgradeNudgeService);
+      cdkDialog = TestBed.inject(CdkDialog);
+    });
+
+    afterEach(() => {
+      cdkDialog.closeAll();
+    });
+
+    it("leaves one nudge open when it is requested again", async () => {
+      const first = await service.hasPremiumOrShowUpgradeNudge(options);
+      const second = await service.hasPremiumOrShowUpgradeNudge(options);
+
+      expect(first).toBe(false);
+      expect(second).toBe(false);
+      expect(openNudgeOptions()).toEqual([options]);
+    });
+
+    it("shows the most recently requested nudge", async () => {
+      await service.hasPremiumOrShowUpgradeNudge(options);
+      await service.hasPremiumOrShowUpgradeNudge(latestOptions);
+
+      expect(openNudgeOptions()).toEqual([latestOptions]);
+    });
+
+    it("leaves only the latest nudge open after a third request", async () => {
+      await service.hasPremiumOrShowUpgradeNudge(options);
+      await service.hasPremiumOrShowUpgradeNudge(options);
+      await service.hasPremiumOrShowUpgradeNudge(latestOptions);
+
+      expect(openNudgeOptions()).toEqual([latestOptions]);
+    });
+
+    it("keeps another open dialog open when the nudge is replaced", async () => {
+      TestBed.inject(DialogService).open(StubOtherDialogComponent);
+
+      await service.hasPremiumOrShowUpgradeNudge(options);
+      await service.hasPremiumOrShowUpgradeNudge(options);
+
+      expect(cdkDialog.openDialogs.map((ref) => ref.componentInstance?.constructor)).toEqual([
+        StubOtherDialogComponent,
+        StubNudgeComponent,
+      ]);
+    });
+
+    it("leaves one nudge open when two requests overlap", async () => {
+      await Promise.all([
+        service.hasPremiumOrShowUpgradeNudge(options),
+        service.hasPremiumOrShowUpgradeNudge(options),
+      ]);
+
+      expect(openNudgeOptions()).toEqual([options]);
+    });
+
+    it("opens a nudge again after the previous one was dismissed", async () => {
+      await service.hasPremiumOrShowUpgradeNudge(options);
+      await nudgeOpen.mock.results[0].value.close();
+      expect(openNudgeOptions()).toEqual([]);
+
+      await service.hasPremiumOrShowUpgradeNudge(options);
+
+      expect(openNudgeOptions()).toEqual([options]);
+    });
   });
 
   describe("upgrade handler", () => {
