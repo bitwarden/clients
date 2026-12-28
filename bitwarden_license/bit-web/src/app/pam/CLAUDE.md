@@ -406,8 +406,9 @@ because OSS builds do not mount these pages, which is why `organizationRedirectG
 callback inside an injection context.
 
 That lands them on `pam` itself, which is not a page: `pam-landing-route.ts` picks the section
-from there, in the side nav's order, and the index route runs it through `pamLandingGuard`
-(`pam-landing.guard.ts`), a thin wrapper over the same `organizationRedirectGuard`. It replaced a static redirect to `access-rules`, which sent every
+from there, in the side nav's order except for Coverage insights (see below), and the index route
+runs it through `pamLandingGuard` (`pam-landing.guard.ts`), a thin wrapper over the same
+`organizationRedirectGuard`. It replaced a static redirect to `access-rules`, which sent every
 member to the one section only the rule permission opens.
 
 Coverage insights is first in the side nav but LAST in `pamLandingRoute`, on purpose: leading with
