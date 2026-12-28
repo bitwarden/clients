@@ -7618,6 +7618,14 @@
   "showQuickCopyActionsInVault": {
     "message": "Show quick copy actions in vault"
   },
+  "showQuickFilters": {
+    "message": "Show quick filters",
+    "description": "Label for the Appearance setting that shows the vault filters as a row of labeled buttons under the search field."
+  },
+  "showQuickFiltersDesc": {
+    "message": "Filter by type, folder, or shared folder right below search.",
+    "description": "Helper text under the 'Show quick filters' setting on the Appearance page."
+  },
   "filterSelectedCount": {
     "message": "$COUNT$ selected",
     "description": "Read by screen readers on a filter button after its name, giving how many options are selected (1 or more), for example 'Type, 2 selected'.",

@@ -47,20 +47,42 @@
           <vault-permit-cipher-details-popover></vault-permit-cipher-details-popover>
         </bit-label>
       </bit-form-control>
-      <bit-form-control [disableMargin]="!isPremium">
+      <bit-form-control [disableMargin]="!isPremium && !quickFiltersAvailable()">
         <input bitCheckbox formControlName="showQuickCopyActions" type="checkbox" />
         <bit-label>
           {{ "showQuickCopyActionsInVault" | i18n }}
           <show-quick-copy-actions-details-popover></show-quick-copy-actions-details-popover>
         </bit-label>
       </bit-form-control>
-
       @if (isPremium) {
-        <bit-form-control disableMargin>
+        <bit-form-control [disableMargin]="!quickFiltersAvailable()">
           <input bitCheckbox formControlName="showAtRiskNotifications" type="checkbox" />
           <bit-label>
             {{ "showAtRiskPasswordNotifications" | i18n }}
           </bit-label>
+        </bit-form-control>
+      }
+      @if (quickFiltersAvailable()) {
+        <bit-form-control
+          disableMargin
+          [class]="
+            quickFiltersIsNew()
+              ? 'tw-rounded-lg tw-bg-primary-100 tw-border tw-border-solid tw-border-primary-600 tw-p-2'
+              : ''
+          "
+          id="show-quick-filters"
+          data-testid="quick-filters-row"
+        >
+          <input bitCheckbox formControlName="showQuickFilters" type="checkbox" />
+          <bit-label>
+            {{ "showQuickFilters" | i18n }}
+            @if (quickFiltersIsNew()) {
+              <bit-badge variant="primary" data-testid="quick-filters-new-badge">{{
+                "new" | i18n
+              }}</bit-badge>
+            }
+          </bit-label>
+          <bit-hint>{{ "showQuickFiltersDesc" | i18n }}</bit-hint>
         </bit-form-control>
       }
     </bit-card>

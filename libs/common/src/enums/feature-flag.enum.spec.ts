@@ -36,3 +36,10 @@ describe("getFeatureFlagValue", () => {
     expect(result).toBe(expectedValue);
   });
 });
+
+describe("PM47721_BrowserQuickFilters", () => {
+  it("uses the server key and is off by default", () => {
+    expect(FeatureFlag.PM47721_BrowserQuickFilters).toBe("pm-47721-browser-quick-filters");
+    expect(DefaultFeatureFlagValue[FeatureFlag.PM47721_BrowserQuickFilters]).toBe(false);
+  });
+});
