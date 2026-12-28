@@ -1372,6 +1372,10 @@
   "close": {
     "message": "Close"
   },
+  "notNow": {
+    "message": "Not now",
+    "description": "Dismisses the Premium upgrade prompt"
+  },
   "minNumbers": {
     "message": "Minimum numbers"
   },

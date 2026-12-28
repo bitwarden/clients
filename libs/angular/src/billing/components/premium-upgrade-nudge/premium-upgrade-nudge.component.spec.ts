@@ -352,22 +352,22 @@ describe("PremiumUpgradeNudgeComponent", () => {
       expect(query("footer #premium-upgrade-nudge_button_dismiss")).not.toBeNull();
     });
 
-    it("renders the web modal with Close in the footer and no external checkout cues", async () => {
+    it("renders the web modal with Not now in the footer and no external checkout cues", async () => {
       await setup({ clientType: ClientType.Web });
 
       expect(query("footer #premium-upgrade-nudge_button_dismiss")?.textContent?.trim()).toBe(
-        "close",
+        "notNow",
       );
       expect(query("footer #premium-upgrade-nudge_button_upgrade")).not.toBeNull();
       expect(text()).not.toContain("secureCheckoutViaStripe");
       expect(upgradeButton().querySelector(".bwi-external-link")).toBeNull();
     });
 
-    it("renders the desktop modal with Close in the footer plus external checkout cues", async () => {
+    it("renders the desktop modal with Not now in the footer plus external checkout cues", async () => {
       await setup({ clientType: ClientType.Desktop });
 
       expect(query("footer #premium-upgrade-nudge_button_dismiss")?.textContent?.trim()).toBe(
-        "close",
+        "notNow",
       );
       expect(priceLine()?.textContent).toContain("secureCheckoutViaStripe");
       expect(upgradeButton().querySelector(".bwi-external-link")).not.toBeNull();
