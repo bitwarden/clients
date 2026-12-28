@@ -264,18 +264,26 @@ describe("CoverageService names by role and access", () => {
     };
   };
 
-  const ALL_ITEMS = {
+  const ALL_ITEMS: Record<string, string | null> = {
     "c-member": "Member item",
     "c-non-member": "Non-member item",
     "c-deleted": null,
   };
-  const MEMBER_ITEMS = { "c-member": "Member item", "c-non-member": null, "c-deleted": null };
-  const ALL_FOLDERS = {
+  const MEMBER_ITEMS: Record<string, string | null> = {
+    "c-member": "Member item",
+    "c-non-member": null,
+    "c-deleted": null,
+  };
+  const ALL_FOLDERS: Record<string, string | null> = {
     "f-member": "Member folder",
     "f-non-member": "Non-member folder",
     "f-deleted": null,
   };
-  const MEMBER_FOLDERS = { "f-member": "Member folder", "f-non-member": null, "f-deleted": null };
+  const MEMBER_FOLDERS: Record<string, string | null> = {
+    "f-member": "Member folder",
+    "f-non-member": null,
+    "f-deleted": null,
+  };
 
   it.each([
     [
