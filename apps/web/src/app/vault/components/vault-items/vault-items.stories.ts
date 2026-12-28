@@ -25,8 +25,8 @@ import { AvatarService } from "@bitwarden/common/auth/abstractions/avatar.servic
 import { TokenService } from "@bitwarden/common/auth/abstractions/token.service";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { EventCollectionService } from "@bitwarden/common/dirt/event-logs";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import {
   Environment,
@@ -143,9 +143,9 @@ export default {
         {
           provide: ConfigService,
           useValue: {
-            getFeatureFlag$(flag: FeatureFlag) {
-              // Show VFO1 shared folder terminology and icons; all other flags OFF
-              return of(flag === FeatureFlag.VFO1Foundation);
+            getFeatureFlag$() {
+              // All flags OFF
+              return of(false);
             },
           },
         },
@@ -189,6 +189,12 @@ export default {
         {
           provide: PremiumUpgradePromptService,
           useValue: () => {},
+        },
+        {
+          provide: PremiumUpgradeNudgeService,
+          useValue: {
+            hasPremiumOrShowUpgradeNudge: () => Promise.resolve(false),
+          } as Partial<PremiumUpgradeNudgeService>,
         },
         {
           provide: BillingAccountProfileStateService,

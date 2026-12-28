@@ -1,76 +1,112 @@
 @let isDrawer = dialogRef?.isDrawer;
 <!-- Storybook/Angular bugs out without this nullcheck. See the Access Selector Dialog story when removed. -->
 @let widthClass = width() ?? "";
+<!-- A tab strip pins under the header and draws its own border, so the header's is hidden. -->
 <section
-  class="tw-flex tw-w-full tw-flex-col tw-self-center tw-overflow-hidden tw-border tw-border-solid tw-border-secondary-100 tw-bg-background tw-text-main"
+  class="tw-flex tw-w-full tw-flex-col tw-self-center tw-overflow-hidden tw-border tw-border-solid tw-border-border-base tw-bg-bg-primary tw-text-fg-heading [&:has(bit-tab-header)>header]:tw-border-transparent"
   [ngClass]="[
     widthClass,
-    isDrawer ? 'tw-h-full tw-border-t-0' : 'tw-rounded-t-xl md:tw-rounded-xl tw-shadow-lg',
+    isDrawer ? 'tw-h-full tw-border-t-0' : 'tw-rounded-t-2xl md:tw-rounded-2xl tw-shadow-lg',
   ]"
   cdkTrapFocus
 >
-  @let showHeaderBorder = bodyHasScrolledFrom().top;
-  <header
-    class="tw-flex tw-justify-between tw-items-center tw-gap-2 tw-border-0 tw-border-b tw-border-solid tw-py-3 tw-ps-6 tw-pe-4"
-    [ngClass]="{
-      'tw-p-4 has-[[biticonbutton]]:tw-pe-2': !isDrawer,
-      'tw-px-6 tw-py-4 has-[[biticonbutton]]:tw-pe-4': isDrawer,
-      'tw-border-secondary-100': showHeaderBorder,
-      'tw-border-transparent': !showHeaderBorder,
-    }"
-  >
-    @if (isStacked()) {
-      <button
-        type="button"
-        bitIconButton="bwi-angle-left"
-        buttonType="primaryGhost"
-        size="default"
-        bitDialogClose
-        [label]="'back' | i18n"
-      ></button>
-    }
-    <ng-content select="[bitDialogHeaderStart]"></ng-content>
-    <h2
-      bitDialogTitleContainer
-      data-testid="bit-dialog-title"
-      bitTypography="h3"
-      noMargin
-      class="tw-flex-1 tw-text-main tw-mb-0 tw-line-clamp-2 tw-text-ellipsis tw-break-words focus-visible:tw-outline-none"
-      tabindex="-1"
-      #dialogHeader
-    >
-      {{ title() }}
-      @if (subtitle(); as subtitleText) {
-        <span class="tw-text-muted tw-font-normal tw-text-sm">
-          {{ subtitleText }}
-        </span>
-      }
-      <ng-content select="[bitDialogTitle]"></ng-content>
-    </h2>
-
-    <div class="tw-flex tw-items-center tw-justify-center">
-      <ng-content select="[bitDialogHeaderEnd]"></ng-content>
-
+  @if (headerImage(); as image) {
+    <header class="tw-relative tw-p-2">
+      <!-- The dialog's 16px radius minus its 1px border and the 8px inset, so the corners nest evenly. -->
+      <div
+        class="tw-flex tw-overflow-hidden tw-rounded-[calc(theme(borderRadius.2xl)-theme(spacing.2)-1px)]"
+        [ngClass]="image.size() === 'tall' ? 'tw-h-64' : 'tw-h-36'"
+      >
+        <ng-content select="[bitDialogHeaderImage]"></ng-content>
+      </div>
       @if (!this.dialogRef?.disableClose) {
-        <button
-          type="button"
-          data-testid="bit-dialog-dismiss"
-          bitIconButton="bwi-close"
-          buttonType="primaryGhost"
-          size="default"
-          (click)="closeDialog()"
-          [label]="'close' | i18n"
-        ></button>
+        <!-- Icon buttons set their own position, so the wrapper does the floating. -->
+        <div class="tw-absolute tw-top-3 tw-end-3 tw-flex">
+          <button
+            type="button"
+            data-testid="bit-dialog-dismiss"
+            bitIconButton="bwi-close"
+            buttonType="secondary"
+            size="small"
+            (click)="closeDialog()"
+            [label]="'close' | i18n"
+          ></button>
+        </div>
       }
-    </div>
-  </header>
+    </header>
+  } @else {
+    @let showHeaderBorder = bodyHasScrolledFrom().top;
+    <header
+      class="tw-flex tw-gap-4 tw-border-0 tw-border-b tw-border-solid tw-ps-6 tw-pe-4"
+      [ngClass]="{
+        'tw-py-3': !isDrawer,
+        'tw-py-4': isDrawer,
+        'tw-items-start': subtitle(),
+        'tw-items-center': !subtitle(),
+        'tw-border-border-base': showHeaderBorder,
+        'tw-border-transparent': !showHeaderBorder,
+      }"
+    >
+      <!-- With a subtitle, tiles top-align and icon buttons shift up to centre on the title line. -->
+      <div
+        class="tw-flex tw-gap-2 empty:tw-hidden has-[>[biticonbutton]:first-child]:-tw-ms-4 has-[>[biticonbutton]:last-child]:-tw-me-2"
+        [ngClass]="subtitle() ? 'tw-items-start [&>[biticonbutton]]:-tw-mt-1' : 'tw-items-center'"
+      >
+        @if (isStacked()) {
+          <button
+            type="button"
+            bitIconButton="bwi-angle-left"
+            buttonType="primaryGhost"
+            size="default"
+            bitDialogClose
+            [label]="'back' | i18n"
+          ></button>
+        }
+        <ng-content select="[slot=start]"></ng-content>
+      </div>
+      <h2
+        bitDialogTitleContainer
+        data-testid="bit-dialog-title"
+        bitTypography="h3"
+        noMargin
+        class="tw-flex-1 tw-min-w-0 tw-mb-0 tw-break-words"
+        #dialogHeader
+      >
+        <span class="tw-line-clamp-2">
+          {{ title() }}
+          <ng-content select="[bitDialogTitle]"></ng-content>
+        </span>
+        @if (subtitle(); as subtitleText) {
+          <span class="tw-line-clamp-2 tw-text-base tw-font-normal tw-text-fg-body">
+            {{ subtitleText }}
+          </span>
+        }
+      </h2>
+
+      <div class="tw-flex tw-items-center tw-gap-2">
+        <ng-content select="[bitDialogHeaderEnd]"></ng-content>
+
+        @if (!this.dialogRef?.disableClose) {
+          <button
+            type="button"
+            data-testid="bit-dialog-dismiss"
+            bitIconButton="bwi-close"
+            buttonType="primaryGhost"
+            size="default"
+            (click)="closeDialog()"
+            [label]="'close' | i18n"
+          ></button>
+        }
+      </div>
+    </header>
+  }
 
   <div
     class="tw-relative tw-flex-1 tw-flex tw-flex-col tw-overflow-hidden"
     [ngClass]="{
       'tw-min-h-60': loading(),
-      'tw-bg-background': background() === 'default',
-      'tw-bg-background-alt': background() === 'alt',
+      'tw-bg-bg-primary': background() === 'default',
+      'tw-bg-bg-secondary': background() === 'alt',
     }"
   >
     @if (loading()) {
@@ -80,12 +116,13 @@
     }
     <div
       cdkScrollable
-      class="tw-py-2 tw-ps-6 tw-pe-6"
+      class="tw-py-2 tw-ps-6 tw-pe-6 has-[bit-tab-header]:tw-pt-0 [&_bit-tab-header]:tw-sticky [&_bit-tab-header]:tw-top-0 [&_bit-tab-header]:tw-z-10 [&_bit-tab-header]:tw-bg-bg-primary [&_bit-tab-header]:-tw-mx-6 [&_bit-tab-header]:tw-px-6 [&_bit-tab-header]:tw-pt-1"
       [ngClass]="{
         'tw-pb-4': !hasFooter(),
         'tw-overflow-y-auto': !loading(),
         'tw-invisible tw-overflow-y-hidden': loading(),
         'tw-py-4': background() === 'alt',
+        'tw-pt-0': isDrawer,
       }"
       tabindex="0"
     >
@@ -101,12 +138,12 @@
       class="tw-border-0 tw-border-t tw-border-solid"
       [ngClass]="{
         'tw-border-transparent': !showFooterBorder,
-        'tw-border-secondary-100': showFooterBorder,
+        'tw-border-border-base': showFooterBorder,
       }"
       data-chromatic="ignore"
     ></div>
     <footer
-      class="tw-flex tw-flex-row tw-items-center tw-gap-2 tw-bg-background tw-py-5 tw-ps-6 tw-pe-4"
+      class="tw-flex tw-flex-row tw-items-center tw-gap-2 tw-bg-bg-primary tw-py-5 tw-ps-6 tw-pe-4"
       [ngClass]="{
         'tw-px-6 tw-py-4': isDrawer,
         'tw-p-4 has-[[biticonbutton]]:tw-pe-2': !isDrawer,

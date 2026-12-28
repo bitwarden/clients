@@ -1,11 +1,8 @@
 import * as crypto from "crypto";
 
-import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
-import { PublicKeyEncryptionAlgorithm, PureCrypto } from "@bitwarden/sdk-internal";
 
 import { CryptoFunctionService } from "../abstractions/crypto-function.service";
-import { UnsignedPublicKey } from "../types/key-types";
 
 export class NodeCryptoFunctionService implements CryptoFunctionService {
   pbkdf2(
@@ -82,38 +79,6 @@ export class NodeCryptoFunctionService implements CryptoFunctionService {
     const hash = crypto.createHash(algorithm);
     hash.update(value);
     return Promise.resolve(new Uint8Array(hash.digest()));
-  }
-
-  async rsaEncrypt(
-    data: Uint8Array,
-    publicKey: Uint8Array,
-    _algorithm: "sha1",
-  ): Promise<Uint8Array> {
-    await SdkLoadService.Ready;
-    return PureCrypto.rsa_encrypt_data(data, publicKey);
-  }
-
-  async rsaDecrypt(
-    data: Uint8Array,
-    privateKey: Uint8Array,
-    _algorithm: "sha1",
-  ): Promise<Uint8Array> {
-    await SdkLoadService.Ready;
-    return PureCrypto.rsa_decrypt_data(data, privateKey);
-  }
-
-  async rsaExtractPublicKey(privateKey: Uint8Array): Promise<UnsignedPublicKey> {
-    await SdkLoadService.Ready;
-    return PureCrypto.derive_public_key_encryption_public_key(privateKey) as UnsignedPublicKey;
-  }
-
-  async rsaGenerateKeyPair(_length: 2048): Promise<[UnsignedPublicKey, Uint8Array]> {
-    await SdkLoadService.Ready;
-    const privateKey = PureCrypto.make_public_key_encryption_private_key(
-      PublicKeyEncryptionAlgorithm.RsaOaepSha1,
-    );
-    const publicKey = await this.rsaExtractPublicKey(privateKey);
-    return [publicKey, privateKey];
   }
 
   private hmac(

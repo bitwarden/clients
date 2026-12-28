@@ -648,4 +648,22 @@ describe("CipherViewComponent", () => {
       expect(component.showChangePasswordLink()).toBe(false);
     }));
   });
+
+  describe("showTotpUpgradeCallout", () => {
+    it("is true for the user's own item", () => {
+      expect(component["showTotpUpgradeCallout"]()).toBe(true);
+    });
+
+    it("is false in the emergency-access view", () => {
+      fixture.componentRef.setInput("emergencyAccessId", "emergency-access-id");
+
+      expect(component["showTotpUpgradeCallout"]()).toBe(false);
+    });
+
+    it("is false in the Send view", () => {
+      fixture.componentRef.setInput("hasAnonymousPremium", true);
+
+      expect(component["showTotpUpgradeCallout"]()).toBe(false);
+    });
+  });
 });

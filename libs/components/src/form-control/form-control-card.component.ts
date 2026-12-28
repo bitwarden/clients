@@ -10,10 +10,9 @@ import {
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { IconComponent } from "../icon";
-import { IconTileComponent } from "../icon-tile";
 import { BitwardenIcon } from "../shared/icon";
-import { TypographyDirective } from "../typography/typography.directive";
 
+import { ControlCardComponent } from "./control-card.component";
 import { FormControlBaseDirective } from "./form-control-base.directive";
 import { FormControlGroupComponent } from "./form-control-group.component";
 import { BitHintDirective } from "./hint.directive";
@@ -32,9 +31,9 @@ import { BitLabelComponent } from "./label.component";
   host: {
     // tw-min-w-0 lets the card shrink below its content's intrinsic min-width as a grid item,
     // so long labels truncate instead of widening the card past its track.
-    class: "tw-block tw-min-w-0 [&_bit-hint]:tw-leading-4 [&_bit-hint]:tw-mt-0",
+    class: "tw-block tw-min-w-0",
   },
-  imports: [TypographyDirective, I18nPipe, IconTileComponent, IconComponent],
+  imports: [I18nPipe, IconComponent, ControlCardComponent],
 })
 export class FormControlCardComponent {
   protected readonly icon = input<BitwardenIcon>();

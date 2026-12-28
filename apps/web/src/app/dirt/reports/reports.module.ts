@@ -13,8 +13,6 @@ import {
   DefaultCipherFormConfigService,
   RoutedVaultFilterBridgeService,
   RoutedVaultFilterService,
-  Vfo1IconPipe,
-  Vfo1I18nPipe,
 } from "@bitwarden/vault";
 
 import { HeaderModule } from "../../layouts/header/header.module";
@@ -49,8 +47,6 @@ import { ReportsSharedModule } from "./shared";
     BerryComponent,
     PasskeyReportComponent,
     TooltipDirective,
-    Vfo1IconPipe,
-    Vfo1I18nPipe,
     BreadcrumbsModule,
   ],
   declarations: [

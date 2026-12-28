@@ -16,6 +16,7 @@ import type {
   AccessLeaseRevokeRequest,
   AccessLeaseView,
   AccessRequestView,
+  Cipher as SdkCipher,
   CipherView as SdkCipherView,
 } from "@bitwarden/sdk-internal";
 
@@ -158,6 +159,32 @@ describe("AccessLeasesSdkService", () => {
       leases.leased_cipher.mockRejectedValue(error);
 
       await expect(service.leasedCipher(cipherId)).rejects.toBe(error);
+      expect(logService.error).toHaveBeenCalled();
+    });
+  });
+
+  describe("leasedCipherEncrypted", () => {
+    const cipherId = "1a2b3c4d-3b1e-4c8a-9b1e-3b1e4c8a9b1e";
+
+    it("calls leases().leased_cipher_encrypted() as the given user", async () => {
+      const leases = mockLeasesClient();
+      const cipher = { id: cipherId } as unknown as SdkCipher;
+      leases.leased_cipher_encrypted.mockResolvedValue(cipher);
+      accountService = { activeAccount$: of(null) } as unknown as AccountService;
+      service = new AccessLeasesSdkService(sdkService, accountService, logService);
+
+      const result = await service.leasedCipherEncrypted(userId, cipherId);
+
+      expect(leases.leased_cipher_encrypted).toHaveBeenCalledWith(cipherId);
+      expect(result).toBe(cipher);
+    });
+
+    it("logs and rethrows on failure", async () => {
+      const leases = mockLeasesClient();
+      const error = new Error("no lease");
+      leases.leased_cipher_encrypted.mockRejectedValue(error);
+
+      await expect(service.leasedCipherEncrypted(userId, cipherId)).rejects.toBe(error);
       expect(logService.error).toHaveBeenCalled();
     });
   });

@@ -41,6 +41,10 @@ export const ORGANIZATION_INVITE_LINK_MEMORY = new StateDefinition(
   "organizationInviteLink",
   "memory",
 );
+export const ORGANIZATION_TABLE_FILTERS_MEMORY = new StateDefinition(
+  "organizationTableFilters",
+  "memory",
+);
 export const INVITE_LINK_CALLOUT_DISK = new StateDefinition("inviteLinkCallout", "disk", {
   web: "disk-local",
 });
@@ -168,6 +172,7 @@ export const EXTENSION_INITIAL_INSTALL_DISK = new StateDefinition(
   "extensionInitialInstall",
   "disk",
 );
+export const EXTENSION_SELF_RELOAD_DISK = new StateDefinition("extensionSelfReload", "disk");
 export const WEB_PUSH_SUBSCRIPTION = new StateDefinition("webPushSubscription", "disk", {
   web: "disk-local",
 });

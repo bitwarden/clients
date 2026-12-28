@@ -2,10 +2,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   input,
   OnInit,
   output,
+  untracked,
 } from "@angular/core";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import {
@@ -45,6 +47,7 @@ export class PrivilegedControlsPurchaseComponent implements OnInit {
   readonly customerDiscount = input<BillingCustomerDiscount | null>(null);
   readonly passwordManagerSeats = input.required<number>();
   readonly passwordManagerMaxAutoscaleSeats = input<number | null>(null);
+  readonly disabled = input(false);
 
   readonly purchased = output<void>();
 
@@ -118,6 +121,11 @@ export class PrivilegedControlsPurchaseComponent implements OnInit {
           this.maxAutoscaleSeatsControl.setValue(null);
         }
       });
+
+    effect(() => {
+      const disabled = this.disabled();
+      untracked(() => this.applyDisabled(disabled));
+    });
   }
 
   ngOnInit() {
@@ -146,6 +154,16 @@ export class PrivilegedControlsPurchaseComponent implements OnInit {
 
     this.purchased.emit();
   };
+
+  private applyDisabled(disabled: boolean) {
+    for (const control of [this.enabledControl, this.limitSubscriptionControl, this.formGroup]) {
+      if (disabled) {
+        control.disable();
+      } else {
+        control.enable();
+      }
+    }
+  }
 
   private discountPrice(price: number): number {
     const discount = this.customerDiscount();

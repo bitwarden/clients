@@ -1,3 +1,50 @@
-<popup-tab-navigation [navButtons]="navButtons$ | async">
+<popup-tab-navigation>
   <router-outlet></router-outlet>
+  <bit-bottom-navigation>
+    <bit-bottom-nav-item
+      [route]="vaultPage()"
+      [icon]="icons.VaultInactive"
+      [iconActive]="icons.VaultActive"
+    >
+      {{ "vault" | i18n }}
+    </bit-bottom-nav-item>
+    <bit-bottom-nav-item
+      route="/tabs/generator"
+      [icon]="icons.GeneratorInactive"
+      [iconActive]="icons.GeneratorActive"
+    >
+      {{ "generator" | i18n }}
+    </bit-bottom-nav-item>
+    @if (sendEnabled()) {
+      <bit-bottom-nav-item
+        route="/tabs/send"
+        [icon]="icons.SendInactive"
+        [iconActive]="icons.SendActive"
+      >
+        {{ "send" | i18n }}
+      </bit-bottom-nav-item>
+    }
+    @if (healthEnabled()) {
+      <bit-bottom-nav-item
+        route="/tabs/health"
+        [icon]="icons.HealthInactive"
+        [iconActive]="icons.HealthActive"
+      >
+        @if (showHealthBerry()) {
+          <bit-berry type="status" variant="danger"></bit-berry>
+        }
+        {{ "health" | i18n }}
+      </bit-bottom-nav-item>
+    }
+    <bit-bottom-nav-item
+      route="/tabs/settings"
+      [icon]="icons.SettingsInactive"
+      [iconActive]="icons.SettingsActive"
+    >
+      @if (showSettingsBerry()) {
+        <bit-berry type="status" variant="danger"></bit-berry>
+      }
+      {{ "settings" | i18n }}
+    </bit-bottom-nav-item>
+  </bit-bottom-navigation>
 </popup-tab-navigation>

@@ -7,7 +7,7 @@
       [disabled]="disabled"
       [checked]="checked"
       (change)="$event ? this.checkedToggled.next() : null"
-      [attr.aria-label]="'collectionItemSelect' | vfo1I18n: 'sharedFolderItemSelect'"
+      [attr.aria-label]="'sharedFolderItemSelect' | i18n"
     />
   }
 </td>
@@ -16,10 +16,7 @@
     <bit-icon
       fixedWidth
       class="bwi-lg"
-      [name]="
-        (collection.type === DefaultCollectionType ? 'bwi-user' : 'bwi-collection-shared')
-          | vfo1Icon
-      "
+      [name]="collection.type === DefaultCollectionType ? 'bwi-user' : 'bwi-shared-folder'"
     />
   </div>
 </td>
@@ -31,9 +28,7 @@
       type="button"
       class="tw-flex tw-text-start tw-leading-snug tw-max-w-56 tw-overflow-hidden"
       linkType="secondary"
-      title="{{
-        'viewCollectionWithName' | vfo1I18n: 'viewSharedFolderWithName' : collection.name
-      }}"
+      title="{{ 'viewSharedFolderWithName' | i18n: collection.name }}"
       [routerLink]="[]"
       [queryParams]="collectionQueryParams"
       queryParamsHandling="merge"

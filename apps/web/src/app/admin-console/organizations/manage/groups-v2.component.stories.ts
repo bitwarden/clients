@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, importProvidersFrom } from "@angula
 import { provideRouter, Routes, RouterOutlet, withHashLocation } from "@angular/router";
 import { applicationConfig, Decorator, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
+import { expect, userEvent, within } from "storybook/test";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
@@ -181,4 +182,46 @@ export const Loading: Story = {
 export const Empty: Story = {
   render,
   decorators: [withGroups([])],
+};
+
+/** Searches for a term no group matches, then waits for the "no matches" empty state. */
+async function searchWithNoMatches(canvasElement: HTMLElement) {
+  const canvas = within(canvasElement);
+  await canvas.findByText("Engineering Team");
+
+  await userEvent.type(await canvas.findByPlaceholderText("Search groups"), "zzz");
+
+  await expect(await canvas.findByText("No items match the selected filters")).toBeInTheDocument();
+}
+
+/** Filters hide every group — the "no matches" empty state, with a Clear all button. */
+export const NoMatchingGroups: Story = {
+  render,
+  decorators: [withGroups(mockGroups)],
+  // Docs pages don't run play functions, so there this would only show the unfiltered list.
+  tags: ["!autodocs"],
+  play: ({ canvasElement }) => searchWithNoMatches(canvasElement),
+};
+
+/**
+ * Clear all in the "no matches" empty state resets the filters and brings the groups back.
+ *
+ * An interaction test, not a visual state: the play function searches until no groups match,
+ * clicks Clear all, and asserts the list returns. It ends on the ordinary unfiltered list, so the
+ * result to check is the Interactions panel (every step passing), not the canvas. To see the empty
+ * state itself, use `NoMatchingGroups`.
+ */
+export const ClearAllFromNoMatches: Story = {
+  render,
+  decorators: [withGroups(mockGroups)],
+  // Docs pages don't run play functions, so there this would only show the unfiltered list.
+  tags: ["!autodocs"],
+  play: async ({ canvasElement }) => {
+    await searchWithNoMatches(canvasElement);
+    const canvas = within(canvasElement);
+
+    await userEvent.click(await canvas.findByRole("button", { name: "Clear all" }));
+
+    await expect(await canvas.findByText("Engineering Team")).toBeInTheDocument();
+  },
 };

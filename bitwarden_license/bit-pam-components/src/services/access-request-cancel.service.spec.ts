@@ -5,6 +5,9 @@ import { AccessRequestSdkService, DefaultAccessRefreshService } from "@bitwarden
 import type { AccessRequestId, CipherAccessStateView } from "@bitwarden/bit-pam";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { MessageSender } from "@bitwarden/common/platform/messaging";
+import { mockAccountServiceWith } from "@bitwarden/common/spec";
+import { UserId } from "@bitwarden/common/types/guid";
 import { DialogService, ToastService } from "@bitwarden/components";
 
 import { AccessRequestCancelService } from "./access-request-cancel.service";
@@ -39,10 +42,14 @@ describe("AccessRequestCancelService", () => {
     i18nService = mock<I18nService>();
     logService = mock<LogService>();
     // No push in these tests: the flow is exercised through local mutations only.
-    accessRefresh = new DefaultAccessRefreshService({
-      accessChanged$: () => NEVER,
-      approverInboxChanged$: () => NEVER,
-    });
+    accessRefresh = new DefaultAccessRefreshService(
+      {
+        accessChanged$: () => NEVER,
+        approverInboxChanged$: () => NEVER,
+      },
+      mockAccountServiceWith("user-id" as UserId),
+      mock<MessageSender>(),
+    );
     i18nService.t.mockImplementation((key) => key);
     service = new AccessRequestCancelService(
       requestsApi,

@@ -23,9 +23,23 @@ type AccountRecoveryTrustDialogData = {
   name: string;
   /** org id */
   orgId: string;
-  /** org public key */
-  publicKey: Uint8Array;
-};
+} & (
+  | {
+      /** org public key, from which the dialog derives the fingerprint phrase itself */
+      publicKey: Uint8Array;
+      fingerprint?: never;
+    }
+  | {
+      publicKey?: never;
+      /**
+       * A ready-made fingerprint phrase, words already joined by `-`.
+       *
+       * For callers that obtained the phrase elsewhere, such as the SDK's
+       * `get_organization_public_key_fingerprint`, so it is not derived a second time.
+       */
+      fingerprint: string;
+    }
+);
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
 @Component({
@@ -60,12 +74,18 @@ export class AccountRecoveryTrustComponent implements OnInit {
 
   async ngOnInit() {
     try {
-      const fingerprint = await this.legacyCompatKeyService.getFingerprint(
-        this.params.orgId,
-        this.params.publicKey,
-      );
-      if (fingerprint != null) {
-        this.fingerprint = fingerprint.join("-");
+      // A phrase supplied by the caller is already the one the member must compare against, so
+      // it is shown as-is. Only the public key path has to derive it.
+      if (this.params.fingerprint != null) {
+        this.fingerprint = this.params.fingerprint;
+      } else if (this.params.publicKey != null) {
+        const fingerprint = await this.legacyCompatKeyService.getFingerprint(
+          this.params.orgId,
+          this.params.publicKey,
+        );
+        if (fingerprint != null) {
+          this.fingerprint = fingerprint.join("-");
+        }
       }
     } catch (e) {
       this.logService.error(e);

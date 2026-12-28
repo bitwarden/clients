@@ -253,21 +253,6 @@
   "addSharedFolder": {
     "message": "Paylaşılan qovluq əlavə et"
   },
-  "searchSharedFolder": {
-    "message": "Paylaşılan qovluqda axtar"
-  },
-  "searchMyFolder": {
-    "message": "Qovluqlarımda axtar"
-  },
-  "viewSharedFolderWithName": {
-    "message": "$NAME$ - paylaşılan qovluğa bax",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Shared folder 1"
-      }
-    }
-  },
   "deleteSharedFolder": {
     "message": "Paylaşılan qovluğu sil"
   },
@@ -298,9 +283,6 @@
   "share": {
     "message": "Paylaş"
   },
-  "moveToOrganization": {
-    "message": "Təşkilata daşı"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ $ORGNAME$ şirkətinə daşındı",
     "placeholders": {
@@ -326,20 +308,23 @@
   "attachments": {
     "message": "Qoşmalar"
   },
-  "attachmentsNeedFix": {
-    "message": "Bu element, düzəldilməli köhnə fayl qoşmalarını ehtiva edir."
+  "attachmentsUpgradeTitle": {
+    "message": "Həssas sənədləri təhlükəsiz şəkildə depola"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Vacib sənədlərinizi yükləyin və seyfinizdəki elementlərə əlavə edin."
+  },
+  "attachmentsUnlockIds": {
+    "message": "Pasportlar və digər kimliklər"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "Rəqəmsal qəbzlər"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "Vergi formaları"
   },
   "viewItem": {
     "message": "Elementə bax"
-  },
-  "viewCollectionWithName": {
-    "message": "Kolleksiyaya bax - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
   },
   "viewItemHeaderLogin": {
     "message": "Girişə bax",
@@ -967,6 +952,30 @@
   "authenticatorKey": {
     "message": "Kimlik doğrulayıcı açarı"
   },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden, kimlik doğrulayıcı açarlarını saxlayır, beləliklə cihazınız itsə və ya oğurlansa belə, həmin açarlar güvəndə qalır. Premium versiyası ilə daxili TOTP kodu yaratmaq imkanını əldə edirsiniz."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Kimlik doğrulayıcı açarını sil"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "Kimlik doğrulayıcı açarı, giriş elementinizdən həmişəlik silinəcək. Silindikdən sonra, artıq TOTP kodlarını yaratmaq mümkün olmayacaq."
+  },
+  "totpCode": {
+    "message": "TOTP kodu"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP kodu, siz bir kimlik doğrulayıcı açar əlavə edənə qədər aktiv deyil."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Daxili TOTP kodlarının kilidini açmaq üçün yüksəldin."
+  },
+  "totpUpgradeTitle": {
+    "message": "Daxili kodlar ilə daha sürətli giriş edin"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium versiya, seyfinizdəki girişlərə TOTP doğrulama kodları əlavə edir. Bunun üçün ayrıca kimlik doğrulama tətbiqinə ehtiyac yoxdur."
+  },
   "autofillOptions": {
     "message": "Avto-doldurma seçənəkləri"
   },
@@ -1001,6 +1010,10 @@
     "message": "Keçərsiz tətbiq cütləşdirməsi",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
   },
+  "unsupportedAppPairing": {
+    "message": "Dəstəklənməyən tətbiq cütləşdirməsi",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
+  },
   "websiteAdded": {
     "message": "Veb-sayt əlavə edildi"
   },
@@ -1034,39 +1047,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "$NAME$ kolleksiyası",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "$NAME$ qovluğum",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "$NAME$ qovluğu",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "$NAME$ sahibi",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -1209,9 +1195,6 @@
   },
   "deleteSelection": {
     "message": "Seçiləni sil"
-  },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "Seçilmiş elementlər və kolleksiyalar həmişəlik silinəcək."
   },
   "deleteFolder": {
     "message": "Qovluğu sil"
@@ -1408,18 +1391,8 @@
     "message": "Müəssisə siyasət tələbləri, yaradıcı seçənəklərinizə tətbiq edildi.",
     "description": "Indicates that a policy limits the credential generator screen."
   },
-  "searchCollection": {
-    "message": "Kolleksiya axtar"
-  },
   "searchFolder": {
     "message": "Qovluq axtar"
-  },
-  "searchFavorites": {
-    "message": "Sevimliləri axtar"
-  },
-  "searchType": {
-    "message": "Axtarış növü",
-    "description": "Search item type"
   },
   "newAttachment": {
     "message": "Yeni qoşma əlavə et"
@@ -2449,9 +2422,6 @@
   "clearAll": {
     "message": "Hamısını təmizlə"
   },
-  "done": {
-    "message": "Bitdi"
-  },
   "filter": {
     "message": "Filtr"
   },
@@ -2527,6 +2497,9 @@
   "selectedLowercase": {
     "message": "seçildi",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "Ediləcək heç nə yoxdur"
   },
   "bulkActionsBar": {
     "message": "Toplu əməliyyat"
@@ -2764,6 +2737,9 @@
   "filePasswordConfirmationMismatch": {
     "message": "\"Fayl parolu\" və \"Fayl parolunu təsdiqlə\" uyuşmur."
   },
+  "done": {
+    "message": "Bitdi"
+  },
   "warning": {
     "message": "XƏBƏRDARLIQ",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
@@ -2958,27 +2934,6 @@
     "message": "Tullantı qutusu",
     "description": "Noun: a special folder to hold deleted items"
   },
-  "searchTrash": {
-    "message": "Tullantı qutusunda axtar"
-  },
-  "searchArchive": {
-    "message": "Arxivdə axtar"
-  },
-  "searchLogin": {
-    "message": "Giriş axtar"
-  },
-  "searchCard": {
-    "message": "Kart axtar"
-  },
-  "searchIdentity": {
-    "message": "Kimlik axtar"
-  },
-  "searchSecureNote": {
-    "message": "Güvənli not axtar"
-  },
-  "searchSshKey": {
-    "message": "SSH açarını axtar"
-  },
   "permanentlyDeleteItem": {
     "message": "Elementi birdəfəlik sil"
   },
@@ -3012,17 +2967,17 @@
   "deletedCollections": {
     "message": "Silinmiş kolleksiyalar"
   },
-  "collectionDeleted": {
-    "message": "Kolleksiya silindi"
+  "itemAddedToFolder": {
+    "message": "Element qovluğa əlavə edildi"
   },
-  "collectionsDeleted": {
-    "message": "Kolleksiyalar silindi"
+  "itemsAddedToFolder": {
+    "message": "Elementlər qovluğa əlavə edildi"
   },
-  "movedItem": {
-    "message": "Element daşındı"
+  "itemNowHasNoFolder": {
+    "message": "Artıq elementin qovluğu yoxdur"
   },
-  "movedItems": {
-    "message": "Elementlər daşındı"
+  "itemsNowHaveNoFolder": {
+    "message": "Artıq elementlərin qovluğu yoxdur"
   },
   "vaultTimeoutLogOutConfirmation": {
     "message": "Çıxış etdikdə, seyfinizə erişiminiz tamamilə dayanacaq və vaxt bitdikdən sonra onlayn kimlik doğrulaması tələb olunacaq. Bu ayarı istifadə etmək istədiyinizə əminsiniz?"
@@ -3703,9 +3658,6 @@
   "options": {
     "message": "Seçənəklər"
   },
-  "moreOptions": {
-    "message": "Daha çox seçənək"
-  },
   "optionsForItem": {
     "message": "$NAME$ üçün seçənəklər",
     "placeholders": {
@@ -3891,12 +3843,6 @@
   },
   "allVaults": {
     "message": "Bütün seyflər"
-  },
-  "searchOrganization": {
-    "message": "Təşkilat axtar"
-  },
-  "searchMyVault": {
-    "message": "Seyfimdə axtar"
   },
   "forwardedEmail": {
     "message": "Yönləndirilən e-poçt ləqəbi"
@@ -5003,6 +4949,10 @@
   },
   "chooseFile": {
     "message": "Fayl seç"
+  },
+  "allFiles": {
+    "message": "Bütün fayllar",
+    "description": "Entry in a file picker's file type list that shows every file."
   },
   "chooseFileSentenceCase": {
     "message": "Faylı seç"
@@ -6447,9 +6397,6 @@
   "folderName": {
     "message": "Qovluq adı"
   },
-  "folderHintText": {
-    "message": "Ana qovluğun adından sonra \"/\" əlavə edərək qovluğu ardıcıl yerləşdirin. Nümunə: Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Qovluğu bu qovluq altında yerləşdir"
   },
@@ -6590,14 +6537,8 @@
   "assignToTheseCollections": {
     "message": "Bu kolleksiyalara təyin et"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Yalnız bu kolleksiyalara erişimi olan təşkilat üzvləri bu elementi görə biləcək."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Yalnız bu paylaşılan qovluqlara erişimi olan seyf üzvləri bu elementi görə biləcək."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Yalnız bu kolleksiyalara erişimi olan təşkilat üzvləri bu elementləri görə biləcək."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Yalnız bu paylaşılan qovluqlara erişimi olan seyf üzvləri elementləri görə biləcək."
@@ -6622,9 +6563,6 @@
         "content": "$2"
       }
     }
-  },
-  "selectCollectionsToAssign": {
-    "message": "Təyin ediləcək kolleksiyaları seçin"
   },
   "personalItemsTransferWarning": {
     "message": "$PERSONAL_ITEMS_COUNT$ seçilmiş təşkilata birdəfəlik transfer ediləcək. Artıq bu elementlərə sahib olmaya bilməyəcəksiniz.",
@@ -6657,20 +6595,8 @@
       }
     }
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 element seçilmiş təşkilata birdəfəlik transfer ediləcək. Artıq bu elementlərə sahib olmaya bilməyəcəksiniz."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 element seçilmiş seyfə həmişəlik transfer ediləcək. Artıq bu elementlərə sahib olmaya bilməyəcəksiniz."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ element seçilmiş təşkilata birdəfəlik transfer ediləcək. Artıq bu elementlərə sahib olmaya bilməyəcəksiniz.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ element seçilmiş seyfə həmişəlik transfer ediləcək. Artıq bu elementlərə sahib olmaya bilməyəcəksiniz.",
@@ -6700,26 +6626,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Paylaşılan qovluqlar uğurla əlavə edildi"
   },
-  "itemMovedToCollection": {
-    "message": "Element kolleksiyaya daşındı"
-  },
   "itemAddedToSharedFolder": {
     "message": "Element paylaşılan qovluğa əlavə edildi"
-  },
-  "itemMovedToCollections": {
-    "message": "Element kolleksiyalara daşındı"
   },
   "itemAddedToSharedFolders": {
     "message": "Element paylaşılan qovluqlara əlavə edildi"
   },
-  "itemsMovedToCollection": {
-    "message": "Elementlər kolleksiyaya daşındı"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Elementlər paylaşılan qovluğa əlavə edildi"
-  },
-  "itemsMovedToCollections": {
-    "message": "Elementlər kolleksiyalara daşındı"
   },
   "itemsAddedToSharedFolders": {
     "message": "Elementlər paylaşılan qovluqlara əlavə edildi"
@@ -6819,7 +6733,7 @@
     "message": "Yararsız qısayol"
   },
   "breadcrumbs": {
-    "message": "Breadcrumbs",
+    "message": "Naviqasiya zəncirləri",
     "description": "Accessible label for the breadcrumb navigation landmark."
   },
   "moreBreadcrumbs": {
@@ -7147,9 +7061,6 @@
   "organizationIsSuspended": {
     "message": "Təşkilatın fəaliyyəti dayandırılıb"
   },
-  "organizationIsSuspendedDesc": {
-    "message": "Fəaliyyəti dayandırılmış təşkilatlardakı elementlərə erişilə bilməz. Kömək üçün təşkilatınızın sahibi ilə əlaqə saxlayın."
-  },
   "percentageCompleted": {
     "message": "$PERCENT$% tamamlandı",
     "placeholders": {
@@ -7162,14 +7073,8 @@
   "noItemsInTrash": {
     "message": "Tullantıda element yoxdur"
   },
-  "noItemsInTrashDesc": {
-    "message": "Sildiyiniz elementlər burada görünəcək və 30 gün sonra həmişəlik silinəcək"
-  },
   "noItemsInTrashDescription": {
     "message": "Sildiyiniz elementlər burada görünəcək və 30 gün sonra həmişəlik silinəcək."
-  },
-  "noItemsInVault": {
-    "message": "Seyfdə element yoxdur"
   },
   "noItemsInMyVault": {
     "message": "Seyfimdə element yoxdur"
@@ -7224,9 +7129,6 @@
       }
     }
   },
-  "emptyVaultDescription": {
-    "message": "Seyf, yalnız parollarızı yox, həm də daha çoxunu qoruyur. Giriş məlumatlarınızı, kimlikləri, kartları və notları burada güvənli şəkildə saxlayın."
-  },
   "emptySharedFolderDescription": {
     "message": "Elementləri bu paylaşılan qovluğa əlavə et, sonra digər $VAULT_NAME$ üzvlərinə erişim hüququ verin.",
     "placeholders": {
@@ -7253,12 +7155,6 @@
   },
   "emptyVaultsDescription": {
     "message": "Başlamaq üçün giriş məlumatlarını, kimliklərinizi, kartlarınızı və digər elementlərinizi əlavə edin."
-  },
-  "emptyFavorites": {
-    "message": "Hələ sevimlilərinizdə heç nə yoxdur"
-  },
-  "emptyFavoritesDesc": {
-    "message": "Çox istifadə etdiyiniz elementləri cəld erişim üçün sevimlilərə əlavə edin."
   },
   "noSearchResults": {
     "message": "Heç bir axtarış nəticəsi qayıtmadı"
@@ -7436,12 +7332,6 @@
   },
   "bankContactPhone": {
     "message": "Bankın əlaqə nömrəsi"
-  },
-  "searchBankAccount": {
-    "message": "Bank hesabını axtar"
-  },
-  "searchPassport": {
-    "message": "Pasport axtar"
   },
   "copyAccountNumber": {
     "message": "Hesab nömrəsini kopyala"
@@ -7643,21 +7533,6 @@
   },
   "deleteCollection": {
     "message": "Kolleksiyanı sil"
-  },
-  "deleteCollectionsCount": {
-    "message": "$COUNT$ kolleksiyanı sil",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "Bu kolleksiya həmişəlik silinəcək."
-  },
-  "deleteCollectionsDesc": {
-    "message": "Bu kolleksiyalar həmişəlik silinəcək."
   },
   "duplicateAttachmentNameError": {
     "message": "Elementlərin eyni fayl adı ilə birdən çox qoşması ola bilməz"
@@ -7898,9 +7773,6 @@
   "coachmarkShareWithCollectionsTitle": {
     "message": "Elementləri başqaları ilə güvənlə paylaşın"
   },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "Bir elementi bir kolleksiyaya daşıyaraq, onu təşkilatınızdakı digər insanlarla güvənli şəkildə paylaşa bilərsiniz."
-  },
   "coachmarkShareWithSharedFoldersDescription": {
     "message": "Bir elementi paylaşılan qovluğa daşımaqla, həmin elementi digər seyf üzvləri ilə təhlükəsiz şəkildə paylaşa bilərsiniz."
   },
@@ -7985,8 +7857,108 @@
     "message": "İstənilən vaxt ləğv et",
     "description": "Reassurance under the Premium upgrade button"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Paylaşılan element silindi",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "Bu Send-dəki element silinib, ona görə də paylaşım keçidi artıq işləmir. Bu Send bir neçə dəqiqə ərzində avtomatik silinəcək.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "secureCheckoutViaStripe": {
     "message": "Stripe ilə təhlükəsiz ödəniş",
     "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "sendCreatedDescriptionEmail": {
+    "message": "Bu Send keçidini kopyala və paylaş. Qeyd etdiyiniz şəxslər buna növbəti $TIME$ ərzində baxa bilər.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionPassword": {
+    "message": "Bu Send keçidini kopyala və paylaş. Send, keçidə və ayarladığınız parola sahib olan hər kəs üçün növbəti $TIME$ ərzində əlçatan olacaq.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionV2": {
+    "message": "Bu Send keçidini kopyala və paylaş. Send, keçidə sahib olan hər kəs üçün növbəti $TIME$ ərzində əlçatan olacaq.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedSuccessfully": {
+    "message": "Send uğurla yaradıldı!",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "durationTimeHours": {
+    "message": "$HOURS$ saat",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "confirmingYourUpgrade": {
+    "message": "Yüksəltmənizi təsdiqləyin",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "Ödənişinizi təsdiqləyirik. Əgər uğurlu olarsa, $FEATURE$ kimi Premium özəlliklər tezliklə əlçatan olacaq.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "\"Premium\"a yüksəldildi",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP doğrulama kodları",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Həssas faylları risk olmadan göndər"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Vergi bəyannamələri, müqavilələr və kimliklər kimi faylları təhlükəsiz şəkildə göndərin və riskli e-poçt qoşmalarını ötürün."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "Ucdan-uca şifrlənib"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Müddəti avtomatik bitən keçidlər"
+  },
+  "fileSendUnlockSize": {
+    "message": "500 MB-a qədər fayllar göndər"
+  },
+  "fileSendFeatureName": {
+    "message": "fayl send-ləri",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "qoşmalar",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "arxivlər",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

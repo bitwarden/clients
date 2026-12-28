@@ -3,8 +3,7 @@
     <bit-breadcrumb [route]="['..']">{{ "pamAccessRules" | i18n }}</bit-breadcrumb>
   </bit-breadcrumbs>
 
-  <!-- Inside the h1, so the sr-only label keeps "On"/"Off" from reading as part of the title.
-       Reflects the saved rule, not the unsaved Status checkbox. -->
+  <!-- Reflects the saved rule, not the unsaved Status checkbox. -->
   <span slot="title-suffix" class="tw-flex tw-h-full tw-items-center">
     @if (existing(); as rule) {
       <span class="tw-sr-only">{{ "status" | i18n }}:</span>
@@ -47,6 +46,17 @@
               {{ "tryAgain" | i18n }}
             </button>
           }
+        </bit-callout>
+      }
+
+      @if (hasUnknownConditions()) {
+        <bit-callout
+          type="warning"
+          [title]="null"
+          [accessibleName]="'warning' | i18n"
+          id="access-rule-edit_callout_unsupported-conditions"
+        >
+          {{ "pamAccessRuleUnsupportedConditions" | i18n }}
         </bit-callout>
       }
 
@@ -243,6 +253,7 @@
           bitButton
           buttonType="primary"
           bitFormButton
+          [disabled]="hasUnknownConditions()"
           id="access-rule-edit_button_save"
         >
           {{ "save" | i18n }}

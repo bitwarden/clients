@@ -59,6 +59,23 @@ class DomElementVisibilityService implements DomElementVisibilityServiceInterfac
   }
 
   /**
+   * Checks whether an element has no rendered layout boxes or has a zero or near zero
+   * sized bounding rect. Catches ancestor display:none and detached subtrees regardless
+   * of scroll position.
+   * @param {HTMLElement} element
+   * @returns {boolean}
+   * @public
+   */
+  isElementNotRendered(element: HTMLElement): boolean {
+    if (element.getClientRects().length === 0) {
+      return true;
+    }
+
+    const rect = element.getBoundingClientRect();
+    return rect.width < 10 || rect.height < 10;
+  }
+
+  /**
    * Gets the computed style of a given element, will only calculate the computed
    * style if the element's style has not been previously cached.
    * @param {HTMLElement} element

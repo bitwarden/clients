@@ -12,10 +12,12 @@ import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstraction
 import {
   BadgeModule,
   BaseCardComponent,
+  ButtonModule,
   CardContentComponent,
   SvgModule,
 } from "@bitwarden/components";
 
+import { WebPremiumUpgradeNudgeService } from "../../../../billing/services/web-premium-upgrade-nudge.service";
 import { PreloadedEnglishI18nModule } from "../../../../core/tests";
 import { reports } from "../../reports";
 import { ReportVariant } from "../models/report-variant";
@@ -31,6 +33,7 @@ export default {
       imports: [
         JslibModule,
         BadgeModule,
+        ButtonModule,
         RouterTestingModule,
         SvgModule,
         PremiumBadgeComponent,
@@ -39,6 +42,10 @@ export default {
       ],
       declarations: [ReportCardComponent],
       providers: [
+        {
+          provide: WebPremiumUpgradeNudgeService,
+          useValue: { openPremiumCheckout: async () => {} },
+        },
         { provide: ConfigService, useValue: { getFeatureFlag$: () => of(false) } },
         {
           provide: AccountService,
@@ -78,3 +85,14 @@ export default {
 type Story = StoryObj<ReportListComponent>;
 
 export const Default: Story = {};
+
+export const WithUpgradePaths: Story = {
+  decorators: [
+    moduleMetadata({
+      providers: [{ provide: ConfigService, useValue: { getFeatureFlag$: () => of(true) } }],
+    }),
+  ],
+  args: {
+    layout: "personal",
+  },
+};

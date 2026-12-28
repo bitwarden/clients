@@ -215,12 +215,17 @@ export class DefaultRuleQualificationService implements RuleQualificationService
   }
 
   /**
-   * Treats `input type="hidden"` and CSS-hidden elements (display, visibility,
-   * opacity, clip-path) as unresolved, matching the eligibility probe.
+   * Treats `input type="hidden"`, elements hidden by CSS, and unrendered
+   * elements as unresolved. The layout check covers ancestor display:none
+   * and detached subtrees that the CSS check does not reach.
    */
   private isElementIneligible(element: HTMLElement): boolean {
     const isHiddenInput = element instanceof HTMLInputElement && element.type === "hidden";
-    return isHiddenInput || this.domElementVisibilityService.isElementHiddenByCss(element);
+    return (
+      isHiddenInput ||
+      this.domElementVisibilityService.isElementHiddenByCss(element) ||
+      this.domElementVisibilityService.isElementNotRendered(element)
+    );
   }
 
   /**
@@ -253,8 +258,8 @@ export class DefaultRuleQualificationService implements RuleQualificationService
    * engine can actually fill. Rules have no field type for checkbox or radio
    * and the autofill engine does not fill them, so counting them as extras
    * would misfire on common login forms (e.g. a Remember Me checkbox).
-   * CSS-hidden elements are also skipped so honeypot inputs do not trip the
-   * extras check.
+   * Hidden or unrendered elements are skipped so honeypot inputs do not trip
+   * the extras check, including inputs hidden by an ancestor display:none.
    */
   private isFillableField(element: Element): boolean {
     if (!this.collectAutofillContentService.isElementFormFieldElement(element)) {
@@ -266,7 +271,11 @@ export class DefaultRuleQualificationService implements RuleQualificationService
     ) {
       return false;
     }
-    return !this.domElementVisibilityService.isElementHiddenByCss(element as HTMLElement);
+    const htmlElement = element as HTMLElement;
+    return (
+      !this.domElementVisibilityService.isElementHiddenByCss(htmlElement) &&
+      !this.domElementVisibilityService.isElementNotRendered(htmlElement)
+    );
   }
 
   /**

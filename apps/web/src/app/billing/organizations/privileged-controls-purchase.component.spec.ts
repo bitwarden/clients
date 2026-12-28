@@ -32,6 +32,7 @@ describe("PrivilegedControlsPurchaseComponent", () => {
     customerDiscount?: BillingCustomerDiscount | null;
     passwordManagerSeats?: number;
     passwordManagerMaxAutoscaleSeats?: number | null;
+    disabled?: boolean;
   }) => {
     fixture = TestBed.createComponent(PrivilegedControlsPurchaseComponent);
     component = fixture.componentInstance;
@@ -43,6 +44,9 @@ describe("PrivilegedControlsPurchaseComponent", () => {
       "passwordManagerMaxAutoscaleSeats",
       options?.passwordManagerMaxAutoscaleSeats ?? null,
     );
+    if (options?.disabled != null) {
+      fixture.componentRef.setInput("disabled", options.disabled);
+    }
     fixture.detectChanges();
   };
 
@@ -421,6 +425,33 @@ describe("PrivilegedControlsPurchaseComponent", () => {
       expect(toastService.showToast).not.toHaveBeenCalled();
       expect(syncService.fullSync).not.toHaveBeenCalled();
       expect(emitted).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("disabled", () => {
+    const saveButton = (): HTMLButtonElement =>
+      fixture.nativeElement.querySelector("#privileged-controls-purchase_button_save");
+
+    it("disables its form and submit when disabled is true", () => {
+      createComponent({ disabled: true });
+      // Force the submit button into view; a blocked admin cannot tick the checkbox to reveal it.
+      component["enabledControl"].setValue(true);
+      fixture.detectChanges();
+
+      expect(component["enabledControl"].disabled).toBe(true);
+      expect(component["limitSubscriptionControl"].disabled).toBe(true);
+      expect(form().disabled).toBe(true);
+      expect(saveButton().getAttribute("aria-disabled")).toBe("true");
+    });
+
+    it("leaves its form and submit enabled by default", () => {
+      createComponent();
+      fixture.nativeElement.querySelector("#privileged-controls-purchase_input_enabled").click();
+      fixture.detectChanges();
+
+      expect(component["enabledControl"].enabled).toBe(true);
+      expect(form().enabled).toBe(true);
+      expect(saveButton().getAttribute("aria-disabled")).not.toBe("true");
     });
   });
 });

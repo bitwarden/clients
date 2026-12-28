@@ -92,6 +92,7 @@ describe("DefaultRuleQualificationService", () => {
     });
     domElementVisibilityService = mock<DomElementVisibilityService>();
     domElementVisibilityService.isElementHiddenByCss.mockReturnValue(false);
+    domElementVisibilityService.isElementNotRendered.mockReturnValue(false);
 
     fillAssistEventEmitter = mock<FillAssistEventEmitter>();
 
@@ -186,6 +187,31 @@ describe("DefaultRuleQualificationService", () => {
 
       domQueryService.queryDeepSelector.mockReturnValue(field);
       domElementVisibilityService.isElementHiddenByCss.mockReturnValue(true);
+
+      const result = await service.qualifyRule("https://example.com", buildLoginRule());
+
+      expect(result).toEqual({
+        kind: "fallback",
+        missReason: "structural",
+        pageDetails: samplePageDetails,
+      });
+    });
+
+    it("returns fallback with missReason structural when a declared selector resolves but has no rendered layout", async () => {
+      // Common honeypot pattern: input wrapped in a <div style="display: none">.
+      // The CSS check inspects the element itself, not its ancestors, so the
+      // layout check is what catches this.
+      const form = document.createElement("form");
+      const wrapper = document.createElement("div");
+      const field = document.createElement("input");
+      wrapper.append(field);
+      form.append(wrapper);
+      document.body.append(form);
+
+      domQueryService.queryDeepSelector.mockReturnValue(field);
+      domElementVisibilityService.isElementNotRendered.mockImplementation(
+        (element) => element === field,
+      );
 
       const result = await service.qualifyRule("https://example.com", buildLoginRule());
 
@@ -596,6 +622,32 @@ describe("DefaultRuleQualificationService", () => {
         selector === "#user" ? user : selector === "#pass" ? pass : null,
       );
       domElementVisibilityService.isElementHiddenByCss.mockImplementation(
+        (element) => element === honeypot,
+      );
+
+      const result = await service.qualifyRule("https://example.com", buildLoginRule());
+
+      expect(result).toEqual({ kind: "proceedTargeted" });
+    });
+
+    it("ignores an input hidden by an ancestor display:none when checking for extras", async () => {
+      // Honeypot inputs are often nested under a wrapper div with
+      // display:none, which isElementHiddenByCss does not reach because it
+      // only inspects the element itself. The layout check catches it.
+      const form = document.createElement("form");
+      const user = document.createElement("input");
+      const pass = document.createElement("input");
+      pass.type = "password";
+      const wrapper = document.createElement("div");
+      const honeypot = document.createElement("input");
+      wrapper.append(honeypot);
+      form.append(user, pass, wrapper);
+      document.body.append(form);
+
+      domQueryService.queryDeepSelector.mockImplementation((selector) =>
+        selector === "#user" ? user : selector === "#pass" ? pass : null,
+      );
+      domElementVisibilityService.isElementNotRendered.mockImplementation(
         (element) => element === honeypot,
       );
 

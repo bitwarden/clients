@@ -1,4 +1,3 @@
-import { signal } from "@angular/core";
 import { mock, MockProxy } from "jest-mock-extended";
 import { of } from "rxjs";
 
@@ -21,9 +20,7 @@ import { AdminConsoleCipherFormConfigService } from "../../../vault/org-vault/se
 
 import { CipherReportComponent } from "./cipher-report.component";
 
-class TestCipherReportComponent extends CipherReportComponent {
-  protected readonly vfo1Enabled = signal(false);
-}
+class TestCipherReportComponent extends CipherReportComponent {}
 
 describe("CipherReportComponent", () => {
   let component: CipherReportComponent;

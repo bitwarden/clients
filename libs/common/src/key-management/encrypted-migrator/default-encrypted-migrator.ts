@@ -30,6 +30,14 @@ import { V2KeyRotationMigration } from "./migrations/v2-key-rotation-migration";
 const PERF_TRACK_GROUP = PerfTrackGroup.Migrations;
 const PERF_TRACK = "Encrypted Migrator";
 
+/**
+ * Returns whether a migration with this requirement can run now. A migration that needs data
+ * recovery cannot run until the user repairs their vault data.
+ */
+function isRunnable(requirement: MigrationRequirement): boolean {
+  return requirement === "needsMigration" || requirement === "needsMigrationWithMasterPassword";
+}
+
 export class DefaultEncryptedMigrator implements EncryptedMigrator {
   private migrations: { name: string; migration: EncryptedMigration }[] = [];
   private isRunningMigration = false;
@@ -106,7 +114,7 @@ export class DefaultEncryptedMigrator implements EncryptedMigrator {
 
     // Ensure that the requirements for running all migrations are met
     const needsMigration = await this.needsMigrations(userId);
-    if (needsMigration === "noMigrationNeeded") {
+    if (!isRunnable(needsMigration)) {
       return;
     } else if (needsMigration === "needsMigrationWithMasterPassword" && masterPassword == null) {
       // If a migration needs a password, but none is provided, the migrations are skipped. If a manual caller
@@ -130,7 +138,7 @@ export class DefaultEncryptedMigrator implements EncryptedMigrator {
       this.logService.info(`[Encrypted Migrator] Starting migrations for user: ${userId}`);
       let ranMigration = false;
       for (const { name, migration } of this.migrations) {
-        if ((await migration.needsMigration(userId)) !== "noMigrationNeeded") {
+        if (isRunnable(await migration.needsMigration(userId))) {
           this.logService.info(`[Encrypted Migrator] Running migration: ${name}`);
           const measurement = this.logService.startMeasurement(PERF_TRACK_GROUP, PERF_TRACK, name);
           await migration.runMigrations(userId, masterPassword);
@@ -165,6 +173,8 @@ export class DefaultEncryptedMigrator implements EncryptedMigrator {
       return "needsMigrationWithMasterPassword";
     } else if (migrationRequirements.includes("needsMigration")) {
       return "needsMigration";
+    } else if (migrationRequirements.includes("needsDataRecovery")) {
+      return "needsDataRecovery";
     } else {
       return "noMigrationNeeded";
     }

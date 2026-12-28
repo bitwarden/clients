@@ -79,7 +79,6 @@ import {
   type VaultItemsTableFilters,
   VaultNavService,
   VaultScopeType,
-  Vfo1I18nPipe,
 } from "@bitwarden/vault";
 
 import BrowserPopupUtils from "../../../../../platform/browser/browser-popup-utils";
@@ -169,7 +168,6 @@ function contributedFilter(filter: VaultItemFilter | null): VaultItemFilter | nu
     ItemMoreOptionsComponent,
     VaultRowSubtitleComponent,
     OrgIconDirective,
-    Vfo1I18nPipe,
     ButtonModule,
   ],
 })
