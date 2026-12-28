@@ -15,6 +15,7 @@ import {
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { FolderService } from "@bitwarden/common/vault/abstractions/folder/folder.service.abstraction";
+import { filterOutNullish } from "@bitwarden/common/vault/utils/observable-utilities";
 
 import { PinnedSharedFoldersService } from "./pinned-shared-folders.service";
 import {
@@ -84,6 +85,7 @@ export class VaultNavTreeService {
    */
   folderTree$(userId: UserId): Observable<VaultNavTreeNode[]> {
     const counts$ = this.cipherService.cipherListViews$(userId).pipe(
+      filterOutNullish(),
       map((ciphers) => countFolders(ciphers)),
       // The list views change on any edit; the tree only rebuilds when a count does.
       distinctUntilChanged((a, b) => sameCounts(a, b, (x, y) => x === y)),
@@ -135,6 +137,7 @@ export class VaultNavTreeService {
     let shared$ = this.collectionIdsByOrganization.get(userId);
     if (shared$ === undefined) {
       shared$ = this.cipherService.cipherListViews$(userId).pipe(
+        filterOutNullish(),
         map((ciphers) => countCollectionsByOrganization(ciphers)),
         shareReplay({ bufferSize: 1, refCount: true }),
       );

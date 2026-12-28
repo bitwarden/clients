@@ -102,6 +102,30 @@ describe("VaultNavTreeService", () => {
       expect(await firstValueFrom(service.folderTree$(userId))).toEqual([]);
     });
 
+    it("waits for the items instead of throwing while the list views are still null", () => {
+      const loading$ = new BehaviorSubject<CipherViewLike[] | null>(null);
+      cipherService.cipherListViews$.mockReturnValue(loading$ as Observable<any>);
+      folders$.next([folder("f1", "Work")]);
+      const emissions = new Array<unknown>();
+      const errors = new Array<unknown>();
+
+      const sub = service.folderTree$(userId).subscribe({
+        next: (nodes) => {
+          emissions.push(nodes);
+        },
+        error: (error: unknown) => {
+          errors.push(error);
+        },
+      });
+      expect(emissions).toEqual([]);
+
+      loading$.next([cipher("1")]);
+      sub.unsubscribe();
+
+      expect(errors).toEqual([]);
+      expect(emissions).toHaveLength(1);
+    });
+
     it("nests folders and ends with No folder, counting items across vaults", async () => {
       folders$.next([folder("f1", "Work"), folder("f2", "Work/Clients")]);
       ciphers$.next([
@@ -121,7 +145,7 @@ describe("VaultNavTreeService", () => {
     it("does not re-emit when a cipher changes but no count does, and does when a count does", () => {
       folders$.next([folder("f1", "Work")]);
       ciphers$.next([cipher("1", { folderId: "f1" })]);
-      const emissions: unknown[] = [];
+      const emissions = new Array<unknown>();
       const subscription = service.folderTree$(userId).subscribe((nodes) => emissions.push(nodes));
       expect(emissions).toHaveLength(1);
 
@@ -182,7 +206,7 @@ describe("VaultNavTreeService", () => {
     it("does not re-emit for a change in another organization, and does when a count changes", () => {
       collections$.next([collection("c1", "Eng", orgA)]);
       ciphers$.next([cipher("1", { organizationId: orgA, collectionIds: ["c1"] })]);
-      const emissions: unknown[] = [];
+      const emissions = new Array<unknown>();
       const subscription = service
         .sharedFolderTree$(userId, orgA)
         .subscribe((nodes) => emissions.push(nodes));
