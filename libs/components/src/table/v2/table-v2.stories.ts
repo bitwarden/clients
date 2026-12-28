@@ -1438,6 +1438,67 @@ export const RichCells: Story = {
   }),
 };
 
+const startSlotImage =
+  "data:image/svg+xml," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><rect width="24" height="24" rx="4" fill="#175ddc"/><circle cx="12" cy="12" r="6" fill="#fff"/></svg>`,
+  );
+
+const overflowTable = defineTable<UsersRow>(
+  signal([
+    {
+      id: 1,
+      name: "A very long item name that overflows a narrow column",
+      email: "a.very.long.subtitle@example.com",
+      starred: false,
+    },
+    {
+      id: 2,
+      name: "Another very long item name that overflows a narrow column",
+      email: "another.long.subtitle@example.com",
+      starred: false,
+    },
+  ]),
+);
+
+/**
+ * `slot=start` content keeps its size when the cell overflows; only the default and
+ * secondary slots truncate. Images and font icons stay the same width.
+ */
+export const StartSlotOverflow: Story = {
+  render: () => ({
+    props: { table: overflowTable, startSlotImage },
+    template: `
+      <bit-table-v2 [tableDef]="table">
+        <bit-column width="180px">
+          <bit-header-cell>Image</bit-header-cell>
+          <bit-cell *bitCellDef="table.columns.name; let row">
+            <span slot="start">
+              <span class="tw-flex">
+                <img class="tw-size-6 tw-rounded-md" alt="" [src]="startSlotImage" />
+              </span>
+            </span>
+            {{ row.name }}
+            <span slot="secondary">{{ row.email }}</span>
+          </bit-cell>
+        </bit-column>
+        <bit-column width="180px">
+          <bit-header-cell>Font icon</bit-header-cell>
+          <bit-cell *bitCellDef="table.columns.email; let row">
+            <i slot="start" class="bwi bwi-lg bwi-globe tw-text-muted" aria-hidden="true"></i>
+            {{ row.name }}
+            <span slot="secondary">{{ row.email }}</span>
+          </bit-cell>
+        </bit-column>
+        <bit-column>
+          <bit-header-cell>Id</bit-header-cell>
+          <bit-cell *bitCellDef="table.columns.id; let row">{{ row.id }}</bit-cell>
+        </bit-column>
+      </bit-table-v2>
+    `,
+  }),
+};
+
 export const CellFocusRings: Story = {
   render: () => ({
     props: { table: userTable },
