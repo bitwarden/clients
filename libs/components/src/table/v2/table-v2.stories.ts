@@ -1443,6 +1443,8 @@ export default {
               backTo: (name) => `Back to ${name}`,
               removeItem: (name) => `Remove ${name}`,
               clearFilters: "Clear all filters",
+              clearAllFilters: "Clear all filters",
+              showMoreFilters: (count) => `Show ${count} more filters`,
               filtersApplied: (count) => `${count} filters applied`,
               nothingToShow: "Nothing to show",
               noMatchingItems: "No matching items",
