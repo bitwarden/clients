@@ -494,6 +494,16 @@ mod tests {
         }
     }
 
+    /// Asserts that the server closed the connection instead of sending anything. Closing a
+    /// socket with the client's announcement still unread makes Linux reset the connection, so
+    /// the client may see an error rather than the end of the stream.
+    fn assert_disconnected(next: Option<Result<bytes::BytesMut, std::io::Error>>) {
+        assert!(
+            !matches!(next, Some(Ok(_))),
+            "the server sent a frame: {next:?}"
+        );
+    }
+
     /// Connects to `path` and announces as the autofill provider, as a well-behaved client would.
     async fn connect_and_announce(
         path: &std::path::Path,
@@ -527,7 +537,7 @@ mod tests {
         let mut stream = connect_and_announce(&path).await;
 
         // The server closes the connection without reporting the client.
-        assert!(stream.next().await.is_none());
+        assert_disconnected(stream.next().await);
         assert!(server_recv.try_recv().is_err());
 
         server.stop();
@@ -551,7 +561,7 @@ mod tests {
         let mut stream = connect_and_announce(&path).await;
 
         // A check that does not complete is treated as a rejection.
-        assert!(stream.next().await.is_none());
+        assert_disconnected(stream.next().await);
         assert!(server_recv.try_recv().is_err());
 
         server.stop();
