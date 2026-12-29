@@ -5,7 +5,7 @@
     class="tw-inline-flex tw-h-7 tw-w-full tw-min-w-0 tw-items-center tw-justify-between tw-gap-1.5 tw-rounded-md tw-border tw-border-solid tw-border-border-base tw-bg-bg-primary tw-px-2 tw-text-[13px] tw-font-normal tw-text-fg-body focus-visible:tw-outline-none focus-visible:tw-ring-2 focus-visible:tw-ring-border-focus focus-visible:tw-ring-offset-1"
     [class.tw-cursor-not-allowed]="disabled()"
     [bitMenuTriggerFor]="menu"
-    [menuAnchor]="anchor()"
+    [menuAnchor]="buttonTrigger"
     [menuAnchorInset]="8"
     [menuAnchorWidth]="popoverWidth()"
     [attr.aria-disabled]="disabled() || null"
@@ -14,6 +14,7 @@
     [addTooltipToDescribedby]="showDisabledReason()"
     #menuTrigger="menuTrigger"
     #chipTrigger
+    #buttonTrigger
   >
     <span class="tw-flex tw-min-w-0 tw-items-center tw-gap-1.5">
       @if (icon(); as leadingIcon) {

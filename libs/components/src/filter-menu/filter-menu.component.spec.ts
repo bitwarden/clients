@@ -925,26 +925,37 @@ describe("FilterMenuComponent button appearance", () => {
   });
 
   describe("popover anchor", () => {
-    it("anchors the popover to the surface's element, inset from its edges", () => {
+    const triggerDirectives = () =>
+      fixture.debugElement
+        .queryAll(By.directive(FilterMenuComponent))
+        .filter((menu) => menu.componentInstance.appearance() === "button")
+        .map((menu) => {
+          const trigger = menu.query(By.directive(MenuTriggerForDirective));
+          return {
+            directive: trigger.injector.get(MenuTriggerForDirective),
+            element: trigger.nativeElement as HTMLElement,
+          };
+        });
+
+    it("anchors each button's menu to that button, not to the surface's wider element", () => {
       popoverAnchor = document.createElement("div");
       fixture.destroy();
       fixture = TestBed.createComponent(ButtonAppearanceHostComponent);
       fixture.detectChanges();
 
-      const directive = fixture.debugElement
-        .queryAll(By.directive(MenuTriggerForDirective))[0]
-        .injector.get(MenuTriggerForDirective);
-
-      expect(directive.menuAnchor()).toBe(popoverAnchor);
-      expect(directive.menuAnchorInset()).toBe(8);
+      const triggers = triggerDirectives();
+      expect(triggers).toHaveLength(3);
+      for (const { directive, element } of triggers) {
+        expect(directive.menuAnchor()).toBe(element);
+        expect(directive.menuAnchor()).not.toBe(popoverAnchor);
+        expect(directive.menuAnchorInset()).toBe(8);
+      }
     });
 
-    it("falls back to the trigger when the surface provides no element", () => {
-      const directive = fixture.debugElement
-        .queryAll(By.directive(MenuTriggerForDirective))[0]
-        .injector.get(MenuTriggerForDirective);
+    it("anchors to the button when the surface provides no element", () => {
+      const [{ directive, element }] = triggerDirectives();
 
-      expect(directive.menuAnchor()).toBeUndefined();
+      expect(directive.menuAnchor()).toBe(element);
     });
   });
 

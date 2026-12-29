@@ -160,6 +160,19 @@ describe("MenuTriggerForDirective with a menuAnchor", () => {
     expect(above.offsetY).toBe(100 - 150 - 4);
   });
 
+  it("opens 4px under the trigger, or 4px above it, when the trigger is its own anchor", () => {
+    const trigger = fixture.nativeElement.querySelector("button");
+    const rect = { top: 300, bottom: 328, left: 12, right: 104, width: 92 };
+    trigger.getBoundingClientRect = () => rect as DOMRect;
+    const anchor = fixture.nativeElement.querySelector("div");
+    anchor.getBoundingClientRect = () => rect as DOMRect;
+
+    const [below, above] = positions();
+
+    expect(below.offsetY).toBe(4);
+    expect(above.offsetY).toBe(-4);
+  });
+
   it("limits the height to the room below the anchor, leaving 64px uncovered", () => {
     open({ bottom: 200 }, 600);
 
