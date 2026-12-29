@@ -20,6 +20,7 @@ import {
   AsyncActionsModule,
   BreadcrumbsModule,
   ButtonModule,
+  CalloutModule,
   FormFieldModule,
   IconModule,
 } from "@bitwarden/components";
@@ -43,7 +44,7 @@ class MockHeaderComponent {}
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: "bit-container",
-  template: "<div></div>",
+  template: "<ng-content></ng-content>",
   standalone: false,
 })
 class MockBitContainerComponent {}
@@ -62,6 +63,8 @@ describe("ExposedPasswordsReportComponent", () => {
     let cipherFormConfigServiceMock: MockProxy<CipherFormConfigService>;
     syncServiceMock = mock<SyncService>();
     auditService = mock<AuditService>();
+    const cipherService = mock<CipherService>();
+    cipherService.getAllDecrypted.mockResolvedValue([]);
     organizationService = mock<OrganizationService>();
     organizationService.organizations$.mockReturnValue(of([]));
 
@@ -75,6 +78,7 @@ describe("ExposedPasswordsReportComponent", () => {
         I18nPipe,
         AsyncActionsModule,
         ButtonModule,
+        CalloutModule,
         FormFieldModule,
         BreadcrumbsModule,
         IconModule,
@@ -90,7 +94,7 @@ describe("ExposedPasswordsReportComponent", () => {
         ]),
         {
           provide: CipherService,
-          useValue: mock<CipherService>(),
+          useValue: cipherService,
         },
         {
           provide: AuditService,
@@ -178,6 +182,23 @@ describe("ExposedPasswordsReportComponent", () => {
     expect(component.ciphers[0].edit).toEqual(true);
     expect(component.ciphers[1].id).toEqual(expectedIdTwo);
     expect(component.ciphers[1].edit).toEqual(true);
+  });
+
+  it("should hide the check exposed passwords button once the report has loaded", async () => {
+    const getButton = () => fixture.debugElement.query(By.css("bit-container button[bitButton]"));
+
+    fixture = TestBed.createComponent(ExposedPasswordsReportComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.hasLoaded).toBe(false);
+    expect(getButton()).not.toBeNull();
+
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(component.hasLoaded).toBe(true);
+    expect(getButton()).toBeNull();
   });
 
   it("should call fullSync method of syncService", () => {
