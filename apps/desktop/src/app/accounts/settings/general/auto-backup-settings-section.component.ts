@@ -7,7 +7,7 @@ import { SettingDeclaration } from "../definitions/setting-definition";
 export const AUTO_BACKUP_SETTINGS = {
   autoBackupEnabled: {
     id: "autoBackupEnabled",
-    labelKey: "exportVault",
+    labelKey: "autoBackup",
   },
 } satisfies Record<string, SettingDeclaration>;
 

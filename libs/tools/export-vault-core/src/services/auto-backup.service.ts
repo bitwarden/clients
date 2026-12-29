@@ -2,12 +2,11 @@ import { combineLatest, firstValueFrom, map, Observable, of, Subscription, switc
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { ScheduledTaskNames, TaskSchedulerService } from "@bitwarden/common/platform/scheduling";
 import { StateProvider } from "@bitwarden/common/platform/state";
 import { UserId } from "@bitwarden/common/types/guid";
 import { KeyService } from "@bitwarden/key-management";
-// eslint-disable-next-line no-restricted-imports -- Uses EncryptService/EncString for backup secret storage
-import { EncString, EncryptService } from "@bitwarden/legacy-crypto";
 
 import {
   AUTO_BACKUP_CONFIG_KEY,
@@ -48,7 +47,7 @@ export class AutoBackupService {
     private readonly stateProvider: StateProvider,
     private readonly accountService: AccountService,
     private readonly keyService: KeyService,
-    private readonly encryptService: EncryptService,
+    private readonly sdkService: SdkService,
     private readonly vaultExportService: VaultExportServiceAbstraction,
     private readonly taskSchedulerService: TaskSchedulerService,
     storage: AutoBackupStorageAdapter | AutoBackupStorageRegistry,
@@ -118,10 +117,10 @@ export class AutoBackupService {
       throw new Error("Vault must be unlocked to set a backup password.");
     }
 
-    const encrypted = await this.encryptService.encryptString(trimmed, userKey);
+    const encrypted = await this.sdkEncryptString(userId, trimmed);
     await this.stateProvider
       .getUser(userId, AUTO_BACKUP_PASSWORD_KEY)
-      .update(() => encrypted.encryptedString ?? null);
+      .update(() => encrypted ?? null);
   }
 
   async setProviderSecrets(userId: UserId, secrets: AutoBackupProviderSecrets): Promise<void> {
@@ -131,10 +130,10 @@ export class AutoBackupService {
     }
     const existing = await this.getProviderSecrets(userId, userKey);
     const merged: AutoBackupProviderSecrets = { ...existing, ...secrets };
-    const encrypted = await this.encryptService.encryptString(JSON.stringify(merged), userKey);
+    const encrypted = await this.sdkEncryptString(userId, JSON.stringify(merged));
     await this.stateProvider
       .getUser(userId, AUTO_BACKUP_PROVIDER_SECRETS_KEY)
-      .update(() => encrypted.encryptedString ?? null);
+      .update(() => encrypted ?? null);
   }
 
   async getProviderSecrets(
@@ -151,7 +150,7 @@ export class AutoBackupService {
     if (!encrypted) {
       return {};
     }
-    const json = await this.encryptService.decryptString(new EncString(encrypted), userKey);
+    const json = await this.sdkDecryptString(userId, encrypted);
     if (!json) {
       return {};
     }
@@ -196,10 +195,7 @@ export class AutoBackupService {
           if (!encryptedPassword) {
             throw new Error("Backup password is required for encrypted JSON backups.");
           }
-          password = await this.encryptService.decryptString(
-            new EncString(encryptedPassword),
-            userKey,
-          );
+          password = await this.sdkDecryptString(targetUserId, encryptedPassword);
           if (!password) {
             throw new Error("Backup password could not be decrypted.");
           }
@@ -302,5 +298,33 @@ export class AutoBackupService {
     const timePart = `${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}${pad(now.getUTCSeconds())}`;
     const ext = format === "zip" ? "zip" : "json";
     return `bw-backup-${datePart}-${timePart}.${ext}`;
+  }
+
+  private async sdkEncryptString(userId: UserId, plaintext: string): Promise<string> {
+    return firstValueFrom(
+      this.sdkService.userClient$(userId).pipe(
+        map((sdk) => {
+          if (!sdk) {
+            throw new Error("SDK client is not available.");
+          }
+          using ref = sdk.take();
+          return ref.value.crypto().encrypt_with_local_user_data_key(plaintext);
+        }),
+      ),
+    );
+  }
+
+  private async sdkDecryptString(userId: UserId, ciphertext: string): Promise<string> {
+    return firstValueFrom(
+      this.sdkService.userClient$(userId).pipe(
+        map((sdk) => {
+          if (!sdk) {
+            throw new Error("SDK client is not available.");
+          }
+          using ref = sdk.take();
+          return ref.value.crypto().decrypt_with_local_user_data_key(ciphertext);
+        }),
+      ),
+    );
   }
 }

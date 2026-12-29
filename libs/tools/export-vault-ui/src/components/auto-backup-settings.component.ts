@@ -13,6 +13,7 @@ import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
 import { combineLatest, filter, firstValueFrom, from, switchMap } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { UserId } from "@bitwarden/common/types/guid";
 import {
   AsyncActionsModule,
@@ -23,6 +24,7 @@ import {
   SelectModule,
   ToastService,
 } from "@bitwarden/components";
+import { I18nPipe } from "@bitwarden/ui-common";
 import {
   AutoBackupFormat,
   AutoBackupProviderSecrets,
@@ -31,13 +33,13 @@ import {
   DEFAULT_AUTO_BACKUP_CONFIG,
 } from "@bitwarden/vault-export-core";
 
-const PROVIDER_LABELS: Record<AutoBackupProviderType, string> = {
-  local: "Local folder / Downloads",
-  s3: "S3-compatible (AWS S3, R2, B2, MinIO)",
-  webdav: "WebDAV (Nextcloud, ownCloud, NAS)",
-  google_drive: "Google Drive",
-  dropbox: "Dropbox",
-  sftp: "SFTP (SSH)",
+const PROVIDER_LABEL_KEYS: Record<AutoBackupProviderType, string> = {
+  local: "autoBackupProviderLocal",
+  s3: "autoBackupProviderS3",
+  webdav: "autoBackupProviderWebdav",
+  google_drive: "autoBackupProviderGoogleDrive",
+  dropbox: "autoBackupProviderDropbox",
+  sftp: "autoBackupProviderSftp",
 };
 
 @Component({
@@ -53,12 +55,15 @@ const PROVIDER_LABELS: Record<AutoBackupProviderType, string> = {
     ButtonModule,
     CalloutModule,
     AsyncActionsModule,
+    I18nPipe,
   ],
 })
 export class AutoBackupSettingsComponent implements OnInit {
+  private readonly i18nService = inject(I18nService);
+
   readonly canPickFolder = input<boolean>(false);
-  readonly targetPathLabel = input<string>("Backup folder");
-  readonly targetPathPlaceholder = input<string>("Default (Documents/Bitwarden Backups)");
+  readonly targetPathLabel = input<string>(this.i18nService.t("autoBackupFolderLabel"));
+  readonly targetPathPlaceholder = input<string>(this.i18nService.t("autoBackupFolderPlaceholder"));
 
   private readonly destroyRef = inject(DestroyRef);
   private readonly fb = inject(FormBuilder);
@@ -74,20 +79,20 @@ export class AutoBackupSettingsComponent implements OnInit {
 
   protected readonly providerOptions: Array<{ name: string; value: AutoBackupProviderType }> =
     this.autoBackupService.supportedProviders().map((p) => ({
-      name: PROVIDER_LABELS[p] ?? p,
+      name: this.i18nService.t(PROVIDER_LABEL_KEYS[p] ?? p),
       value: p,
     }));
 
   protected readonly intervalOptions = [
-    { name: "Every 6 hours", value: 6 },
-    { name: "Every 12 hours", value: 12 },
-    { name: "Every 24 hours (daily)", value: 24 },
-    { name: "Every 7 days (weekly)", value: 168 },
+    { name: this.i18nService.t("autoBackupEvery6Hours"), value: 6 },
+    { name: this.i18nService.t("autoBackupEvery12Hours"), value: 12 },
+    { name: this.i18nService.t("autoBackupEvery24Hours"), value: 24 },
+    { name: this.i18nService.t("autoBackupEvery7Days"), value: 168 },
   ];
 
   protected readonly formatOptions: Array<{ name: string; value: AutoBackupFormat }> = [
-    { name: ".json (Password-protected, recommended)", value: "encrypted_json" },
-    { name: ".zip (Includes attachments, unencrypted)", value: "zip" },
+    { name: this.i18nService.t("autoBackupFormatEncryptedJson"), value: "encrypted_json" },
+    { name: this.i18nService.t("autoBackupFormatZip"), value: "zip" },
   ];
 
   protected readonly form = this.fb.nonNullable.group({
@@ -98,25 +103,20 @@ export class AutoBackupSettingsComponent implements OnInit {
     format: [DEFAULT_AUTO_BACKUP_CONFIG.format as AutoBackupFormat],
     targetPath: [DEFAULT_AUTO_BACKUP_CONFIG.targetPath],
     backupPassword: [""],
-    // S3
     s3Endpoint: [""],
     s3Region: ["us-east-1"],
     s3Bucket: [""],
     s3Prefix: [""],
     s3AccessKeyId: [""],
     s3SecretAccessKey: [""],
-    // WebDAV
     webdavUrl: [""],
     webdavUsername: [""],
     webdavPassword: [""],
     webdavBasePath: [""],
-    // Google Drive
     googleDriveAccessToken: [""],
     googleDriveFolderId: [""],
-    // Dropbox
     dropboxAccessToken: [""],
     dropboxFolderPath: [""],
-    // SFTP
     sftpHost: [""],
     sftpPort: [22],
     sftpUsername: [""],
@@ -243,7 +243,7 @@ export class AutoBackupSettingsComponent implements OnInit {
     this.toastService.showToast({
       variant: "success",
       title: "",
-      message: "Auto-backup settings saved.",
+      message: this.i18nService.t("autoBackupSettingsSaved"),
     });
   };
 
@@ -254,19 +254,19 @@ export class AutoBackupSettingsComponent implements OnInit {
       this.toastService.showToast({
         variant: "success",
         title: "",
-        message: `Backup saved: ${result.fileName}`,
+        message: this.i18nService.t("autoBackupSavedToast", result.fileName ?? ""),
       });
     } else if (result.skipped) {
       this.toastService.showToast({
         variant: "warning",
         title: "",
-        message: "Backup skipped because the vault is locked.",
+        message: this.i18nService.t("autoBackupSkippedLocked"),
       });
     } else {
       this.toastService.showToast({
         variant: "error",
         title: "",
-        message: result.error || "Backup failed.",
+        message: result.error || this.i18nService.t("autoBackupFailed"),
       });
     }
   };

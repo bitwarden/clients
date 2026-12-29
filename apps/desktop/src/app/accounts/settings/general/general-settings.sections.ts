@@ -51,7 +51,7 @@ export const GENERAL_SETTINGS_SECTIONS: readonly SettingsSection[] = [
   }),
   settingsSection({
     id: "autoBackup",
-    headingKey: "exportVault",
+    headingKey: "autoBackup",
     component: AutoBackupSettingsSectionComponent,
     settings: AUTO_BACKUP_SETTINGS,
   }),

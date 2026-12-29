@@ -443,7 +443,7 @@ const safeProviders: SafeProvider[] = [
       StateProvider,
       AccountServiceAbstraction,
       KeyServiceAbstraction,
-      EncryptService,
+      SdkService,
       VaultExportServiceAbstraction,
       TaskSchedulerService,
       AutoBackupStorageRegistry,

@@ -610,7 +610,7 @@ const safeProviders: SafeProvider[] = [
       StateProvider,
       AccountServiceAbstraction,
       KeyService,
-      EncryptService,
+      SdkService,
       VaultExportServiceAbstraction,
       TaskSchedulerService,
       AutoBackupStorageRegistry,

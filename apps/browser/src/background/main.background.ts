@@ -1519,7 +1519,7 @@ export default class MainBackground {
       this.stateProvider,
       this.accountService,
       this.keyService,
-      this.encryptService,
+      this.sdkService,
       this.exportService,
       this.taskSchedulerService,
       autoBackupRegistry,

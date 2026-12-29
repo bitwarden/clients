@@ -125,15 +125,15 @@
   },
   "keyEscape": {
     "message": "Esc",
-    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. \u00c9chap on French keyboards. Keep it short \u2014 it renders inside a small key-shaped badge."
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
   },
   "keyControl": {
     "message": "Ctrl",
-    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short \u2014 it renders inside a small key-shaped badge."
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
   },
   "keyCommand": {
     "message": "Command",
-    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph \u2318, so this string is spoken rather than displayed."
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
   },
   "clearSearchTooltip": {
     "message": "Clear by clicking here or pressing Esc.",
@@ -451,45 +451,45 @@
     }
   },
   "deletionDateDescV2": {
-     "message": "The Send will be permanently deleted on this date.",
-     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
-   },
-   "fileToShare": {
-     "message": "File to share"
-   },
-   "hideTextByDefault": {
-     "message": "Hide text by default"
-   },
-   "hideYourEmail": {
-     "message": "Hide your email address from viewers."
-   },
-   "limitSendViews": {
-     "message": "Limit views"
-   },
-   "limitSendViewsCount": {
-     "message": "$ACCESSCOUNT$ views left",
-     "description": "Displayed under the limit views field on Send",
-     "placeholders": {
-       "accessCount": {
-         "content": "$1",
-         "example": "2"
-       }
-     }
-   },
-   "limitSendViewsHint": {
-     "message": "No one can view this Send after the limit is reached.",
-     "description": "Displayed under the limit views field on Send"
-   },
-   "privateNote": {
-     "message": "Private note"
-   },
-   "sendDetails": {
-     "message": "Send details",
-     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
-   },
-   "sendTypeTextToShare": {
-     "message": "Text to share"
-   },
+    "message": "The Send will be permanently deleted on this date.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "fileToShare": {
+    "message": "File to share"
+  },
+  "hideTextByDefault": {
+    "message": "Hide text by default"
+  },
+  "hideYourEmail": {
+    "message": "Hide your email address from viewers."
+  },
+  "limitSendViews": {
+    "message": "Limit views"
+  },
+  "limitSendViewsCount": {
+    "message": "$ACCESSCOUNT$ views left",
+    "description": "Displayed under the limit views field on Send",
+    "placeholders": {
+      "accessCount": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "limitSendViewsHint": {
+    "message": "No one can view this Send after the limit is reached.",
+    "description": "Displayed under the limit views field on Send"
+  },
+  "privateNote": {
+    "message": "Private note"
+  },
+  "sendDetails": {
+    "message": "Send details",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendTypeTextToShare": {
+    "message": "Text to share"
+  },
   "newItemHeaderTextSendV2": {
     "message": "New text",
     "description": "Header for new text send"
@@ -4789,7 +4789,7 @@
   "learnAboutImportOptions": {
     "message": "Learn about your import options"
   },
-    "importTargetHintCollection": {
+  "importTargetHintCollection": {
     "message": "Select this option if you want the imported file contents moved to a collection"
   },
   "importTargetHintFolder": {
@@ -6077,15 +6077,15 @@
     "message": "Common formats",
     "description": "Label indicating the most common import formats"
   },
-     "uriMatchDefaultStrategyHint": {
+  "uriMatchDefaultStrategyHint": {
     "message": "URI match detection is how Bitwarden identifies autofill suggestions.",
     "description": "Explains to the user that URI match detection determines how Bitwarden suggests autofill options, and clarifies that this default strategy applies when no specific match detection is set for a login item."
   },
-   "regExAdvancedOptionWarning": {
+  "regExAdvancedOptionWarning": {
     "message": "\"Regular expression\" is an advanced option with increased risk of exposing credentials.",
     "description": "Content for dialog which warns a user when selecting 'regular expression' matching strategy as a cipher match strategy"
   },
-   "startsWithAdvancedOptionWarning": {
+  "startsWithAdvancedOptionWarning": {
     "message": "\"Starts with\" is an advanced option with increased risk of exposing credentials.",
     "description": "Content for dialog which warns a user when selecting 'starts with' matching strategy as a cipher match strategy"
   },
@@ -6093,11 +6093,11 @@
     "message": "More about match detection",
     "description": "Link to match detection docs on warning dialog for advance match strategy"
   },
-   "uriAdvancedOption":{
+  "uriAdvancedOption": {
     "message": "Advanced options",
     "description": "Advanced option placeholder for uri option component"
   },
-   "warningCapitalized": {
+  "warningCapitalized": {
     "message": "Warning",
     "description": "Warning (should maintain locale-relevant capitalization)"
   },
@@ -6419,7 +6419,7 @@
   "updateBrowserOrDisableFingerprintDialogMessage": {
     "message": "The browser extension you are using is out of date. Please update it or disable browser integration fingerprint validation in the desktop app settings."
   },
-   "vulnerablePassword": {
+  "vulnerablePassword": {
     "message": "Vulnerable password."
   },
   "missingPermissions": {
@@ -6580,13 +6580,13 @@
   "transferAndAdd": {
     "message": "Transfer and add"
   },
-  "itemLower":{
+  "itemLower": {
     "message": "item"
   },
   "itemUpper": {
     "message": "Item"
   },
-  "itemsLower":{
+  "itemsLower": {
     "message": "items"
   },
   "assignToTheseCollections": {
@@ -6977,7 +6977,7 @@
   "upgradeToPremium": {
     "message": "Upgrade to Premium"
   },
-  "removeMasterPasswordForOrgUserKeyConnector":{
+  "removeMasterPasswordForOrgUserKeyConnector": {
     "message": "Your organization is no longer using master passwords to log into Bitwarden. To continue, verify the organization and domain."
   },
   "continueWithLogIn": {
@@ -6995,10 +6995,10 @@
   "verifyYourOrganization": {
     "message": "Verify your organization to log in"
   },
-  "organizationVerified":{
+  "organizationVerified": {
     "message": "Organization verified"
   },
-  "domainVerified":{
+  "domainVerified": {
     "message": "Domain verified"
   },
   "leaveOrganizationContent": {
@@ -7123,7 +7123,7 @@
       }
     }
   },
-   "howToManageMyVault": {
+  "howToManageMyVault": {
     "message": "How do I manage my vault?"
   },
   "transferYourItemsToOrganizationTitle": {
@@ -8113,5 +8113,172 @@
     "message": "Has passkey"
   },
   "noPasskey": {
-    "message": "No passkey"  }
+    "message": "No passkey"
+  },
+  "autoBackup": {
+    "message": "Auto-backup",
+    "description": "Title for automatic vault backup settings"
+  },
+  "autoBackupLastBackupFailed": {
+    "message": "Last backup failed"
+  },
+  "autoBackupEnable": {
+    "message": "Enable automatic backups (runs while unlocked)"
+  },
+  "autoBackupStorageProvider": {
+    "message": "Storage provider"
+  },
+  "autoBackupProviderLocal": {
+    "message": "Local folder / Downloads"
+  },
+  "autoBackupProviderS3": {
+    "message": "S3-compatible (AWS S3, R2, B2, MinIO)"
+  },
+  "autoBackupProviderWebdav": {
+    "message": "WebDAV (Nextcloud, ownCloud, NAS)"
+  },
+  "autoBackupProviderGoogleDrive": {
+    "message": "Google Drive"
+  },
+  "autoBackupProviderDropbox": {
+    "message": "Dropbox"
+  },
+  "autoBackupProviderSftp": {
+    "message": "SFTP (SSH)"
+  },
+  "autoBackupSchedule": {
+    "message": "Schedule"
+  },
+  "autoBackupEvery6Hours": {
+    "message": "Every 6 hours"
+  },
+  "autoBackupEvery12Hours": {
+    "message": "Every 12 hours"
+  },
+  "autoBackupEvery24Hours": {
+    "message": "Every 24 hours (daily)"
+  },
+  "autoBackupEvery7Days": {
+    "message": "Every 7 days (weekly)"
+  },
+  "autoBackupFormat": {
+    "message": "Format"
+  },
+  "autoBackupFormatEncryptedJson": {
+    "message": ".json (Password-protected, recommended)"
+  },
+  "autoBackupFormatZip": {
+    "message": ".zip (Includes attachments, unencrypted)"
+  },
+  "autoBackupUnencryptedTitle": {
+    "message": "Unencrypted archive"
+  },
+  "autoBackupUnencryptedDesc": {
+    "message": "ZIP exports include attachments but are not encrypted. Store the output folder in an encrypted volume or use password-protected JSON instead."
+  },
+  "autoBackupPassword": {
+    "message": "Backup password"
+  },
+  "autoBackupPasswordSavedPlaceholder": {
+    "message": "Password saved (enter new value to change)"
+  },
+  "autoBackupPasswordPlaceholder": {
+    "message": "Enter a separate password for backups"
+  },
+  "autoBackupPasswordHint": {
+    "message": "Used to encrypt automated JSON backups independently of your account key."
+  },
+  "autoBackupFolderLabel": {
+    "message": "Backup folder"
+  },
+  "autoBackupFolderPlaceholder": {
+    "message": "Default (Documents/Bitwarden Backups)"
+  },
+  "autoBackupDownloadsSubfolder": {
+    "message": "Downloads subfolder (optional)"
+  },
+  "autoBackupBrowse": {
+    "message": "Browse"
+  },
+  "autoBackupEndpointUrl": {
+    "message": "Endpoint URL"
+  },
+  "autoBackupRegion": {
+    "message": "Region"
+  },
+  "autoBackupBucket": {
+    "message": "Bucket"
+  },
+  "autoBackupPrefix": {
+    "message": "Key prefix (optional)"
+  },
+  "autoBackupAccessKeyId": {
+    "message": "Access key ID"
+  },
+  "autoBackupSecretAccessKey": {
+    "message": "Secret access key"
+  },
+  "autoBackupWebdavUrl": {
+    "message": "WebDAV URL"
+  },
+  "autoBackupSubfolderOptional": {
+    "message": "Subfolder (optional)"
+  },
+  "autoBackupPasswordAppPassword": {
+    "message": "Password / App password"
+  },
+  "autoBackupOauthAccessToken": {
+    "message": "OAuth access token"
+  },
+  "autoBackupFolderIdOptional": {
+    "message": "Folder ID (optional)"
+  },
+  "autoBackupAccessToken": {
+    "message": "Access token"
+  },
+  "autoBackupFolderPathOptional": {
+    "message": "Folder path (optional)"
+  },
+  "autoBackupHost": {
+    "message": "Host"
+  },
+  "autoBackupPort": {
+    "message": "Port"
+  },
+  "autoBackupRemoteDir": {
+    "message": "Remote directory"
+  },
+  "autoBackupSshPrivateKey": {
+    "message": "SSH private key (optional if ssh-agent configured)"
+  },
+  "autoBackupRetentionDays": {
+    "message": "Keep backups for (days)"
+  },
+  "autoBackupRetentionHint": {
+    "message": "Set to 0 to keep all backups indefinitely."
+  },
+  "autoBackupLastSuccess": {
+    "message": "Last successful backup:"
+  },
+  "autoBackupBackUpNow": {
+    "message": "Back up now"
+  },
+  "autoBackupSettingsSaved": {
+    "message": "Auto-backup settings saved."
+  },
+  "autoBackupSavedToast": {
+    "message": "Backup saved: $FILENAME$",
+    "placeholders": {
+      "filename": {
+        "content": "$1",
+        "example": "bw-backup-20261229-120000.json"
+      }
+    }
+  },
+  "autoBackupSkippedLocked": {
+    "message": "Backup skipped because the vault is locked."
+  },
+  "autoBackupFailed": {
+    "message": "Backup failed."
+  }
 }

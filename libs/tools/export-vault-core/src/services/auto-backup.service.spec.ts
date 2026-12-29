@@ -1,8 +1,14 @@
+// Polyfill Symbol.dispose for explicit resource management (used by SDK client)
+if (!Symbol.dispose) {
+  Object.defineProperty(Symbol, "dispose", { value: Symbol("Symbol.dispose") });
+}
+
 import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, Subscription } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { ScheduledTaskNames, TaskSchedulerService } from "@bitwarden/common/platform/scheduling";
 import {
   FakeAccountService,
@@ -12,8 +18,6 @@ import {
 import { UserId } from "@bitwarden/common/types/guid";
 import { UserKey } from "@bitwarden/common/types/key";
 import { KeyService } from "@bitwarden/key-management";
-// eslint-disable-next-line no-restricted-imports -- Uses EncryptService/EncString for backup secret storage
-import { EncString, EncryptService } from "@bitwarden/legacy-crypto";
 
 import {
   AUTO_BACKUP_CONFIG_KEY,
@@ -30,7 +34,11 @@ describe("AutoBackupService", () => {
   let stateProvider: FakeStateProvider;
   let accountService: FakeAccountService;
   let keyService: MockProxy<KeyService>;
-  let encryptService: MockProxy<EncryptService>;
+  let sdkService: MockProxy<SdkService>;
+  let mockCrypto: {
+    encrypt_with_local_user_data_key: jest.Mock;
+    decrypt_with_local_user_data_key: jest.Mock;
+  };
   let vaultExportService: MockProxy<VaultExportServiceAbstraction>;
   let taskSchedulerService: MockProxy<TaskSchedulerService>;
   let storageAdapter: MockProxy<AutoBackupStorageAdapter>;
@@ -42,7 +50,18 @@ describe("AutoBackupService", () => {
     accountService = mockAccountServiceWith(userId);
     stateProvider = new FakeStateProvider(accountService);
     keyService = mock<KeyService>();
-    encryptService = mock<EncryptService>();
+    sdkService = mock<SdkService>();
+    mockCrypto = {
+      encrypt_with_local_user_data_key: jest.fn(),
+      decrypt_with_local_user_data_key: jest.fn(),
+    };
+    const mockSdkClient = {
+      take: () => ({
+        value: { crypto: () => mockCrypto },
+        [Symbol.dispose]: jest.fn(),
+      }),
+    };
+    sdkService.userClient$.mockReturnValue(new BehaviorSubject(mockSdkClient as any));
     vaultExportService = mock<VaultExportServiceAbstraction>();
     taskSchedulerService = mock<TaskSchedulerService>();
     storageAdapter = mock<AutoBackupStorageAdapter>();
@@ -56,7 +75,7 @@ describe("AutoBackupService", () => {
       stateProvider,
       accountService as unknown as AccountService,
       keyService,
-      encryptService,
+      sdkService,
       vaultExportService,
       taskSchedulerService,
       storageAdapter,
@@ -83,7 +102,7 @@ describe("AutoBackupService", () => {
     }));
     await stateProvider.getUser(userId, AUTO_BACKUP_PASSWORD_KEY).update(() => "2.iv|ct|mac");
 
-    encryptService.decryptString.mockResolvedValue("backup-secret");
+    mockCrypto.decrypt_with_local_user_data_key.mockReturnValue("backup-secret");
     vaultExportService.getExport.mockResolvedValue({
       type: "text/plain",
       data: '{"encrypted":true}',
@@ -113,10 +132,7 @@ describe("AutoBackupService", () => {
     expect(result.success).toBe(true);
     expect(result.fileName).toMatch(/^bw-backup-\d{8}-\d{6}\.json$/);
     expect(result.prunedCount).toBe(1);
-    expect(encryptService.decryptString).toHaveBeenCalledWith(
-      expect.any(EncString),
-      expect.anything(),
-    );
+    expect(mockCrypto.decrypt_with_local_user_data_key).toHaveBeenCalledWith("2.iv|ct|mac");
     expect(vaultExportService.getExport).toHaveBeenCalledWith(
       userId,
       "encrypted_json",
@@ -147,7 +163,7 @@ describe("AutoBackupService", () => {
       stateProvider,
       accountService as unknown as AccountService,
       keyService,
-      encryptService,
+      sdkService,
       vaultExportService,
       taskSchedulerService,
       registry,
@@ -160,8 +176,8 @@ describe("AutoBackupService", () => {
       provider: "s3",
       format: "zip",
     }));
-    encryptService.encryptString.mockResolvedValue(new EncString("2.iv|secrets|mac"));
-    encryptService.decryptString.mockResolvedValue(
+    mockCrypto.encrypt_with_local_user_data_key.mockReturnValue("2.iv|secrets|mac");
+    mockCrypto.decrypt_with_local_user_data_key.mockReturnValue(
       JSON.stringify({
         s3: {
           endpoint: "https://s3.example.com",
