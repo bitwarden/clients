@@ -19,20 +19,23 @@ export class DropboxAutoBackupStorageAdapter implements AutoBackupStorageAdapter
         ? new TextEncoder().encode(content)
         : new Uint8Array(await content.arrayBuffer());
 
-    const response = await fetch("https://content.dropboxapi.com/2/files/upload", {
-      method: "POST",
-      headers: {
-        authorization: `Bearer ${cfg.accessToken}`,
-        "content-type": "application/octet-stream",
-        "dropbox-api-arg": JSON.stringify({
-          path,
-          mode: "add",
-          autorename: true,
-          mute: true,
-        }),
+    const response = await this.authorizedFetch(
+      cfg,
+      "https://content.dropboxapi.com/2/files/upload",
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/octet-stream",
+          "dropbox-api-arg": JSON.stringify({
+            path,
+            mode: "add",
+            autorename: true,
+            mute: true,
+          }),
+        },
+        body: body as BodyInit,
       },
-      body: body as BodyInit,
-    });
+    );
     if (!response.ok) {
       throw new Error(`Dropbox upload failed (${response.status}): ${await response.text()}`);
     }
@@ -45,17 +48,20 @@ export class DropboxAutoBackupStorageAdapter implements AutoBackupStorageAdapter
     const cfg = this.requireConfig(context);
     const folderPath = this.normalizeFolder(cfg.folderPath);
 
-    const response = await fetch("https://api.dropboxapi.com/2/files/list_folder", {
-      method: "POST",
-      headers: {
-        authorization: `Bearer ${cfg.accessToken}`,
-        "content-type": "application/json",
+    const response = await this.authorizedFetch(
+      cfg,
+      "https://api.dropboxapi.com/2/files/list_folder",
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          path: folderPath,
+          recursive: false,
+        }),
       },
-      body: JSON.stringify({
-        path: folderPath,
-        recursive: false,
-      }),
-    });
+    );
     if (!response.ok) {
       throw new Error(`Dropbox list failed (${response.status}): ${await response.text()}`);
     }
@@ -80,14 +86,17 @@ export class DropboxAutoBackupStorageAdapter implements AutoBackupStorageAdapter
 
   async deleteBackup(idOrPath: string, context?: AutoBackupStorageContext): Promise<void> {
     const cfg = this.requireConfig(context);
-    const response = await fetch("https://api.dropboxapi.com/2/files/delete_v2", {
-      method: "POST",
-      headers: {
-        authorization: `Bearer ${cfg.accessToken}`,
-        "content-type": "application/json",
+    const response = await this.authorizedFetch(
+      cfg,
+      "https://api.dropboxapi.com/2/files/delete_v2",
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ path: idOrPath }),
       },
-      body: JSON.stringify({ path: idOrPath }),
-    });
+    );
     if (!response.ok) {
       throw new Error(`Dropbox delete failed (${response.status}): ${await response.text()}`);
     }
@@ -95,10 +104,65 @@ export class DropboxAutoBackupStorageAdapter implements AutoBackupStorageAdapter
 
   private requireConfig(context?: AutoBackupStorageContext): DropboxProviderConfig {
     const cfg = context?.providerSecrets?.dropbox;
-    if (!cfg || !cfg.accessToken) {
-      throw new Error("Dropbox access token is required.");
+    const hasRefresh = Boolean(cfg?.refreshToken && cfg?.clientId);
+    if (!cfg || (!cfg.accessToken && !hasRefresh)) {
+      throw new Error(
+        "Dropbox requires an access token or refresh token with OAuth app key (client ID).",
+      );
     }
     return cfg;
+  }
+
+  private async authorizedFetch(
+    cfg: DropboxProviderConfig,
+    url: string,
+    init: RequestInit,
+  ): Promise<Response> {
+    let token = cfg.accessToken?.trim();
+    if (!token) {
+      token = await this.refreshAccessToken(cfg);
+    }
+    const headers = new Headers(init.headers);
+    headers.set("authorization", `Bearer ${token}`);
+    const response = await fetch(url, { ...init, headers });
+    if (response.status === 401 && cfg.refreshToken && cfg.clientId) {
+      const refreshed = await this.refreshAccessToken(cfg);
+      const retryHeaders = new Headers(init.headers);
+      retryHeaders.set("authorization", `Bearer ${refreshed}`);
+      return fetch(url, { ...init, headers: retryHeaders });
+    }
+    return response;
+  }
+
+  private async refreshAccessToken(cfg: DropboxProviderConfig): Promise<string> {
+    if (!cfg.refreshToken || !cfg.clientId) {
+      throw new Error("Dropbox refresh token and client ID are required to refresh auth.");
+    }
+    const params = new URLSearchParams({
+      grant_type: "refresh_token",
+      refresh_token: cfg.refreshToken,
+      client_id: cfg.clientId,
+    });
+    if (cfg.clientSecret) {
+      params.set("client_secret", cfg.clientSecret);
+    }
+    const response = await fetch("https://api.dropboxapi.com/oauth2/token", {
+      method: "POST",
+      headers: {
+        "content-type": "application/x-www-form-urlencoded",
+      },
+      body: params.toString(),
+    });
+    if (!response.ok) {
+      throw new Error(
+        `Dropbox token refresh failed (${response.status}): ${await response.text()}`,
+      );
+    }
+    const data = (await response.json()) as { access_token?: string };
+    if (!data.access_token) {
+      throw new Error("Dropbox token refresh response did not include an access_token.");
+    }
+    return data.access_token;
   }
 
   private normalizeFolder(folderPath?: string): string {

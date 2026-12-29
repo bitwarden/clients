@@ -145,6 +145,20 @@
       <input bitInput type="password" formControlName="googleDriveAccessToken" />
     </bit-form-field>
     <bit-form-field>
+      <bit-label>{{ "autoBackupOauthRefreshTokenOptional" | i18n }}</bit-label>
+      <input bitInput type="password" formControlName="googleDriveRefreshToken" />
+    </bit-form-field>
+    <div class="tw-grid tw-grid-cols-2 tw-gap-2">
+      <bit-form-field>
+        <bit-label>{{ "autoBackupOauthClientIdOptional" | i18n }}</bit-label>
+        <input bitInput type="text" formControlName="googleDriveClientId" />
+      </bit-form-field>
+      <bit-form-field>
+        <bit-label>{{ "autoBackupOauthClientSecretOptional" | i18n }}</bit-label>
+        <input bitInput type="password" formControlName="googleDriveClientSecret" />
+      </bit-form-field>
+    </div>
+    <bit-form-field>
       <bit-label>{{ "autoBackupFolderIdOptional" | i18n }}</bit-label>
       <input bitInput type="text" formControlName="googleDriveFolderId" />
     </bit-form-field>
@@ -155,6 +169,20 @@
       <bit-label>{{ "autoBackupAccessToken" | i18n }}</bit-label>
       <input bitInput type="password" formControlName="dropboxAccessToken" />
     </bit-form-field>
+    <bit-form-field>
+      <bit-label>{{ "autoBackupOauthRefreshTokenOptional" | i18n }}</bit-label>
+      <input bitInput type="password" formControlName="dropboxRefreshToken" />
+    </bit-form-field>
+    <div class="tw-grid tw-grid-cols-2 tw-gap-2">
+      <bit-form-field>
+        <bit-label>{{ "autoBackupOauthClientIdOptional" | i18n }}</bit-label>
+        <input bitInput type="text" formControlName="dropboxClientId" />
+      </bit-form-field>
+      <bit-form-field>
+        <bit-label>{{ "autoBackupOauthClientSecretOptional" | i18n }}</bit-label>
+        <input bitInput type="password" formControlName="dropboxClientSecret" />
+      </bit-form-field>
+    </div>
     <bit-form-field>
       <bit-label>{{ "autoBackupFolderPathOptional" | i18n }}</bit-label>
       <input
@@ -180,6 +208,10 @@
     <bit-form-field>
       <bit-label>{{ "username" | i18n }}</bit-label>
       <input bitInput type="text" formControlName="sftpUsername" />
+    </bit-form-field>
+    <bit-form-field>
+      <bit-label>{{ "autoBackupSftpPasswordOptional" | i18n }}</bit-label>
+      <input bitInput type="password" formControlName="sftpPassword" />
     </bit-form-field>
     <bit-form-field>
       <bit-label>{{ "autoBackupRemoteDir" | i18n }}</bit-label>

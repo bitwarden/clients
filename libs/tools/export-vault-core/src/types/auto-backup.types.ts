@@ -21,12 +21,18 @@ export interface WebDavProviderConfig {
 }
 
 export interface GoogleDriveProviderConfig {
-  accessToken: string;
+  accessToken?: string;
+  refreshToken?: string;
+  clientId?: string;
+  clientSecret?: string;
   folderId?: string;
 }
 
 export interface DropboxProviderConfig {
-  accessToken: string;
+  accessToken?: string;
+  refreshToken?: string;
+  clientId?: string;
+  clientSecret?: string;
   folderPath?: string;
 }
 

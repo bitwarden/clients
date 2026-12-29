@@ -8230,6 +8230,18 @@
   "autoBackupOauthAccessToken": {
     "message": "OAuth access token"
   },
+  "autoBackupOauthRefreshTokenOptional": {
+    "message": "OAuth refresh token (optional, for auto-renewal)"
+  },
+  "autoBackupOauthClientIdOptional": {
+    "message": "OAuth client ID / app key (optional)"
+  },
+  "autoBackupOauthClientSecretOptional": {
+    "message": "OAuth client secret (optional)"
+  },
+  "autoBackupSftpPasswordOptional": {
+    "message": "SSH password (optional if using key / ssh-agent)"
+  },
   "autoBackupFolderIdOptional": {
     "message": "Folder ID (optional)"
   },

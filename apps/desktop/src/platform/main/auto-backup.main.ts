@@ -195,9 +195,10 @@ export class AutoBackupMain {
     }
     const tmpDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "bw-sftp-key-"));
     const batchFile = path.join(tmpDir, "batch.txt");
+    const usePasswordAuth = !config.privateKey?.trim() && Boolean(config.password);
     const args: string[] = [
       "-o",
-      "BatchMode=yes",
+      usePasswordAuth ? "BatchMode=no" : "BatchMode=yes",
       "-o",
       "StrictHostKeyChecking=accept-new",
       "-P",
@@ -208,15 +209,35 @@ export class AutoBackupMain {
 
     try {
       await fs.promises.writeFile(batchFile, `${commands.join("\n")}\n`, { mode: 0o600 });
+      const env: NodeJS.ProcessEnv = { ...process.env };
       if (config.privateKey?.trim()) {
         const keyFile = path.join(tmpDir, "id_key");
         await fs.promises.writeFile(keyFile, `${config.privateKey.trim()}\n`, { mode: 0o600 });
         args.push("-i", keyFile);
+      } else if (usePasswordAuth && config.password) {
+        if (process.platform === "win32") {
+          throw new Error(
+            "SFTP password authentication is not supported on Windows. Use an SSH key instead.",
+          );
+        }
+        const askPassScript = path.join(tmpDir, "askpass.sh");
+        await fs.promises.writeFile(
+          askPassScript,
+          "#!/bin/sh\nprintf '%s\\n' \"$BW_SFTP_PASSWORD\"\n",
+          {
+            mode: 0o700,
+          },
+        );
+        args.push("-o", "PubkeyAuthentication=no", "-o", "NumberOfPasswordPrompts=1");
+        env.SSH_ASKPASS = askPassScript;
+        env.SSH_ASKPASS_REQUIRE = "force";
+        env.DISPLAY = env.DISPLAY || "1";
+        env.BW_SFTP_PASSWORD = config.password;
       }
       args.push(`${config.username}@${config.host}`);
 
       return await new Promise<string>((resolve, reject) => {
-        execFile("sftp", args, { timeout: 60_000 }, (error, stdout, stderr) => {
+        execFile("sftp", args, { timeout: 60_000, env }, (error, stdout, stderr) => {
           if (error) {
             reject(new Error(`SFTP error: ${stderr?.trim() || error.message}`));
             return;
