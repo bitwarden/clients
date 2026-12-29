@@ -4147,6 +4147,24 @@ describe("AutofillService", () => {
           expect(value.script[2]).toStrictEqual(["fill_by_opid", "expirationDate", dateFormat[1]]);
         });
       });
+
+      it.each([
+        ["m/yy", "10/24"],
+        ["yyyy-m", "2024-10"],
+        ["mm/yy", "10/24"],
+      ])("keeps the trailing zero of October when the format is '%s'", async (format, expected) => {
+        expirationDateField.placeholder = format;
+        options.cipher.card.expMonth = "10";
+
+        const value = await autofillService["generateCardFillScript"](
+          fillScript,
+          pageDetails,
+          filledFields,
+          options,
+        );
+
+        expect(value.script[2]).toStrictEqual(["fill_by_opid", "expirationDate", expected]);
+      });
     });
   });
 

@@ -1816,7 +1816,7 @@ export default class AutofillService implements AutofillServiceInterface {
       ? // Ensure zero-padding
         ("0" + cardCipher.expMonth).slice(-2)
       : // Handle zero-padded stored month values, even though they are not _expected_ to be as such
-        cardCipher.expMonth.replaceAll("0", "");
+        cardCipher.expMonth.replace(/^0+/, "");
     // Note: assumes the user entered an `expYear` value with a length of either 2 or 4
     const year = (currentCentury + cardCipher.expYear).slice(useYearFull ? -4 : -2);
 
