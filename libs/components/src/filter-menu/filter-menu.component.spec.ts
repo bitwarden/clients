@@ -253,7 +253,12 @@ describe("FilterMenuComponent icon tiles", () => {
   });
 });
 
-type Row = { value: string; label: string; options?: Row[] };
+type Row = {
+  value: string;
+  label: string;
+  iconTile?: { icon: "bwi-folder" };
+  options?: Row[];
+};
 
 /**
  * A data-driven tree via `[options]`, the way a consumer builds an arbitrary-depth option tree
@@ -275,7 +280,12 @@ type Row = { value: string; label: string; options?: Row[] };
 class DataDrivenTreeHostComponent {
   grouped = false;
   rows: Row[] = [
-    { value: "parent", label: "Parent", options: [{ value: "child", label: "Child" }] },
+    {
+      value: "parent",
+      label: "Parent",
+      iconTile: { icon: "bwi-folder" },
+      options: [{ value: "child", label: "Child" }],
+    },
   ];
 }
 
@@ -312,6 +322,13 @@ describe("FilterMenuComponent options built from FilterMenuComponent.options", (
     menu["toggleOption"](findOption(menu, "parent"));
     expect(menu.isSelected("parent")).toBe(true);
     expect(menu.isSelected("child")).toBe(true);
+  });
+
+  it("carries a node's icon tile onto its row", async () => {
+    const { menu } = await setup(false);
+
+    expect(findOption(menu, "parent").iconTile()).toEqual({ icon: "bwi-folder" });
+    expect(findOption(menu, "child").iconTile()).toBeUndefined();
   });
 
   it("keeps the tree nested rather than flattening it, and excludes descendant text from a label", async () => {

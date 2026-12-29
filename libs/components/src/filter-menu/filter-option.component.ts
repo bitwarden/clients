@@ -32,6 +32,8 @@ export type FilterOptionNode<T = unknown> = {
   description?: string;
   /** Owning context (e.g. an org name), used only to disambiguate the applied-chip label. */
   qualifier?: string;
+  /** Optional icon tile shown at the start of the row — see {@link FilterOptionComponent.iconTile}. */
+  iconTile?: FilterOptionIconTile;
   options?: readonly FilterOptionNode<T>[];
   /**
    * Draws a divider immediately before this node. Only meaningful at the top level of

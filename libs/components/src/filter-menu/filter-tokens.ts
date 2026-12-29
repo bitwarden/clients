@@ -212,7 +212,7 @@ export class FilterOptionDataRow implements FilterOptionRow {
   readonly kind = "option" as const;
 
   readonly disabled = signal(false).asReadonly();
-  readonly iconTile = signal<FilterOptionIconTile | undefined>(undefined).asReadonly();
+  readonly iconTile: Signal<FilterOptionIconTile | undefined>;
 
   private readonly _open: WritableSignal<boolean>;
   readonly open: Signal<boolean>;
@@ -229,6 +229,7 @@ export class FilterOptionDataRow implements FilterOptionRow {
       open = signal(false);
       openState.set(node.value, open);
     }
+    this.iconTile = signal(node.iconTile).asReadonly();
     this._open = open;
     this.open = open.asReadonly();
     this.children = computed(() => buildOptionRows(this.node.options, openState));

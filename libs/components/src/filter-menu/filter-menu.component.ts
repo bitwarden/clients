@@ -69,7 +69,7 @@ import {
   createFilterOptionOpenState,
   flattenFilterOptions,
 } from "./filter-tokens";
-import { FilterTreeComponent, filterOptionRowClasses } from "./filter-tree.component";
+import { FilterTreeComponent, filterOptionRowCompactClasses } from "./filter-tree.component";
 
 /** Show the in-menu search once the menu has more than this many options. */
 const SEARCH_THRESHOLD = 10;
@@ -337,7 +337,7 @@ export class FilterMenuComponent
    */
   private readonly selected = signal<FilterSelection[]>([]);
 
-  protected readonly optionRowClasses = filterOptionRowClasses;
+  protected readonly optionRowClasses = filterOptionRowCompactClasses;
 
   /** Shared `name` so a menu's radios form one group; unique per chip so menus don't merge. */
   protected readonly radioName = `bit-filter-menu-${nextRadioGroupId++}`;

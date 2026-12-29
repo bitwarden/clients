@@ -76,15 +76,27 @@ export const filterRowBaseClasses = [
   "has-[:disabled]:!tw-text-fg-inactive",
 ];
 
-/** An option row is 48px against a section header's 40px. */
+/**
+ * An option row of a surface that draws each group as a card (the filter dialog) is 48px against
+ * a section header's 40px.
+ */
 export const filterOptionRowClasses = [...filterRowBaseClasses, "tw-py-3"];
+
+/**
+ * The popover's rows are compact: an option row is 40px and a section header 32px. Pinned to
+ * those heights so a virtualized list can position rows without measuring them.
+ */
+export const filterOptionRowCompactClasses = [...filterRowBaseClasses, "tw-box-border", "tw-h-10"];
+export const filterSectionRowCompactClasses = [...filterRowBaseClasses, "tw-box-border", "tw-h-8"];
 
 /**
  * Row heights in rem, as the classes above draw them. A virtualized tree positions rows from
  * these rather than measuring them, so each row is also pinned to its height.
  */
-const OPTION_ROW_REM = 3;
-const SECTION_ROW_REM = 2.5;
+const OPTION_ROW_CARD_REM = 3;
+const SECTION_ROW_CARD_REM = 2.5;
+const OPTION_ROW_REM = 2.5;
+const SECTION_ROW_REM = 2;
 /** `bit-menu-divider`: a 1px rule with a 0.5rem margin above and below. */
 const DIVIDER_REM = 1;
 const DIVIDER_RULE_PX = 1;
@@ -245,17 +257,23 @@ export class FilterTreeComponent {
         ["tw-grid", "tw-min-h-0", "tw-flex-1", "tw-overflow-y-auto"],
   );
 
-  protected readonly optionRowClasses = computed(() =>
-    this.virtualized()
+  protected readonly optionRowClasses = computed(() => {
+    if (!this.cards()) {
+      return filterOptionRowCompactClasses;
+    }
+    return this.virtualized()
       ? [...filterOptionRowClasses, "tw-box-border", "tw-h-12"]
-      : filterOptionRowClasses,
-  );
+      : filterOptionRowClasses;
+  });
 
-  protected readonly sectionRowClasses = computed(() =>
-    this.virtualized()
+  protected readonly sectionRowClasses = computed(() => {
+    if (!this.cards()) {
+      return filterSectionRowCompactClasses;
+    }
+    return this.virtualized()
       ? [...filterRowBaseClasses, "tw-box-border", "tw-h-10"]
-      : filterRowBaseClasses,
-  );
+      : filterRowBaseClasses;
+  });
 
   /** Read once per tree, which lives only as long as its menu is open. */
   private readonly rootFontSizePx = getRootFontSizePx();
@@ -264,10 +282,15 @@ export class FilterTreeComponent {
   private readonly rowHeights = computed(() =>
     this.virtualized()
       ? this.nodes().map((node, index) => {
-          const row = remToPx(
-            node.row.kind === "section" ? SECTION_ROW_REM : OPTION_ROW_REM,
-            this.rootFontSizePx,
-          );
+          const isSection = node.row.kind === "section";
+          const rem = this.cards()
+            ? isSection
+              ? SECTION_ROW_CARD_REM
+              : OPTION_ROW_CARD_REM
+            : isSection
+              ? SECTION_ROW_REM
+              : OPTION_ROW_REM;
+          const row = remToPx(rem, this.rootFontSizePx);
           if (this.cards()) {
             return this.hasCardGap(node, index)
               ? row + remToPx(CARD_GAP_REM, this.rootFontSizePx)
