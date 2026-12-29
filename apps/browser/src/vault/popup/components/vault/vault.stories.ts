@@ -70,6 +70,7 @@ import {
 import { ConsoleLogService, LogService } from "@bitwarden/logging";
 import { StateProvider } from "@bitwarden/state";
 import { featureFlagModes } from "@bitwarden/storybook";
+import { ShareLinkService } from "@bitwarden/tools-share";
 import {
   CoachmarkService,
   PasswordRepromptService,
@@ -737,6 +738,12 @@ const buildProviders = (args: StoryArgs) => {
       },
     },
     { provide: PasswordRepromptService, useValue: {} },
+    {
+      // The rows' more-options menu hosts the share entry point, which asks whether the item can
+      // be shared. Stubbed so the real service (and its `SendService` dependency) is not built.
+      provide: ShareLinkService,
+      useValue: { cipherCanBeShared$: () => of(false) },
+    },
     { provide: ToastService, useValue: { showToast: () => {} } },
     { provide: DialogService, useValue: { open: () => ({ closed: of(undefined) }) } },
     { provide: PopupRouterCacheService, useValue: { back: () => Promise.resolve() } },
