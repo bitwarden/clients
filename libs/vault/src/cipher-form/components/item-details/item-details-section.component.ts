@@ -8,6 +8,7 @@ import { concatMap, distinctUntilChanged, firstValueFrom, map, of, switchMap } f
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { ClientType } from "@bitwarden/client-type";
+import { filterOrganizationsByOwnershipPolicy } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { OrganizationUserType, PolicyType } from "@bitwarden/common/admin-console/enums";
 import {
@@ -15,13 +16,16 @@ import {
   CollectionTypes,
 } from "@bitwarden/common/admin-console/models/collections";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
+import { Policy } from "@bitwarden/common/admin-console/models/domain/policy";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { AvatarService } from "@bitwarden/common/auth/abstractions/avatar.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
+import { SyncService } from "@bitwarden/common/platform/sync";
 import { CollectionId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
+import { VaultSettingsService } from "@bitwarden/common/vault/abstractions/vault-settings/vault-settings.service";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import {
   CardComponent,
@@ -64,6 +68,8 @@ import { CipherFormContainer } from "../../cipher-form-container";
 })
 export class ItemDetailsSectionComponent implements OnInit {
   private avatarService = inject(AvatarService);
+  private syncService = inject(SyncService);
+  private vaultSettingsService = inject(VaultSettingsService);
 
   itemDetailsForm = this.formBuilder.group({
     name: ["", [Validators.required]],
@@ -98,6 +104,10 @@ export class ItemDetailsSectionComponent implements OnInit {
   protected userEmail$ = this.accountService.activeAccount$.pipe(map((account) => account.email));
 
   protected organizations: Organization[] = [];
+
+  private ownershipPolicies: Policy[] = [];
+
+  private hasPrefillCipher = false;
 
   protected userId: UserId;
 
@@ -239,13 +249,18 @@ export class ItemDetailsSectionComponent implements OnInit {
     return this.allowOwnershipChange || (isEditingWithOrgs && !isAdminConsoleEdit);
   }
 
+  private get policyEligibleOrganizations(): Organization[] {
+    return filterOrganizationsByOwnershipPolicy(this.organizations, this.ownershipPolicies);
+  }
+
   get defaultOwner() {
     // Default to personal ownership if permitted or if there are no other alternatives
     // (in which case the top level component will show an error toast on submit)
-    if (this.allowPersonalOwnership || this.organizations.length === 0) {
+    const eligibleOrgs = this.policyEligibleOrganizations;
+    if (this.allowPersonalOwnership || eligibleOrgs.length === 0) {
       return null;
     }
-    return this.organizations[0].id;
+    return eligibleOrgs[0].id;
   }
 
   async ngOnInit() {
@@ -257,16 +272,23 @@ export class ItemDetailsSectionComponent implements OnInit {
     );
 
     this.userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
+    this.ownershipPolicies = await firstValueFrom(
+      this.policyService.policiesByType$(PolicyType.OrganizationDataOwnership, this.userId),
+    );
 
     const prefillCipher = this.cipherFormContainer.getInitialCipherView();
+    this.hasPrefillCipher = prefillCipher != null;
 
     if (prefillCipher) {
       await this.initFromExistingCipher(prefillCipher);
     } else {
       const orgId = this.initialValues?.organizationId;
+      const hasExplicitOrgId =
+        orgId !== undefined && (orgId !== null || this.allowPersonalOwnership);
+      const resolvedOrgId = hasExplicitOrgId ? orgId : await this.getPreferredDefaultOwner();
       this.itemDetailsForm.setValue({
         name: this.initialValues?.name || "",
-        organizationId: orgId || this.defaultOwner,
+        organizationId: resolvedOrgId,
         folderId: this.initialValues?.folderId || null,
         collectionIds: [],
         favorite: false,
@@ -315,6 +337,30 @@ export class ItemDetailsSectionComponent implements OnInit {
   }
 
   /**
+   * Resolves the user's preferred default owner for new items, falling back to {@link defaultOwner}
+   * when not in add mode, in the admin console, or when the stored organization is no longer valid.
+   */
+  private async getPreferredDefaultOwner(): Promise<OrganizationId | null> {
+    if (this.config.mode === "add" && !this.config.isAdminConsole) {
+      const savedOrgId = await firstValueFrom(this.vaultSettingsService.defaultItemOrganizationId$);
+      if (savedOrgId != null) {
+        if (this.policyEligibleOrganizations.some((o) => o.id === savedOrgId)) {
+          return savedOrgId;
+        }
+        // Only clear storage when the org no longer exists; leave confirmed non-policy orgs
+        // untouched so disabling the policy restores the user's saved preference.
+        if (!this.organizations.some((o) => o.id === savedOrgId)) {
+          const lastSync = await firstValueFrom(this.syncService.lastSync$(this.userId));
+          if (lastSync != null) {
+            await this.vaultSettingsService.setDefaultItemOrganizationId(null, this.userId);
+          }
+        }
+      }
+    }
+    return this.defaultOwner;
+  }
+
+  /**
    * Gets the default collection IDs for the selected organization.
    * Returns null if any of the following apply:
    * - the feature flag is disabled
@@ -322,16 +368,14 @@ export class ItemDetailsSectionComponent implements OnInit {
    * - no org is currently selected
    * - the selected org doesn't have the "no private data policy" enabled
    */
-  private async getDefaultCollectionId(orgId?: OrganizationId) {
+  private getDefaultCollectionId(orgId?: OrganizationId): string | undefined {
     if (!orgId || this.allowPersonalOwnership) {
       return;
     }
 
-    const selectedOrgHasPolicyEnabled = (
-      await firstValueFrom(
-        this.policyService.policiesByType$(PolicyType.OrganizationDataOwnership, this.userId),
-      )
-    ).find((p) => p.organizationId);
+    const selectedOrgHasPolicyEnabled = this.ownershipPolicies.some(
+      (p) => p.organizationId === orgId,
+    );
 
     if (!selectedOrgHasPolicyEnabled) {
       return;
@@ -502,6 +546,33 @@ export class ItemDetailsSectionComponent implements OnInit {
     collectionsControl.enable();
     this.showCollectionsControl = true;
 
+    const hasValidStartingSelection = startingSelection.some(
+      (id) => id != null && this.collectionOptions.some((c) => c.id === id),
+    );
+    let savedDefaultCollectionId: CollectionId | undefined;
+    if (
+      this.config.mode === "add" &&
+      !this.config.isAdminConsole &&
+      !this.hasPrefillCipher &&
+      this.collectionOptions.length !== 1 &&
+      !hasValidStartingSelection
+    ) {
+      const [savedOrgId, savedCollectionId] = await Promise.all([
+        firstValueFrom(this.vaultSettingsService.defaultItemOrganizationId$),
+        firstValueFrom(this.vaultSettingsService.defaultItemCollectionId$),
+      ]);
+      if (savedOrgId === orgId && savedCollectionId) {
+        if (this.collectionOptions.some((c) => c.id === savedCollectionId)) {
+          savedDefaultCollectionId = savedCollectionId;
+        } else {
+          const lastSync = await firstValueFrom(this.syncService.lastSync$(this.userId));
+          if (lastSync != null) {
+            await this.vaultSettingsService.setDefaultItemCollectionId(null, this.userId);
+          }
+        }
+      }
+    }
+
     // If there is only one collection, select it by default.
     if (this.collectionOptions.length === 1) {
       collectionsControl.setValue(this.collectionOptions);
@@ -513,7 +584,7 @@ export class ItemDetailsSectionComponent implements OnInit {
         this.collectionOptions.filter((c) => startingSelection.includes(c.id as CollectionId)),
       );
     } else {
-      const defaultCollectionId = await this.getDefaultCollectionId(orgId);
+      const defaultCollectionId = savedDefaultCollectionId ?? this.getDefaultCollectionId(orgId);
       if (defaultCollectionId) {
         collectionsControl.setValue(
           this.collectionOptions.filter((c) => c.id === defaultCollectionId),
