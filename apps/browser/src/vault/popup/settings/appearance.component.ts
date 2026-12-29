@@ -131,7 +131,6 @@ export class AppearanceComponent implements OnInit {
       { name: i18nService.t("dark"), value: ThemeTypes.Dark },
     ];
 
-    // Visiting the page counts as seeing the new setting.
     this.destroyRef.onDestroy(() => {
       if (this.quickFiltersAvailable() && this.quickFiltersIsNew()) {
         void this.quickFilterSettingsService.markSeen();
@@ -274,7 +273,6 @@ export class AppearanceComponent implements OnInit {
   }
 
   async updateQuickFilters(showQuickFilters: boolean) {
-    // Saving the setting also marks it as seen, which clears the badge and highlight.
     await this.quickFilterSettingsService.setShowQuickFilters(showQuickFilters);
   }
 
