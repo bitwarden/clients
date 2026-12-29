@@ -217,7 +217,6 @@ export class BitTableToolbarComponent {
       filter.selections().map((selection) => ({ ...selection, values: [selection.value] }));
     const seen = new Map<string, number>();
     return groups.map((group) => {
-      // The chip shows the value alone; the filter name rides in the tooltip and dismiss name.
       const value = group.qualifier ? `${group.label} (${group.qualifier})` : group.label;
       const full = `${filter.label()}: ${value}`;
       const n = seen.get(group.label) ?? 0;
