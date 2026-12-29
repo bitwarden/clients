@@ -5,7 +5,20 @@ import * as path from "path";
 
 import { app, BrowserWindow, dialog, ipcMain, IpcMainInvokeEvent } from "electron";
 
-import { AutoBackupFileEntry, SftpProviderConfig } from "@bitwarden/vault-export-core";
+interface AutoBackupFileEntry {
+  idOrPath: string;
+  fileName: string;
+  createdAtMs: number;
+}
+
+interface SftpProviderConfig {
+  host: string;
+  port: number;
+  username: string;
+  password?: string;
+  privateKey?: string;
+  remotePath: string;
+}
 
 const BACKUP_FILE_PATTERN = /^bw-backup-\d{8}-\d{6}\.(json|zip)$/;
 
