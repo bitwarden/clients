@@ -39,8 +39,8 @@ Fields given the right offer:
 
 | Tier                         | Today | Today with the corpus's fixes | As first built | Now |
 | ---------------------------- | ----- | ----------------------------- | -------------- | --- |
-| Ordinary sites (T2), of 416  | 279   | 357                           | 375            | 384 |
-| Reported pages (T3), of 422  | 281   | 355                           | 369            | 392 |
+| Ordinary sites (T2), of 416  | 284   | 357                           | 375            | 384 |
+| Reported pages (T3), of 422  | 284   | 355                           | 369            | 392 |
 | Synthetic (T0), of 185       | 160   | –                             | 174            | 174 |
 | Known hard pages (T1), of 90 | 73    | –                             | 85             | 85  |
 
@@ -48,10 +48,12 @@ Unsafe offers, meaning an offer on a field that should get nothing:
 
 | Tier       | Today | As first built | Now |
 | ---------- | ----- | -------------- | --- |
-| T2, of 134 | 12    | 18             | 9   |
-| T3, of 139 | 6     | 27             | 10  |
+| T2, of 134 | 7     | 18             | 9   |
+| T3, of 139 | 3     | 27             | 10  |
 | T0, of 15  | 1     | 3              | 3   |
 | T1, of 7   | 0     | 0              | 0   |
+
+Every column except "Today with the corpus's fixes" leaves out fields whose input type the menu ignores, such as checkboxes and text areas, as `isIgnoredField` does. form-corpus's own baseline does not, so on the same fields it counts more unsafe offers for today: 12 on T2 and 6 on T3. The corpus's fixes were not scored again with this check.
 
 "Now" includes the rules for words with a second meaning in Decision 4. They were written after looking at these misses, so the numbers flatter them. The one final score on `test` will show by how much.
 
@@ -69,8 +71,8 @@ What follows from this:
 - Scoring beats the heuristics on both real-site tiers, even with the corpus's fixes applied to them.
 - The finished path first got 246 on T3. On one page a login dialog that was not open kept a visible sign-up form empty. Only forms with a visible login field now count as wanting a login.
 - "One field per page" was the first version of Decision 9. It would have been a step back, because today's code writes every match, and pages do ask for the same value twice.
-- Still short of today with the starting weights: login on T0 (67 against 69 of 70), account creation on T0 (17 against 18 of 19), and unsafe offers on T0 (3 against 1) and T3 (10 against 6).
-- The remaining misses are mostly about the form's purpose, which is a matter of form weights: a lone email on the second screen of a login without a form, read as a newsletter; sign-up forms without a password, read as address forms; and a search box in the page header that shares a group with other formless fields. These are left to the generator instead of being tuned by hand.
+- Still short of today with the starting weights: login on T0 (67 against 69 of 70), account creation on T0 (17 against 18 of 19), and unsafe offers on T0 (3 against 1), T2 (9 against 7) and T3 (10 against 3).
+- The remaining misses were first put down to the form's purpose, and left to the generator. A later check found that many come from evidence that no signal reads, or that is read without its context, such as hidden fields that count towards what a visible form is for. Weights alone cannot fix those. The change `improve-field-scoring-accuracy` covers them. What is left to the generator is mainly a lone email on a sign-up form, read as a newsletter.
 
 ## Goals / Non-Goals
 
@@ -322,7 +324,7 @@ The bars, measured on `train` and `dev`:
 | Flag                        | Condition                                                                 | Now                                                                |
 | --------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | `inline-menu-field-scoring` | Login, card and account creation no worse than today on T0 and T1         | Not met on T0: login 67 against 69, account creation 17 against 18 |
-|                             | Unsafe offers at most 1 on T0, 0 on T1, 12 on T2 and 6 on T3              | Not met: 3 on T0 and 10 on T3                                      |
+|                             | Unsafe offers at most 1 on T0, 0 on T1, 7 on T2 and 3 on T3               | Not met: 3 on T0, 9 on T2 and 10 on T3                             |
 |                             | More right offers than the fixed heuristics: over 357 on T2 and 355 on T3 | Met: 384 and 392                                                   |
 | `autofill-field-scoring`    | At least 185 of 204 values right on T2 random sites and 246 of 270 on T3  | Met: 194 of 203 and 250 of 269                                     |
 |                             | At most 6 and 7 fields written by mistake                                 | Met: 1 and 4                                                       |

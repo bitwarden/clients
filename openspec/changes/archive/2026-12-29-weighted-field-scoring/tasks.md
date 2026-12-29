@@ -65,7 +65,7 @@ Tests come before the code they cover: each test must fail first. For groups 4 a
 ## 7. Integration checks
 
 - [x] 7.1 Test all four flag combinations on a login, sign-up, card, contact and newsletter page; verify that menu and fill each follow only their own flag
-- [ ] 7.2 Measure page collection with `BW_INCLUDE_CONTENT_SCRIPT_MEASUREMENTS` with the flag off and on, on a small and a very large form; record the results in the pull request and discuss any noticeable slowdown before merging
+- [ ] 7.2 Measure page collection with `BW_INCLUDE_CONTENT_SCRIPT_MEASUREMENTS` with the flag off and on, on a small and a very large form; record the results in the pull request and discuss any noticeable slowdown before merging (left open when this change was archived; moved to `improve-field-scoring-accuracy`)
 - [x] 7.3 In a built extension against a local server with both flags on, check the inline menu and autofill on Test the Web's login, multi-step, sign-up, payment and identity patterns; a sign-up form with a username and an email, a page with two forms, and a payment form in a frame; and an automated login under a sign-in policy; record any pattern that worked with the flags off and fails with them on
 - [x] 7.4 Verify that clients has no reference to form-corpus in code, scripts, package files or workflows
 - [x] 7.5 Verify that `allium check` reports no errors for `field-scoring.allium` and that its open questions are answered or still listed in design.md
