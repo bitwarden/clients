@@ -177,9 +177,9 @@ List each affected test method with its `[Description]` Testmo ID, since execute
 
 #### Seeder/API Wrapper Changes
 
-| Wrapper         | File                                   | Change       | Reason                        |
-| --------------- | -------------------------------------- | ------------ | ----------------------------- |
-| `BazController` | `Bitwarden.API/Controllers/BazTest.cs` | Model update | Request model added new field |
+| Wrapper         | File                                         | Change       | Reason                        |
+| --------------- | -------------------------------------------- | ------------ | ----------------------------- |
+| `BazController` | `Bitwarden.API/Controllers/BazController.cs` | Model update | Request model added new field |
 
 #### Possible Product Bugs
 
