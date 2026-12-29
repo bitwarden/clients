@@ -92,7 +92,10 @@ export class AutoBackupMain {
 
     const dir = this.resolveDir(req.targetPath);
     await fs.promises.mkdir(dir, { recursive: true });
-    const fullPath = path.join(dir, req.fileName);
+    const fullPath = path.resolve(dir, req.fileName);
+    if (path.dirname(fullPath) !== dir) {
+      throw new Error("Invalid backup destination path.");
+    }
 
     const payload = typeof req.data === "string" ? req.data : Buffer.from(req.data);
     await fs.promises.writeFile(fullPath, payload, { mode: 0o600 });
@@ -127,11 +130,19 @@ export class AutoBackupMain {
   }
 
   async deleteFile(filePath: string): Promise<void> {
-    const base = path.basename(filePath);
+    if (!filePath || filePath.includes("\0")) {
+      throw new Error("Invalid backup file path.");
+    }
+    const resolved = path.resolve(filePath);
+    const base = path.basename(resolved);
     if (!BACKUP_FILE_PATTERN.test(base)) {
       throw new Error("Refusing to delete non-backup file.");
     }
-    await fs.promises.unlink(filePath);
+    const stat = await fs.promises.lstat(resolved);
+    if (!stat.isFile()) {
+      throw new Error("Refusing to delete non-regular file.");
+    }
+    await fs.promises.unlink(resolved);
   }
 
   private resolveDir(targetPath: string): string {
@@ -155,7 +166,7 @@ export class AutoBackupMain {
     try {
       const payload = typeof req.data === "string" ? req.data : Buffer.from(req.data);
       await fs.promises.writeFile(localFile, payload, { mode: 0o600 });
-      const remoteDir = (req.config.remotePath || ".").replace(/\/+$/, "");
+      const remoteDir = this.sanitizeRemotePath(req.config.remotePath || ".");
       const remoteFile = `${remoteDir}/${req.fileName}`;
       await this.runSftpBatch(req.config, [
         `-mkdir "${remoteDir}"`,
@@ -167,7 +178,7 @@ export class AutoBackupMain {
   }
 
   async sftpList(config: SftpProviderConfig): Promise<AutoBackupFileEntry[]> {
-    const remoteDir = (config.remotePath || ".").replace(/\/+$/, "");
+    const remoteDir = this.sanitizeRemotePath(config.remotePath || ".");
     const stdout = await this.runSftpBatch(config, [`ls -1 "${remoteDir}"`]);
     const entries: AutoBackupFileEntry[] = [];
     for (const line of stdout.split(/\r?\n/)) {
@@ -186,11 +197,41 @@ export class AutoBackupMain {
   }
 
   async sftpDelete(req: { config: SftpProviderConfig; filePath: string }): Promise<void> {
-    const base = path.posix.basename(req.filePath);
+    const safePath = this.sanitizeRemotePath(req.filePath);
+    const base = path.posix.basename(safePath);
     if (!BACKUP_FILE_PATTERN.test(base)) {
       throw new Error("Refusing to delete non-backup file.");
     }
-    await this.runSftpBatch(req.config, [`rm "${req.filePath}"`]);
+    await this.runSftpBatch(req.config, [`rm "${safePath}"`]);
+  }
+
+  private sanitizeRemotePath(remotePath: string): string {
+    const cleaned = (remotePath ?? "").trim().replace(/\/+$/, "");
+    if (!cleaned || /["'`$\\\r\n\0]/.test(cleaned)) {
+      throw new Error("Invalid SFTP remote path.");
+    }
+    if (cleaned.split("/").includes("..")) {
+      throw new Error("SFTP remote path cannot contain parent directory traversal.");
+    }
+    return cleaned;
+  }
+
+  private validateSftpConfig(config: SftpProviderConfig): void {
+    const host = config?.host?.trim() ?? "";
+    const username = config?.username?.trim() ?? "";
+    if (!host || !username) {
+      throw new Error("SFTP host and username are required.");
+    }
+    if (host.startsWith("-") || !/^[a-zA-Z0-9._:[\]-]+$/.test(host)) {
+      throw new Error("Invalid SFTP host.");
+    }
+    if (username.startsWith("-") || !/^[a-zA-Z0-9._-]+$/.test(username)) {
+      throw new Error("Invalid SFTP username.");
+    }
+    const port = Number(config.port || 22);
+    if (!Number.isInteger(port) || port < 1 || port > 65535) {
+      throw new Error("Invalid SFTP port.");
+    }
   }
 
   private parseBackupTimestamp(fileName: string): number {
@@ -203,9 +244,7 @@ export class AutoBackupMain {
   }
 
   private async runSftpBatch(config: SftpProviderConfig, commands: string[]): Promise<string> {
-    if (!config?.host || !config?.username) {
-      throw new Error("SFTP host and username are required.");
-    }
+    this.validateSftpConfig(config);
     const tmpDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "bw-sftp-key-"));
     const batchFile = path.join(tmpDir, "batch.txt");
     const usePasswordAuth = !config.privateKey?.trim() && Boolean(config.password);
@@ -215,7 +254,7 @@ export class AutoBackupMain {
       "-o",
       "StrictHostKeyChecking=accept-new",
       "-P",
-      String(config.port || 22),
+      String(Number(config.port || 22)),
       "-b",
       batchFile,
     ];
@@ -247,7 +286,7 @@ export class AutoBackupMain {
         env.DISPLAY = env.DISPLAY || "1";
         env.BW_SFTP_PASSWORD = config.password;
       }
-      args.push(`${config.username}@${config.host}`);
+      args.push("--", `${config.username.trim()}@${config.host.trim()}`);
 
       return await new Promise<string>((resolve, reject) => {
         execFile("sftp", args, { timeout: 60_000, env }, (error, stdout, stderr) => {
