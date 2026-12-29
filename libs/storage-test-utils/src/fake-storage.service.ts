@@ -10,6 +10,17 @@ import {
 
 const INTERNAL_KEY = "__internal__";
 
+/** When a save emits on {@link FakeStorageService.updates$}. */
+export const UpdateMode = Object.freeze({
+  Always: "always",
+  /**
+   * Only when the stored value changes, like `chrome.storage.onChanged`.
+   * https://developer.chrome.com/docs/extensions/reference/api/storage#event-onChanged
+   */
+  OnChange: "onChange",
+} as const);
+export type UpdateMode = (typeof UpdateMode)[keyof typeof UpdateMode];
+
 export class FakeStorageService implements AbstractStorageService, ObservableStorageService {
   private store: Record<string, unknown>;
   private updatesSubject = new Subject<StorageUpdate>();
@@ -22,7 +33,10 @@ export class FakeStorageService implements AbstractStorageService, ObservableSto
    */
   mock: MockProxy<AbstractStorageService>;
 
-  constructor(initial?: Record<string, unknown>) {
+  constructor(
+    initial?: Record<string, unknown>,
+    private readonly updateMode: UpdateMode = UpdateMode.Always,
+  ) {
     this.store = initial ?? {};
     this.mock = mock<AbstractStorageService>();
   }
@@ -89,7 +103,13 @@ export class FakeStorageService implements AbstractStorageService, ObservableSto
     // FIXME: Verify that this floating promise is intentional. If it is, add an explanatory comment and ensure there is proper error handling.
     // eslint-disable-next-line @typescript-eslint/no-floating-promises
     this.mock.save(key, obj, options);
+    const isSilent =
+      this.updateMode === UpdateMode.OnChange &&
+      JSON.stringify(this.store[key]) === JSON.stringify(obj);
     this.store[key] = obj;
+    if (isSilent) {
+      return;
+    }
     this.updatesSubject.next({ key: key, updateType: "save" });
   }
   remove(key: string, options?: StorageOptions): Promise<void> {
