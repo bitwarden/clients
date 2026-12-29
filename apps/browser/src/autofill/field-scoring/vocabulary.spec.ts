@@ -217,6 +217,8 @@ describe("Vocabulary", () => {
       ["captcha", ["captcha", "recaptcha"]],
       ["coupon codes", ["coupon", "coupon code", "promo code", "discount code", "gift card"]],
       ["comments", ["comment", "comments", "message"]],
+      ["details of a job", ["job title", "job role", "company size"]],
+      ["numbers we do not hold", ["social security number", "license plate"]],
     ])("covers %s", (_, words) => {
       expect(Vocabulary.none.words).toEqual(expect.arrayContaining(words));
     });

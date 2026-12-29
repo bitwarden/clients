@@ -28,6 +28,8 @@ export type GroupSignals = {
 
 /** Labels can hold whole paragraphs. Words after this many are not read. */
 const MaxWords = 60;
+/** A word this short turns up by chance where a text falls apart into pieces, as an id does. */
+const ShortWord = 3;
 /** A group with more text fields than this has "many". */
 const ManyTextFields = 4;
 
@@ -86,6 +88,7 @@ const roleOfAutocomplete: ReadonlyMap<string, FieldRole> = new Map<string, Field
   ["tel-local", "phoneLocal"],
   ["tel-extension", "phoneExtension"],
   ["organization", "organization"],
+  ["organization-title", "none"],
   ["street-address", "streetAddress"],
   ["address-line1", "addressLine1"],
   ["address-line2", "addressLine2"],
@@ -141,17 +144,22 @@ type Matches<Name> = Map<Name, string>;
 
 /**
  * Prepares a vocabulary for searching. A phrase matches when it starts and ends where words of the
- * text do, however the text splits it: "first name", "firstName" and "firstname" are the same.
+ * text do, however the text splits it: "first name", "firstName" and "firstname" are the same. Only a
+ * short word has to be one word in the text too, so that "size__c-c41" does not hold "cc".
  */
 function createFinder<Name extends string>(vocabulary: Record<Name, RoleVocabulary>) {
   const namesOfPhrase = new Map<string, Set<Name>>();
+  const namesOfShortWord = new Map<string, Set<Name>>();
   const insideWords: [string, Name][] = [];
   let longestPhrase = 0;
 
   for (const name of Object.keys(vocabulary) as Name[]) {
     for (const phrase of vocabulary[name].words) {
-      const joined = toWords(phrase).join("");
-      namesOfPhrase.set(joined, (namesOfPhrase.get(joined) ?? new Set()).add(name));
+      const words = toWords(phrase);
+      const joined = words.join("");
+      const isShortWord = words.length === 1 && joined.length <= ShortWord;
+      const names = isShortWord ? namesOfShortWord : namesOfPhrase;
+      names.set(joined, (names.get(joined) ?? new Set()).add(name));
       longestPhrase = Math.max(longestPhrase, joined.length);
     }
     for (const word of vocabulary[name].insideWords ?? []) {
@@ -174,6 +182,7 @@ function createFinder<Name extends string>(vocabulary: Record<Name, RoleVocabula
       }
       const words = toWords(text).slice(0, MaxWords);
       for (let start = 0; start < words.length; start++) {
+        namesOfShortWord.get(words[start])?.forEach((name) => add(name, words[start]));
         let joined = "";
         for (let end = start; end < words.length && joined.length < longestPhrase; end++) {
           joined += words[end];
@@ -198,11 +207,15 @@ const currentPasswordPhrases: ReadonlySet<string> = new Set(
   CurrentPasswordWords.map((phrase) => toWords(phrase).join("")),
 );
 
-/** What a field says about itself, before its neighbours are considered. */
-type FieldEvidence = {
+/** The words found in each text of a field. */
+type FieldWords = {
   label: Matches<FieldRole>;
   nameOrId: Matches<FieldRole>;
   placeholderOrTitle: Matches<FieldRole>;
+};
+
+/** What a field says about itself, before its neighbours are considered. */
+type FieldEvidence = FieldWords & {
   longestMatch: ReadonlySet<FieldRole>;
   autocomplete: ReadonlySet<FieldRole>;
   /**
@@ -220,18 +233,44 @@ function readField(field: AutofillField): FieldEvidence {
   const nameOrId = findRoles([field.htmlName, field.htmlID, field["data-stripe"]]);
   const placeholderOrTitle = findRoles([field.placeholder, field.title]);
 
-  const longestMatch = rolesWithLongestMatch([label, nameOrId, placeholderOrTitle]);
-  const autocomplete = rolesOfAutocomplete(field.autoCompleteType);
+  return evidenceFrom(
+    { label, nameOrId, placeholderOrTitle },
+    rolesOfAutocomplete(field.autoCompleteType),
+  );
+}
+
+function evidenceFrom(words: FieldWords, autocomplete: ReadonlySet<FieldRole>): FieldEvidence {
+  const longestMatch = rolesWithLongestMatch([
+    words.label,
+    words.nameOrId,
+    words.placeholderOrTitle,
+  ]);
   const agreed = new Set([...longestMatch].filter((role) => autocomplete.has(role)));
 
   return {
-    label,
-    nameOrId,
-    placeholderOrTitle,
+    ...words,
     longestMatch,
     autocomplete,
     named: agreed.size ? agreed : longestMatch.size ? longestMatch : autocomplete,
   };
+}
+
+/**
+ * Takes "number" on its own for no card number. It counts beside a card field only: elsewhere it is
+ * part of an order number or a number of guests.
+ */
+function withoutLoneNumber(evidence: FieldEvidence): FieldEvidence {
+  const strip = (matches: Matches<FieldRole>): Matches<FieldRole> =>
+    new Map([...matches].filter(([role, phrase]) => role !== "cardNumber" || phrase !== "number"));
+
+  return evidenceFrom(
+    {
+      label: strip(evidence.label),
+      nameOrId: strip(evidence.nameOrId),
+      placeholderOrTitle: strip(evidence.placeholderOrTitle),
+    },
+    evidence.autocomplete,
+  );
 }
 
 function rolesWithLongestMatch(sources: Matches<FieldRole>[]): Set<FieldRole> {
@@ -284,17 +323,20 @@ export function groupFields({ fields, forms }: AutofillPageDetails): FieldGroup[
 
 /** Reads the evidence for every field of a group and for the group as a whole. */
 export function extractSignals({ form, fields }: FieldGroup): GroupSignals {
-  const evidence = new Map(fields.map((field) => [field, readField(field)]));
-  const all = [...evidence.values()];
-  const hasCardFields = all.some(plainlyNamesCard);
-  const cardNumberNearby = hasCardFields && all.some(({ named }) => isOnly(named, "cardNumber"));
+  const read = fields.map((field) => [field, readField(field)] as const);
+  const hasCardFields = read.some(([, found]) => plainlyNamesCard(found));
+  const evidence = new Map(
+    hasCardFields ? read : read.map(([field, found]) => [field, withoutLoneNumber(found)]),
+  );
+  const cardNumberNearby =
+    hasCardFields && read.some(([, { named }]) => isOnly(named, "cardNumber"));
 
   const rolesBySignal = new Map<AutofillField, RolesBySignal>();
   for (const [field, found] of evidence) {
     rolesBySignal.set(field, {
       [FieldSignals.PasswordType]: field.type === "password" ? passwordRoles : noRoles,
       [FieldSignals.Autocomplete]: found.autocomplete,
-      [FieldSignals.CardNumberNearby]: cardNumberNearby ? cardRoles : noRoles,
+      [FieldSignals.CardNumberNearby]: cardNumberNearby ? cardRolesOf(found) : noRoles,
       [FieldSignals.Label]: new Set(found.label.keys()),
       [FieldSignals.NameOrId]: new Set(found.nameOrId.keys()),
       [FieldSignals.InputType]: rolesOfInputType(field.type),
@@ -314,6 +356,20 @@ export function extractSignals({ form, fields }: FieldGroup): GroupSignals {
 
 function rolesOfInputType(type: string | undefined): ReadonlySet<FieldRole> {
   return type === "email" ? emailRoles : type === "tel" ? phoneRoles : noRoles;
+}
+
+/**
+ * The card roles that a field's own words or `autocomplete` speak for. A card form also asks for
+ * things that are not on the card, so its other fields gain nothing from the card number.
+ */
+function cardRolesOf(found: FieldEvidence): ReadonlySet<FieldRole> {
+  const roles = [
+    ...found.label.keys(),
+    ...found.nameOrId.keys(),
+    ...found.placeholderOrTitle.keys(),
+    ...found.autocomplete,
+  ];
+  return new Set(roles.filter((role) => cardRoles.has(role)));
 }
 
 /**

@@ -167,6 +167,11 @@ describe("classifyFields", () => {
       "Enter the captcha",
       "Coupon code",
       "Gift card number",
+      "Order number",
+      "Number of guests",
+      "Job title",
+      "Company size",
+      "Activation code",
     ])("offers nothing on %j", (label) => {
       expect(fillTypesOf(pageWith([text(label)]))).toEqual(["none"]);
     });
@@ -179,6 +184,35 @@ describe("classifyFields", () => {
       ]);
 
       expect(fillTypesOf(page)).toEqual(["Login", "Login", "none"]);
+    });
+  });
+
+  describe("words with a second meaning", () => {
+    it("offers nothing on an order number and a job title in a contact form", () => {
+      const page = pageWith([
+        text("First name"),
+        text("Email", { type: "email" }),
+        text("Order Number", { htmlName: "order_number" }),
+        text("Job Title", { htmlName: "jobtitle", autoCompleteType: "organization-title" }),
+      ]);
+
+      expect(fillTypesOf(page)).toEqual(["Identity", "Identity", "none", "none"]);
+    });
+
+    it("offers nothing on an unknown field of a card form", () => {
+      const page = pageWith([text("Card number"), text("CVV"), text("Position"), {}]);
+
+      expect(fillTypesOf(page)).toEqual(["Card", "Card", "none", "none"]);
+    });
+
+    it("reads a name whose label also says that an answer is required", () => {
+      const page = pageWith([
+        text("Your Name Answer required"),
+        text("Your Email Answer required"),
+        { type: "textarea", tagName: "textarea", "label-tag": "Message" },
+      ]);
+
+      expect(fillTypesOf(page).slice(0, 2)).toEqual(["Identity", "Identity"]);
     });
   });
 

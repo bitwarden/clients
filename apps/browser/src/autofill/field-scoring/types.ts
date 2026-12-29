@@ -41,7 +41,7 @@ export const FieldSignals = Object.freeze({
   PasswordType: "passwordType",
   /** `autocomplete` names the role. */
   Autocomplete: "autocomplete",
-  /** The field's group holds a card number. Counts for card roles only. */
+  /** The field's group holds a card number. Counts for card roles the field itself speaks for. */
   CardNumberNearby: "cardNumberNearby",
   /** A label holds one of the role's words. */
   Label: "label",

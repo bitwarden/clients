@@ -101,6 +101,56 @@ describe("extractSignals", () => {
     });
   });
 
+  describe("short words", () => {
+    it("does not put a short word together from pieces", () => {
+      expect(rolesOf("nameOrId", { htmlName: "size__c-c41" })).toEqual([]);
+      expect(rolesOf("label", { "label-tag": "Do B" })).toEqual([]);
+    });
+
+    it.each<[string, FieldRole]>([
+      ["cc", "cardNumber"],
+      ["billingZIP", "postalCode"],
+      ["dob", "birthdate"],
+      ["cc-m", "cardExpirationMonth"],
+      ["2fa", "oneTimeCode"],
+    ])("still matches %j", (htmlName, role) => {
+      // The card number beside it keeps a card word from being ruled out.
+      const cardNumber = { "label-tag": "Card number" };
+
+      expect(rolesOf("nameOrId", { htmlName }, cardNumber)).toContain(role);
+    });
+  });
+
+  describe("the word number on its own", () => {
+    it.each(["Number", "Order number", "Account Number", "Number of guests"])(
+      "says nothing in %j without a card field in the group",
+      (label) => {
+        const field = { "label-tag": label };
+
+        expect(rolesOf("label", field)).not.toContain("cardNumber");
+        expect(rolesOf("longestMatch", field)).not.toContain("cardNumber");
+      },
+    );
+
+    it("leaves the longest match to the other words of the field", () => {
+      const field = { "label-tag": "Number or name" };
+
+      expect(rolesOf("longestMatch", field)).toEqual(["cardholderName", "fullName"]);
+    });
+
+    it("means the card number beside another card field", () => {
+      expect(rolesOf("label", { "label-tag": "Number" }, { "label-tag": "CVV" })).toEqual([
+        "cardNumber",
+      ]);
+    });
+
+    it("counts when autocomplete says that it is a card number", () => {
+      const field = { "label-tag": "Number", autoCompleteType: "cc-number" };
+
+      expect(rolesOf("label", field)).toEqual(["cardNumber"]);
+    });
+  });
+
   describe("longest match", () => {
     it.each<[string, FieldRole[]]>([
       ["Company name", ["organization"]],
@@ -145,6 +195,7 @@ describe("extractSignals", () => {
       ["cc-number", "cardNumber"],
       ["cc-family-name", "cardholderName"],
       ["cc-csc", "cardCvv"],
+      ["organization-title", "none"],
     ])("reads %s as %s", (autoCompleteType, role) => {
       expect(rolesOf("autocomplete", { autoCompleteType })).toEqual([role]);
     });
@@ -185,27 +236,33 @@ describe("extractSignals", () => {
   });
 
   describe("card number nearby", () => {
-    const cardRoles = [
-      "cardCvv",
-      "cardExpirationDate",
-      "cardExpirationMonth",
-      "cardExpirationYear",
-      "cardNumber",
-      "cardType",
-      "cardholderName",
-    ];
-
     it.each<[string, Partial<AutofillField>]>([
       ["by its label", { "label-tag": "Card number" }],
       ["by autocomplete", { autoCompleteType: "cc-number" }],
-    ])("speaks for the card roles beside a card number known %s", (_, cardNumber) => {
-      expect(rolesOf("cardNumberNearby", { "label-tag": "Name" }, cardNumber)).toEqual(cardRoles);
+    ])("speaks for the card roles a field names beside a card number known %s", (_, cardNumber) => {
+      expect(rolesOf("cardNumberNearby", { "label-tag": "Name" }, cardNumber)).toEqual([
+        "cardholderName",
+      ]);
+    });
+
+    it("speaks for a card role that only autocomplete names", () => {
+      const field = { autoCompleteType: "cc-csc" };
+
+      expect(rolesOf("cardNumberNearby", field, { "label-tag": "Card number" })).toEqual([
+        "cardCvv",
+      ]);
+    });
+
+    it.each(["", "Position", "Phone"])("says nothing about a field labelled %j", (label) => {
+      const fields = [{ "label-tag": label }, { "label-tag": "Card number" }];
+
+      expect(rolesOf("cardNumberNearby", ...fields)).toEqual([]);
     });
 
     it("accepts a plain number beside another card field", () => {
       const fields = [{ "label-tag": "Name" }, { "label-tag": "Number" }, { "label-tag": "CVV" }];
 
-      expect(rolesOf("cardNumberNearby", ...fields)).toEqual(cardRoles);
+      expect(rolesOf("cardNumberNearby", ...fields)).toEqual(["cardholderName"]);
     });
 
     it.each(["Number", "Phone number", "Customer number", "Gift card number"])(

@@ -46,6 +46,15 @@ are in [field-scoring.allium](./field-scoring.allium).
 `none` is a role like any other. It starts highest, so other roles have to beat it, and it has words
 of its own, such as those of security questions.
 
+A few words are read with care, because they mean something else more often than not:
+
+- **"Number" on its own** is a card number only if another field of the form names a card. Elsewhere
+  it is part of an order number or a number of guests.
+- **A card number nearby** strengthens the card roles that a field's own words or `autocomplete`
+  speak for. It says nothing about the other fields of a card form.
+- **A word of up to three letters**, such as "cc" or "zip", has to be one word in the text as well.
+  Longer words and phrases match however the text splits them.
+
 Because "the label matches" is worth the same for every role, a new word or role needs no new signal
 weight. Two roles may share a word: "name" fits a person and a cardholder. The longest match, a card
 number nearby and the starting values then settle it.

@@ -52,7 +52,6 @@ export const Vocabulary: Record<FieldRole, RoleVocabulary> = {
       "security answer",
       "secret question",
       "secret answer",
-      "answer",
       "maiden name",
       "mother's maiden name",
       "first pet",
@@ -102,6 +101,17 @@ export const Vocabulary: Record<FieldRole, RoleVocabulary> = {
       "kommentar",
       "nachricht",
       "betreff",
+      // Details of a job
+      "job title",
+      "job role",
+      "job function",
+      "company size",
+      "number of employees",
+      // Numbers and codes that no role stands for
+      "activation code",
+      "social security number",
+      "driver license number",
+      "license plate",
       // Other
       "quantity",
       "amount",
