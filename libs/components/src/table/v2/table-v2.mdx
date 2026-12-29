@@ -746,8 +746,8 @@ height-constrained container (or size that container with CSS).
 ## Virtual scrolling
 
 For large datasets, set `[virtualRowHeight]` (the row height in px) so the table only renders the
-visible rows. Virtualization scrolls the table itself, so it needs a bounded height — set `[height]`
-to a row count or `"fill"`:
+visible rows. Rows scale up when the browser enlarges text. Virtualization scrolls the table itself,
+so it needs a bounded height — set `[height]` to a row count or `"fill"`:
 
 ```html
 <bit-table-v2 [tableDef]="table" [virtualRowHeight]="64" [height]="6" [trackBy]="trackById">
