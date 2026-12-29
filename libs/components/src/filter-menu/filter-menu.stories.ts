@@ -974,6 +974,16 @@ export const ButtonAppearanceDeactivatedOpen: Story = {
   }),
   play: async (context) => {
     await userEvent.click(getAllByRole(context.canvasElement, "button")[1]);
+    // The popover grows to fit its rows, so no row's count (or anything else) is cut off.
+    await waitFor(async () => {
+      const rows = document.querySelectorAll<HTMLElement>("[data-filter-option-row]");
+      await expect(rows.length).toBeGreaterThan(0);
+      for (const row of Array.from(rows)) {
+        await expect(row.scrollWidth).toBeLessThanOrEqual(row.clientWidth);
+        const tree = row.closest<HTMLElement>("bit-filter-tree")!;
+        await expect(tree.scrollWidth).toBeLessThanOrEqual(tree.clientWidth);
+      }
+    });
   },
 };
 

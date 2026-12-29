@@ -19,6 +19,7 @@ const INSET = 8;
       [menuAnchor]="anchorEl()"
       [menuAnchorInset]="8"
       [menuAnchorWidth]="width()"
+      [menuAnchorFitContent]="fit()"
     >
       Open
     </button>
@@ -27,6 +28,7 @@ const INSET = 8;
 })
 class AnchoredHostComponent {
   readonly width = signal(300);
+  readonly fit = signal(false);
   private readonly anchor = viewChild.required<ElementRef<HTMLElement>>("anchor");
   anchorEl() {
     return this.anchor().nativeElement;
@@ -85,6 +87,17 @@ describe("MenuTriggerForDirective with a menuAnchor", () => {
     fixture.detectChanges();
     open();
     expect(pane().style.width).toBe("230px");
+  });
+
+  it("treats the preferred width as a minimum when it fits its content", () => {
+    fixture.componentInstance.width.set(230);
+    fixture.componentInstance.fit.set(true);
+    fixture.detectChanges();
+    open({}, 600, 500);
+
+    expect(pane().style.width).toBe("");
+    expect(pane().style.minWidth).toBe("230px");
+    expect(pane().style.maxWidth).toBe(`${500 - 2 * INSET}px`);
   });
 
   it("is 300px wide, or the trigger's width when that is larger", () => {

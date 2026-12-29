@@ -80,6 +80,13 @@ export class MenuTriggerForDirective implements OnDestroy {
   /** Preferred width in px of an anchored menu; the trigger's own width wins when it is larger. */
   readonly menuAnchorWidth = input(ANCHORED_WIDTH);
 
+  /**
+   * Lets an anchored menu grow past {@link menuAnchorWidth} to fit its content, up to the viewport
+   * minus the inset on each side, instead of clipping what doesn't fit. The preferred width becomes
+   * a minimum.
+   */
+  readonly menuAnchorFitContent = input(false);
+
   /** Minimum distance in px kept between an anchored menu and the viewport edges. */
   readonly menuAnchorInset = input(0);
 
@@ -141,8 +148,32 @@ export class MenuTriggerForDirective implements OnDestroy {
 
   private anchoredWidth(): number {
     const trigger = this.elementRef.nativeElement.getBoundingClientRect().width;
-    const available = window.innerWidth - 2 * this.menuAnchorInset();
-    return Math.max(0, Math.min(Math.max(trigger, this.menuAnchorWidth()), available));
+    return Math.max(
+      0,
+      Math.min(Math.max(trigger, this.menuAnchorWidth()), this.anchoredMaxWidth()),
+    );
+  }
+
+  private anchoredMaxWidth(): number {
+    return Math.max(0, window.innerWidth - 2 * this.menuAnchorInset());
+  }
+
+  private anchoredStrategy: FlexibleConnectedPositionStrategy | null = null;
+  private anchoredOpensAbove = false;
+
+  /**
+   * Re-places a content-sized anchored menu against the width it actually has, so one that grew
+   * still end-aligns or stays inside the inset. Keeps to the side of the anchor it opened on.
+   */
+  private realignAnchored(anchor: HTMLElement) {
+    const overlayRef = this.overlayRef;
+    const strategy = this.anchoredStrategy;
+    if (!overlayRef || !strategy) {
+      return;
+    }
+    const width = overlayRef.overlayElement.getBoundingClientRect().width;
+    const [below, above] = this.anchoredPositions(anchor, width);
+    strategy.withPositions([this.anchoredOpensAbove ? above : below]);
   }
 
   private get defaultMenuConfig(): OverlayConfig {
@@ -154,7 +185,9 @@ export class MenuTriggerForDirective implements OnDestroy {
         hasBackdrop: true,
         backdropClass: ["tw-bg-black/15", "bit-menu-panel-backdrop"],
         scrollStrategy: this.overlay.scrollStrategies.reposition(),
-        width,
+        ...(this.menuAnchorFitContent()
+          ? { minWidth: width, maxWidth: this.anchoredMaxWidth() }
+          : { width }),
         positionStrategy: this.overlay
           .position()
           .flexibleConnectedTo(this.elementRef)
@@ -239,12 +272,17 @@ export class MenuTriggerForDirective implements OnDestroy {
     // A locked position also freezes its push, so pin the first placement instead: the menu
     // still can't flip, but re-pushes on-screen as its content resizes it.
     if (positionStrategy instanceof FlexibleConnectedPositionStrategy) {
-      positionStrategy.positionChanges
-        .pipe(take(1))
-        .subscribe(({ connectionPair }) =>
-          positionStrategy.withPositions([connectionPair]).withLockedPosition(false),
-        );
+      positionStrategy.positionChanges.pipe(take(1)).subscribe(({ connectionPair }) => {
+        this.anchoredOpensAbove = connectionPair.overlayY === "bottom";
+        positionStrategy.withPositions([connectionPair]).withLockedPosition(false);
+      });
     }
+    const anchor = this.menuAnchor();
+    const fitsContent = !event && !!anchor && this.menuAnchorFitContent();
+    this.anchoredStrategy =
+      fitsContent && positionStrategy instanceof FlexibleConnectedPositionStrategy
+        ? positionStrategy
+        : null;
 
     const templatePortal = new TemplatePortal(menu.templateRef(), this.viewContainerRef);
     this.overlayRef.attach(templatePortal);
@@ -252,7 +290,12 @@ export class MenuTriggerForDirective implements OnDestroy {
       this.limitHeightToViewport();
     }
 
-    this.resizeObserver = new ResizeObserver(() => this.overlayRef?.updatePosition());
+    this.resizeObserver = new ResizeObserver(() => {
+      if (anchor && fitsContent) {
+        this.realignAnchored(anchor);
+      }
+      this.overlayRef?.updatePosition();
+    });
     this.resizeObserver.observe(this.overlayRef.overlayElement);
 
     // Context menus are opened with a MouseEvent
