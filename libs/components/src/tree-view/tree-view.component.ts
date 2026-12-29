@@ -90,7 +90,7 @@ export class TreeViewComponent<T = unknown> implements OnDestroy {
    * Collapsed presentation for the icon rail: only top-level nodes are shown, as icon buttons.
    * Nested nodes are not rendered.
    */
-  readonly rail = input(false);
+  readonly rail = input(false, { transform: booleanAttribute });
   readonly filterable = input(false, { transform: booleanAttribute });
   readonly filterLabel = input<string>("");
   readonly filterPlaceholder = input<string>("");
@@ -152,14 +152,19 @@ export class TreeViewComponent<T = unknown> implements OnDestroy {
    * changes or its node first appears, so a collapse is not undone while the same node stays in
    * view.
    */
+  private readonly revealSource = computed(
+    () => {
+      const id = this.revealId();
+      return { id, held: id !== null && this.index().has(id) };
+    },
+    { equal: (a, b) => a.id === b.id && a.held === b.held },
+  );
+
   private readonly revealed = linkedSignal<
     { id: string | null; held: boolean },
     ReadonlySet<string>
   >({
-    source: () => {
-      const id = this.revealId();
-      return { id, held: id !== null && this.index().has(id) };
-    },
+    source: this.revealSource,
     computation: (source) => new Set(untracked(() => this.ancestorsOf(source.id))),
   });
 
