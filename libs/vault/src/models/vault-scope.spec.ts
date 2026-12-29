@@ -3,9 +3,12 @@ import {
   CollectionView,
 } from "@bitwarden/common/admin-console/models/collections";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
+import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { CollectionId, OrganizationId } from "@bitwarden/common/types/guid";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
+
+import { NO_FOLDER } from "../utils/vault-filter-predicates";
 
 import {
   VaultNavItemType,
@@ -34,6 +37,7 @@ import {
   OrganizationVaultPage,
   parseVaultScope,
   resolveVaultScope,
+  scopedFolderId,
   scopedSharedFolderId,
   scopeKey,
   SHARED_FOLDERS_ROUTE,
@@ -42,6 +46,7 @@ import {
   VaultScope,
   vaultScopeCommands,
   VaultScopeType,
+  vaultScopeTitle,
 } from "./vault-scope";
 
 const organizationId = "1b2c3d4e-5f60-4a1b-8c2d-3e4f5a6b7c8d" as OrganizationId;
@@ -140,6 +145,13 @@ describe("parseVaultScope", () => {
   // "My items" is a collection within an organization vault, never a vault of its own.
   it("rejects the my-items segment as a vault", () => {
     expect(parseVaultScope(MY_ITEMS_ROUTE)).toBeNull();
+  });
+
+  it("reads the No folder sentinel as a folder scope", () => {
+    expect(parseVaultScope(null, null, NO_FOLDER)).toEqual({
+      type: VaultScopeType.Folder,
+      folderId: NO_FOLDER,
+    });
   });
 
   describe("collection segment", () => {
@@ -486,6 +498,34 @@ describe("cipherInScope", () => {
     expect(cipherInScope(buildCipher(organizationId), organizationScope)).toBe(true);
     expect(cipherInScope(buildCipher(otherOrganizationId), organizationScope)).toBe(false);
     expect(cipherInScope(buildCipher(), organizationScope)).toBe(false);
+  });
+
+  describe("the No folder scope", () => {
+    const noFolderScope: VaultScope = { type: VaultScopeType.Folder, folderId: NO_FOLDER };
+
+    it("keeps unfiled personal and organization ciphers", () => {
+      expect(cipherInScope(buildCipher(), noFolderScope)).toBe(true);
+      expect(cipherInScope(buildCipher(organizationId), noFolderScope)).toBe(true);
+    });
+
+    it("keeps a cipher whose folder id is an empty string", () => {
+      const emptyFolderId = Object.assign(buildCipher(), { folderId: "" });
+      expect(cipherInScope(emptyFolderId, noFolderScope)).toBe(true);
+    });
+
+    it("names no real folder, and is titled No folder", () => {
+      const i18n = { t: (key: string) => key } as unknown as I18nService;
+      expect(scopedFolderId(noFolderScope)).toBeUndefined();
+      expect(folderNameForScope(noFolderScope, [])).toBeUndefined();
+      expect(vaultScopeTitle(noFolderScope, i18n, undefined)).toBe("noneFolder");
+    });
+
+    it("drops filed, deleted and archived ciphers", () => {
+      const filed = Object.assign(buildCipher(), { folderId: "folder-1" });
+      expect(cipherInScope(filed, noFolderScope)).toBe(false);
+      expect(cipherInScope(trashed(buildCipher()), noFolderScope)).toBe(false);
+      expect(cipherInScope(archived(buildCipher()), noFolderScope)).toBe(false);
+    });
   });
 
   describe("a vault drilled into a shared folder", () => {
