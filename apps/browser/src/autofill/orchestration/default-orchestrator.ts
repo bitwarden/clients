@@ -115,10 +115,11 @@ interface PlannedFill {
 }
 
 /**
- * The {@link AutoFillOptions} flags a caller-supplied fill applies unless the
- * caller overrides them.
+ * The {@link AutoFillOptions} flags that a fill of a cipher the user chose, in the context menu or the
+ * popup, applies unless the caller overrides them.
  */
 const CALLER_FILL_DEFAULTS = Object.freeze({
+  userInitiated: true,
   fillNewPassword: true,
   allowTotpAutofill: true,
 });
@@ -307,6 +308,8 @@ export class DefaultAutofillOrchestrator implements AutofillOrchestrator {
       return;
     }
 
+    // Not marked as `userInitiated`: a policy started this fill, and it submits. A wrong guess would
+    // send the password without anyone seeing it first.
     await this.commit({
       tab,
       cipher,
@@ -459,6 +462,7 @@ export class DefaultAutofillOrchestrator implements AutofillOrchestrator {
         cipher: selection.cipher,
         cycleKey: selection.cacheKey,
         options: {
+          userInitiated: true,
           skipLastUsed: false,
           skipUsernameOnlyFill: false,
           onlyEmptyFields: false,
@@ -478,6 +482,7 @@ export class DefaultAutofillOrchestrator implements AutofillOrchestrator {
       cipher,
       cycleKey: target.url,
       options: {
+        userInitiated: fromCommand,
         skipLastUsed: !fromCommand,
         skipUsernameOnlyFill: !fromCommand,
         onlyEmptyFields: !fromCommand,

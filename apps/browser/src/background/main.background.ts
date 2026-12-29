@@ -1424,6 +1424,7 @@ export default class MainBackground {
       this.messageListener,
       this.animationControlService,
       this.autofillLifecycleService,
+      this.configService,
     );
     this.autofillOrchestrator = new DefaultAutofillOrchestrator(
       this.autofillLifecycleService,

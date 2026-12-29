@@ -27,7 +27,11 @@ import {
 import { BrowserApi } from "../../../platform/browser/browser-api";
 import BrowserPopupUtils from "../../../platform/browser/browser-popup-utils";
 import { AutofillTriagePageResult, AutofillTriageFieldResult } from "../../types/autofill-triage";
-import { formatAutofillTriageReport, getFieldLabel } from "../utils/format-autofill-triage-report";
+import {
+  describeScoring,
+  formatAutofillTriageReport,
+  getFieldLabel,
+} from "../utils/format-autofill-triage-report";
 
 @Component({
   selector: "app-autofill-triage",
@@ -155,6 +159,8 @@ export class AutofillTriageComponent implements OnInit, OnDestroy {
   getFieldLabel(field: AutofillTriageFieldResult): string {
     return getFieldLabel(field);
   }
+
+  protected readonly describeScoring = describeScoring;
 
   /**
    * Copies the triage report to the clipboard in the requested format.

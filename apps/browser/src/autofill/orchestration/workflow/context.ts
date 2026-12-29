@@ -21,7 +21,7 @@ export type ReportedDocument = Pick<
  * `AutoFillOptions`.
  */
 export type FillOptions = Readonly<
-  Omit<UnsafeFillOptions, "allowUntrustedIframe" | "autoSubmitLogin">
+  Omit<UnsafeFillOptions, "allowUntrustedIframe" | "autoSubmitLogin" | "userInitiated">
 >;
 
 /** A fill of a tab the request carries. */

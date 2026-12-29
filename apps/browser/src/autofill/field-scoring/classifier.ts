@@ -1,7 +1,7 @@
 import type AutofillPageDetails from "../models/autofill-page-details";
 
 import { fillTypeFor } from "./fill-type-table";
-import { extractSignals, FieldGroup, groupFields, RolesBySignal } from "./signals";
+import { extractSignals, groupFields, RolesBySignal } from "./signals";
 import {
   FieldRole,
   FieldRoles,
@@ -77,29 +77,32 @@ export function classifyFields(
   return classifications;
 }
 
+/** Reports what led to the classification of every field of a frame, keyed by `opid`. */
+export function explainFields(
+  pageDetails: AutofillPageDetails,
+  weights: WeightTable = Weights,
+): Map<string, FieldExplanation> {
+  const explanations = new Map<string, FieldExplanation>();
+  for (const group of groupFields(pageDetails)) {
+    const { form, fields } = extractSignals(group);
+    const categories = explainCategories(form, weights);
+    for (const [{ opid }, rolesBySignal] of fields) {
+      explanations.set(opid, { roles: explainRoles(rolesBySignal, weights), categories });
+    }
+  }
+  return explanations;
+}
+
 /**
- * Reports what led to a field's classification, or `undefined` when no field has this `opid`.
+ * Reports what led to a field's classification, or `undefined` when no field has this `opid`. Use
+ * `explainFields` for more than one field of a page.
  */
 export function explainField(
   pageDetails: AutofillPageDetails,
   opid: string,
   weights: WeightTable = Weights,
 ): FieldExplanation | undefined {
-  const isField = (field: FieldGroup["fields"][number]) => field.opid === opid;
-  const group = groupFields(pageDetails).find(({ fields }) => fields.some(isField));
-  const field = group?.fields.find(isField);
-  if (!group || !field) {
-    return undefined;
-  }
-
-  const signals = extractSignals(group);
-  const rolesBySignal = signals.fields.get(field);
-  return (
-    rolesBySignal && {
-      roles: explainRoles(rolesBySignal, weights),
-      categories: explainCategories(signals.form, weights),
-    }
-  );
+  return explainFields(pageDetails, weights).get(opid);
 }
 
 /** The name with the highest probability, or the first of them on a tie. */

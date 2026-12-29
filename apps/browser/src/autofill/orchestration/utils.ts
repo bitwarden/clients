@@ -75,7 +75,7 @@ export function shouldAutoCopyTotp(result: FillResult): result is FillOccurred &
 /**
  * The options a caller may give a fill, taken from `options`: everything but the parts a fill
  * request carries separately (the tab, the cipher, the page details) and the options only a plan
- * decides (`allowUntrustedIframe`, `autoSubmitLogin`). The result is frozen; no options give an
+ * decides (`allowUntrustedIframe`, `autoSubmitLogin`, `userInitiated`). The result is frozen; no options give an
  * empty one.
  *
  * Options that arrive by message, or from an untyped caller, are not type-checked, so the stripping
@@ -91,5 +91,6 @@ export function omitProtectedOptions(options: Partial<AutoFillOptions> = {}): Fi
   delete fillOptions.pageDetails;
   delete fillOptions.allowUntrustedIframe;
   delete fillOptions.autoSubmitLogin;
+  delete fillOptions.userInitiated;
   return Object.freeze(fillOptions);
 }

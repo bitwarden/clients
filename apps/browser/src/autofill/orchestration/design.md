@@ -92,6 +92,16 @@ this by proceeding only if the live tab at time-of-fill shows the URL the fill t
 user-initiated fill is not raised by a reporting document, so there is no document to re-validate;
 the URL is what the user acted on.
 
+### An unprompted fill is held to stricter rules
+
+Every fill tells the autofill service whether the user asked for it. A shortcut, the context menu,
+the popup, and the inline menu do. A page load does not, and neither does automated login: an
+administrator approved the site, but no user asked for that fill, and it submits. Without a user to
+see and correct a wrong guess, the service fills only the fields it is sure of.
+
+A fill that does not say who asked for it counts as unprompted, so a new fill path is held to the
+stricter rules until its author says otherwise.
+
 ### Each opportunity reaches one conclusion, on its own merits
 
 The orchestrator runs each opportunity to a single conclusion: the fill either lands or is abandoned.

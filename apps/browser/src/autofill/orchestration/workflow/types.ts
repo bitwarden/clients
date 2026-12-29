@@ -29,7 +29,7 @@ import type { ActiveTabOptOut } from "./plans";
 
 /**
  * The options a fill fills with: everything but the tab, the cipher, and the page details. They include the
- * options only a plan decides (`allowUntrustedIframe`, `autoSubmitLogin`), so they are unsafe in a
+ * options only a plan decides (`allowUntrustedIframe`, `autoSubmitLogin`, `userInitiated`), so they are unsafe in a
  * caller's hands. Use them only inside the orchestration module; a caller's type is `FillOptions`.
  */
 export type UnsafeFillOptions = Readonly<
@@ -65,10 +65,12 @@ export type RepromptPlan =
  */
 export type CommitPlan = Readonly<{
   /**
-   * The flags the commit fills with. Whether an untrusted iframe may be filled, and whether the fill
-   * submits, come only from here, so every plan states both (see `model.md`, invariant 13).
+   * The flags the commit fills with. Whether an untrusted iframe may be filled, whether the fill
+   * submits, and whether the user asked for it come only from here, so every plan states all three
+   * (see `model.md`, invariant 13).
    */
-  flags: UnsafeFillOptions & Readonly<{ allowUntrustedIframe: boolean; autoSubmitLogin: boolean }>;
+  flags: UnsafeFillOptions &
+    Readonly<{ allowUntrustedIframe: boolean; autoSubmitLogin: boolean; userInitiated: boolean }>;
 }> &
   ActiveTabOptOut;
 

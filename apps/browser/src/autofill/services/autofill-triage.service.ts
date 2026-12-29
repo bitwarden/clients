@@ -1,9 +1,13 @@
+import { classifyFields, explainFields, ScoreExplanation } from "../field-scoring/classifier";
 import AutofillField from "../models/autofill-field";
 import AutofillPageDetails from "../models/autofill-page-details";
 import {
   AutofillTriageConditionResult,
   AutofillTriageFieldResult,
   AutofillTriageFormContext,
+  AutofillTriageProbability,
+  AutofillTriageScore,
+  AutofillTriageScoring,
   TriageQualification,
 } from "../types/autofill-triage";
 
@@ -23,6 +27,12 @@ const SENSITIVE_AUTOCOMPLETE_TYPES = [
 ];
 
 export class AutofillTriageService implements AutofillTriageServiceInterface {
+  /** By `opid`, for page details of which a field was triaged, since scoring takes a whole page. */
+  private readonly scoringByPage = new WeakMap<
+    AutofillPageDetails,
+    Map<string, AutofillTriageScoring>
+  >();
+
   constructor(private qualificationService: InlineMenuFieldQualificationService) {}
 
   /**
@@ -394,6 +404,7 @@ export class AutofillTriageService implements AutofillTriageServiceInterface {
       eligible,
       qualifiedAs,
       conditions,
+      scoring: this.getScoring(field, pageDetails),
       // New metadata properties
       viewable: field.viewable,
       readonly: field.readonly,
@@ -428,6 +439,21 @@ export class AutofillTriageService implements AutofillTriageServiceInterface {
       showPasskeys: field.showPasskeys,
       ariaHasPopup: field["aria-haspopup"],
     };
+  }
+
+  /**
+   * Looks up what field scoring says about a field, scoring the page if this is its first field.
+   */
+  private getScoring(
+    field: AutofillField,
+    pageDetails: AutofillPageDetails,
+  ): AutofillTriageScoring | undefined {
+    let scoring = this.scoringByPage.get(pageDetails);
+    if (!scoring) {
+      scoring = scorePage(pageDetails);
+      this.scoringByPage.set(pageDetails, scoring);
+    }
+    return scoring.get(field.opid);
   }
 
   /**
@@ -486,4 +512,39 @@ export class AutofillTriageService implements AutofillTriageServiceInterface {
       fieldCount: fieldsInForm.length,
     };
   }
+}
+
+function scorePage(pageDetails: AutofillPageDetails): Map<string, AutofillTriageScoring> {
+  const explanations = explainFields(pageDetails);
+  const scoring = new Map<string, AutofillTriageScoring>();
+  for (const [opid, { roles, categories, fillTypes }] of classifyFields(pageDetails)) {
+    const explanation = explanations.get(opid);
+    if (explanation) {
+      scoring.set(opid, {
+        roles: withReasons(roles, explanation.roles),
+        categories: withReasons(categories, explanation.categories),
+        fillTypes: mostProbableFirst(fillTypes),
+      });
+    }
+  }
+  return scoring;
+}
+
+function withReasons<Name extends string>(
+  probabilities: Record<Name, number>,
+  explanations: Record<Name, ScoreExplanation<string>>,
+): AutofillTriageScore[] {
+  return mostProbableFirst(probabilities).map(({ name, probability }) => ({
+    name,
+    probability,
+    reasons: explanations[name].contributions,
+  }));
+}
+
+function mostProbableFirst<Name extends string>(
+  probabilities: Record<Name, number>,
+): (AutofillTriageProbability & { name: Name })[] {
+  return (Object.keys(probabilities) as Name[])
+    .map((name) => ({ name, probability: probabilities[name] }))
+    .sort((a, b) => b.probability - a.probability);
 }

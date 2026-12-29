@@ -198,6 +198,7 @@ describe("AutofillService", () => {
       messageListener,
       animationControlService,
       autofillLifecycleService,
+      configService,
     );
     jest.spyOn(BrowserApi, "tabSendMessage");
   });

@@ -126,6 +126,7 @@ describe("omitProtectedOptions", () => {
     pageDetails: [],
     allowUntrustedIframe: true,
     autoSubmitLogin: true,
+    userInitiated: true,
     fillNewPassword: true,
     focusedFieldOpid: "field-1",
   };

@@ -5,6 +5,7 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from "@angular/core/testin
 import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { mock, MockProxy } from "jest-mock-extended";
 
+import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { DialogService, ToastService } from "@bitwarden/components";
 
@@ -430,5 +431,65 @@ describe("AutofillTriageComponent", () => {
         message: "Triage JSON report copied to clipboard",
       });
     });
+  });
+});
+
+describe("AutofillTriageComponent template", () => {
+  const score = (name: string, probability: number) => ({
+    name,
+    probability,
+    reasons: [{ signal: "label", contribution: 2.6 }],
+  });
+  const fields: AutofillTriagePageResult["fields"] = [
+    {
+      htmlId: "username",
+      eligible: true,
+      qualifiedAs: "login",
+      conditions: [],
+      scoring: {
+        roles: [score("username", 0.9)],
+        categories: [score("account-login", 0.8)],
+        fillTypes: [{ name: "Login", probability: 0.7 }],
+      },
+    },
+    { htmlId: "other", eligible: false, qualifiedAs: "ineligible", conditions: [] },
+  ];
+
+  it("shows field scoring for an expanded field that has it", async () => {
+    await TestBed.configureTestingModule({
+      imports: [AutofillTriageComponent],
+      providers: [
+        provideNoopAnimations(),
+        { provide: I18nService, useValue: { t: (key: string) => key } },
+        { provide: PlatformUtilsService, useValue: mock<PlatformUtilsService>() },
+        { provide: ToastService, useValue: mock<ToastService>() },
+        { provide: DialogService, useValue: mock<DialogService>() },
+      ],
+    }).compileComponents();
+    jest.spyOn(BrowserApi, "getCurrentTab").mockResolvedValue({ id: 1 } as chrome.tabs.Tab);
+    jest.spyOn(BrowserApi, "addListener").mockImplementation(() => {});
+    jest.spyOn(BrowserApi, "removeListener").mockImplementation(() => {});
+    jest.spyOn(BrowserPopupUtils, "inSidePanel").mockReturnValue(false);
+    jest.spyOn(BrowserApi, "sendMessageWithResponse").mockResolvedValue({
+      tabId: 1,
+      pageUrl: "https://example.com",
+      analyzedAt: new Date(),
+      extensionVersion: "1",
+      browserInfo: { name: "Chrome", version: "1" },
+      fields,
+    });
+    const fixture = TestBed.createComponent(AutofillTriageComponent);
+    fixture.componentInstance.toggleField(0);
+    fixture.componentInstance.toggleField(1);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const sections = fixture.nativeElement.querySelectorAll("[data-testid='field-scoring']");
+
+    expect(sections).toHaveLength(1);
+    expect(sections[0].textContent).toContain("Login 70%");
+    expect(sections[0].textContent).toContain("username 90%: label +2.6");
+    expect(sections[0].textContent).toContain("account-login 80%: label +2.6");
   });
 });

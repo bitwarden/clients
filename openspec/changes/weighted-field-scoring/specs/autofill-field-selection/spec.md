@@ -70,12 +70,18 @@ An email address SHALL go to every email field of a form, because a second one a
 
 ### Requirement: Fields of a login
 
-A login's username SHALL fit a username, email or phone field. On an account creation form, a phone field SHALL receive it only when there is no username or email field. Its password and verification code SHALL go to every qualifying field of a form, because a form may ask for a password twice or split a code over several fields. Forms that change a password are the exception, see "Saved passwords stay out of new-password fields".
+A login's username SHALL fit a username, email or phone field. A phone field SHALL receive it only when the form has no username or email field to fill, or when the user focused the phone field outside an account creation form. Its password and verification code SHALL go to every qualifying field of a form. Forms that change a password are the exception, see "Saved passwords stay out of new-password fields".
 
 #### Scenario: Login that asks for an email
 
 - **WHEN** a login form asks for an email and a password
 - **THEN** the login's username is filled in the email field
+
+#### Scenario: Login on a form that asks for an email and a phone number
+
+- **WHEN** a user fills a login on a form with an email field and a phone field, and focused neither
+- **THEN** the login's username is filled in the email field
+- **AND** the phone field is left alone
 
 #### Scenario: Second step with only a code
 

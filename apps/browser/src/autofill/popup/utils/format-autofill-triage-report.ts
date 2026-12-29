@@ -1,4 +1,12 @@
-import { AutofillTriagePageResult } from "../../types/autofill-triage";
+import {
+  AutofillTriagePageResult,
+  AutofillTriageProbability,
+  AutofillTriageScore,
+  AutofillTriageScoring,
+} from "../../types/autofill-triage";
+
+/** How many roles and form categories are shown. The JSON report holds all of them. */
+const SHOWN_SCORES = 3;
 
 /**
  * Formats an AutofillTriagePageResult into a human-readable plain text report
@@ -197,6 +205,17 @@ export function formatAutofillTriageReport(result: AutofillTriagePageResult): st
       }
     }
 
+    // Field Scoring
+    if (field.scoring) {
+      const { fillTypes, roles, categories } = describeScoring(field.scoring);
+      lines.push(`  Field Scoring:`);
+      lines.push(`    Fill Types: ${fillTypes}`);
+      lines.push(`    Roles (${SHOWN_SCORES} likeliest):`);
+      lines.push(...roles.map((role) => `      ${role}`));
+      lines.push(`    Form Categories (${SHOWN_SCORES} likeliest):`);
+      lines.push(...categories.map((category) => `      ${category}`));
+    }
+
     // Conditions
     lines.push(`  Conditions:`);
     for (const condition of field.conditions) {
@@ -208,6 +227,31 @@ export function formatAutofillTriageReport(result: AutofillTriagePageResult): st
   }
 
   return lines.join("\n");
+}
+
+/**
+ * Describes what field scoring says about a field: every fill type, and the likeliest roles and form
+ * categories with what each signal added to their scores.
+ */
+export function describeScoring({ fillTypes, roles, categories }: AutofillTriageScoring): {
+  fillTypes: string;
+  roles: string[];
+  categories: string[];
+} {
+  const describe = ({ name, probability }: AutofillTriageProbability) =>
+    `${name} ${Math.round(probability * 100)}%`;
+  const describeWithReasons = (score: AutofillTriageScore) => {
+    const reasons = score.reasons.map(
+      ({ signal, contribution }) =>
+        `${signal} ${contribution > 0 ? "+" : ""}${Number(contribution.toFixed(2))}`,
+    );
+    return `${describe(score)}: ${reasons.join(", ")}`;
+  };
+  return {
+    fillTypes: fillTypes.map(describe).join(", "),
+    roles: roles.slice(0, SHOWN_SCORES).map(describeWithReasons),
+    categories: categories.slice(0, SHOWN_SCORES).map(describeWithReasons),
+  };
 }
 
 /**

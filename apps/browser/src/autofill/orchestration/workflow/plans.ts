@@ -48,6 +48,7 @@ const EAGER_FLAGS: CommitFlags = Object.freeze({
   allowUntrustedIframe: false,
   allowTotpAutofill: false,
   autoSubmitLogin: false,
+  userInitiated: false,
 });
 
 /** The flags of a login fill the user commands. */
@@ -59,6 +60,7 @@ const COMMAND_FLAGS: CommitFlags = Object.freeze({
   allowUntrustedIframe: true,
   allowTotpAutofill: true,
   autoSubmitLogin: false,
+  userInitiated: true,
 });
 
 /** The flags of a card or identity fill the user commands. */
@@ -70,17 +72,19 @@ const CIPHER_TYPE_FLAGS: CommitFlags = Object.freeze({
   allowUntrustedIframe: true,
   allowTotpAutofill: false,
   autoSubmitLogin: false,
+  userInitiated: true,
 });
 
 /**
  * The flags of a fill of a cipher the request carries. The caller may override all but
- * `allowUntrustedIframe` and `autoSubmitLogin` (see `model.md`, invariant 13).
+ * `allowUntrustedIframe`, `autoSubmitLogin` and `userInitiated` (see `model.md`, invariant 13).
  */
 const REQUESTED_CIPHER_FLAGS: CommitFlags = Object.freeze({
   fillNewPassword: true,
   allowTotpAutofill: true,
   allowUntrustedIframe: true,
   autoSubmitLogin: false,
+  userInitiated: true,
 });
 
 /** A reprompt that asks the user, and cycles past the cipher it denies. */
@@ -190,6 +194,9 @@ export const FillPlans = Object.freeze({
         allowUntrustedIframe: true,
         allowTotpAutofill: true,
         autoSubmitLogin: true,
+        // A policy started this fill, and it submits. A wrong guess would send the password without
+        // anyone seeing it first.
+        userInitiated: false,
       }),
     },
     effects: new Set([FillEffectKind.RecordActivity]),

@@ -275,4 +275,60 @@ describe("formatAutofillTriageReport", () => {
       expect(output).toContain("Fields in Form: 2");
     });
   });
+
+  describe("field scoring", () => {
+    const score = (name: string, probability: number) => ({
+      name,
+      probability,
+      reasons: [
+        { signal: "start", contribution: -0.5 },
+        { signal: "label", contribution: 2.6 },
+      ],
+    });
+    const scoring = {
+      roles: [
+        score("username", 0.914),
+        score("email", 0.05),
+        score("phone", 0.02),
+        score("city", 0.01),
+      ],
+      categories: [score("account-login", 0.8)],
+      fillTypes: [
+        { name: "Login", probability: 0.876 },
+        { name: "none", probability: 0.124 },
+      ],
+    };
+    const field: AutofillTriagePageResult["fields"][number] = {
+      eligible: true,
+      qualifiedAs: "login",
+      conditions: [],
+    };
+
+    it("lists the likeliest answers with their reasons", () => {
+      const output = formatAutofillTriageReport({
+        ...baseResult,
+        fields: [{ ...field, scoring }],
+      });
+
+      expect(output).toContain(
+        [
+          "  Field Scoring:",
+          "    Fill Types: Login 88%, none 12%",
+          "    Roles (3 likeliest):",
+          "      username 91%: start -0.5, label +2.6",
+          "      email 5%: start -0.5, label +2.6",
+          "      phone 2%: start -0.5, label +2.6",
+          "    Form Categories (3 likeliest):",
+          "      account-login 80%: start -0.5, label +2.6",
+        ].join("\n"),
+      );
+      expect(output).not.toContain("city");
+    });
+
+    it("is left out when there is none", () => {
+      const output = formatAutofillTriageReport({ ...baseResult, fields: [field] });
+
+      expect(output).not.toContain("Field Scoring:");
+    });
+  });
 });

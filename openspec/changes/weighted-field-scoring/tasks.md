@@ -46,30 +46,30 @@ Tests come before the code they cover: each test must fail first. For groups 4 a
 
 ## 5. Autofill
 
-- [ ] 5.1 Inject `ConfigService` into `AutofillService` in `main.background.ts` and the popup's `services.module.ts`; verify with `pnpm run test:types` and the existing suite
-- [ ] 5.2 Test then add the "user asked for this" marker to the fill options and set it in the orchestrator's user-requested paths, including `orchestration/workflow/plans.ts`; leave it off automated login; verify that a fill without it is treated as automatic, and update `orchestration/design.md` and `orchestration/workflow/model.md`
-- [ ] 5.3 Test then implement login field selection: focused group, login over sign-up, two-step screens, a step with only a verification code, email as the login's username, the likelier of two usernames, a repeated email field, a sign-up form with a username and an email, hidden email and decoy password fields, new passwords, a reset-password form, and a change form classified as a login form
-- [ ] 5.4 Test then fill a generated password in every field on which the menu offers to generate one; verify a sign-up field with the plain password role and a change-password form
-- [ ] 5.5 Test then implement card field selection per form, reusing the existing expiry formatting; verify that existing expiry cases give the same values, and that two forms on a page are both filled
-- [ ] 5.6 Test then implement identity field selection, per form, reusing the existing name, address, state and country formatting; verify that a first name is not written to a last name field, that two forms on a page are both filled, and that a repeated email field gets the email. For state and country dropdowns, try the short code and then the item's own value; verify that text fields and the old path are unchanged
-- [ ] 5.7 Test then apply the bar of 0.7 to page load and automated login; verify that an uncertain field is filled on request but in neither of those, and that automated login submits nothing when no login field was filled; describe the bar in the automated login section of `autofill.design.md`
-- [ ] 5.8 Verify by test that custom fields, linked fields, SSH key items and Fill Assist pages produce the same script with the flag on and off
-- [ ] 5.9 Verify by test that untrusted frame, insecure page, visibility, read-only and only-empty-fields checks hold with the flag on
-- [ ] 5.10 Run the existing `autofill.service.spec.ts` with the flag off and verify that it passes unchanged; describe field selection in `autofill.design.md`
-- [ ] 5.11 Before group 6, score the finished fill path on the corpus's `train` and `dev` sites, from outside both repositories and never on `test`; verify that it meets the autofill bar in design.md, Migration Plan, and update the numbers there
+- [x] 5.1 Inject `ConfigService` into `AutofillService` in `main.background.ts` and the popup's `services.module.ts`; verify with `pnpm run test:types` and the existing suite
+- [x] 5.2 Test then add the "user asked for this" marker to the fill options and set it in the orchestrator's user-requested paths, including `orchestration/workflow/plans.ts`; leave it off automated login; verify that a fill without it is treated as automatic, and update `orchestration/design.md` and `orchestration/workflow/model.md`
+- [x] 5.3 Test then implement login field selection: focused group, login over sign-up, two-step screens, a step with only a verification code, email as the login's username, the likelier of two usernames, a repeated email field, a sign-up form with a username and an email, hidden email and decoy password fields, new passwords, a reset-password form, and a change form classified as a login form
+- [x] 5.4 Test then fill a generated password in every field on which the menu offers to generate one; verify a sign-up field with the plain password role and a change-password form
+- [x] 5.5 Test then implement card field selection per form, reusing the existing expiry formatting; verify that existing expiry cases give the same values, and that two forms on a page are both filled
+- [x] 5.6 Test then implement identity field selection, per form, reusing the existing name, address, state and country formatting; verify that a first name is not written to a last name field, that two forms on a page are both filled, and that a repeated email field gets the email. For state and country dropdowns, try the short code and then the item's own value; verify that text fields and the old path are unchanged
+- [x] 5.7 Test then apply the bar of 0.7 to page load and automated login; verify that an uncertain field is filled on request but in neither of those, and that automated login submits nothing when no login field was filled; describe the bar in the automated login section of `autofill.design.md`
+- [x] 5.8 Verify by test that custom fields, linked fields, SSH key items and Fill Assist pages produce the same script with the flag on and off
+- [x] 5.9 Verify by test that untrusted frame, insecure page, visibility, read-only and only-empty-fields checks hold with the flag on
+- [x] 5.10 Run the existing `autofill.service.spec.ts` with the flag off and verify that it passes unchanged; describe field selection in `autofill.design.md`
+- [x] 5.11 Before group 6, score the finished fill path on the corpus's `train` and `dev` sites, from outside both repositories and never on `test`; verify that it meets the autofill bar in design.md, Migration Plan, and update the numbers there
 
 ## 6. Triage
 
-- [ ] 6.1 Test then add probabilities and reasons to the triage result, page view and copied report; verify that `qualifiedAs` and the constructor are unchanged and no field value appears
+- [x] 6.1 Test then add probabilities and reasons to the triage result, page view and copied report; verify that `qualifiedAs` and the constructor are unchanged and no field value appears
 
 ## 7. Integration checks
 
-- [ ] 7.1 Test all four flag combinations on a login, sign-up, card, contact and newsletter page; verify that menu and fill each follow only their own flag
+- [x] 7.1 Test all four flag combinations on a login, sign-up, card, contact and newsletter page; verify that menu and fill each follow only their own flag
 - [ ] 7.2 Measure page collection with `BW_INCLUDE_CONTENT_SCRIPT_MEASUREMENTS` with the flag off and on, on a small and a very large form; record the results in the pull request and discuss any noticeable slowdown before merging
-- [ ] 7.3 In a built extension against a local server with both flags on, check the inline menu and autofill on Test the Web's login, multi-step, sign-up, payment and identity patterns; a sign-up form with a username and an email, a page with two forms, and a payment form in a frame; and an automated login under a sign-in policy; record any pattern that worked with the flags off and fails with them on
-- [ ] 7.4 Verify that clients has no reference to form-corpus in code, scripts, package files or workflows
-- [ ] 7.5 Verify that `allium check` reports no errors for `field-scoring.allium` and that its open questions are answered or still listed in design.md
-- [ ] 7.6 Run `pnpm run lint:fix`, `pnpm run prettier`, `pnpm run test:types` and `pnpm test`; verify that all pass
+- [x] 7.3 In a built extension against a local server with both flags on, check the inline menu and autofill on Test the Web's login, multi-step, sign-up, payment and identity patterns; a sign-up form with a username and an email, a page with two forms, and a payment form in a frame; and an automated login under a sign-in policy; record any pattern that worked with the flags off and fails with them on
+- [x] 7.4 Verify that clients has no reference to form-corpus in code, scripts, package files or workflows
+- [x] 7.5 Verify that `allium check` reports no errors for `field-scoring.allium` and that its open questions are answered or still listed in design.md
+- [x] 7.6 Run `pnpm run lint:fix`, `pnpm run prettier`, `pnpm run test:types` and `pnpm test`; verify that all pass
 
 ## Workflow follow-up
 

@@ -15,6 +15,11 @@ export interface PageDetail {
   frameId: number;
   tab: chrome.tabs.Tab;
   details: AutofillPageDetails;
+  /**
+   * The frame's page details as they were before a caller took fields out of `details`. Field
+   * scoring judges a field by its whole form, so it reads these, and writes only to `details`.
+   */
+  wholeDetails?: AutofillPageDetails;
 }
 
 export interface AutoFillOptions {
@@ -29,6 +34,11 @@ export interface AutoFillOptions {
   allowUntrustedIframe?: boolean;
   allowTotpAutofill?: boolean;
   autoSubmitLogin?: boolean;
+  /**
+   * Whether the user asked for this fill, as with a shortcut or the menu. A fill that does not say so
+   * counts as automatic, which field scoring holds to stricter rules.
+   */
+  userInitiated?: boolean;
   focusedFieldForm?: string;
   focusedFieldOpid?: string;
   inlineMenuFillType?: InlineMenuFillType;
@@ -56,6 +66,8 @@ export interface GenerateFillScriptOptions {
   fillNewPassword: boolean;
   allowTotpAutofill: boolean;
   autoSubmitLogin: boolean;
+  /** Whether the user asked for this fill. A fill that does not say so counts as automatic. */
+  userInitiated?: boolean;
   cipher: CipherView;
   /**
    * Whether the account is entitled to TOTP for this cipher. Gates filling the value only,
@@ -66,6 +78,8 @@ export interface GenerateFillScriptOptions {
   defaultUriMatch: UriMatchStrategySetting;
   focusedFieldOpid?: string;
   inlineMenuFillType?: InlineMenuFillType;
+  /** See {@link PageDetail.wholeDetails}. */
+  wholeDetails?: AutofillPageDetails;
 }
 
 export type CollectPageDetailsResponseMessage = {

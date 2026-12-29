@@ -84,6 +84,12 @@ submitted only into a frame that still resolves to an approved host at the step 
 Beyond that gate, automated login obeys the rules every fill obeys, including the foreground
 verification that keeps a submit off a background tab.
 
+An administrator approved the host, but no user asked for this fill, and a submit sends what was filled
+before anyone sees it. When [field scoring](./field-scoring/design.md) chooses the fields, automated
+login therefore writes only to a field that wants a login with a probability of at least 0.7, and
+never fills a new password. If no login field is filled, nothing is submitted. Autofill on page load
+follows the same rule.
+
 ## Outcomes
 
 Every fill attempt reports one of three outcomes:
@@ -120,6 +126,23 @@ decision. The [orchestrator](./orchestration/design.md) chooses the cipher, veri
 user is working in, and sequences the collect with other autofill operations. Keeping the
 fill contract narrow lets autofill's fill invariants live in one place rather than being
 re-derived at every entry point.
+
+The service chooses **which fields of the page** take the cipher's values, in this order:
+
+1. If a Fill Assist rule names fields of the frame, only those are filled.
+2. Custom fields go to the fields they name. Nothing else is written there.
+3. The other values go to the fields that match them. With the feature flag `autofill-field-scoring`
+   on, [field scoring](./field-scoring/design.md#how-autofill-uses-it) finds these for logins, cards
+   and identities. With it off, and always for SSH keys, the service compares each field's attributes
+   with lists of known names.
+
+Which fields may be written at all, and how a value is formatted, does not depend on the flag, with
+two exceptions:
+
+- With it on, field scoring never chooses a field that the user cannot see. With it off, a login's
+  username may go in a hidden email or phone field of the password's form.
+- With it on, a dropdown of states or countries without the short code is tried with the item's own
+  value.
 
 The service applies **policy** during fill operations. This includes enforcing enterprise policy,
 reading a user's settings, and checking whether licensing entitlements permit an action.

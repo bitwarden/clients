@@ -62,11 +62,14 @@ export abstract class AutofillOrchestrator {
    *
    * Reports whether a fill ran and the TOTP to copy; a tab that is not the foreground/active tab
    * runs no fill (use {@link unsafeAutofillTabWithCipher} to bypass that check).
+   *
+   * Set `userInitiated` when the user asked for the fill. Without it the fill counts as automatic.
    */
   abstract fillCipher(options: AutoFillOptions): Promise<FillResult>;
 
   /**
-   * Collects a tab's page details and fills the given cipher into it.
+   * Collects a tab's page details and fills the given cipher into it. The fill counts as one the
+   * user asked for, unless `options` say otherwise.
    *
    * Reports whether a fill ran and the TOTP to copy; a tab with no page details to fill reports no
    * fill.
@@ -79,7 +82,7 @@ export abstract class AutofillOrchestrator {
 
   /**
    * Collects a tab's page details and fills the given cipher into it, omitting the active-tab
-   * verification.
+   * verification. The fill counts as one the user asked for, unless `options` say otherwise.
    *
    * DANGER: a fill from this method can land on a tab the user is not looking at. It must NEVER be
    * reachable from a message a content script can place. Call it only after confirming the sender is

@@ -535,6 +535,7 @@ const safeProviders: SafeProvider[] = [
       MessageListener,
       AnimationControlService,
       AutofillLifecycleService,
+      ConfigService,
     ],
   }),
   safeProvider({

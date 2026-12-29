@@ -25,7 +25,9 @@ const otherTab = { id: 8, url: "https://elsewhere.example" } as chrome.tabs.Tab;
 const cipher = cipherOf("selected");
 const page = [pageDetail(0, 1)];
 const context = contextOf({ page, selection: { cipher, source: "login" } });
-const plan: CommitPlan = { flags: { allowUntrustedIframe: false, autoSubmitLogin: false } };
+const plan: CommitPlan = {
+  flags: { allowUntrustedIframe: false, autoSubmitLogin: false, userInitiated: true },
+};
 
 /** A context whose request carries a cipher and the caller's `options`. */
 function withFillOptions(options: FillOptions): FillContext {
@@ -132,6 +134,7 @@ describe("commitPhase", () => {
         onlyEmptyFields: true,
         allowUntrustedIframe: false,
         autoSubmitLogin: false,
+        userInitiated: true,
       });
     });
 
@@ -152,17 +155,25 @@ describe("commitPhase", () => {
       );
     });
 
-    it("never lets the caller decide untrusted iframes or submission", async () => {
+    it("never lets the caller decide untrusted iframes, submission, or who asked", async () => {
       const f = fakeServices();
-      const smuggled = { allowUntrustedIframe: true, autoSubmitLogin: true } as FillOptions;
+      const smuggled = {
+        allowUntrustedIframe: true,
+        autoSubmitLogin: true,
+        userInitiated: true,
+      } as FillOptions;
 
       await commitPhase(
-        { flags: { allowUntrustedIframe: false, autoSubmitLogin: false } },
+        { flags: { allowUntrustedIframe: false, autoSubmitLogin: false, userInitiated: false } },
         f.services,
       ).execute(withFillOptions(smuggled));
 
       expect(f.autofillService.doAutoFill).toHaveBeenCalledWith(
-        expect.objectContaining({ allowUntrustedIframe: false, autoSubmitLogin: false }),
+        expect.objectContaining({
+          allowUntrustedIframe: false,
+          autoSubmitLogin: false,
+          userInitiated: false,
+        }),
       );
     });
 

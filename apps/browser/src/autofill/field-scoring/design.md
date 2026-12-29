@@ -14,8 +14,8 @@ The classifier does not decide what the inline menu and autofill may do with an 
 are in [field-scoring.allium](./field-scoring.allium).
 
 > [!NOTE]
-> The inline menu uses the classifier when the feature flag `inline-menu-field-scoring` is on.
-> Autofill does not use it yet. It will, behind `autofill-field-scoring`.
+> The inline menu uses the classifier when the feature flag `inline-menu-field-scoring` is on, and
+> autofill when `autofill-field-scoring` is on. Each follows its own flag only.
 
 ## Principles
 
@@ -75,12 +75,15 @@ weights:
 form signals (one password, one text field, a username field) make `account-login` the most probable
 category. That pair leads to the fill type Login.
 
-`explainField` returns this breakdown for any field.
+`explainField` returns this breakdown for any field. In a development build with the dev flag
+`fillAssistDevTools`, the triage page ("Triage Autofill Issues" in the context menu) shows the
+likeliest answers with their breakdown, whatever the feature flags for field scoring say. Its JSON
+report holds all of them.
 
 ## How the inline menu uses it
 
 [menu-offers.ts](./menu-offers.ts) turns the classification into an offer for each field, following
-`classified_offer` in the rules. Two places ask for it:
+`classified_offer` in the rules. The menu asks for it in two places:
 
 - **The content script** (`AutofillOverlayContentService`) decides which fields get a menu. It asks
   the background for the flag once per frame, before the first field is evaluated, and keeps the
@@ -93,6 +96,30 @@ category. That pair leads to the fill type Login.
 Offers are kept per page details object. The collector edits its fields in place when an attribute
 changes, but builds new page details for each collection, so the next collection is classified again.
 
+## How autofill uses it
+
+[fill-targets.ts](./fill-targets.ts) chooses the fields that an item's values go in, following the
+`Fill…` rules. `AutofillService` asks for them in the background, reads the flag for every fill, and
+writes the values with the same code as before. An error while reading the flag means off.
+
+- **The item is taken as given.** The user chose it, so a card or an identity goes wherever its roles
+  are found. Fields for a login are looked for in the forms that want one, and in others only when no
+  visible field wants one.
+- **A role has to win.** A value goes only in a field whose most probable role fits it. A last name
+  field is not filled with a first name because there is no better place for it.
+- **A phone field is the last choice for a login's username.** It gets it only when the form has no
+  username or email field for it, or when the user is in the phone field. On a sign-up form that has
+  either, the phone field is left alone even then.
+- **A fill that nobody asked for needs more certainty.** Autofill on page load and automated login
+  fill a field only if the item's fill type has a probability of at least 0.7. A caller says
+  `userInitiated` when a user asked. If it says nothing, the stricter rule applies.
+- **A generated password goes where the menu offers one.** It is written to every field of the focused
+  form on which [menu-offers.ts](./menu-offers.ts) offers to generate a password, and to no other.
+- **The whole form is classified, even if only some of its fields may be filled.** A caller that
+  leaves fields out of the page details passes the complete ones as `wholeDetails`.
+
+Custom fields, Fill Assist rules and SSH keys do not use the classifier.
+
 ## Changing how fields are classified
 
 Look at the reasons first. Then change the smallest thing that explains the mistake:
@@ -101,6 +128,8 @@ Look at the reasons first. Then change the smallest thing that explains the mist
 - **A signal counts too much or too little:** edit a weight, as below.
 - **The right role and category lead to the wrong menu:** change `classified_offer` in
   [field-scoring.allium](./field-scoring.allium) first, then [menu-offers.ts](./menu-offers.ts).
+- **The right role and category lead to the wrong field being filled:** change the `Fill…` rules there
+  first, then [fill-targets.ts](./fill-targets.ts).
 - **The right role and category lead to the wrong item:** edit
   [fill-type-table.ts](./fill-type-table.ts).
 - **The page holds evidence that no signal reads:** add a signal to [types.ts](./types.ts). The type

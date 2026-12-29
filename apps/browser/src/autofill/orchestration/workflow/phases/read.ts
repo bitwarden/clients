@@ -104,7 +104,10 @@ export function collectPage(
   };
 }
 
-/** A frame's details with only the fields `fields` allows. The collected details are not changed. */
+/**
+ * A frame's details with only the fields `fields` allows. The collected details are not changed, and
+ * stay beside the restricted ones, since the service may judge a field by its whole form.
+ */
 function restrictedTo(detail: PageDetail, fields: (field: AutofillField) => boolean): PageDetail {
   if (!detail.details?.fields) {
     return detail;
@@ -112,6 +115,7 @@ function restrictedTo(detail: PageDetail, fields: (field: AutofillField) => bool
   return {
     ...detail,
     details: { ...detail.details, fields: detail.details.fields.filter(fields) },
+    wholeDetails: detail.details,
   };
 }
 

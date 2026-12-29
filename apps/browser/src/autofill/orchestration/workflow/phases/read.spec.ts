@@ -258,6 +258,11 @@ describe("collectPage's execute", () => {
         tab,
         details: { fields: names.map((htmlName) => ({ htmlName })) },
       }) as unknown as PageDetail;
+    /** What is left of `whole` when only the fields in `names` may be filled. */
+    const restricted = (whole: PageDetail, ...names: string[]): PageDetail => ({
+      ...namedFields(whole.frameId, ...names),
+      wholeDetails: whole.details,
+    });
     const onlyPasswords = ({ htmlName }: { htmlName?: string }) => htmlName === "password";
     const restrictedContext = (): ReadContext =>
       ({ ...requests.cipher(), fields: onlyPasswords, target: frameTarget }) as ReadContext;
@@ -269,7 +274,7 @@ describe("collectPage's execute", () => {
 
       const result = await collectPage(f.services).execute(restrictedContext(), NEVER_CANCEL);
 
-      expect(result).toEqual({ page: [namedFields(3, "password")] });
+      expect(result).toEqual({ page: [restricted(collected, "password")] });
       expect(collected).toEqual(namedFields(3, "username", "password"));
     });
 
@@ -281,7 +286,9 @@ describe("collectPage's execute", () => {
 
       const result = await collectPage(f.services).execute(restrictedContext(), NEVER_CANCEL);
 
-      expect(result).toEqual({ page: [namedFields(4, "password")] });
+      expect(result).toEqual({
+        page: [restricted(namedFields(4, "password"), "password")],
+      });
     });
 
     it("is absent when no frame is left with those fields", async () => {
@@ -304,7 +311,9 @@ describe("collectPage's execute", () => {
 
       const result = await collectPage(f.services).execute(restrictedContext(), NEVER_CANCEL);
 
-      expect(result).toEqual({ page: [namedFields(4, "password")] });
+      expect(result).toEqual({
+        page: [restricted(namedFields(4, "password"), "password")],
+      });
     });
   });
 

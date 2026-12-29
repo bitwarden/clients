@@ -55,7 +55,7 @@ Unsafe offers, meaning an offer on a field that should get nothing:
 
 "Now" includes the rules for words with a second meaning in Decision 4. They were written after looking at these misses, so the numbers flatter them. The one final score on `test` will show by how much.
 
-Values filled correctly, simulated from the rules in Decision 9 (group 5 is not built yet):
+Values filled correctly. "Decision 9" was first simulated from its rules. The finished fill path, scored on the same pages, gives the same numbers:
 
 | Tier                        | Today      | One field per page | Decision 9 |
 | --------------------------- | ---------- | ------------------ | ---------- |
@@ -67,6 +67,7 @@ Values filled correctly, simulated from the rules in Decision 9 (group 5 is not 
 What follows from this:
 
 - Scoring beats the heuristics on both real-site tiers, even with the corpus's fixes applied to them.
+- The finished path first got 246 on T3. On one page a login dialog that was not open kept a visible sign-up form empty. Only forms with a visible login field now count as wanting a login.
 - "One field per page" was the first version of Decision 9. It would have been a step back, because today's code writes every match, and pages do ask for the same value twice.
 - Still short of today with the starting weights: login on T0 (67 against 69 of 70), account creation on T0 (17 against 18 of 19), and unsafe offers on T0 (3 against 1) and T3 (10 against 6).
 - The remaining misses are mostly about the form's purpose, which is a matter of form weights: a lone email on the second screen of a login without a form, read as a newsletter; sign-up forms without a password, read as address forms; and a search box in the page header that shares a group with other formless fields. These are left to the generator instead of being tuned by hand.
@@ -101,7 +102,9 @@ What follows from this:
 | `weight-overrides.ts`  | Hand edits                                                        |
 | `weight-table.ts`      | Types of both weight tables, and how they are combined            |
 | `classifier.ts`        | Signals and weights to probabilities and reasons                  |
+| `classified-groups.ts` | Fields by form, each with its classification and likeliest role   |
 | `menu-offers.ts`       | Probabilities to what the inline menu offers on a field           |
+| `fill-targets.ts`      | Probabilities to the fields that an item's values go in           |
 | `field-scoring.allium` | Rules for the menu and for filling, given a classification        |
 
 It imports only constants, types and models. In particular it must not import `AutofillService`, which reaches rxjs, browser APIs and vault code; that import is why today's qualification service is hard to run anywhere else.
@@ -268,9 +271,9 @@ Being stricter must be the default. The fill options get an explicit "the user a
 
 `generateFillScript` keeps its first steps (Fill Assist, custom fields), then branches once on the flag per item type. The new branch only chooses fields. It reuses the existing code for card expiry, names, addresses, states, countries, split codes, focus and auto-submit.
 
-- **Login**: if the user focused a field, only its group counts. Otherwise every group with a field that most probably wants a login is filled, and other groups are considered only when there is none. The username goes in one username, email or phone field per group, with the two exceptions below. A group with only a verification code counts, since that is the second step of many logins.
+- **Login**: if the user focused a field, only its group counts. Otherwise every group with a visible field that most probably wants a login is filled, and other groups are considered only when there is none. A login dialog that is not open therefore does not keep a sign-up form empty. The username goes in one username, email or phone field per group, with the two exceptions below. It goes in a phone field only when the group has no username or email field for it, or when the user is in the phone field. A group with only a verification code counts, since that is the second step of many logins.
   - If that field is an email, the group's other email fields get the username too. They ask to confirm it.
-  - On an account creation form, every username and email field gets it. A phone field gets it only when the form has neither.
+  - On an account creation form, every username and email field gets it. A phone field gets it only when the form has neither, also when the user is in it.
 - **Card and identity**: the best field per value **in each group**, the focused field first and document order on a tie. An email also goes in the group's other email fields. A page may ask for the same details in two forms, and today's code fills both. When the caller knows which form the user is in, it narrows the page to that form first, as today.
 - **States and countries**: today the item's value is turned into its short code, and a dropdown without that code stays empty. On the new path, a dropdown is tried with the short code first and then with the item's own value. Text fields and the old path are unchanged.
 - **New passwords**: never filled with the saved password on a change form, meaning an `account-update` or `account-recovery` form, or a form with both a current and a new password that is not for account creation. The last part keeps a protection that exists today (`collectExcludedPasswordFieldIds`), which the category alone would lose on a close call. Elsewhere the caller's option decides, for fills the user asked for.
@@ -300,7 +303,7 @@ The triage tool lists role, category and fill type probabilities and each signal
 - **Non-English pages regress unseen**, because T2 is English only. → Tests for every non-English word the heuristics recognise today; roll out gradually.
 - **Only one flag is on, so menu and fill disagree.** The menu can offer a login on a field that the fill then leaves empty. → Accepted. Making the fill follow the menu would be a workaround to remove again once both flags are on. Tests cover all four combinations.
 - **Automated logins that work today stop** when no field reaches the bar. → Check them before the autofill flag is turned on; the user can still sign in by hand.
-- **Pages become slower.** → Classify each group once per collection, not once per field; measure with the existing instrumentation.
+- **Pages become slower.** → Classify each group once per collection, not once per field; measure with the existing instrumentation. Measured in Chrome with a measurement build and temporary timing calls (median of 8 page loads, flags off → on). Choosing the menus: 1.1 → 2.3 ms on a login form with 2 fields, 65 → 16 ms on one form of 1,000 fields, 25 → 18 ms on 100 forms of 10 fields. The collector stops at 200 fields, so the last two are the worst case. With the flags on, this time is one block of up to 18 ms instead of many short ones. Making a fill script takes about 15 ms on those two pages instead of 1 ms.
 - **Reused results go stale** if page details are changed in place. → Reuse only within one collection, and test a field whose attributes change.
 - **The fill type table drifts from form-corpus's copy.** → form-corpus checks its copy against clients, since it is the side that may depend on the other.
 - **Two implementations have to be maintained.** → Remove the old one, and the flags, soon after both are fully on.
@@ -321,8 +324,8 @@ The bars, measured on `train` and `dev`:
 | `inline-menu-field-scoring` | Login, card and account creation no worse than today on T0 and T1         | Not met on T0: login 67 against 69, account creation 17 against 18 |
 |                             | Unsafe offers at most 1 on T0, 0 on T1, 12 on T2 and 6 on T3              | Not met: 3 on T0 and 10 on T3                                      |
 |                             | More right offers than the fixed heuristics: over 357 on T2 and 355 on T3 | Met: 384 and 392                                                   |
-| `autofill-field-scoring`    | At least 185 of 204 values right on T2 random sites and 246 of 270 on T3  | Met in the simulation; group 5 is to confirm it                    |
-|                             | At most 6 and 7 fields written by mistake                                 | Met in the simulation; group 5 is to confirm it                    |
+| `autofill-field-scoring`    | At least 185 of 204 values right on T2 random sites and 246 of 270 on T3  | Met: 194 of 203 and 250 of 269                                     |
+|                             | At most 6 and 7 fields written by mistake                                 | Met: 1 and 4                                                       |
 
 The generated weights are expected to close the gaps of the menu flag. If they do not, the flag stays off. A corpus that grows changes these counts, so today's side is measured again on the same fields.
 

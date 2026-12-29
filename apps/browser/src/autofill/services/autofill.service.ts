@@ -27,11 +27,13 @@ import { InlineMenuVisibilitySetting } from "@bitwarden/common/autofill/types";
 import { normalizeExpiryYearFormat } from "@bitwarden/common/autofill/utils";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { EventCollectionService, EventType } from "@bitwarden/common/dirt/event-logs";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import {
   UriMatchStrategySetting,
   UriMatchStrategy,
 } from "@bitwarden/common/models/domain/domain-service";
 import { AnimationControlService } from "@bitwarden/common/platform/abstractions/animation-control.service";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { MessageListener } from "@bitwarden/common/platform/messaging";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
@@ -54,6 +56,14 @@ import { openVaultItemPasswordRepromptPopout } from "../../vault/popup/utils/vau
 import { AutofillMessageCommand, AutofillMessageSender } from "../enums/autofill-message.enums";
 import { AutofillOutcome } from "../enums/autofill-outcome.enum";
 import { InlineMenuFillTypes, type InlineMenuFillType } from "../enums/autofill-overlay.enum";
+import {
+  generatedPasswordTargets,
+  itemTargets,
+  ItemTargetOptions,
+  loginTargets,
+  LoginTargets,
+} from "../field-scoring/fill-targets";
+import { FieldRole, FillTypes } from "../field-scoring/types";
 import AutofillField from "../models/autofill-field";
 import AutofillPageDetails from "../models/autofill-page-details";
 import AutofillScript from "../models/autofill-script";
@@ -95,6 +105,46 @@ const loginIdentifierQualifierPriority: string[] = [
   AutofillTargetingRuleTypes.phone,
 ];
 
+/** The property of a card's fill fields that each role stands for. */
+const cardPropertyOfRole: ReadonlyMap<FieldRole, string> = new Map<FieldRole, string>([
+  [AutofillTargetingRuleTypes.cardholderName, "cardholderName"],
+  [AutofillTargetingRuleTypes.cardNumber, "number"],
+  [AutofillTargetingRuleTypes.cardCvv, "code"],
+  [AutofillTargetingRuleTypes.cardType, "brand"],
+  [AutofillTargetingRuleTypes.cardExpirationMonth, "expMonth"],
+  [AutofillTargetingRuleTypes.cardExpirationYear, "expYear"],
+  [AutofillTargetingRuleTypes.cardExpirationDate, "exp"],
+]);
+
+/** The roles whose value is a property of an identity, written as it is. */
+const identityPropertyOfRole: ReadonlyMap<FieldRole, keyof IdentityView> = new Map<
+  FieldRole,
+  keyof IdentityView
+>([
+  [AutofillTargetingRuleTypes.honorificPrefix, "title"],
+  [AutofillTargetingRuleTypes.firstName, "firstName"],
+  [AutofillTargetingRuleTypes.middleName, "middleName"],
+  [AutofillTargetingRuleTypes.lastName, "lastName"],
+  [AutofillTargetingRuleTypes.email, "email"],
+  [AutofillTargetingRuleTypes.phone, "phone"],
+  [AutofillTargetingRuleTypes.username, "username"],
+  [AutofillTargetingRuleTypes.organization, "company"],
+  [AutofillTargetingRuleTypes.addressLine1, "address1"],
+  [AutofillTargetingRuleTypes.addressLine2, "address2"],
+  [AutofillTargetingRuleTypes.addressLine3, "address3"],
+  [AutofillTargetingRuleTypes.addressLevel2, "city"],
+  [AutofillTargetingRuleTypes.postalCode, "postalCode"],
+]);
+
+/** Every role that an identity has a value for, including those composed or converted from others. */
+const identityRoles: ReadonlySet<FieldRole> = new Set<FieldRole>([
+  ...identityPropertyOfRole.keys(),
+  AutofillTargetingRuleTypes.fullName,
+  AutofillTargetingRuleTypes.streetAddress,
+  AutofillTargetingRuleTypes.addressLevel1,
+  AutofillTargetingRuleTypes.country,
+]);
+
 export default class AutofillService implements AutofillServiceInterface {
   private openVaultItemPasswordRepromptPopout = openVaultItemPasswordRepromptPopout;
   private openPasswordRepromptPopoutDebounce?: ReturnType<typeof setTimeout>;
@@ -119,6 +169,7 @@ export default class AutofillService implements AutofillServiceInterface {
     private messageListener: MessageListener,
     private animationControlService: AnimationControlService,
     private autofillLifecycleService: AutofillLifecycleService,
+    private configService: ConfigService,
   ) {
     this.enableInlineMenuAnimation$ = this.animationControlService.enableInlineMenuAnimation$;
     this.enableNotificationAnimation$ = this.animationControlService.enableNotificationAnimation$;
@@ -522,12 +573,14 @@ export default class AutofillService implements AutofillServiceInterface {
           fillNewPassword: options.fillNewPassword || false,
           allowTotpAutofill: options.allowTotpAutofill || false,
           autoSubmitLogin: options.autoSubmitLogin || false,
+          userInitiated: options.userInitiated,
           cipher: options.cipher,
           canAccessTotp: canUseTotp,
           tabUrl,
           defaultUriMatch: defaultUriMatch,
           focusedFieldOpid: options.focusedFieldOpid,
           inlineMenuFillType: options.inlineMenuFillType,
+          wholeDetails: pd.wholeDetails,
         });
 
         if (!fillScript || !fillScript.script || !fillScript.script.length) {
@@ -735,18 +788,19 @@ export default class AutofillService implements AutofillServiceInterface {
     let result: AutofillScript | null = null;
     switch (options.cipher.type) {
       case CipherType.Login:
-        result = await this.generateLoginFillScript(fillScript, pageDetails, filledFields, options);
+        result = (await this.usesFieldScoring())
+          ? await this.generateScoredLoginFillScript(fillScript, pageDetails, filledFields, options)
+          : await this.generateLoginFillScript(fillScript, pageDetails, filledFields, options);
         break;
       case CipherType.Card:
-        result = await this.generateCardFillScript(fillScript, pageDetails, filledFields, options);
+        result = (await this.usesFieldScoring())
+          ? this.generateScoredCardFillScript(fillScript, pageDetails, filledFields, options)
+          : await this.generateCardFillScript(fillScript, pageDetails, filledFields, options);
         break;
       case CipherType.Identity:
-        result = await this.generateIdentityFillScript(
-          fillScript,
-          pageDetails,
-          filledFields,
-          options,
-        );
+        result = (await this.usesFieldScoring())
+          ? this.generateScoredIdentityFillScript(fillScript, pageDetails, filledFields, options)
+          : await this.generateIdentityFillScript(fillScript, pageDetails, filledFields, options);
         break;
       case CipherType.SshKey:
         result = this.generateSshKeyFillScript(fillScript, pageDetails, filledFields, options);
@@ -756,6 +810,245 @@ export default class AutofillService implements AutofillServiceInterface {
     }
 
     return result;
+  }
+
+  /** Whether fields are chosen by field scoring. A flag that cannot be read counts as off. */
+  private async usesFieldScoring(): Promise<boolean> {
+    try {
+      return (await this.configService.getFeatureFlag(FeatureFlag.AutofillFieldScoring)) === true;
+    } catch (error) {
+      this.logService.error(error);
+      return false;
+    }
+  }
+
+  /**
+   * What field scoring needs to know about a fill. A field that a custom field of the item took, or
+   * that the caller left out of the page details, is not written to.
+   */
+  private scoredFillOptions(
+    pageDetails: AutofillPageDetails,
+    filledFields: { [id: string]: AutofillField },
+    options: GenerateFillScriptOptions,
+  ): ItemTargetOptions {
+    const open = new Set(
+      pageDetails.fields.map(({ opid }) => opid).filter((opid) => !(opid in filledFields)),
+    );
+    return {
+      userInitiated: options.userInitiated === true,
+      focusedOpid: options.focusedFieldOpid,
+      canFill: ({ opid }) => open.has(opid),
+    };
+  }
+
+  /**
+   * Generates the autofill script for a login, in the fields that field scoring chooses. See
+   * `field-scoring.allium` for the rules.
+   *
+   * @param fillScript - The script to add to, which may already fill custom fields
+   * @param pageDetails - The page details, which may hold only some fields of a form
+   * @param filledFields - The fields that have already been filled
+   * @param options - The fill script generation options
+   */
+  private async generateScoredLoginFillScript(
+    fillScript: AutofillScript,
+    pageDetails: AutofillPageDetails,
+    filledFields: { [id: string]: AutofillField },
+    options: GenerateFillScriptOptions,
+  ): Promise<AutofillScript | null> {
+    const login = options.cipher.login;
+    if (!login) {
+      return null;
+    }
+
+    fillScript.requiresInsecurePageConfirmation = await this.requiresInsecurePageConfirmation(
+      pageDetails.url,
+      options,
+    );
+    fillScript.untrustedIframe = await this.inUntrustedIframe(pageDetails.url, options);
+
+    const targets = this.scoredLoginTargets(pageDetails, filledFields, options);
+    const usernames = targets.flatMap((form) => form.usernames);
+    const passwords = targets.flatMap((form) => form.passwords);
+    for (const field of usernames) {
+      this.makeScriptActionWithValue(fillScript, login.username, field, filledFields);
+    }
+    for (const field of passwords) {
+      this.makeScriptActionWithValue(fillScript, login.password, field, filledFields);
+    }
+
+    const loginFields = [...usernames, ...passwords].filter(({ opid }) => opid in filledFields);
+    if (options.autoSubmitLogin && loginFields.length) {
+      const forms = new Set(loginFields.flatMap(({ form }) => (form ? [form] : [])));
+      fillScript.autosubmit = forms.size ? [...forms] : [null];
+    }
+
+    if (login.totp && targets.some(({ codes }) => codes.length)) {
+      const { code } = await firstValueFrom(this.totpService.getCode$(login.totp));
+      for (const { codes } of targets) {
+        codes.forEach((field, index) => {
+          const value = code?.length === codes.length ? code.charAt(index) : code;
+          this.makeScriptActionWithValue(fillScript, value, field, filledFields);
+        });
+      }
+    }
+
+    return AutofillService.setFillScriptForFocus(filledFields, fillScript);
+  }
+
+  private scoredLoginTargets(
+    pageDetails: AutofillPageDetails,
+    filledFields: { [id: string]: AutofillField },
+    options: GenerateFillScriptOptions,
+  ): LoginTargets[] {
+    const wholeDetails = options.wholeDetails ?? pageDetails;
+    const targetOptions = this.scoredFillOptions(pageDetails, filledFields, options);
+
+    // A generated password arrives as a login that is not saved, so it has no id. The user can also
+    // choose a saved login on a field that offers to generate a password.
+    if (
+      options.inlineMenuFillType === InlineMenuFillTypes.PasswordGeneration &&
+      !options.cipher.id
+    ) {
+      const passwords = generatedPasswordTargets(wholeDetails, targetOptions);
+      return [{ usernames: [], passwords, codes: [] }];
+    }
+
+    return loginTargets(wholeDetails, {
+      ...targetOptions,
+      allowUsernameAlone: !options.skipUsernameOnlyFill,
+      allowNewPasswords: options.fillNewPassword,
+      allowCodes: options.allowTotpAutofill && options.canAccessTotp,
+      onlyEmptyPasswords: options.onlyEmptyFields,
+    });
+  }
+
+  /**
+   * Generates the autofill script for a card, in the fields that field scoring chooses. See
+   * `field-scoring.allium` for the rules.
+   *
+   * @param fillScript - The script to add to, which may already fill custom fields
+   * @param pageDetails - The page details, which may hold only some fields of a form
+   * @param filledFields - The fields that have already been filled
+   * @param options - The fill script generation options
+   */
+  private generateScoredCardFillScript(
+    fillScript: AutofillScript,
+    pageDetails: AutofillPageDetails,
+    filledFields: { [id: string]: AutofillField },
+    options: GenerateFillScriptOptions,
+  ): AutofillScript | null {
+    const card = options.cipher.card;
+    if (!card) {
+      return null;
+    }
+
+    const forms = itemTargets(
+      options.wholeDetails ?? pageDetails,
+      FillTypes.Card,
+      new Set(cardPropertyOfRole.keys()),
+      this.scoredFillOptions(pageDetails, filledFields, options),
+    );
+    for (const targets of forms) {
+      const fillFields: { [id: string]: AutofillField } = {};
+      for (const { role, field } of targets) {
+        const property = cardPropertyOfRole.get(role);
+        if (property) {
+          fillFields[property] = field;
+        }
+      }
+      this.makeCardFillScript(fillScript, card, fillFields, filledFields);
+    }
+
+    return fillScript;
+  }
+
+  /**
+   * Generates the autofill script for an identity, in the fields that field scoring chooses. See
+   * `field-scoring.allium` for the rules.
+   *
+   * @param fillScript - The script to add to, which may already fill custom fields
+   * @param pageDetails - The page details, which may hold only some fields of a form
+   * @param filledFields - The fields that have already been filled
+   * @param options - The fill script generation options
+   */
+  private generateScoredIdentityFillScript(
+    fillScript: AutofillScript,
+    pageDetails: AutofillPageDetails,
+    filledFields: { [id: string]: AutofillField },
+    options: GenerateFillScriptOptions,
+  ): AutofillScript | null {
+    const identity = options.cipher.identity;
+    if (!identity) {
+      return null;
+    }
+
+    const targets = itemTargets(
+      options.wholeDetails ?? pageDetails,
+      FillTypes.Identity,
+      identityRoles,
+      this.scoredFillOptions(pageDetails, filledFields, options),
+    ).flat();
+    for (const { role, field } of targets) {
+      switch (role) {
+        case AutofillTargetingRuleTypes.fullName:
+          this.makeIdentityNameFillScript(fillScript, filledFields, field, identity);
+          break;
+        case AutofillTargetingRuleTypes.streetAddress:
+          this.makeIdentityAddressFillScript(fillScript, filledFields, field, identity);
+          break;
+        case AutofillTargetingRuleTypes.addressLine1:
+          if (this.asksForWholeAddress(field)) {
+            this.makeIdentityAddressFillScript(fillScript, filledFields, field, identity);
+          } else {
+            this.makeScriptActionWithValue(fillScript, identity.address1, field, filledFields);
+          }
+          break;
+        case AutofillTargetingRuleTypes.addressLevel1:
+          this.makeIdentityStateFillScript(fillScript, filledFields, field, identity);
+          this.fillEmptyDropdown(fillScript, identity.state, field, filledFields);
+          break;
+        case AutofillTargetingRuleTypes.country:
+          this.makeIdentityCountryFillScript(fillScript, filledFields, field, identity);
+          this.fillEmptyDropdown(fillScript, identity.country, field, filledFields);
+          break;
+        default: {
+          const property = identityPropertyOfRole.get(role);
+          if (property) {
+            this.makeScriptActionWithValue(fillScript, identity[property], field, filledFields);
+          }
+        }
+      }
+    }
+
+    return fillScript;
+  }
+
+  /**
+   * Whether a field for the first line of an address takes all lines, as one that is only called
+   * "Address" does. One that is called "Address line 1" does not.
+   */
+  private asksForWholeAddress(field: AutofillField): boolean {
+    const keywords = this.getIdentityAutofillFieldKeywords(field);
+    return (
+      !this.shouldMakeIdentityAddress1FillScript({}, keywords.join(",")) &&
+      this.shouldMakeIdentityAddressFillScript({}, keywords)
+    );
+  }
+
+  /**
+   * Tries an item's own value on a dropdown of states or countries that has no option for the short
+   * code. Many list only full names.
+   */
+  private fillEmptyDropdown(
+    fillScript: AutofillScript,
+    value: string | undefined,
+    field: AutofillField,
+    filledFields: { [id: string]: AutofillField },
+  ) {
+    if (field.type === "select-one" && !(field.opid in filledFields)) {
+      this.makeScriptActionWithValue(fillScript, value, field, filledFields);
+    }
   }
 
   /**
@@ -1511,7 +1804,25 @@ export default class AutofillService implements AutofillServiceInterface {
       }
     }
 
-    const card = options.cipher.card;
+    this.makeCardFillScript(fillScript, options.cipher.card, fillFields, filledFields);
+
+    return fillScript;
+  }
+
+  /**
+   * Adds the values of a card to the script, each in the format its field asks for.
+   *
+   * @param fillScript - The script to add to
+   * @param card - The card
+   * @param fillFields - The field for each value, by property. `exp` holds month and year together.
+   * @param filledFields - The fields that have already been filled
+   */
+  private makeCardFillScript(
+    fillScript: AutofillScript,
+    card: CardView,
+    fillFields: { [id: string]: AutofillField },
+    filledFields: { [id: string]: AutofillField },
+  ) {
     this.makeScriptAction(fillScript, card, fillFields, filledFields, "cardholderName");
     this.makeScriptAction(fillScript, card, fillFields, filledFields, "number");
     this.makeScriptAction(fillScript, card, fillFields, filledFields, "code");
@@ -1629,8 +1940,6 @@ export default class AutofillService implements AutofillServiceInterface {
         );
       }
     }
-
-    return fillScript;
   }
 
   /**

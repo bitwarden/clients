@@ -120,7 +120,9 @@ external entity FieldGroup {
     current_password_fields: fields where role = password
     new_password_fields: fields where role = new_password
 
-    wants_login: fields.any(f => f.fill_type = login)
+    -- A field the user cannot see does not count. Many pages carry a hidden login dialog
+    -- beside a visible sign-up form, which is then the form to fill.
+    wants_login: fields.any(f => f.visible and f.fill_type = login)
 
     -- The form changes or resets an existing password. The saved password is the old one
     -- here, so it must stay out of the new password's field. A current password beside a
@@ -291,7 +293,8 @@ given {
 
 config {
     -- How probable the item's fill type must be before a fill the user did not ask for
-    -- writes to a field. A starting value, to be settled when the fill path is scored.
+    -- writes to a field. A starting value, to be settled when the fill path is scored with
+    -- generated weights.
     automatic_fill_minimum: Decimal = 0.7
 }
 
@@ -466,6 +469,9 @@ rule FillCustomFields {
 --     form that asks for an email twice wants the same value both times.
 --   - A sign-up form gets it in every username and email field. The page wants both, and
 --     the login has only one value for them.
+-- A phone field gets it only when the group has no username or email field for it, or when
+-- the user is in the phone field and the group is not a sign-up form. A form that asks for
+-- a phone number beside an email wants the user's number there, not what they sign in with.
 -- On page load a username is written only next to a password that is written too, so a
 -- lone email field is left alone.
 rule FillUsername {
@@ -484,14 +490,18 @@ rule FillUsername {
             and (is_empty or not request.only_empty_passwords)
         requires: identifiers.count > 0
         requires: request.allow_username_alone or passwords.count > 0
-        let best = most_probable(identifiers, request.focused_field)    -- black box
-        let sign_up_identifiers = identifiers where role in {username, email}
+        let preferred_identifiers = identifiers where role in {username, email}
+        let candidates =
+            if preferred_identifiers.count > 0 and request.focused_field not in identifiers:
+                preferred_identifiers
+            else: identifiers
+        let best = most_probable(candidates, request.focused_field)    -- black box
         let fills_every_identifier =
-            group.category = account_creation and sign_up_identifiers.count > 0
+            group.category = account_creation and preferred_identifiers.count > 0
 
         ensures:
             if fills_every_identifier:
-                for field in sign_up_identifiers:
+                for field in preferred_identifiers:
                     FieldFill.created(
                         request: request,
                         field: field,

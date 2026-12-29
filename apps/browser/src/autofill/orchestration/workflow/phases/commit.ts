@@ -18,9 +18,9 @@ export type CommitServices = Pick<
  * The commit of a fill.
  *
  * When this phase executes, it fills the page with the selected cipher and the plan's flags,
- * overridden by any the request carries. Whether an untrusted iframe may be filled, and whether the fill
- * submits, are the plan's alone (see `model.md`, invariant 13). It is the point of no return (see
- * `model.md`, invariant 7).
+ * overridden by any the request carries. Whether an untrusted iframe may be filled, whether the fill
+ * submits, and whether the user asked for it are the plan's alone (see `model.md`, invariant 13). It
+ * is the point of no return (see `model.md`, invariant 7).
  *
  * Checks:
  *  * The tab holds the target's document, and for a reported target, the reporting frame holds the
@@ -60,6 +60,7 @@ export function commitPhase(plan: CommitPlan, services: CommitServices): FillCom
         ...callerOptions,
         allowUntrustedIframe: flags.allowUntrustedIframe,
         autoSubmitLogin: flags.autoSubmitLogin,
+        userInitiated: flags.userInitiated,
         tab: context.target.tab,
         cipher: context.selection.cipher,
         pageDetails: context.page,

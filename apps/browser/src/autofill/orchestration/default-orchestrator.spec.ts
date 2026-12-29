@@ -1281,6 +1281,63 @@ describe("DefaultAutofillOrchestrator", () => {
     });
   });
 
+  describe("who asked for the fill", () => {
+    const pd = () => pageDetail(1, 0);
+
+    it.each<[string, (page: PageDetail) => unknown]>([
+      ["a keyboard command", ({ tab }) => autofillOrchestrator.autofillActiveTabFromCommand(tab)],
+      [
+        "a card command",
+        ({ tab }) => autofillOrchestrator.autofillActiveTabForCipherType(tab, CipherType.Card),
+      ],
+      [
+        "an identity command",
+        ({ tab }) => autofillOrchestrator.autofillActiveTabForCipherType(tab, CipherType.Identity),
+      ],
+      [
+        "the context menu",
+        ({ tab }) => autofillOrchestrator.autofillTabWithCipher(tab, makeCipher(CipherType.Login)),
+      ],
+      [
+        "the popup",
+        ({ tab }) =>
+          autofillOrchestrator.unsafeAutofillTabWithCipher(tab, makeCipher(CipherType.Login)),
+      ],
+    ])("is the user for %s", async (_, fill) => {
+      const page = pd();
+      autofillService.collectPageDetailsFromTab$.mockReturnValue(of([page]));
+
+      fill(page);
+      await flushPromises();
+
+      expect(autofillService.doAutoFill).toHaveBeenCalledTimes(1);
+      expect(autofillService.doAutoFill.mock.calls[0][0].userInitiated).toBe(true);
+    });
+
+    it.each<[string, (page: PageDetail) => unknown]>([
+      ["a page load", (page) => emitPageTransition(page)],
+      ["an automated login", (page) => emitAutomatedLoginStep(page)],
+      [
+        "a caller that does not say",
+        (page) =>
+          autofillOrchestrator.fillCipher({
+            tab: page.tab,
+            cipher: makeCipher(CipherType.Login),
+            pageDetails: [page],
+          }),
+      ],
+    ])("is not the user for %s", async (_, fill) => {
+      const page = pd();
+      autofillService.collectPageDetailsFromTab$.mockReturnValue(of([page]));
+
+      fill(page);
+      await flushPromises();
+
+      expect(autofillService.doAutoFill).toHaveBeenCalledTimes(1);
+      expect(autofillService.doAutoFill.mock.calls[0][0].userInitiated).not.toBe(true);
+    });
+  });
+
   describe("fill cipher policy", () => {
     it("selects the next cipher from the policy for a keyboard command", async () => {
       const pd = pageDetail(1, 0);

@@ -1,9 +1,9 @@
 import type AutofillField from "../models/autofill-field";
 
-import { classifyFields, FieldClassification } from "./classifier";
-import { pageWith } from "./field-scoring.spec-util";
+import { classifyFields } from "./classifier";
+import { classificationOf, ClassificationSummary, pageWith } from "./field-scoring.spec-util";
 import { MenuOffer, MenuOffers, menuOffersFor } from "./menu-offers";
-import { FieldRole, FieldRoles, FillType, FillTypes, FormCategories, FormCategory } from "./types";
+import { FieldRole, FillType, FormCategory } from "./types";
 
 jest.mock("./classifier", () => {
   const actual = jest.requireActual("./classifier");
@@ -12,29 +12,8 @@ jest.mock("./classifier", () => {
 
 const classifyFieldsMock = jest.mocked(classifyFields);
 
-type Answer = {
-  category: FormCategory;
-  fillType: FillType;
-  /** How probable each role is. Roles left out have no chance. */
-  roles: Partial<Record<FieldRole, number>>;
-};
-
-function certain<Name extends string>(names: Record<string, Name>, name: Name) {
-  return Object.fromEntries(
-    Object.values(names).map((each) => [each, each === name ? 1 : 0]),
-  ) as Record<Name, number>;
-}
-
-function classificationOf({ category, fillType, roles }: Answer): FieldClassification {
-  return {
-    roles: { ...certain(FieldRoles, "none"), none: 0, ...roles },
-    categories: certain(FormCategories, category),
-    fillTypes: certain(FillTypes, fillType),
-  };
-}
-
 /** What the menu makes of one form whose fields are classified like this, in field order. */
-function offersOn(answers: Answer[]) {
+function offersOn(answers: ClassificationSummary[]) {
   classifyFieldsMock.mockReturnValueOnce(
     new Map(answers.map((answer, index) => [`field-${index}`, classificationOf(answer)])),
   );

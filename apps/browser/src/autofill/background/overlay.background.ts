@@ -1626,6 +1626,7 @@ export class OverlayBackground implements OverlayBackgroundInterface {
       tab,
       cipher,
       pageDetails,
+      userInitiated: true,
       fillNewPassword: true,
       allowTotpAutofill: true,
       focusedFieldForm: this.focusedFieldData?.focusedFieldForm,
@@ -1653,7 +1654,8 @@ export class OverlayBackground implements OverlayBackgroundInterface {
 
   /**
    * Filters the passed page details in order to selectively fill elements based
-   * on the provided callback.
+   * on the provided callback. The whole page details are kept beside the filtered
+   * ones, since a field may be judged by its form.
    *
    * @param pageDetails - The page details to filter
    * @param selectFields - The callback that picks the fields to keep from a frame's page details
@@ -1668,6 +1670,7 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     }
 
     filteredPageDetails = filteredPageDetails.map((pageDetail) => {
+      pageDetail.wholeDetails = { ...pageDetail.details };
       pageDetail.details.fields = selectFields(pageDetail.details);
       return pageDetail;
     });
@@ -2484,6 +2487,7 @@ export class OverlayBackground implements OverlayBackgroundInterface {
         tab: senderTab,
         cipher,
         pageDetails,
+        userInitiated: true,
         fillNewPassword: true,
         allowTotpAutofill: false,
         focusedFieldForm: this.focusedFieldData?.focusedFieldForm,

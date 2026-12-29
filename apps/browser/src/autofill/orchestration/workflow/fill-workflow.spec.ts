@@ -102,6 +102,7 @@ const COMMAND = {
   allowUntrustedIframe: true,
   allowTotpAutofill: true,
   autoSubmitLogin: false,
+  userInitiated: true,
 };
 const CIPHER_TYPE = { ...COMMAND, fillNewPassword: false, allowTotpAutofill: false };
 const REQUESTED_CIPHER_FLAGS = {
@@ -109,6 +110,7 @@ const REQUESTED_CIPHER_FLAGS = {
   allowTotpAutofill: true,
   allowUntrustedIframe: true,
   autoSubmitLogin: false,
+  userInitiated: true,
 };
 
 describe("fillWorkflow", () => {
@@ -133,6 +135,7 @@ describe("fillWorkflow", () => {
         allowUntrustedIframe: false,
         allowTotpAutofill: false,
         autoSubmitLogin: false,
+        userInitiated: false,
       },
       { totp: true, overlay: true },
     ],
@@ -153,6 +156,7 @@ describe("fillWorkflow", () => {
         allowUntrustedIframe: true,
         allowTotpAutofill: true,
         autoSubmitLogin: true,
+        userInitiated: false,
       },
       { totp: false, overlay: false },
     ],

@@ -156,6 +156,52 @@ export interface AutofillTriageFormContext {
 }
 
 /**
+ * How probable field scoring finds one answer.
+ */
+export interface AutofillTriageProbability {
+  /**
+   * The role, form category or fill type.
+   */
+  name: string;
+
+  /**
+   * From 0 to 1. The probabilities of one list add up to 1.
+   */
+  probability: number;
+}
+
+/**
+ * How probable field scoring finds one answer, and why.
+ */
+export interface AutofillTriageScore extends AutofillTriageProbability {
+  /**
+   * What each signal added to the score. Names signals only, never text from the page.
+   */
+  reasons: { signal: string; contribution: number }[];
+}
+
+/**
+ * What field scoring says about a field, whether or not a feature flag puts it to use. Each list
+ * holds every possible answer, the most probable first.
+ */
+export interface AutofillTriageScoring {
+  /**
+   * What the field holds.
+   */
+  roles: AutofillTriageScore[];
+
+  /**
+   * What the field's form is for.
+   */
+  categories: AutofillTriageScore[];
+
+  /**
+   * The kind of vault item the field wants. It follows from the other two.
+   */
+  fillTypes: AutofillTriageProbability[];
+}
+
+/**
  * Complete triage analysis result for a single field.
  */
 export interface AutofillTriageFieldResult {
@@ -208,6 +254,11 @@ export interface AutofillTriageFieldResult {
    * Array of all qualification conditions that were checked, with their results.
    */
   conditions: AutofillTriageConditionResult[];
+
+  /**
+   * What field scoring says about this field. Does not affect `eligible` or `qualifiedAs`.
+   */
+  scoring?: AutofillTriageScoring;
 
   /**
    * Whether the field is viewable/visible in the viewport.

@@ -74,6 +74,14 @@ describe("FillPlans", () => {
     expect(submitting).toEqual(["autoSubmit"]);
   });
 
+  it("holds the fills no user asked for to the stricter rules", () => {
+    const automatic = entries
+      .filter(([, plan]) => !plan.commit.flags.userInitiated)
+      .map(([name]) => name);
+
+    expect(automatic).toEqual(["eager", "autoSubmit"]);
+  });
+
   it("refuses untrusted iframes for the eager fill alone", () => {
     const refusing = entries
       .filter(([, plan]) => !plan.commit.flags.allowUntrustedIframe)
@@ -160,8 +168,9 @@ describe("FillPlans", () => {
     expect(Object.isFrozen(plan.commit.flags)).toBe(true);
   });
 
-  it.each(entries)("states both flags only %s decides", (_, plan) => {
+  it.each(entries)("states every flag only %s decides", (_, plan) => {
     expect(typeof plan.commit.flags.allowUntrustedIframe).toBe("boolean");
     expect(typeof plan.commit.flags.autoSubmitLogin).toBe("boolean");
+    expect(typeof plan.commit.flags.userInitiated).toBe("boolean");
   });
 });

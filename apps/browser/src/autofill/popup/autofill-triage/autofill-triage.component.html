@@ -316,6 +316,27 @@
               </div>
             }
 
+            <!-- Field Scoring -->
+            @if (field.scoring; as scoring) {
+              @let described = describeScoring(scoring);
+              <div class="tw-mb-3 tw-text-sm tw-text-muted" data-testid="field-scoring">
+                <h4 class="tw-font-semibold tw-mb-1">Field Scoring</h4>
+                <p><strong>Fill Types:</strong> {{ described.fillTypes }}</p>
+                <p><strong>Likeliest Roles:</strong></p>
+                <ul class="tw-pl-4 tw-mb-0">
+                  @for (role of described.roles; track role) {
+                    <li>{{ role }}</li>
+                  }
+                </ul>
+                <p><strong>Likeliest Form Categories:</strong></p>
+                <ul class="tw-pl-4 tw-mb-0">
+                  @for (category of described.categories; track category) {
+                    <li>{{ category }}</li>
+                  }
+                </ul>
+              </div>
+            }
+
             <!-- Conditions List -->
             <div class="tw-mb-2">
               <h3 class="tw-text-sm tw-font-semibold tw-mb-2">Conditions</h3>

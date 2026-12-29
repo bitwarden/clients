@@ -1,9 +1,9 @@
 import type AutofillField from "../models/autofill-field";
 import type AutofillPageDetails from "../models/autofill-page-details";
 
-import { classifyFields, FieldClassification, mostProbable } from "./classifier";
+import { classifyGroups } from "./classified-groups";
+import { FieldClassification, mostProbable } from "./classifier";
 import { fillTypeFor } from "./fill-type-table";
-import { groupFields } from "./signals";
 import { FieldRole, FieldRoles, FillType, FillTypes, FormCategories } from "./types";
 
 /** What the inline menu offers on a field, before the user's settings are applied. */
@@ -29,12 +29,6 @@ export type FieldOffer = {
   typedRole: FieldRole;
 };
 
-type ClassifiedField = {
-  field: AutofillField;
-  classification: FieldClassification;
-  role: FieldRole;
-};
-
 const allRoles = Object.values(FieldRoles);
 const allCategories = Object.values(FormCategories);
 
@@ -55,17 +49,9 @@ export function menuOffersFor(
     return known;
   }
 
-  const classifications = classifyFields(pageDetails);
   const offers = new Map<AutofillField, FieldOffer>();
-  for (const { fields } of groupFields(pageDetails)) {
-    const classified = fields.flatMap((field) => {
-      const classification = classifications.get(field.opid);
-      return classification
-        ? [{ field, classification, role: mostProbable(classification.roles) }]
-        : [];
-    });
-    const changesPassword = isPasswordChange(classified);
-    for (const { field, classification, role } of classified) {
+  for (const { fields, changesPassword } of classifyGroups(pageDetails)) {
+    for (const { field, classification, role } of fields) {
       const fieldOffer = offerFor(classification, role, changesPassword);
       if (fieldOffer) {
         offers.set(field, fieldOffer);
@@ -75,28 +61,6 @@ export function menuOffersFor(
 
   offersByPage.set(pageDetails, offers);
   return offers;
-}
-
-/**
- * Whether a form changes or resets an existing password. A current password next to a new one says
- * so too, because the category can be a close call.
- */
-function isPasswordChange(fields: ClassifiedField[]): boolean {
-  if (!fields.length) {
-    return false;
-  }
-
-  // Every field of a group has the same categories.
-  const category = mostProbable(fields[0].classification.categories);
-  if (category === FormCategories.AccountUpdate || category === FormCategories.AccountRecovery) {
-    return true;
-  }
-
-  return (
-    category !== FormCategories.AccountCreation &&
-    fields.some(({ role }) => role === FieldRoles.password) &&
-    fields.some(({ role }) => role === FieldRoles.newPassword)
-  );
 }
 
 function offerFor(

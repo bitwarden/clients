@@ -81,9 +81,10 @@ cancelled. It knows nothing of the systems a phase works with.
 12. **The request names the account.** A fill that chooses its cipher chooses from the account it
     was requested for, and every fill commits for that account, after verifying it is still active
     and unlocked. The workflow does not select the account to fill from.
-13. **A plan alone decides what no caller may.** Whether a fill submits, and whether it fills an
-    untrusted iframe, come from the plan. A caller that needs either chooses an entry point whose
-    plan allows it.
+13. **A plan alone decides what no caller may.** Whether a fill submits, whether it fills an
+    untrusted iframe, and whether the user asked for it come from the plan. A caller that needs any
+    of these chooses an entry point whose plan says so. A plan marks a fill as the user's only when
+    a user acted. An eager fill and a step of the auto-submit workflow are automatic.
 14. **A plan states the kind of request it accepts.** A request of another kind ends the fill as invalid
     before any phase runs.
 

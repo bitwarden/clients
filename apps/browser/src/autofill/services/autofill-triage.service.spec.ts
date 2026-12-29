@@ -1,5 +1,7 @@
 import { mock, MockProxy } from "jest-mock-extended";
 
+import * as classifier from "../field-scoring/classifier";
+import { formWith, pageWith } from "../field-scoring/field-scoring.spec-util";
 import AutofillField from "../models/autofill-field";
 import AutofillPageDetails from "../models/autofill-page-details";
 
@@ -232,6 +234,78 @@ describe("AutofillTriageService", () => {
       expect(result.ariaLabel).toBeUndefined();
       expect(result.autocomplete).toBeUndefined();
       expect(result.formIndex).toBeUndefined();
+    });
+  });
+
+  describe("field scoring", () => {
+    const loginPage = () =>
+      pageWith(
+        [
+          { opid: "user", "label-tag": "Username", value: "typed-by-the-user" },
+          { opid: "pass", "label-tag": "Password", type: "password", value: "typed-secret" },
+        ],
+        [formWith({ htmlAncestorHeadings: ["Log in"] })],
+      );
+
+    it("lists every role, category and fill type, the most probable first", () => {
+      const page = loginPage();
+
+      const { scoring } = service.triageField(page.fields[0], page);
+
+      const { roles, categories, fillTypes } = classifier.classifyFields(page).get("user")!;
+      const byName = (scores: { name: string; probability: number }[] = []) =>
+        Object.fromEntries(scores.map(({ name, probability }) => [name, probability]));
+      expect(byName(scoring?.roles)).toEqual(roles);
+      expect(byName(scoring?.categories)).toEqual(categories);
+      expect(byName(scoring?.fillTypes)).toEqual(fillTypes);
+      expect(scoring?.roles[0].name).toBe("username");
+      expect(scoring?.categories[0].name).toBe("account-login");
+      expect(scoring?.fillTypes[0].name).toBe("Login");
+    });
+
+    it("gives the reasons for each role and category", () => {
+      const page = loginPage();
+
+      const { scoring } = service.triageField(page.fields[0], page);
+
+      const explanation = classifier.explainField(page, "user")!;
+      expect(scoring?.roles[0].reasons).toEqual(explanation.roles.username.contributions);
+      expect(scoring?.categories[0].reasons).toEqual(
+        explanation.categories["account-login"].contributions,
+      );
+      expect(scoring?.roles[0].reasons.map(({ signal }) => signal)).toContain("label");
+    });
+
+    it("holds no field value", () => {
+      const page = loginPage();
+
+      const { scoring } = service.triageField(page.fields[0], page);
+
+      expect(scoring).toBeDefined();
+      expect(JSON.stringify(scoring)).not.toContain("typed");
+    });
+
+    it("leaves what the field qualified as alone", () => {
+      const page = loginPage();
+      qualificationService.isFieldForIdentityForm.mockReturnValue(true);
+
+      expect(service.triageField(page.fields[0], page)).toMatchObject({
+        qualifiedAs: "identity",
+        eligible: true,
+      });
+    });
+
+    it("is absent for a field that the page details do not hold", () => {
+      expect(service.triageField(mockField, loginPage()).scoring).toBeUndefined();
+    });
+
+    it("scores a page once for all of its fields", () => {
+      const explainFields = jest.spyOn(classifier, "explainFields");
+      const page = loginPage();
+
+      page.fields.forEach((field) => service.triageField(field, page));
+
+      expect(explainFields).toHaveBeenCalledTimes(1);
     });
   });
 });
