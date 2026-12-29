@@ -974,7 +974,6 @@ export const ButtonAppearanceDeactivatedOpen: Story = {
   }),
   play: async (context) => {
     await userEvent.click(getAllByRole(context.canvasElement, "button")[1]);
-    // The popover grows to fit its rows, so no row's count (or anything else) is cut off.
     await waitFor(async () => {
       const rows = document.querySelectorAll<HTMLElement>("[data-filter-option-row]");
       await expect(rows.length).toBeGreaterThan(0);
