@@ -144,7 +144,7 @@ jobs:
       - name: Run Claude Code
         id: claude
         if: steps.gate.outputs.skip == 'false'
-        uses: anthropics/claude-code-action@be7b93b1907a4abad570368f3c74b6fe3807510b # v1.0.183
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         env:
           # Claude Code defaults to a 120-second Bash timeout and claude-code-action sets neither
           # variable. Both stay well inside timeout-minutes.
