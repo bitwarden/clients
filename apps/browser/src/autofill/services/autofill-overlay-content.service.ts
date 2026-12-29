@@ -29,6 +29,8 @@ import {
   MAX_SUB_FRAME_DEPTH,
   RedirectFocusDirection,
 } from "../enums/autofill-overlay.enum";
+import { MenuOffers, menuOffersFor } from "../field-scoring/menu-offers";
+import { FieldRole } from "../field-scoring/types";
 import AutofillField from "../models/autofill-field";
 import AutofillPageDetails from "../models/autofill-page-details";
 import { AutofillInlineMenuContentService } from "../overlay/inline-menu/abstractions/autofill-inline-menu-content.service";
@@ -66,12 +68,49 @@ import {
   targetedFormCategoryFillTypes,
 } from "./autofill-constants";
 
+/**
+ * Where a value typed into a field with this role is kept for a new vault item. A username, an email
+ * and a phone number also count as a login's username, see `storeQualifiedUserFilledField`.
+ */
+const qualifierForRole: Partial<Record<FieldRole, AutofillFieldQualifierType>> = {
+  username: AutofillFieldQualifier.identityUsername,
+  password: AutofillFieldQualifier.password,
+  newPassword: AutofillFieldQualifier.newPassword,
+
+  cardholderName: AutofillFieldQualifier.cardholderName,
+  cardNumber: AutofillFieldQualifier.cardNumber,
+  cardExpirationMonth: AutofillFieldQualifier.cardExpirationMonth,
+  cardExpirationYear: AutofillFieldQualifier.cardExpirationYear,
+  cardExpirationDate: AutofillFieldQualifier.cardExpirationDate,
+  cardCvv: AutofillFieldQualifier.cardCvv,
+
+  honorificPrefix: AutofillFieldQualifier.identityTitle,
+  firstName: AutofillFieldQualifier.identityFirstName,
+  middleName: AutofillFieldQualifier.identityMiddleName,
+  lastName: AutofillFieldQualifier.identityLastName,
+  fullName: AutofillFieldQualifier.identityFullName,
+  streetAddress: AutofillFieldQualifier.identityAddress1,
+  addressLine1: AutofillFieldQualifier.identityAddress1,
+  addressLine2: AutofillFieldQualifier.identityAddress2,
+  addressLine3: AutofillFieldQualifier.identityAddress3,
+  addressLevel2: AutofillFieldQualifier.identityCity,
+  addressLevel1: AutofillFieldQualifier.identityState,
+  postalCode: AutofillFieldQualifier.identityPostalCode,
+  country: AutofillFieldQualifier.identityCountry,
+  organization: AutofillFieldQualifier.identityCompany,
+  phone: AutofillFieldQualifier.identityPhone,
+  email: AutofillFieldQualifier.identityEmail,
+};
+
 export class AutofillOverlayContentService implements AutofillOverlayContentServiceInterface {
   pageDetailsUpdateRequired = false;
   private showInlineMenuIdentities: boolean = false;
   private showInlineMenuCards: boolean = false;
   private inlineMenuFilteringIsEnabled: boolean = false;
   private showInlineMenuSshKeys: boolean = false;
+  private fieldScoringRequest?: Promise<void>;
+  private fieldScoring: boolean = false;
+  private verificationCodesAllowed: boolean = false;
   private readonly findTabs = tabbable;
   private readonly sendExtensionMessage = sendExtensionMessage;
   private formFieldElements: Map<ElementWithOpId<FormFieldElement>, AutofillField> = new Map();
@@ -168,6 +207,8 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
   };
 
   private isMonitoring = false;
+  /** Counts how often monitoring stopped, to notice a stop while waiting for an answer. */
+  private monitoringStops = 0;
 
   constructor(
     private domQueryService: DomQueryService,
@@ -206,6 +247,7 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
    */
   stopMonitoring(): void {
     this.isMonitoring = false;
+    this.monitoringStops++;
     globalThis.document.removeEventListener(
       EVENTS.DOMCONTENTLOADED,
       this.setupGlobalEventListeners,
@@ -260,11 +302,26 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
     autofillFieldData: AutofillField,
     pageDetails: AutofillPageDetails,
   ) {
-    if (
-      currentlyInSandboxedIframe() ||
-      this.formFieldElements.has(formFieldElement) ||
-      this.isIgnoredField(autofillFieldData, pageDetails)
-    ) {
+    if (currentlyInSandboxedIframe()) {
+      return;
+    }
+
+    const monitoringStops = this.monitoringStops;
+    await this.loadFieldScoring();
+    if (monitoringStops !== this.monitoringStops) {
+      return;
+    }
+
+    // Checked after the wait, so that of two collections waiting for the answer only one goes on.
+    if (this.formFieldElements.has(formFieldElement)) {
+      return;
+    }
+
+    if (this.isIgnoredField(autofillFieldData, pageDetails)) {
+      if (this.fieldScoring) {
+        // The field may have been hidden and offered something in an earlier collection.
+        this.removeHiddenFieldFallbackListener(formFieldElement);
+      }
       return;
     }
 
@@ -925,7 +982,8 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
       return;
     }
 
-    if (!autofillFieldData.fieldQualifier) {
+    // With field scoring the qualifier follows from the role and was set with the menu.
+    if (!autofillFieldData.fieldQualifier && !this.fieldScoring) {
       switch (autofillFieldData.inlineMenuFillType) {
         case CipherType.Login:
         case InlineMenuFillTypes.CurrentPasswordUpdate:
@@ -1117,6 +1175,7 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
       accountCreationFieldType: autofillFieldData?.accountCreationFieldType,
       focusedFieldForm: autofillFieldData?.form ?? undefined,
       focusedFieldOpid: autofillFieldData?.opid,
+      ...(this.fieldScoring && { fieldScoring: true }),
     };
 
     const allFields = this.formFieldElements;
@@ -1226,6 +1285,10 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
       return true;
     }
 
+    if (this.fieldScoring) {
+      return !this.setClassifiedOffer(autofillFieldData, pageDetails);
+    }
+
     if (
       this.inlineMenuFieldQualificationService.isFieldForLoginForm(autofillFieldData, pageDetails)
     ) {
@@ -1265,6 +1328,76 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
       return false;
     }
 
+    return true;
+  }
+
+  /**
+   * Sets what the inline menu offers on a field according to its classification. Returns `false` if
+   * the field gets no menu, either because it wants nothing or because the user has turned off what
+   * it wants. Nothing else is offered in its place.
+   *
+   * @param autofillFieldData - Autofill field data captured from the form field element.
+   * @param pageDetails - The collected page details from the tab.
+   */
+  private setClassifiedOffer(
+    autofillFieldData: AutofillField,
+    pageDetails: AutofillPageDetails,
+  ): boolean {
+    // The collector reuses this object, so an answer from an earlier collection may still be on it.
+    autofillFieldData.inlineMenuFillType = undefined;
+    autofillFieldData.accountCreationFieldType = undefined;
+    autofillFieldData.fieldQualifier = undefined;
+    autofillFieldData.showPasskeys = false;
+
+    const fieldOffer = menuOffersFor(pageDetails).get(autofillFieldData);
+    if (!fieldOffer) {
+      return false;
+    }
+
+    switch (fieldOffer.offer) {
+      case MenuOffers.Card:
+        if (!this.showInlineMenuCards) {
+          return false;
+        }
+        autofillFieldData.inlineMenuFillType = CipherType.Card;
+        break;
+      case MenuOffers.Identity:
+        if (!this.showInlineMenuIdentities) {
+          return false;
+        }
+        autofillFieldData.inlineMenuFillType = CipherType.Identity;
+        break;
+      case MenuOffers.VerificationCode:
+        if (!this.verificationCodesAllowed) {
+          return false;
+        }
+        autofillFieldData.inlineMenuFillType = CipherType.Login;
+        autofillFieldData.accountCreationFieldType = InlineMenuAccountCreationFieldType.Totp;
+        break;
+      case MenuOffers.CurrentPasswordUpdate:
+        autofillFieldData.inlineMenuFillType = InlineMenuFillTypes.CurrentPasswordUpdate;
+        break;
+      case MenuOffers.PasswordGeneration:
+        autofillFieldData.inlineMenuFillType = InlineMenuFillTypes.PasswordGeneration;
+        autofillFieldData.accountCreationFieldType = InlineMenuAccountCreationFieldType.Password;
+        break;
+      case MenuOffers.AccountCreationUsername:
+        autofillFieldData.inlineMenuFillType = InlineMenuFillTypes.AccountCreationUsername;
+        // Identities are listed only for a field with this type.
+        if (this.showInlineMenuIdentities) {
+          autofillFieldData.accountCreationFieldType =
+            fieldOffer.offerRole === AutofillTargetingRuleTypes.email
+              ? InlineMenuAccountCreationFieldType.Email
+              : InlineMenuAccountCreationFieldType.Text;
+        }
+        break;
+      case MenuOffers.Login:
+        autofillFieldData.inlineMenuFillType = CipherType.Login;
+        autofillFieldData.showPasskeys = !!autofillFieldData.autoCompleteType?.includes("webauthn");
+        break;
+    }
+
+    autofillFieldData.fieldQualifier = qualifierForRole[fieldOffer.typedRole];
     return true;
   }
 
@@ -1532,6 +1665,34 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
       this.getRootNodeActiveElement(formFieldElement) === formFieldElement
     ) {
       await this.triggerFormFieldFocusedAction(formFieldElement);
+    }
+  }
+
+  /**
+   * Finds out whether this frame chooses its menus by field scoring. Asked once per frame, so that
+   * an open page keeps its behavior until it is loaded again.
+   */
+  private loadFieldScoring(): Promise<void> {
+    this.fieldScoringRequest ??= this.requestFieldScoring();
+    return this.fieldScoringRequest;
+  }
+
+  /**
+   * Queries the background script for the field scoring flag, and if it is on, for the user's
+   * entitlement to verification codes. No answer counts as no.
+   */
+  private async requestFieldScoring() {
+    this.fieldScoring = await this.isAnsweredWithTrue("getInlineMenuFieldScoringFlag");
+    if (this.fieldScoring) {
+      this.verificationCodesAllowed = await this.isAnsweredWithTrue("getUserPremiumStatus");
+    }
+  }
+
+  private async isAnsweredWithTrue(command: string): Promise<boolean> {
+    try {
+      return (await this.sendExtensionMessage(command))?.result === true;
+    } catch {
+      return false;
     }
   }
 

@@ -85,7 +85,9 @@ import {
   InlineMenuFillTypes,
   MAX_SUB_FRAME_DEPTH,
 } from "../enums/autofill-overlay.enum";
+import { MenuOffer, MenuOffers, menuOffersFor } from "../field-scoring/menu-offers";
 import AutofillField from "../models/autofill-field";
+import AutofillPageDetails from "../models/autofill-page-details";
 import { AutofillOrchestrator, didFillOccur, shouldAutoCopyTotp } from "../orchestration";
 import { AutofillService, PageDetail } from "../services/abstractions/autofill.service";
 import { CipherUse, FillCipherPolicy } from "../services/abstractions/fill-cipher-policy";
@@ -141,6 +143,12 @@ const nonLoginInlineCipherType: CipherType[] = [
   CipherType.Identity,
   CipherType.SshKey,
 ];
+
+/** What the menu offers on a field that a Fill Assist rule names, where a fill needs to know. */
+const offerOfTargetedQualifier: Partial<Record<string, MenuOffer>> = {
+  [AutofillTargetingRuleTypes.newPassword]: MenuOffers.PasswordGeneration,
+  [AutofillTargetingRuleTypes.oneTimeCode]: MenuOffers.VerificationCode,
+};
 
 export class OverlayBackground implements OverlayBackgroundInterface {
   // Assigned as members so jest.spyOn can intercept them in tests
@@ -1605,9 +1613,12 @@ export class OverlayBackground implements OverlayBackgroundInterface {
 
     let pageDetails: PageDetail[] = Array.from(pageDetailsForTab.values());
     if (this.focusedFieldMatchesFillType(InlineMenuFillTypes.CurrentPasswordUpdate)) {
-      pageDetails = this.getFilteredPageDetails(
-        pageDetails,
-        this.inlineMenuFieldQualificationService.isUpdateCurrentPasswordField,
+      pageDetails = this.getFilteredPageDetails(pageDetails, (details) =>
+        this.focusedFieldData?.fieldScoring
+          ? this.getFieldsWithOffer(details, MenuOffers.CurrentPasswordUpdate)
+          : details.fields.filter((field) =>
+              this.inlineMenuFieldQualificationService.isUpdateCurrentPasswordField(field),
+            ),
       );
     }
 
@@ -1645,11 +1656,11 @@ export class OverlayBackground implements OverlayBackgroundInterface {
    * on the provided callback.
    *
    * @param pageDetails - The page details to filter
-   * @param fieldsFilter - The callback to filter the fields
+   * @param selectFields - The callback that picks the fields to keep from a frame's page details
    */
   private getFilteredPageDetails(
     pageDetails: PageDetail[],
-    fieldsFilter: (field: AutofillField) => boolean,
+    selectFields: (details: AutofillPageDetails) => AutofillField[],
   ): PageDetail[] {
     let filteredPageDetails: PageDetail[] = structuredClone(pageDetails);
     if (!filteredPageDetails?.length) {
@@ -1657,11 +1668,28 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     }
 
     filteredPageDetails = filteredPageDetails.map((pageDetail) => {
-      pageDetail.details.fields = pageDetail.details.fields.filter(fieldsFilter);
+      pageDetail.details.fields = selectFields(pageDetail.details);
       return pageDetail;
     });
 
     return filteredPageDetails;
+  }
+
+  /**
+   * Finds the fields on which field scoring makes the inline menu offer the given kind. A field that
+   * a Fill Assist rule names goes by its rule.
+   *
+   * @param details - The whole page details of a frame, since a field's form counts as well
+   * @param offer - The offer to look for
+   */
+  private getFieldsWithOffer(details: AutofillPageDetails, offer: MenuOffer): AutofillField[] {
+    const offers = menuOffersFor(details);
+    return details.fields.filter((field) =>
+      field.targeted
+        ? field.fieldQualifier !== undefined &&
+          offerOfTargetedQualifier[field.fieldQualifier] === offer
+        : offers.get(field)?.offer === offer,
+    );
   }
 
   /**
@@ -1892,6 +1920,12 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     }
     const pageDetailsMap = this.pageDetailsForTab[currentTabId];
     const pageDetails = pageDetailsMap?.get(currentFrameId);
+
+    if (this.focusedFieldData?.fieldScoring) {
+      return pageDetails
+        ? this.getFieldsWithOffer(pageDetails.details, MenuOffers.VerificationCode)
+        : [];
+    }
 
     const fields = pageDetails?.details?.fields || [];
     const totpFields = fields.filter((f: AutofillField) =>
@@ -2427,12 +2461,15 @@ export class OverlayBackground implements OverlayBackgroundInterface {
       // check; the rules represent an explicit assertion that the field is a new-password
       // field, and heuristic keyword tokenization can miss compact names like `confirmPassword`.
       if (!this.focusedFieldMatchesFillType(CipherType.Login)) {
-        pageDetails = this.getFilteredPageDetails(
-          pageDetails,
-          (field) =>
-            (field.targeted === true &&
-              field.fieldQualifier === AutofillTargetingRuleTypes.newPassword) ||
-            this.inlineMenuFieldQualificationService.isNewPasswordField(field),
+        pageDetails = this.getFilteredPageDetails(pageDetails, (details) =>
+          this.focusedFieldData?.fieldScoring
+            ? this.getFieldsWithOffer(details, MenuOffers.PasswordGeneration)
+            : details.fields.filter(
+                (field) =>
+                  (field.targeted === true &&
+                    field.fieldQualifier === AutofillTargetingRuleTypes.newPassword) ||
+                  this.inlineMenuFieldQualificationService.isNewPasswordField(field),
+              ),
         );
       }
 

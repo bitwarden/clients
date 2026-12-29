@@ -60,6 +60,8 @@ import {
   MAX_SUB_FRAME_DEPTH,
   RedirectFocusDirection,
 } from "../enums/autofill-overlay.enum";
+import { formWith, pageWith } from "../field-scoring/field-scoring.spec-util";
+import type AutofillPageDetails from "../models/autofill-page-details";
 import { AutofillOrchestrator, FillResult } from "../orchestration";
 import { AutofillService } from "../services/abstractions/autofill.service";
 import { CipherUse } from "../services/abstractions/fill-cipher-policy";
@@ -4835,6 +4837,156 @@ describe("OverlayBackground", () => {
           "targeted_field_0_newPassword_0",
           "targeted_field_0_newPassword_1",
         ]);
+      });
+    });
+
+    describe("choosing fields in a frame that uses field scoring", () => {
+      const password = { type: "password" };
+      const currentPassword = { ...password, opid: "current", "label-tag": "Old password" };
+      const newPassword = { ...password, opid: "new", "label-tag": "New password" };
+      const confirmation = { ...password, opid: "confirm", "label-tag": "Confirm new password" };
+      const changeForm = pageWith([currentPassword, newPassword, confirmation]);
+
+      beforeEach(() => {
+        // JSON stands in for `structuredClone`, which is absent from this Jest environment.
+        globalThis.structuredClone = jest.fn((value) => JSON.parse(JSON.stringify(value)));
+      });
+
+      function focus(focusedFieldData: Partial<FocusedFieldData>, details: AutofillPageDetails) {
+        sendMockExtensionMessage(
+          {
+            command: "updateFocusedFieldData",
+            focusedFieldData: createFocusedFieldDataMock(focusedFieldData),
+          },
+          sender,
+        );
+        overlayBackground["pageDetailsForTab"][sender.tab.id] = new Map([
+          [sender.frameId, { frameId: sender.frameId, tab: sender.tab, details }],
+        ]);
+      }
+
+      async function fillLogin() {
+        const id = "inline-menu-cipher-1";
+        overlayBackground["inlineMenuCiphers"] = new Map([[id, mock<CipherView>({ id })]]);
+        sendPortMessage(listMessageConnectorSpy, {
+          command: "fillAutofillInlineMenuCipher",
+          inlineMenuCipherId: id,
+          portKey,
+        });
+        await flushPromises();
+      }
+
+      async function fillGeneratedPassword() {
+        overlayBackground["credential$"].next(generatedPassword);
+        sendPortMessage(listMessageConnectorSpy, { command: "fillGeneratedPassword", portKey });
+        await flushPromises();
+      }
+
+      const filledOpids = () =>
+        autofillOrchestrator.fillCipher.mock.lastCall?.[0].pageDetails.flatMap(({ details }) =>
+          details.fields.map(({ opid }) => opid),
+        );
+
+      it("updates only the current password of a change form", async () => {
+        const previousCheck = jest.spyOn(
+          inlineMenuFieldQualificationService,
+          "isUpdateCurrentPasswordField",
+        );
+        focus(
+          { inlineMenuFillType: InlineMenuFillTypes.CurrentPasswordUpdate, fieldScoring: true },
+          changeForm,
+        );
+
+        await fillLogin();
+
+        expect(filledOpids()).toEqual(["current"]);
+        expect(previousCheck).not.toHaveBeenCalled();
+      });
+
+      it("generates only the new passwords of a change form", async () => {
+        const previousCheck = jest.spyOn(inlineMenuFieldQualificationService, "isNewPasswordField");
+        focus(
+          { inlineMenuFillType: InlineMenuFillTypes.PasswordGeneration, fieldScoring: true },
+          changeForm,
+        );
+
+        await fillGeneratedPassword();
+
+        expect(filledOpids()).toEqual(["new", "confirm"]);
+        expect(previousCheck).not.toHaveBeenCalled();
+      });
+
+      it("generates the password of a new account, although its label only says password", async () => {
+        const signUp = pageWith(
+          [
+            { opid: "email", type: "email", "label-tag": "Email" },
+            { ...password, opid: "password", "label-tag": "Password" },
+          ],
+          [formWith({ htmlID: "register", htmlAncestorHeadings: ["Create an account"] })],
+        );
+        focus(
+          { inlineMenuFillType: InlineMenuFillTypes.PasswordGeneration, fieldScoring: true },
+          signUp,
+        );
+
+        await fillGeneratedPassword();
+
+        expect(filledOpids()).toEqual(["password"]);
+      });
+
+      it("keeps to the Fill Assist rules on the fields they name", async () => {
+        const targeted = pageWith([
+          { opid: "rule", type: "password", targeted: true, fieldQualifier: "newPassword" },
+          { ...newPassword, targeted: true, fieldQualifier: "password" },
+        ]);
+        focus(
+          { inlineMenuFillType: InlineMenuFillTypes.PasswordGeneration, fieldScoring: true },
+          targeted,
+        );
+
+        await fillGeneratedPassword();
+
+        expect(filledOpids()).toEqual(["rule"]);
+      });
+
+      it("finds every input of a split verification code", () => {
+        const previousCheck = jest.spyOn(inlineMenuFieldQualificationService, "isTotpField");
+        const splitCode = pageWith([
+          { "label-tag": "Verification code digit 1" },
+          { "label-tag": "Verification code digit 2" },
+          { "label-tag": "Remember this device", type: "checkbox" },
+        ]);
+        focus({ fieldScoring: true }, splitCode);
+
+        const opids = overlayBackground["getTotpFields"]().map(({ opid }) => opid);
+
+        expect(opids).toEqual(["field-0", "field-1"]);
+        expect(previousCheck).not.toHaveBeenCalled();
+      });
+
+      it("finds a verification code that a Fill Assist rule names", () => {
+        focus(
+          { fieldScoring: true },
+          pageWith([{ targeted: true, fieldQualifier: "oneTimeCode" }, { targeted: true }]),
+        );
+
+        expect(overlayBackground["getTotpFields"]().map(({ opid }) => opid)).toEqual(["field-0"]);
+      });
+
+      it("keeps the previous checks when the focused frame does not use field scoring", async () => {
+        const previousChecks = [
+          jest.spyOn(inlineMenuFieldQualificationService, "isUpdateCurrentPasswordField"),
+          jest.spyOn(inlineMenuFieldQualificationService, "isNewPasswordField"),
+          jest.spyOn(inlineMenuFieldQualificationService, "isTotpField"),
+        ];
+
+        focus({ inlineMenuFillType: InlineMenuFillTypes.CurrentPasswordUpdate }, changeForm);
+        await fillLogin();
+        focus({ inlineMenuFillType: InlineMenuFillTypes.PasswordGeneration }, changeForm);
+        await fillGeneratedPassword();
+        overlayBackground["getTotpFields"]();
+
+        previousChecks.forEach((check) => expect(check).toHaveBeenCalled());
       });
     });
   });

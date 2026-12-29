@@ -46,6 +46,8 @@ export type FocusedFieldData = {
   showPasskeys?: boolean;
   focusedFieldForm?: string;
   focusedFieldOpid?: string;
+  /** The field's frame chooses its menus by field scoring. The background then does the same. */
+  fieldScoring?: boolean;
 };
 
 export type InlineMenuElementPosition = {

@@ -269,6 +269,24 @@ describe("extractSignals", () => {
       expect(formSignals([{ "label-tag": "Xyzzy" }])).not.toContain(signal);
     });
 
+    it.each([
+      { "label-tag": "Current password" },
+      { "label-tag": "Aktuelles Passwort" },
+      { htmlName: "oldPassword" },
+      { placeholder: "Existing password" },
+    ])("sees declaresCurrentPassword in the words of %j", (field) => {
+      expect(formSignals([{ type: "password", ...field }])).toContain("declaresCurrentPassword");
+    });
+
+    it.each(["Password", "New password", "Change password"])(
+      "does not take %s for the current password",
+      (label) => {
+        const field = { type: "password", "label-tag": label };
+
+        expect(formSignals([field])).not.toContain("declaresCurrentPassword");
+      },
+    );
+
     it("trusts what a field says over a contradicting autocomplete", () => {
       const field = { "label-tag": "Email", autoCompleteType: "username" };
 

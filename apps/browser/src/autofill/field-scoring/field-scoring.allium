@@ -184,6 +184,10 @@ external entity Field {
         else if fill_type = account_creation: account_creation_username
         else if offer_role = one_time_code: verification_code
         else: login
+
+    -- The role that a typed value is saved under. A password that the menu offers to
+    -- generate is a new one, even if its label only says "Password".
+    typed_role: if classified_offer = password_generation: new_password else: role
 }
 
 -- The user's inline menu settings and entitlements.
@@ -403,11 +407,11 @@ rule SaveTypedLogin {
             NewItemProperty.created(kind: login, property: password, typed_in: password_field)
 
     @guidance
-        -- last_typed returns the field with one of the given roles that the user typed
-        -- in most recently in this frame, or null.
+        -- last_typed returns the field whose typed_role is one of the given roles and that
+        -- the user typed in most recently in this frame, or null.
 }
 
--- A new card or identity takes each typed value under the property of the field's role.
+-- A new card or identity takes each typed value under the property of its typed_role.
 rule SaveTypedCardOrIdentity {
     when: UserAddsItemFromMenu(frame, kind)
     requires: kind in {card, identity}

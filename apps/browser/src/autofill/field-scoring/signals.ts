@@ -3,7 +3,13 @@ import type AutofillForm from "../models/autofill-form";
 import type AutofillPageDetails from "../models/autofill-page-details";
 
 import { FieldRole, FieldSignal, FieldSignals, FormSignal, FormSignals } from "./types";
-import { FormTopic, FormVocabulary, RoleVocabulary, Vocabulary } from "./vocabulary";
+import {
+  CurrentPasswordWords,
+  FormTopic,
+  FormVocabulary,
+  RoleVocabulary,
+  Vocabulary,
+} from "./vocabulary";
 
 /** The fields that share a form, or all fields of a frame that are outside any form. */
 export type FieldGroup = {
@@ -187,6 +193,11 @@ function createFinder<Name extends string>(vocabulary: Record<Name, RoleVocabula
 const findRoles = createFinder(Vocabulary);
 const findTopics = createFinder(FormVocabulary);
 
+/** Written without spaces, as the finder returns them. */
+const currentPasswordPhrases: ReadonlySet<string> = new Set(
+  CurrentPasswordWords.map((phrase) => toWords(phrase).join("")),
+);
+
 /** What a field says about itself, before its neighbours are considered. */
 type FieldEvidence = {
   label: Matches<FieldRole>;
@@ -328,6 +339,13 @@ function plainlyNamesCard({
   });
 }
 
+function namesCurrentPassword({ label, nameOrId, placeholderOrTitle }: FieldEvidence): boolean {
+  return [label, nameOrId, placeholderOrTitle].some((matches) => {
+    const phrase = matches.get("password");
+    return phrase != null && currentPasswordPhrases.has(phrase);
+  });
+}
+
 function isOnly(roles: ReadonlySet<FieldRole>, role: FieldRole): boolean {
   return roles.size === 1 && roles.has(role);
 }
@@ -364,7 +382,7 @@ function signalsFromFields(
       (f) => f.type === "textarea" || f.tagName === "textarea",
     ),
     [FormSignals.DeclaresNewPassword]: declares("newPassword"),
-    [FormSignals.DeclaresCurrentPassword]: declares("password"),
+    [FormSignals.DeclaresCurrentPassword]: declares("password") || all.some(namesCurrentPassword),
   };
   return Object.values(FormSignals).filter((signal) => present[signal]);
 }

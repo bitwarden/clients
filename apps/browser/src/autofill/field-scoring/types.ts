@@ -81,7 +81,7 @@ export const FormSignals = Object.freeze({
   HasTextArea: "hasTextArea",
   /** A field declares `autocomplete="new-password"`. */
   DeclaresNewPassword: "declaresNewPassword",
-  /** A field declares `autocomplete="current-password"`. */
+  /** A field asks for the password that is valid now, in `autocomplete` or in words. */
   DeclaresCurrentPassword: "declaresCurrentPassword",
 
   // Words in the form's own attributes

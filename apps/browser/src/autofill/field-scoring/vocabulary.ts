@@ -23,6 +23,18 @@ export type RoleVocabulary = {
   insideWords?: readonly string[];
 };
 
+/**
+ * Words for the password that is valid now. They tell a form that changes a password from one that
+ * asks for a new account's password twice.
+ */
+export const CurrentPasswordWords: readonly string[] = [
+  "current password",
+  "old password",
+  "existing password",
+  "aktuelles passwort",
+  "altes passwort",
+];
+
 /** The words that name each role: those of the existing heuristics, plus additions. */
 export const Vocabulary: Record<FieldRole, RoleVocabulary> = {
   // Fields that want nothing. These need words of their own, because their labels often hold a
@@ -121,15 +133,12 @@ export const Vocabulary: Record<FieldRole, RoleVocabulary> = {
     words: [
       ...AutoFillConstants.PasswordFieldNameTokens,
       ...AutoFillConstants.UpdatePasswordFieldKeywords,
+      ...CurrentPasswordWords,
       "pass",
       "pwd",
       "passphrase",
-      "old password",
-      "existing password",
       "passwort",
       "kennwort",
-      "aktuelles passwort",
-      "altes passwort",
     ],
     insideWords: ["password", "passwd", "passwort", "kennwort"],
   },

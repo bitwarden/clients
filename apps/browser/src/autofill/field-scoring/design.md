@@ -10,12 +10,12 @@ The classifier takes the page details of one frame and answers, for every field:
 (its **role**), what is its form for (its **category**), and what kind of vault item does it want
 (its **fill type**). Each answer is a set of probabilities that adds up to 1.
 
-What the inline menu and autofill may do with an answer is not decided here. Those rules are in
-[field-scoring.allium](./field-scoring.allium).
+The classifier does not decide what the inline menu and autofill may do with an answer. Those rules
+are in [field-scoring.allium](./field-scoring.allium).
 
 > [!NOTE]
-> Nothing uses the classifier yet. The inline menu and autofill will, each behind its own feature
-> flag: `inline-menu-field-scoring` and `autofill-field-scoring`.
+> The inline menu uses the classifier when the feature flag `inline-menu-field-scoring` is on.
+> Autofill does not use it yet. It will, behind `autofill-field-scoring`.
 
 ## Principles
 
@@ -68,12 +68,30 @@ category. That pair leads to the fill type Login.
 
 `explainField` returns this breakdown for any field.
 
+## How the inline menu uses it
+
+[menu-offers.ts](./menu-offers.ts) turns the classification into an offer for each field, following
+`classified_offer` in the rules. Two places ask for it:
+
+- **The content script** (`AutofillOverlayContentService`) decides which fields get a menu. It asks
+  the background for the flag once per frame, before the first field is evaluated, and keeps the
+  answer until the page is loaded again. No answer means off. Fill Assist rules, SSH keys and ignored
+  input types still come first, and an item type that the user has turned off leaves no menu.
+- **The background** (`OverlayBackground`) picks the fields for a current password, a generated
+  password and a split verification code. It does not read the flag. The focused field's data says
+  which way its frame went, so both sides agree even if the flag changes while a page is open.
+
+Offers are kept per page details object. The collector edits its fields in place when an attribute
+changes, but builds new page details for each collection, so the next collection is classified again.
+
 ## Changing how fields are classified
 
 Look at the reasons first. Then change the smallest thing that explains the mistake:
 
 - **A word is missing or misleading:** edit [vocabulary.ts](./vocabulary.ts).
 - **A signal counts too much or too little:** edit a weight, as below.
+- **The right role and category lead to the wrong menu:** change `classified_offer` in
+  [field-scoring.allium](./field-scoring.allium) first, then [menu-offers.ts](./menu-offers.ts).
 - **The right role and category lead to the wrong item:** edit
   [fill-type-table.ts](./fill-type-table.ts).
 - **The page holds evidence that no signal reads:** add a signal to [types.ts](./types.ts). The type

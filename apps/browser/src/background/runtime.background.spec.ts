@@ -1,10 +1,11 @@
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject, of } from "rxjs";
+import { BehaviorSubject, EMPTY, of } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { LogoutReason } from "@bitwarden/common/auth/logout";
 import { ExtensionCommand } from "@bitwarden/common/autofill/constants";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import {
   Environment,
@@ -13,7 +14,11 @@ import {
 } from "@bitwarden/common/platform/abstractions/environment.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
-import { Message, IntraprocessMessageSender } from "@bitwarden/common/platform/messaging";
+import {
+  Message,
+  IntraprocessMessageSender,
+  MessageListener,
+} from "@bitwarden/common/platform/messaging";
 import { UserId } from "@bitwarden/common/types/guid";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { VaultMessages } from "@bitwarden/common/vault/enums/vault-messages.enum";
@@ -71,6 +76,7 @@ type RuntimeBackgroundOverrides = {
   intraprocessMessageSender?: MockProxy<IntraprocessMessageSender>;
   fillAssistEventReceiver?: MockProxy<FillAssistEventReceiver>;
   configService?: MockProxy<ConfigService>;
+  messageListener?: MessageListener;
 };
 
 function createRuntimeBackground({
@@ -84,6 +90,7 @@ function createRuntimeBackground({
   intraprocessMessageSender = mock<IntraprocessMessageSender>(),
   fillAssistEventReceiver = mock<FillAssistEventReceiver>(),
   configService = mock<ConfigService>(),
+  messageListener,
 }: RuntimeBackgroundOverrides = {}) {
   // The `undefined` slots are collaborators no covered path reaches.
   // Give one a mock as soon as a test needs it.
@@ -96,7 +103,7 @@ function createRuntimeBackground({
     messagingService as any,
     logService,
     configService,
-    undefined as any, // messageListener
+    messageListener as any,
     accountService,
     undefined as any, // lockService
     undefined as any, // billingAccountProfileStateService
@@ -1167,5 +1174,53 @@ describe("RuntimeBackground runFillAssistHeuristicFallback", () => {
     await expect(
       runtimeBackground.processMessageWithSender(message, sender),
     ).resolves.not.toThrow();
+  });
+});
+
+describe("RuntimeBackground getInlineMenuFieldScoringFlag", () => {
+  const sender = {
+    frameId: 0,
+    tab: createChromeTabMock({ id: 1 }),
+  } as chrome.runtime.MessageSender;
+  let configService: MockProxy<ConfigService>;
+
+  /** Sends the message the way a content script does and returns what it gets back. */
+  async function askBackground(): Promise<unknown> {
+    const listenerSpy = jest.spyOn(BrowserApi, "messageListener").mockImplementation();
+    const runtimeBackground = createRuntimeBackground({
+      configService,
+      messageListener: new MessageListener(EMPTY),
+    });
+    jest.spyOn(runtimeBackground as any, "checkOnInstalled").mockResolvedValue(undefined);
+    await runtimeBackground.init();
+    const [, listener] = listenerSpy.mock.calls[0];
+
+    return await new Promise((resolve) => {
+      // A listener that answers later has to return true, or the channel closes first.
+      const answersLater = listener({ command: "getInlineMenuFieldScoringFlag" }, sender, resolve);
+      expect(answersLater).toBe(true);
+    });
+  }
+
+  beforeEach(() => {
+    (chrome.runtime as any).onInstalled = { addListener: jest.fn() };
+    configService = mock<ConfigService>();
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it.each([true, false])("answers with the flag when it is %s", async (enabled) => {
+    configService.getFeatureFlag.mockResolvedValue(enabled as any);
+
+    await expect(askBackground()).resolves.toEqual({ result: enabled });
+    expect(configService.getFeatureFlag).toHaveBeenCalledWith(FeatureFlag.InlineMenuFieldScoring);
+  });
+
+  it("answers with an error and no result when the flag cannot be read", async () => {
+    configService.getFeatureFlag.mockRejectedValue(new Error("unreadable"));
+
+    await expect(askBackground()).resolves.toEqual({ error: { message: "unreadable" } });
   });
 });

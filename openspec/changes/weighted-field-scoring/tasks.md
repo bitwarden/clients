@@ -30,14 +30,14 @@ Tests come before the code they cover: each test must fail first. For groups 4 a
 
 ## 4. Inline menu
 
-- [ ] 4.1 Test then add a background message that returns the inline menu flag, listed with the messages that send a response in `runtime.background.ts`; verify the flag on, off and unreadable
-- [ ] 4.2 Test then make the overlay content service read the flag once per frame before evaluating a field; verify that a late answer delays evaluation, a failure means off, and concurrent collections do not attach listeners twice
-- [ ] 4.3 Check whether page details are rebuilt whenever a field changes, then reuse a classification only as long as that allows; verify with a test in which a field's attributes change
-- [ ] 4.4 Test then route `isIgnoredField` to the classification, mapping role and category to the menu sub-types in design Decision 8, with the role taken from those that lead to the fill type; verify that Fill Assist, SSH key and ignored input types still come first
-- [ ] 4.5 Test then handle turned-off item types and entitlement to verification codes; verify that no other type is offered instead
-- [ ] 4.6 Test then take `fieldQualifier` from the role; verify that new login, card and identity items receive the typed values
-- [ ] 4.7 Test then route the three calls in `overlay.background.ts` with whole page details; verify current password update, split verification codes and password generation with the flag on and off
-- [ ] 4.8 Run the existing overlay suites with the flag off and verify that they pass unchanged
+- [x] 4.1 Test then add a background message that returns the inline menu flag, listed with the messages that send a response in `runtime.background.ts`; verify the flag on, off and unreadable
+- [x] 4.2 Test then make the overlay content service read the flag once per frame before evaluating a field; verify that a late answer delays evaluation, a failure means off, and concurrent collections do not attach listeners twice
+- [x] 4.3 Check whether page details are rebuilt whenever a field changes, then reuse a classification only as long as that allows; verify with a test in which a field's attributes change
+- [x] 4.4 Test then route `isIgnoredField` to the classification, mapping role and category to the menu sub-types in design Decision 8, with the role taken from those that lead to the fill type; verify that Fill Assist, SSH key and ignored input types still come first
+- [x] 4.5 Test then handle turned-off item types and entitlement to verification codes; verify that no other type is offered instead
+- [x] 4.6 Test then take `fieldQualifier` from the role; verify that new login, card and identity items receive the typed values
+- [x] 4.7 Test then route the three calls in `overlay.background.ts` with whole page details; verify current password update, split verification codes and password generation with the flag on and off
+- [x] 4.8 Run the existing overlay suites with the flag off and verify that they pass unchanged
 
 ## 5. Autofill
 

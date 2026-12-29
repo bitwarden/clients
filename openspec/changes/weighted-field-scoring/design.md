@@ -61,6 +61,7 @@ Read these as promising, not proven: the word lists and starting weights were ch
 | `weight-overrides.ts`  | Hand edits                                                        |
 | `weight-table.ts`      | Types of both weight tables, and how they are combined            |
 | `classifier.ts`        | Signals and weights to probabilities and reasons                  |
+| `menu-offers.ts`       | Probabilities to what the inline menu offers on a field           |
 | `field-scoring.allium` | Rules for the menu and for filling, given a classification        |
 
 It imports only constants, types and models. In particular it must not import `AutofillService`, which reaches rxjs, browser APIs and vault code; that import is why today's qualification service is hard to run anywhere else.
@@ -121,7 +122,7 @@ _Alternative: fixed rules for strong signals._ Rejected: pages declare wrong val
 
 - number of password fields (none, one, several), only one text field, more than four text fields;
 - contains a username field, a verification code, a lone email, name fields, address fields, card fields, a search field, a text area;
-- `new-password` or `current-password` declared;
+- `new-password` or `current-password` declared, the latter also in words ("Current password"), since a change form without a telling heading otherwise looks like a sign-up form that asks for the password twice;
 - words of login, sign-up, newsletter, search, contact, payment and recovery in the form's attributes, and in its nearest headings.
 
 "Contains a username field" and "contains a verification code" were not in the experiment. They target the first and second screen of two-step logins. Address and title words are left out.
@@ -204,8 +205,9 @@ Being stricter must be the default. The fill options get an explicit "the user a
 - The role in this table is the most probable one **among those that lead to the fill type**. The likeliest role overall can belong to another fill type (username 0.3, email 0.3, new password 0.4 in a login form gives Login), which would leave the offer without a sub-type.
 - The current password of a change form is settled before password generation, so a close call between categories never offers to replace it.
 - A type the user turned off yields no menu. Today the field falls through to the next check, which can offer something unrelated.
-- `fieldQualifier`, used to save typed values, is taken from the role instead of the predicate lists.
-- `overlay.background.ts` asks the old service in three places (current password update, verification codes, new passwords). These serve the menu, so they follow the same flag. They need the whole page details, not a single field.
+- `fieldQualifier`, used to save typed values, is taken from the role instead of the predicate lists. A password that the menu offers to generate counts as a new password, whatever its label says.
+- `overlay.background.ts` asks the old service in three places (current password update, verification codes, new passwords). These serve the menu, so they follow the same flag. They need the whole page details, not a single field. The background does not read the flag itself: the focused field's data says which path its frame took, so the two cannot disagree when the flag changes while a page is open.
+- These calls leave only the chosen fields in the page details before the fill, which is narrower than one form. The fill must not classify what is left as if it were the whole form (group 5).
 
 ### 9. Fill routing
 

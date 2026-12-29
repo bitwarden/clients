@@ -121,6 +121,7 @@ export default class RuntimeBackground {
         BiometricsCommands.CanEnableBiometricUnlock,
         "getUserPremiumStatus",
         "getUrlAutofillTargetingRules",
+        "getInlineMenuFieldScoringFlag",
         "collectPageDetailsForPopup",
         "fillCipherForPopup",
         "getBitwardenAutofillAttributeSettings",
@@ -300,6 +301,9 @@ export default class RuntimeBackground {
         );
 
         return { targetingRules, ruleFailureFallback };
+      }
+      case "getInlineMenuFieldScoringFlag": {
+        return await this.configService.getFeatureFlag(FeatureFlag.InlineMenuFieldScoring);
       }
       case "getBitwardenAutofillAttributeSettings": {
         const [honorBitwardenIgnoreAttribute, honorBitwardenAutofillAttribute] = await Promise.all([
