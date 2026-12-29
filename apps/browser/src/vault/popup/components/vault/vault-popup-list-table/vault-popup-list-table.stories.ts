@@ -765,7 +765,6 @@ const buildProviders = (args: StoryArgs) => {
           showMoreCount: "Show __$1__ more",
           clear: "Clear",
           clearAll: "Clear all",
-          // Toolbar filter row: the labeled toggle, "+N" chip, filter menus and dialog.
           quickFilters: "Quick filters",
           quickFiltersApplied: "Quick filters, __$1__ applied",
           hideFilters: "Hide filters",

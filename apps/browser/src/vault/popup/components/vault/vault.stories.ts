@@ -823,7 +823,6 @@ const buildProviders = (args: StoryArgs) => {
           removeItem: "Remove __$1__",
           clear: "Clear",
           clearAll: "Clear all",
-          // Toolbar filter row: the labeled toggle, "+N" chip, filter menus and dialog.
           quickFilters: "Quick filters",
           quickFiltersApplied: "Quick filters, __$1__ applied",
           hideFilters: "Hide filters",
