@@ -65,11 +65,11 @@ function openDialog(table: Pick<BitTableV2Component, "openCustomizeColumns">) {
       [displayedColumns]="displayed()"
       [presentation]="presentation()"
     >
-      <bit-column width="100px" label="Name" [removable]="nameRemovable()">
+      <bit-column width="100px" label="Name" defaultSort="asc" [removable]="nameRemovable()">
         <bit-header-cell>Name</bit-header-cell>
         <bit-cell *bitCellDef="table.columns.name; let row">{{ row.name }}</bit-cell>
       </bit-column>
-      <bit-column removable label="Vault" width="100px" [sortFn]="sortByVault">
+      <bit-column removable sortable label="Vault" width="100px" [sortFn]="sortByVault">
         <bit-header-cell>Vault</bit-header-cell>
         <bit-cell *bitCellDef="table.columns.vault; let row">{{ row.vault }}</bit-cell>
       </bit-column>
@@ -247,20 +247,52 @@ describe("BitTableV2Component column customization", () => {
       fixture.detectChanges();
     });
 
-    it("keeps a hidden column's sortFn so the row order does not shift", () => {
-      const before = table()
-        .sorted()
-        .map((r) => r.name);
-      expect(before).toEqual(["one", "three", "two"]);
+    const sort = () => table().sort();
 
+    it("falls back to the default sort when the sorted column is hidden", () => {
       setHidden("vault");
       fixture.detectChanges();
 
+      expect(sort()).toEqual({ column: "name", direction: "asc" });
       expect(
         table()
           .sorted()
           .map((r) => r.name),
-      ).toEqual(before);
+      ).toEqual(["one", "three", "two"]);
+    });
+
+    it("keeps the sort when a different column is hidden", () => {
+      setHidden("folder");
+      fixture.detectChanges();
+
+      expect(sort()).toEqual({ column: "vault", direction: "asc" });
+    });
+
+    it("stays on the default sort when the column is shown again", () => {
+      setHidden("vault");
+      fixture.detectChanges();
+      setHidden("vault", false);
+      fixture.detectChanges();
+
+      expect(sort()).toEqual({ column: "name", direction: "asc" });
+    });
+
+    it("leaves the table unsorted when the default column is hidden too", () => {
+      host.nameRemovable.set(true);
+      fixture.detectChanges();
+      setHidden("name");
+      setHidden("vault");
+      fixture.detectChanges();
+
+      expect(sort()).toEqual({ direction: "asc" });
+    });
+
+    it("leaves a sort with its own `fn` on an undeclared column alone", () => {
+      const fn = jest.fn(() => 0);
+      table().sort.set({ column: "unknown" as never, direction: "asc", fn });
+      fixture.detectChanges();
+
+      expect(sort()).toEqual({ column: "unknown", direction: "asc", fn });
     });
   });
 });
@@ -368,6 +400,24 @@ describe("BitTableV2Component while preferences load", () => {
     fixture.detectChanges();
 
     expect(names()).toEqual(["name", "vault", "actions"]);
+  });
+
+  it("keeps a sort on a removable column while preferences load", async () => {
+    const stateProvider = mock<StateProvider>();
+    stateProvider.getActive.mockReturnValue({
+      state$: of({ "vault-items": ["folder"] }).pipe(delay(0)),
+    } as unknown as ActiveUserState<unknown>);
+    const fixture = await renderHost(TestHostComponent, stateProvider);
+    const table = fixture.componentInstance.tableCmp();
+    table.sort.set({ column: "vault", direction: "desc" });
+    fixture.detectChanges();
+
+    expect(table.sort()).toEqual({ column: "vault", direction: "desc" });
+
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(table.sort()).toEqual({ column: "vault", direction: "desc" });
   });
 
   it("ignores a malformed stored value", async () => {

@@ -286,7 +286,10 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
    */
   readonly presentation = input<TablePresentation>("table");
 
-  /** Active sort (`{ column, direction }`). Two-way — header clicks cycle it; bind `[(sort)]` to persist. */
+  /**
+   * Active sort (`{ column, direction }`). Two-way — header clicks cycle it; bind `[(sort)]` to persist.
+   * Falls back to the default when its column is hidden or isn't a declared `sortable` column.
+   */
   readonly sort = model<SortState<ColumnName<T, S>>>({ direction: "asc" });
 
   /** When `true`, the table shows skeleton rows in place of data (e.g. a resource's `isLoading`). */
@@ -373,6 +376,14 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
 
   /** Whether initial URL state has been applied — gates write-back until then. */
   private readonly urlRestored = signal(false);
+
+  /**
+   * A sort whose column isn't declared and sortable yet, plus the `fallback` shown meanwhile.
+   * Applied once the column registers; dropped if `sort` moves off `fallback`.
+   */
+  private readonly pendingSort = signal<
+    { requested: SortState<ColumnName<T, S>>; fallback: SortState<ColumnName<T, S>> } | undefined
+  >(undefined);
 
   /** The paginator's consumer-configured page size; the `pageSize` param is omitted at this value. */
   private readonly baselinePageSize = signal<number | undefined>(undefined);
@@ -596,7 +607,8 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
           state[key] = control.active() ? (control.value() as ParamValue) : undefined;
         }
       }
-      const sort = this.sort();
+      // A pending sort stays in the URL, so a reload before its column registers keeps it.
+      const sort = this.pendingSort()?.requested ?? this.sort();
       state[SORT_PARAM] = sort.column;
       state[DIRECTION_PARAM] = sort.column ? sort.direction : undefined;
       const paginator = this.paginator();
@@ -607,6 +619,40 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
         state[PAGE_SIZE_PARAM] = pageSize === this.baselinePageSize() ? undefined : pageSize;
       }
       this.urlStore.set(state);
+    });
+
+    // Holds a sort for an undeclared column until it registers, so `sort` always matches
+    // the rows. A sort with its own `fn` needs no column.
+    effect(() => {
+      const sort = this.sort();
+      const pending = this.pendingSort();
+      const sortable = this.sortableColumnNames();
+      untracked(() => {
+        if (pending) {
+          if (sort !== pending.fallback) {
+            this.pendingSort.set(undefined);
+          } else if (sortable.has(pending.requested.column)) {
+            this.pendingSort.set(undefined);
+            this.sort.set(pending.requested);
+          }
+          return;
+        }
+        if (sort.column && !sort.fn && !sortable.has(sort.column)) {
+          const fallback = this.defaultSortFor(this.availableColumns());
+          this.pendingSort.set({ requested: sort, fallback });
+          this.sort.set(fallback);
+        }
+      });
+    });
+
+    // Hiding the sorted column falls back to the default sort. Gated on preferences
+    // loading, since every removable column counts as hidden until then.
+    effect(() => {
+      const column = this.sort().column;
+      if (!column || this.storedHidden() === undefined || !this.hiddenColumnNames().has(column)) {
+        return;
+      }
+      untracked(() => this.sort.set(this.defaultSortFor(this.effectiveColumns())));
     });
 
     // `<bit-row-group>` only renders in list presentation; warn if declared in table mode.
@@ -738,6 +784,16 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
       .map((name) => registry.get(name))
       .filter((c): c is BitColumnComponent => c !== undefined);
   });
+
+  /** Names of declared `sortable` columns; a sort without its own `fn` must name one. */
+  private readonly sortableColumnNames = computed(
+    () =>
+      new Set(
+        this.availableColumns()
+          .filter((col) => col.sortable())
+          .map((col) => col.name()),
+      ),
+  );
 
   /** The columns the user may toggle: those marked `removable` that have a `label`. */
   private readonly removableColumns = computed(() =>
@@ -1244,15 +1300,23 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
     // Seed the initial sort from the first column declaring `defaultSort`, unless
     // a sort column is already set (e.g. via `[(sort)]` or restored from the URL).
     if (!this.sort().column) {
-      const defaultCol = this.availableColumns().find((c) => c.defaultSort());
-      const name = defaultCol?.name();
-      if (name) {
-        this.sort.set({
-          column: name as ColumnName<T, S>,
-          direction: defaultCol!.defaultSort() ?? "asc",
-        });
+      const fallback = this.defaultSortFor(this.availableColumns());
+      if (fallback.column) {
+        this.sort.set(fallback);
       }
     }
+  }
+
+  /** The sort from the first of `columns` declaring `defaultSort`, else unsorted. */
+  private defaultSortFor(columns: BitColumnComponent[]): SortState<ColumnName<T, S>> {
+    const defaultCol = columns.find((c) => c.defaultSort() && c.name());
+    if (!defaultCol) {
+      return { direction: "asc" };
+    }
+    return {
+      column: defaultCol.name() as ColumnName<T, S>,
+      direction: defaultCol.defaultSort() ?? "asc",
+    };
   }
 
   /**
