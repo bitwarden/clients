@@ -490,7 +490,7 @@ const featurePageHeaders = () => ({
       </popup-header>
       @for (title of ["Share", "New file", "Attachments", "Archive"]; track title) {
         <popup-header [pageTitle]="title" showBackButton>
-          <app-premium-trial-feature-tile slot="title-start" decorative />
+          <app-premium-trial-feature-tile slot="title-start" class="-tw-ms-2" decorative />
           <app-premium-trial-included-label slot="title-end" />
         </popup-header>
       }

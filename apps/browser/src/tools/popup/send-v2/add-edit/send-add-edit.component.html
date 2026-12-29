@@ -6,7 +6,7 @@
     [backAction]="onBackClick.bind(this)"
   >
     @if (config?.sendType === SendType.File) {
-      <app-premium-trial-feature-tile slot="title-start" decorative />
+      <app-premium-trial-feature-tile slot="title-start" class="-tw-ms-2" decorative />
     }
     @if (config?.sendType === SendType.File) {
       <app-premium-trial-included-label slot="title-end" />
