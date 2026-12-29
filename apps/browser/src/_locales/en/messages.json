@@ -8161,6 +8161,10 @@
     "message": "Paste an OpenSSH or PKCS#8 private key, import the file, or drag and drop a key file here. If the key is protected with a password, you'll be asked to enter it.",
     "description": "Hint under the import buttons for an existing SSH private key"
   },
+  "sshKeyImportHintFileOnly": {
+    "message": "Import a private key file, or drag and drop a key file here. If the key is protected with a password, you'll be asked to enter it.",
+    "description": "Hint under the import buttons for an existing SSH private key when pasting from the clipboard is not available"
+  },
   "sshKeyFingerprintLabel": {
     "message": "SSH fingerprint",
     "description": "Label for the fingerprint of an SSH key"

@@ -69,7 +69,10 @@
               <bit-icon name="bwi-key" class="tw-text-muted tw-text-3xl"></bit-icon>
               <h3 bitTypography="h6" class="tw-mb-0">{{ "sshKeyImportTitle" | i18n }}</h3>
               <p bitTypography="helper" class="tw-text-muted tw-mb-0" data-testid="import-hint">
-                {{ "sshKeyImportHint" | i18n }}
+                {{
+                  (showImportFromClipboard() ? "sshKeyImportHint" : "sshKeyImportHintFileOnly")
+                    | i18n
+                }}
               </p>
               <div class="tw-flex tw-flex-wrap tw-justify-center tw-gap-2">
                 <button

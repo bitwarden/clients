@@ -276,6 +276,9 @@ describe("SshKeySectionComponent", () => {
     expect(component.showImportFromClipboard()).toBe(shown);
     expect(query("import-privateKey") !== null).toBe(shown);
     expect(query("choose-file")).not.toBeNull();
+    expect(query("import-hint").nativeElement.textContent.trim()).toBe(
+      shown ? "sshKeyImportHint" : "sshKeyImportHintFileOnly",
+    );
   });
 
   it("onImportFromClipboardClicked imports the clipboard text and sets form values", async () => {
