@@ -1533,8 +1533,18 @@ describe("VaultPopupListTableComponent", () => {
         expect(menuFor("folder").multiple()).toBe(true);
       });
 
-      it("shows no icon tiles on the type options", () => {
-        expect(optionsOf("cipherType").map((o) => o.iconTile())).toEqual([undefined, undefined]);
+      it("shows the cipher type icon on each type option", () => {
+        expect(optionsOf("cipherType").map((o) => o.iconTile())).toEqual([
+          { icon: "bwi-globe" },
+          { icon: "bwi-credit-card" },
+        ]);
+      });
+
+      it("shows a folder icon on folder rows and a shared folder icon on collection rows", () => {
+        expect(optionsOf("folder").map((o) => o.iconTile())).toEqual([{ icon: "bwi-folder" }]);
+        expect(optionsOf("collection").map((o) => o.iconTile())).toEqual([
+          { icon: "bwi-shared-folder" },
+        ]);
       });
 
       it("does not open a filter dialog", () => {

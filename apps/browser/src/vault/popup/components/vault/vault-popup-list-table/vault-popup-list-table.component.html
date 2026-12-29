@@ -46,6 +46,7 @@
         @for (option of cipherTypeOptions(); track option.value) {
           <bit-filter-option
             [value]="option.value"
+            [iconTile]="cipherTypeTiles().get(option.value)"
             [count]="optionCount('cipherType', option.value)"
           >
             {{ option.label }}

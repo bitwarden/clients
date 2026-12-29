@@ -135,6 +135,12 @@ function contributedFilter(filter: VaultItemFilter | null): VaultItemFilter | nu
   return null;
 }
 
+/** The leading icon of a folder row, matching the My folders trigger. */
+const FOLDER_ICON_TILE: IconTileOptions = { icon: "bwi-folder" };
+
+/** The leading icon of a shared folder row, matching the Shared folders trigger. */
+const COLLECTION_ICON_TILE: IconTileOptions = { icon: "bwi-shared-folder" };
+
 @Component({
   selector: "app-vault-popup-list-table",
   templateUrl: "vault-popup-list-table.component.html",
@@ -506,6 +512,17 @@ export class VaultPopupListTableComponent {
     { initialValue: [] as readonly VaultItemFilterOption[] },
   );
 
+  /** Icon tile per cipher type, so each option's binding keeps a stable identity across checks. */
+  protected readonly cipherTypeTiles = computed(() => {
+    const tiles = new Map<CipherType, IconTileOptions>();
+    for (const option of this.cipherTypeOptions()) {
+      if (option.icon) {
+        tiles.set(option.value as CipherType, { icon: option.icon });
+      }
+    }
+    return tiles;
+  });
+
   /** Icon tile per option, so each option's binding keeps a stable identity across checks. */
   protected readonly contributedFilterTiles = computed(() => {
     const tiles = new Map<string, IconTileOptions>();
@@ -583,6 +600,7 @@ export class VaultPopupListTableComponent {
     const pinned: FilterOptionNode<string> = {
       value: NO_FOLDER,
       label: noFolder.label ?? "",
+      iconTile: FOLDER_ICON_TILE,
       count: this.optionCounts("folder", [[NO_FOLDER]])[0],
     };
     if (folders.length === 0) {
@@ -703,6 +721,7 @@ export class VaultPopupListTableComponent {
           value: id,
           label: option.label ?? "",
           qualifier: option.value ? qualifierOf?.(option.value) : undefined,
+          iconTile: key === "folder" ? FOLDER_ICON_TILE : COLLECTION_ICON_TILE,
           options: children,
         };
         built.push(node);
