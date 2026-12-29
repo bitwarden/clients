@@ -16,7 +16,6 @@ import { MessagingService } from "@bitwarden/common/platform/abstractions/messag
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
 import { ToastService } from "@bitwarden/components";
-import { Vfo1TerminologyService } from "@bitwarden/vault";
 import { SubscriberBillingClient } from "@bitwarden/web-vault/app/billing/clients";
 
 import { PreloadedEnglishI18nModule } from "../../core/tests";
@@ -208,28 +207,10 @@ type Story = StoryObj<OrganizationPlansComponent>;
 
 /**
  * Organization plan selection (create-organization flow) — the feature list includes
- * "Create unlimited collections" and "X collections" limit copy per plan.
+ * "Create unlimited shared folders" and "X shared folders" limit copy per plan.
  */
 export const Default: Story = {
   render: () => ({
-    template: `<app-organization-plans></app-organization-plans>`,
-  }),
-};
-
-/**
- * With the VFO1 terminology flag on — the feature list and limit copy render "shared folders"
- * instead of "collections".
- */
-export const Vfo1Enabled: Story = {
-  render: () => ({
-    moduleMetadata: {
-      providers: [
-        {
-          provide: Vfo1TerminologyService,
-          useValue: { enabled: () => true, iconClass: (icon: string) => icon },
-        },
-      ],
-    },
     template: `<app-organization-plans></app-organization-plans>`,
   }),
 };

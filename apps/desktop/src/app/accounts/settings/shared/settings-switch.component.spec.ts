@@ -7,7 +7,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { FormFieldModule } from "@bitwarden/components";
 
 import { SettingDeclaration } from "../definitions/setting-definition";
-import { SETTINGS_SECTIONS, SettingsStateService } from "../definitions/settings-state.service";
+import { SETTINGS_STATE_PAGES, SettingsStateService } from "../definitions/settings-state.service";
 
 import { SettingsSwitchComponent } from "./settings-switch.component";
 
@@ -58,17 +58,25 @@ describe("SettingsSwitchComponent", () => {
       providers: [
         SettingsStateService,
         {
-          provide: SETTINGS_SECTIONS,
+          provide: SETTINGS_STATE_PAGES,
           useValue: [
             {
-              id: "test",
-              headingKey: "testHeader",
-              component: class {},
-              settings: SETTINGS,
-              setup: () => ({
-                overridden: { labelKey: signal("stateLabel"), descriptionKey: signal("stateDesc") },
-                hidden: { visible: signal(false) },
-              }),
+              id: "general",
+              sections: [
+                {
+                  id: "test",
+                  headingKey: "testHeader",
+                  component: class {},
+                  settings: SETTINGS,
+                  setup: () => ({
+                    overridden: {
+                      labelKey: signal("stateLabel"),
+                      descriptionKey: signal("stateDesc"),
+                    },
+                    hidden: { visible: signal(false) },
+                  }),
+                },
+              ],
             },
           ],
         },

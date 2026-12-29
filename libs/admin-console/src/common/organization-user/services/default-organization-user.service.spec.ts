@@ -17,6 +17,7 @@ import {
   EncString,
   SymmetricCryptoKey,
 } from "@bitwarden/legacy-crypto";
+import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 
 import {
   OrganizationUserConfirmRequest,
@@ -121,6 +122,7 @@ describe("DefaultOrganizationUserService", () => {
           expect(encryptService.encapsulateKeyUnsigned).toHaveBeenCalledWith(
             mockOrgKey,
             mockPublicKey,
+            UnsignedSharedKeyNamespace.OrganizationKey,
           );
 
           expect(organizationUserApiService.postOrganizationUserConfirm).toHaveBeenCalledWith(

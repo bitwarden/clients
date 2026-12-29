@@ -1,9 +1,11 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { provideRouter } from "@angular/router";
+import { mock } from "jest-mock-extended";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { I18nMockService } from "@bitwarden/components";
 
+import { WebPremiumUpgradeNudgeService } from "../../../../billing/services/web-premium-upgrade-nudge.service";
 import { ReportVariant } from "../models/report-variant";
 import { ReportsSharedModule } from "../reports-shared.module";
 
@@ -44,6 +46,7 @@ describe("ReportListComponent", () => {
             description: "Description",
           }),
         },
+        { provide: WebPremiumUpgradeNudgeService, useValue: mock<WebPremiumUpgradeNudgeService>() },
       ],
     }).compileComponents();
 

@@ -20,6 +20,13 @@ export const SYNC_TIMEOUT_MS = 30_000;
 // Logged by the extension's DesktopIpcTransport once the handshake with desktop completed.
 const DESKTOP_CONNECTED_LOG = "[IPC] Connected to Bitwarden Desktop App with version";
 const DESKTOP_CONNECT_TIMEOUT_MS = 30_000;
+const EXTENSION_SCHEME = "chrome-extension://";
+
+/** Values of `BiometricsStatus` (libs/key-management/src/biometrics/biometrics-status.ts). */
+export const BiometricsStatus = Object.freeze({
+  NotEnabledInConnectedDesktopApp: 8,
+} as const);
+export type BiometricsStatus = (typeof BiometricsStatus)[keyof typeof BiometricsStatus];
 
 /** The extension popup, and its URL to reopen it after the extension restarts. */
 export type Extension = { popup: Page; url: string };
@@ -105,6 +112,54 @@ export function desktopConnected(context: BrowserContext): () => Promise<void> {
 }
 
 /**
+ * Waits until desktop answers the extension's biometrics status query for the active account
+ * with `status`. The extension lock screen shows the same query's answer.
+ */
+export async function desktopBiometrics(context: BrowserContext, status: BiometricsStatus) {
+  await expect
+    .poll(() => biometricsStatus(context), {
+      timeout: DESKTOP_CONNECT_TIMEOUT_MS,
+      message: "Desktop never answered the extension's biometrics status query",
+    })
+    .toBe(status);
+}
+
+/**
+ * The status `BackgroundBrowserBiometricsService.getBiometricsStatusForUser` returns for the
+ * active account, or `undefined` while the extension's service worker is starting.
+ */
+async function biometricsStatus(context: BrowserContext): Promise<number | undefined> {
+  const worker = context.serviceWorkers().find((w) => w.url().startsWith(EXTENSION_SCHEME));
+  if (worker === undefined) {
+    return undefined;
+  }
+
+  return worker
+    .evaluate(async (): Promise<number | undefined> => {
+      const main = (globalThis as any).bitwardenMain;
+      if (main?.initializationCompleted !== true) {
+        return undefined;
+      }
+
+      // Not firstValueFrom: this function runs in the extension, without this file's imports.
+      const userId = await new Promise<string | undefined>((resolve) => {
+        const subscription = main.accountService.activeAccount$.subscribe(
+          (account: { id: string } | null) => {
+            resolve(account?.id);
+            queueMicrotask(() => subscription.unsubscribe());
+          },
+        );
+      });
+      if (userId === undefined) {
+        return undefined;
+      }
+
+      return await main.biometricsService.getBiometricsStatusForUser(userId);
+    })
+    .catch((): undefined => undefined);
+}
+
+/**
  * Runs `lock`, which locks the extension directly or through shared unlock, and waits for the
  * extension to restart, which closes its pages. Reopens the popup on the lock screen.
  */
@@ -121,4 +176,24 @@ export async function lockExtension(
   await popup.waitForURL(LOCK_URL);
 
   return { popup, url: extension.url };
+}
+
+/**
+ * Runs `VaultTimeoutService.checkVaultTimeout` in the extension's service worker. Wakes the worker,
+ * which MV3 may suspend between the service's interval checks.
+ */
+export async function checkExtensionTimeout(context: BrowserContext) {
+  const worker = context.serviceWorkers().find((w) => w.url().startsWith(EXTENSION_SCHEME));
+  if (worker === undefined) {
+    throw new Error("The extension's service worker is not running.");
+  }
+
+  await worker.evaluate(async () => {
+    const main = (globalThis as any).bitwardenMain;
+    if (main?.initializationCompleted !== true) {
+      throw new Error("The extension's background has not finished initializing.");
+    }
+
+    await main.vaultTimeoutService.checkVaultTimeout();
+  });
 }

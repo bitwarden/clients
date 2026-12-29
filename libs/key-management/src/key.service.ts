@@ -57,6 +57,7 @@ import { measured, PerfTrackGroup } from "@bitwarden/logging";
 import {
   PureCrypto,
   UnsignedSharedKey,
+  UnsignedSharedKeyNamespace,
   WrappedAccountCryptographicState,
 } from "@bitwarden/sdk-internal";
 
@@ -491,6 +492,7 @@ export class DefaultKeyService implements KeyServiceAbstraction {
         const decapsulatedKey = await this.encryptService.decapsulateKeyUnsigned(
           new EncString(value),
           userPrivateKey,
+          UnsignedSharedKeyNamespace.ProviderKey,
         );
         return decapsulatedKey as ProviderKey;
       }),
@@ -589,6 +591,7 @@ export class DefaultKeyService implements KeyServiceAbstraction {
         orgKey = await this.encryptService.encapsulateKeyUnsigned(
           await encrypted.decrypt(this.encryptService, providerKeys!),
           userPubKey!,
+          UnsignedSharedKeyNamespace.OrganizationKey,
         );
       } else {
         orgKey = encrypted.encryptedOrganizationKey;

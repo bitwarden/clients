@@ -56,7 +56,6 @@ import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import { CartSummaryComponent } from "@bitwarden/pricing";
-import { Vfo1I18nPipe, Vfo1TerminologyService } from "@bitwarden/vault";
 import {
   OrganizationPlanChangePreviewRequest,
   OrganizationRestartPreviewRequest,
@@ -135,7 +134,6 @@ interface OnSuccessArgs {
     CartSummaryComponent,
     SpinnerComponent,
     SubscriptionChangesBlockedCalloutComponent,
-    Vfo1I18nPipe,
   ],
 })
 export class ChangePlanDialogComponent implements OnInit, OnDestroy {
@@ -359,7 +357,6 @@ export class ChangePlanDialogComponent implements OnInit, OnDestroy {
     private billingNotificationService: BillingNotificationService,
     private subscriberBillingClient: SubscriberBillingClient,
     private organizationWarningsService: OrganizationWarningsService,
-    private vfo1TerminologyService: Vfo1TerminologyService,
     private invoicePreviewService: InvoicePreviewService,
   ) {}
 
@@ -477,12 +474,7 @@ export class ChangePlanDialogComponent implements OnInit, OnDestroy {
       }
     }
 
-    return this.vfo1TerminologyService.enabled()
-      ? this.i18nService.t("upgradeYourPlan")
-      : this.i18nService.t(
-          "upgradeFreeOrganization",
-          this.resolvePlanName(this.dialogParams.productTierType),
-        );
+    return this.i18nService.t("upgradeYourPlan");
   }
 
   async setInitialPlanSelection() {

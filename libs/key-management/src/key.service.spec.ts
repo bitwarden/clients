@@ -55,6 +55,7 @@ import { Measurement } from "@bitwarden/logging";
 import {
   EncString as SdkEncString,
   PureCrypto,
+  UnsignedSharedKeyNamespace,
   V2UpgradeToken,
   WrappedAccountCryptographicState,
 } from "@bitwarden/sdk-internal";
@@ -937,6 +938,7 @@ describe("keyService", () => {
       expect(encryptService.encapsulateKeyUnsigned).toHaveBeenCalledWith(
         makeSymmetricCryptoKey(64, 3),
         mockUserPublicKey,
+        UnsignedSharedKeyNamespace.OrganizationKey,
       );
     });
 

@@ -1,3 +1,4 @@
+export * from "./activity";
 export * from "./biometrics";
 export * from "./desktop-navigation";
 export * from "./encrypted-migrator";
@@ -8,3 +9,4 @@ export * from "./logging";
 export * from "./process-reload";
 export * from "./sdk";
 export * from "./state";
+export * from "./vault-timeout";

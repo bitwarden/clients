@@ -22,7 +22,6 @@ import { DIALOG_DATA, DialogRef, ToastService } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
-import { Vfo1TerminologyService } from "@bitwarden/vault";
 import { SubscriberBillingClient } from "@bitwarden/web-vault/app/billing/clients";
 import { OrganizationWarningsService } from "@bitwarden/web-vault/app/billing/organizations/warnings/services";
 
@@ -33,13 +32,10 @@ import { ChangePlanDialogComponent } from "./change-plan-dialog.component";
 
 describe("ChangePlanDialogComponent (additional service accounts)", () => {
   let component: ChangePlanDialogComponent;
-  let vfo1Enabled: jest.Mock<boolean, []>;
   let invoicePreviewService: jest.Mocked<InvoicePreviewService>;
   let featureBasedUpgradePaths$: BehaviorSubject<boolean>;
 
   beforeEach(() => {
-    vfo1Enabled = jest.fn<boolean, []>().mockReturnValue(false);
-
     invoicePreviewService = mock<InvoicePreviewService>();
     featureBasedUpgradePaths$ = new BehaviorSubject(false);
     const configService = mock<ConfigService>();
@@ -73,7 +69,6 @@ describe("ChangePlanDialogComponent (additional service accounts)", () => {
         { provide: BillingNotificationService, useValue: mock<BillingNotificationService>() },
         { provide: SubscriberBillingClient, useValue: mock<SubscriberBillingClient>() },
         { provide: OrganizationWarningsService, useValue: mock<OrganizationWarningsService>() },
-        { provide: Vfo1TerminologyService, useValue: { enabled: vfo1Enabled } },
         { provide: InvoicePreviewService, useValue: invoicePreviewService },
         { provide: ConfigService, useValue: configService },
       ],
@@ -133,33 +128,18 @@ describe("ChangePlanDialogComponent (additional service accounts)", () => {
     });
   });
 
-  describe("resolveHeaderName (VFO1 terminology)", () => {
+  describe("resolveHeaderName", () => {
     let i18nService: jest.Mocked<I18nService>;
 
     beforeEach(() => {
       i18nService = (component as any).i18nService as jest.Mocked<I18nService>;
       i18nService.t.mockImplementation((key: string) => key);
-      (component as any).dialogParams.productTierType = ProductTierType.Teams;
     });
 
-    it("uses the VFO1 terminology title when the flag is enabled", () => {
-      vfo1Enabled.mockReturnValue(true);
-
+    it("uses the upgrade-your-plan title", () => {
       const result = component.resolveHeaderName({ subscription: null } as any);
 
       expect(result).toBe("upgradeYourPlan");
-    });
-
-    it("falls back to the legacy plan-specific title when the flag is disabled", () => {
-      vfo1Enabled.mockReturnValue(false);
-
-      const result = component.resolveHeaderName({ subscription: null } as any);
-
-      expect(result).toBe("upgradeFreeOrganization");
-      expect(i18nService.t).toHaveBeenCalledWith(
-        "upgradeFreeOrganization",
-        component.resolvePlanName(ProductTierType.Teams),
-      );
     });
   });
 
@@ -619,7 +599,6 @@ describe("ChangePlanDialogComponent (self-serve block)", () => {
         { provide: BillingNotificationService, useValue: mock<BillingNotificationService>() },
         { provide: SubscriberBillingClient, useValue: subscriberBillingClient },
         { provide: OrganizationWarningsService, useValue: mock<OrganizationWarningsService>() },
-        { provide: Vfo1TerminologyService, useValue: { enabled: () => false } },
         { provide: InvoicePreviewService, useValue: mock<InvoicePreviewService>() },
         { provide: ConfigService, useValue: configService },
       ],
