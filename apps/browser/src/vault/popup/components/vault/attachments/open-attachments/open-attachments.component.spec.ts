@@ -13,6 +13,10 @@ import { OrganizationService } from "@bitwarden/common/admin-console/abstraction
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
+import {
+  PremiumTrial,
+  PremiumTrialStatus,
+} from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
@@ -36,6 +40,7 @@ describe("OpenAttachmentsComponent", () => {
   let router: Router;
   const showToast = jest.fn();
   const hasPremiumFromAnySource$ = new BehaviorSubject<boolean>(true);
+  const premiumTrial$ = new BehaviorSubject<PremiumTrial | null>(null);
   const cipherView = {
     id: "5555-444-3333",
     type: CipherType.Login,
@@ -83,6 +88,7 @@ describe("OpenAttachmentsComponent", () => {
     showToast.mockClear();
     organizations$.mockClear();
     hasPremiumFromAnySource$.next(true);
+    premiumTrial$.next(null);
     formStatusChange$.next("enabled");
     popupRouterCacheService = mock<PopupRouterCacheService>();
     popupRouterCacheService.keepHistoryOnTabChange.mockResolvedValue(savedHistory);
@@ -99,7 +105,10 @@ describe("OpenAttachmentsComponent", () => {
         },
         {
           provide: BillingAccountProfileStateService,
-          useValue: { hasPremiumFromAnySource$: () => hasPremiumFromAnySource$ },
+          useValue: {
+            hasPremiumFromAnySource$: () => hasPremiumFromAnySource$,
+            premiumTrial$: () => premiumTrial$,
+          },
         },
         {
           provide: CipherService,
@@ -492,6 +501,27 @@ describe("OpenAttachmentsComponent", () => {
 
     button = fixture.debugElement.query(By.css("button"));
     expect(button.nativeElement.disabled).toBe(false);
+  });
+
+  it("marks Attachments as included during an active trial", () => {
+    premiumTrial$.next({
+      endDate: new Date("2027-01-31T08:30:00.000Z"),
+      status: PremiumTrialStatus.Active,
+      daysRemaining: 25,
+      lengthDays: 30,
+    });
+    fixture.detectChanges();
+
+    expect(
+      fixture.debugElement.query(By.css('[data-testid="premium-trial-feature-tile"]')),
+    ).not.toBeNull();
+  });
+
+  it("puts the trial tile right after the Attachments label, before the Premium badge", () => {
+    const tile = fixture.nativeElement.querySelector("app-premium-trial-feature-tile");
+
+    expect(tile.previousElementSibling).toBeNull();
+    expect(tile.nextElementSibling.tagName).toBe("APP-PREMIUM-BADGE");
   });
 
   describe("Free Orgs", () => {

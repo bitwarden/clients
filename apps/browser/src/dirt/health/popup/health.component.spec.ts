@@ -319,6 +319,16 @@ describe("HealthComponent", () => {
       .compileComponents();
   });
 
+  it("marks the title bar as a trial feature", async () => {
+    await initComponent();
+
+    const tile = fixture.nativeElement.querySelector("app-premium-trial-feature-tile");
+    const label = fixture.nativeElement.querySelector("app-premium-trial-included-label");
+    expect(tile.getAttribute("slot")).toBe("title-start");
+    expect(tile.hasAttribute("decorative")).toBe(true);
+    expect(label.getAttribute("slot")).toBe("title-end");
+  });
+
   describe("intro view", () => {
     it("shows the intro when the User has not run a Health scan", async () => {
       await initComponent();

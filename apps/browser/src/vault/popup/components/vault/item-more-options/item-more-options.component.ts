@@ -56,6 +56,7 @@ import {
   VAULT_ROW_ACTIONS,
 } from "@bitwarden/vault";
 
+import { PremiumTrialFeatureTileComponent } from "../../../../../billing/popup/premium-trial/premium-trial-feature-tile.component";
 import { VaultPopupAutofillService } from "../../../services/vault-popup-autofill.service";
 import { AddEditQueryParams } from "../add-edit/add-edit.component";
 import {
@@ -90,6 +91,7 @@ const BUILT_IN_ACTION_IDS: ReadonlySet<string> = new Set([
     JslibModule,
     RouterModule,
     PremiumBadgeComponent,
+    PremiumTrialFeatureTileComponent,
     IconModule,
     ShareLinkMenuItemDirective,
   ],

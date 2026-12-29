@@ -1,5 +1,7 @@
 <popup-page>
   <popup-header slot="header" [pageTitle]="'health' | i18n">
+    <app-premium-trial-feature-tile slot="title-start" decorative />
+    <app-premium-trial-included-label slot="title-end" />
     <ng-container slot="end">
       <app-premium-trial-chip />
       <app-pop-out />

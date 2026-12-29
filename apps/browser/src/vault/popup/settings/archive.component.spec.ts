@@ -10,6 +10,7 @@ import { PopupRouterCacheService } from "@bitwarden/browser/platform/popup/view-
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
+import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
@@ -64,6 +65,10 @@ describe("ArchiveComponent", () => {
         {
           provide: AccountService,
           useValue: { activeAccount$: new BehaviorSubject({ id: "user-id" }) },
+        },
+        {
+          provide: BillingAccountProfileStateService,
+          useValue: { premiumTrial$: () => of(null) },
         },
         { provide: PasswordRepromptService, useValue: { showPasswordPrompt } },
         {
@@ -130,6 +135,16 @@ describe("ArchiveComponent", () => {
 
   afterEach(() => {
     jest.clearAllMocks();
+  });
+
+  it("marks the title bar as a trial feature", () => {
+    fixture.detectChanges();
+
+    const tile = fixture.nativeElement.querySelector("app-premium-trial-feature-tile");
+    const label = fixture.nativeElement.querySelector("app-premium-trial-included-label");
+    expect(tile.getAttribute("slot")).toBe("title-start");
+    expect(tile.hasAttribute("decorative")).toBe(true);
+    expect(label.getAttribute("slot")).toBe("title-end");
   });
 
   describe("empty state", () => {

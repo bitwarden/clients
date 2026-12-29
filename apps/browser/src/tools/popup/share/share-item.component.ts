@@ -11,6 +11,8 @@ import { AsyncActionsModule, ButtonModule, IconModule } from "@bitwarden/compone
 import { ShareItemFormComponent } from "@bitwarden/tools-share";
 import { I18nPipe } from "@bitwarden/ui-common";
 
+import { PremiumTrialFeatureTileComponent } from "../../../billing/popup/premium-trial/premium-trial-feature-tile.component";
+import { PremiumTrialIncludedLabelComponent } from "../../../billing/popup/premium-trial/premium-trial-included-label.component";
 import { PopupFooterComponent } from "../../../platform/popup/layout/popup-footer.component";
 import { PopupHeaderComponent } from "../../../platform/popup/layout/popup-header.component";
 import { PopupPageComponent } from "../../../platform/popup/layout/popup-page.component";
@@ -28,6 +30,8 @@ import { PopupPageComponent } from "../../../platform/popup/layout/popup-page.co
     ShareItemFormComponent,
     IconModule,
     AsyncActionsModule,
+    PremiumTrialFeatureTileComponent,
+    PremiumTrialIncludedLabelComponent,
   ],
 })
 export class ShareItemComponent {

@@ -4,6 +4,8 @@ import { combineLatest, filter, map, of, switchMap, take } from "rxjs";
 
 import { PremiumUpgradeDialogComponent } from "@bitwarden/angular/billing/components";
 import { PremiumTrialChipComponent } from "@bitwarden/browser/billing/popup/premium-trial/premium-trial-chip.component";
+import { PremiumTrialFeatureTileComponent } from "@bitwarden/browser/billing/popup/premium-trial/premium-trial-feature-tile.component";
+import { PremiumTrialIncludedLabelComponent } from "@bitwarden/browser/billing/popup/premium-trial/premium-trial-included-label.component";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import {
@@ -55,6 +57,8 @@ const HEALTH_UPGRADE_NUDGE_OPTIONS: PremiumUpgradeNudgeOptions = {
     PopupHeaderComponent,
     PopOutComponent,
     PremiumTrialChipComponent,
+    PremiumTrialFeatureTileComponent,
+    PremiumTrialIncludedLabelComponent,
     CurrentAccountComponent,
     I18nPipe,
     HealthIntroComponent,

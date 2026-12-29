@@ -54,11 +54,19 @@
       @if (!isLocked && allows(RestrictedCipherAction.Share)) {
         <a bitMenuItem *appShareLinkMenuItem="cipher; let share = share" (click)="share()">
           {{ "shareViaLink" | i18n }}
+          <app-premium-trial-feature-tile
+            class="tw-ms-1"
+            data-testid="share-via-link-trial-tile"
+          ></app-premium-trial-feature-tile>
         </a>
       }
       @if (canArchive$ | async) {
         <button type="button" bitMenuItem (click)="archive()">
           {{ "archiveVerb" | i18n }}
+          <app-premium-trial-feature-tile
+            class="tw-ms-1"
+            data-testid="archive-trial-tile"
+          ></app-premium-trial-feature-tile>
         </button>
       } @else {
         <button

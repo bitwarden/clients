@@ -1,4 +1,5 @@
 import { Location } from "@angular/common";
+import { NO_ERRORS_SCHEMA } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { ActivatedRoute, Params, Router } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
@@ -19,6 +20,7 @@ import {
   SendFormService,
   SendPolicyService,
 } from "@bitwarden/send-ui";
+import { I18nPipe } from "@bitwarden/ui-common";
 
 import { SendAddEditComponent } from "./send-add-edit.component";
 
@@ -54,7 +56,8 @@ describe("SendAddEditComponent", () => {
     await settle();
   };
 
-  beforeEach(async () => {
+  /** Sets up the page, with an empty template unless the test reads what it renders. */
+  const configure = async ({ withTemplate = false } = {}) => {
     queryParams = new BehaviorSubject<Params>(newFileSend);
     navigate = jest.fn().mockResolvedValue(true);
     configService = mock<ConfigService>();
@@ -71,7 +74,7 @@ describe("SendAddEditComponent", () => {
         ({ mode, sendType, areSendsAllowed: true }) as SendFormConfig,
     );
 
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       imports: [SendAddEditComponent],
       providers: [
         { provide: ActivatedRoute, useValue: { queryParams } },
@@ -87,21 +90,55 @@ describe("SendAddEditComponent", () => {
         { provide: PremiumUpgradeNudgeService, useValue: premiumUpgradeNudgeService },
         { provide: LogService, useValue: logService },
       ],
-    })
-      .overrideComponent(SendAddEditComponent, {
-        set: {
-          imports: [],
-          providers: [
-            { provide: SendFormConfigService, useValue: sendFormConfigService },
-            {
-              provide: SendFormGenerationService,
-              useValue: mock<SendFormGenerationService>(),
-            },
-          ],
-        },
-      })
-      .overrideTemplate(SendAddEditComponent, "")
-      .compileComponents();
+    }).overrideComponent(SendAddEditComponent, {
+      set: {
+        imports: withTemplate ? [I18nPipe] : [],
+        schemas: withTemplate ? [NO_ERRORS_SCHEMA] : [],
+        providers: [
+          { provide: SendFormConfigService, useValue: sendFormConfigService },
+          {
+            provide: SendFormGenerationService,
+            useValue: mock<SendFormGenerationService>(),
+          },
+        ],
+      },
+    });
+    if (!withTemplate) {
+      TestBed.overrideTemplate(SendAddEditComponent, "");
+    }
+    await TestBed.compileComponents();
+  };
+
+  beforeEach(() => configure());
+
+  describe("title bar", () => {
+    const tile = () => fixture.nativeElement.querySelector("app-premium-trial-feature-tile");
+    const label = () => fixture.nativeElement.querySelector("app-premium-trial-included-label");
+
+    beforeEach(async () => {
+      TestBed.resetTestingModule();
+      await configure({ withTemplate: true });
+    });
+
+    it.each([
+      ["new", newFileSend],
+      ["existing", existingFileSend],
+    ])("marks a trial feature on a File Send that is %s", async (_, params) => {
+      await open(params);
+      fixture.detectChanges();
+
+      expect(tile().getAttribute("slot")).toBe("title-start");
+      expect(tile().hasAttribute("decorative")).toBe(true);
+      expect(label().getAttribute("slot")).toBe("title-end");
+    });
+
+    it("marks no trial feature on a Text Send", async () => {
+      await open(newTextSend);
+      fixture.detectChanges();
+
+      expect(tile()).toBeNull();
+      expect(label()).toBeNull();
+    });
   });
 
   describe("File Send upgrade nudge", () => {

@@ -23,6 +23,8 @@ import { RevealedCipherService } from "@bitwarden/common/vault/abstractions/reve
 import { ButtonModule, ToastService } from "@bitwarden/components";
 import { CipherAttachmentsComponent } from "@bitwarden/vault";
 
+import { PremiumTrialFeatureTileComponent } from "../../../../../billing/popup/premium-trial/premium-trial-feature-tile.component";
+import { PremiumTrialIncludedLabelComponent } from "../../../../../billing/popup/premium-trial/premium-trial-included-label.component";
 import { PopOutComponent } from "../../../../../platform/popup/components/pop-out.component";
 import { PopupFooterComponent } from "../../../../../platform/popup/layout/popup-footer.component";
 import { PopupHeaderComponent } from "../../../../../platform/popup/layout/popup-header.component";
@@ -51,6 +53,8 @@ const BROWSER_ATTACHMENTS_NUDGE_OPTIONS: PremiumUpgradeNudgeOptions = {
     PopupHeaderComponent,
     PopupFooterComponent,
     PopOutComponent,
+    PremiumTrialFeatureTileComponent,
+    PremiumTrialIncludedLabelComponent,
   ],
 })
 export class AttachmentsComponent implements OnInit {

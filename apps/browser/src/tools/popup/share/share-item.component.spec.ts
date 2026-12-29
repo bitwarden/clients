@@ -7,6 +7,7 @@ import { BehaviorSubject, of } from "rxjs";
 import { CollectionService } from "@bitwarden/admin-console/common";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { mockAccountInfoWith } from "@bitwarden/common/spec";
@@ -74,6 +75,10 @@ describe("ShareItemComponent", () => {
             }),
           },
         },
+        {
+          provide: BillingAccountProfileStateService,
+          useValue: { premiumTrial$: () => of(null) },
+        },
         { provide: CipherService, useValue: cipherService },
         { provide: PlatformUtilsService, useValue: mock<PlatformUtilsService>() },
         { provide: ToastService, useValue: mock<ToastService>() },
@@ -112,5 +117,13 @@ describe("ShareItemComponent", () => {
 
   it("should set cipher signal after loading from route", () => {
     expect(component["cipher"]()).toEqual(mockCipher);
+  });
+
+  it("marks the title bar as a trial feature", () => {
+    const tile = fixture.nativeElement.querySelector("app-premium-trial-feature-tile");
+    const label = fixture.nativeElement.querySelector("app-premium-trial-included-label");
+    expect(tile.getAttribute("slot")).toBe("title-start");
+    expect(tile.hasAttribute("decorative")).toBe(true);
+    expect(label.getAttribute("slot")).toBe("title-end");
   });
 });
