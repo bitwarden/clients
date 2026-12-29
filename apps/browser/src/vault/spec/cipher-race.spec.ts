@@ -548,7 +548,8 @@ describe.each(BACKENDS)("cipher races on %s", (backend) => {
   // Bugs on main. `it.failing` turns red once the bug is fixed: change it to `it` then.
   describe("known bugs", () => {
     // `cipherListViewsIncludingRestricted$` emits null for a decrypt that fails as a whole, and the
-    // recovery timer only runs after a clear. Nothing decrypts again until the ciphers change.
+    // recovery timer only runs after a clear. Nothing decrypts again until the ciphers or keys change
+    // or the views are cleared.
     it.failing("list views come back after a failed decrypt", async () => {
       h.hold(Gate.Decrypt);
       await h.drive(notify(1)());
@@ -608,7 +609,8 @@ describe.each(BACKENDS)("cipher races on %s", (backend) => {
     });
 
     // `DefaultSyncService.syncCiphers` removes the stored ciphers, then writes the new ones. The vault
-    // stays empty until the next sync when the service worker ends in between.
+    // stays empty when the service worker ends in between. A later sync only restores it if it is
+    // forced or the server has a newer revision, see `DefaultSyncService.needsSyncing`.
     (backend === Backend.Chrome ? it.failing : it.skip)(
       "a service worker restart during a sync keeps the ciphers",
       async () => {

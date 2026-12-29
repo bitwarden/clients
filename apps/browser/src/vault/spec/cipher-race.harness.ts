@@ -474,11 +474,13 @@ export class CipherRaceHarness {
     return this.unlocked.has(userId);
   }
 
-  /** In the order of `LockService`: the keys go first, then the cache. */
+  /** In the order of `LockService.wipeDecryptedState`: the cache goes first, then the keys. */
   startLock(userId: UserId = this.activeUser): Promise<void> {
-    this.unlocked.delete(userId);
-    this.setKeys(userId, null);
-    return this.start(this.background, ({ cipherService }) => cipherService.clearCache(userId));
+    return this.start(this.background, async ({ cipherService }) => {
+      await cipherService.clearCache(userId);
+      this.unlocked.delete(userId);
+      this.setKeys(userId, null);
+    });
   }
 
   async lock(userId: UserId = this.activeUser): Promise<void> {

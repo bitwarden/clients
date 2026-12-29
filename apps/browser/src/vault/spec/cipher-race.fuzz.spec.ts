@@ -173,6 +173,8 @@ async function failureOf(backend: Backend, steps: Step[]): Promise<Error | undef
       await h.advance(gapMs);
     }
     h.releaseAll();
+    // Finishes a lock in progress, which would undo the unlock.
+    await h.settle();
     h.unlock(USER);
     // A restart can lose a switch that was not stored yet.
     await h.switchAccount(USER);
