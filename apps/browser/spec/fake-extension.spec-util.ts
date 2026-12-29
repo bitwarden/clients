@@ -435,8 +435,13 @@ export class FakeExtension {
         });
       }
     };
-    const keysOf = (keys: string | string[] | null | undefined) =>
-      keys == null ? [...values.keys()] : typeof keys === "string" ? [keys] : keys;
+    const keysOf = (keys: string | string[] | null | undefined) => {
+      if (keys == null) {
+        return [...values.keys()];
+      }
+      return typeof keys === "string" ? [keys] : keys;
+    };
+
     const done = (callback?: (result?: any) => void, result?: unknown) => {
       if (callback != null) {
         setTimeout(() => callback(result), LATENCY_MS);
