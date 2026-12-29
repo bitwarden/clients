@@ -28,6 +28,8 @@ import {
   VaultsNavViewModel,
 } from "../../models/vault-nav-view-model";
 import { PinnedSharedFoldersService } from "../../services/pinned-shared-folders.service";
+import { VaultNavTreeNode } from "../../services/vault-nav-tree-nodes";
+import { VaultNavTreeService } from "../../services/vault-nav-tree.service";
 import { VaultNavService } from "../../services/vault-nav.service";
 import {
   VAULT_NAV_ORGANIZATION_OPTIONS,
@@ -35,8 +37,21 @@ import {
 } from "../../tokens/vault-nav-organization-options.token";
 import { CoachmarkStepId } from "../coachmark/coachmark-step";
 import { CoachmarkService } from "../coachmark/coachmark.service";
+import {
+  VaultNavTreeComponent,
+  VaultNavTreeSource,
+} from "../vault-nav-tree/vault-nav-tree.component";
 
 import { VaultNavSectionComponent } from "./vault-nav-section.component";
+
+@Component({
+  selector: "vault-nav-tree",
+  template: "",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class StubVaultNavTreeComponent {
+  readonly source = input.required<VaultNavTreeSource>();
+}
 
 const userId = "user-id" as UserId;
 
@@ -94,6 +109,8 @@ class StubOrganizationOptionsComponent {
 
 /** The vault routes the nav links to, and the pages nested under them that it stands in for. */
 const routes = [
+  { path: "folders", component: DummyComponent },
+  { path: "folders/:folderId", component: DummyComponent },
   { path: "vault", component: DummyComponent },
   { path: "vault/:vaultId", component: DummyComponent },
   { path: "vault/:vaultId/my-items", component: DummyComponent },
@@ -130,6 +147,8 @@ describe("VaultNavSectionComponent", () => {
   const vaultNavService = mock<VaultNavService>();
   const i18nService = mock<I18nService>();
   const accountService = mock<AccountService>();
+  const treeEnabled = signal(false);
+  const folderTree$ = new BehaviorSubject<VaultNavTreeNode[]>([]);
   // Read once when the nav is created, so a describe sets it in `beforeAll`.
   let organizationOptions: Type<VaultNavOrganizationOptions> | null = null;
 
@@ -203,6 +222,8 @@ describe("VaultNavSectionComponent", () => {
     viewModel$.next(personalOnly);
     pinnedIds$.next([]);
     collections$.next([]);
+    treeEnabled.set(false);
+    folderTree$.next([]);
 
     i18nService.t.mockImplementation((key: string) => key);
     vaultNavService.viewModel$.mockReturnValue(viewModel$);
@@ -216,6 +237,14 @@ describe("VaultNavSectionComponent", () => {
         { provide: I18nService, useValue: i18nService },
         { provide: VAULT_NAV_ORGANIZATION_OPTIONS, useFactory: () => organizationOptions },
         { provide: CoachmarkService, useValue: coachmarkService },
+        {
+          provide: VaultNavTreeService,
+          useValue: {
+            enabled: treeEnabled,
+            folderTree$: () => folderTree$,
+            sharedFolderTree$: () => of([]),
+          },
+        },
         { provide: ToastService, useValue: mock<ToastService>() },
         {
           provide: OrganizationService,
@@ -238,7 +267,12 @@ describe("VaultNavSectionComponent", () => {
         { provide: GlobalStateProvider, useValue: new FakeGlobalStateProvider() },
         provideRouter(routes),
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(VaultNavSectionComponent, {
+        remove: { imports: [VaultNavTreeComponent] },
+        add: { imports: [StubVaultNavTreeComponent] },
+      })
+      .compileComponents();
 
     // Expanded so nav items render their text; push mode stops navigation closing it as an overlay.
     const sideNavService = TestBed.inject(SideNavService);
@@ -436,6 +470,237 @@ describe("VaultNavSectionComponent", () => {
       const group = expandGroup("Acme corporation");
 
       expect(navItemIsLit(group, "sharedFolders")).toBe(true);
+    });
+  });
+
+  describe("the folder tree flag", () => {
+    const treeSources = () =>
+      fixture.debugElement
+        .queryAll(By.directive(StubVaultNavTreeComponent))
+        .map((el) => (el.componentInstance as StubVaultNavTreeComponent).source());
+
+    beforeEach(() => {
+      pinnedIds$.next(["22222222-2222-4222-8222-222222222222" as CollectionId]);
+      collections$.next([
+        new CollectionView({
+          id: "22222222-2222-4222-8222-222222222222" as CollectionId,
+          organizationId: "org-a" as any,
+          name: "Pinned one",
+        }),
+      ]);
+      viewModel$.next(withOrgs);
+    });
+
+    test.each([false, true])("renders the pinned section only when the tree is off (%s)", (on) => {
+      treeEnabled.set(on);
+      fixture.detectChanges();
+      expandGroup("Acme corporation");
+
+      expect(fixture.nativeElement.querySelectorAll("vault-pinned-nav").length > 0).toBe(!on);
+      expect(treeSources().length > 0).toBe(on);
+      expect(navText().includes("folders")).toBe(on);
+    });
+
+    it("leaves a deleted folder's page even though no tree is mounted", async () => {
+      folderTree$.next([{ id: "b", label: "b" }]);
+      await navigateTo("/folders/b");
+      treeEnabled.set(true);
+      fixture.detectChanges();
+      fixture.debugElement
+        .queryAll(By.css("bit-nav-group"))
+        .find((el) => el.componentInstance.text() === "myFolders")!
+        .componentInstance.open.set(false);
+      fixture.detectChanges();
+      expect(treeSources()).toEqual([]);
+
+      folderTree$.next([]);
+      await fixture.whenStable();
+
+      expect(TestBed.inject(Router).url).toBe("/folders");
+    });
+
+    it("renders the folders section after All items and before the vaults", () => {
+      treeEnabled.set(true);
+      fixture.detectChanges();
+
+      const text = navText();
+      expect(text.indexOf("allItems")).toBeLessThan(text.indexOf("folders"));
+      expect(text.indexOf("folders")).toBeLessThan(text.indexOf("vaults"));
+    });
+
+    it("renders one shared folders tree per organization beside the folders tree", () => {
+      treeEnabled.set(true);
+      fixture.detectChanges();
+      expandGroup("myFolders");
+      expandGroup("Acme corporation");
+      expandGroup("Smith family");
+
+      const sources = treeSources();
+      expect(sources[0]).toEqual({ type: "folders" });
+      expect(sources.slice(1)).toEqual(
+        withOrgs.vaults
+          .filter((vault) => vault.type !== VaultNavItemType.Personal)
+          .map((vault) => ({
+            type: "sharedFolders",
+            organizationId: vault.id,
+            organizationName: vault.label,
+          })),
+      );
+    });
+
+    describe("with the side nav collapsed", () => {
+      const sideNav = () => TestBed.inject(SideNavService);
+      const orgSources = () => treeSources().filter((source) => source.type === "sharedFolders");
+
+      beforeEach(() => {
+        treeEnabled.set(true);
+      });
+
+      it("renders each organization's shared folder tree outside the hidden group", () => {
+        sideNav().open.set(false);
+        fixture.detectChanges();
+
+        expect(treeSources()[0]).toEqual({ type: "folders" });
+        expect(orgSources().map((source) => source.organizationId)).toEqual(
+          withOrgs.vaults.filter((v) => v.type !== VaultNavItemType.Personal).map((v) => v.id),
+        );
+        // Not nested in a nav group, which is not rendering its content.
+        for (const el of fixture.debugElement.queryAll(By.directive(StubVaultNavTreeComponent))) {
+          expect(el.nativeElement.closest("[role='group'][aria-label]")).toBeNull();
+        }
+      });
+
+      it("renders each shared folder tree once when expanded, inside its group", () => {
+        sideNav().open.set(true);
+        fixture.detectChanges();
+        expandGroup("Acme corporation");
+        expandGroup("Smith family");
+
+        expect(orgSources()).toHaveLength(2);
+      });
+
+      it("creates a shared folder tree only once its group is open", () => {
+        sideNav().open.set(true);
+        fixture.detectChanges();
+        expect(orgSources()).toHaveLength(0);
+
+        expandGroup("Acme corporation");
+
+        expect(orgSources().map((source) => source.organizationName)).toEqual(["Acme corporation"]);
+      });
+
+      it("places the tree directly after Shared folders in its group, with no wrapper", () => {
+        sideNav().open.set(true);
+        fixture.detectChanges();
+        expandGroup("Acme corporation");
+
+        const tree = fixture.debugElement
+          .queryAll(By.directive(StubVaultNavTreeComponent))
+          .find((el) => el.componentInstance.source().type === "sharedFolders")!;
+        const sibling = tree.nativeElement.previousElementSibling as HTMLElement;
+
+        expect(sibling.tagName.toLowerCase()).toBe("bit-nav-item");
+        expect(sibling.textContent).toContain("sharedFolders");
+        expect(tree.nativeElement.parentElement.getAttribute("role")).toBe("group");
+      });
+    });
+
+    it("lights Shared folders only on its own page, leaving the tree to light a drill-in", async () => {
+      treeEnabled.set(true);
+      await navigateTo("/vault/org-a/shared-folders/22222222-2222-4222-8222-222222222222");
+      const group = expandGroup("Acme corporation");
+      expect(navItemIsLit(group, "sharedFolders")).toBe(false);
+
+      await navigateTo("/vault/org-a/shared-folders");
+      expect(navItemIsLit(group, "sharedFolders")).toBe(true);
+    });
+
+    describe("the Folders group", () => {
+      const foldersGroup = () =>
+        fixture.debugElement
+          .queryAll(By.css("bit-nav-group"))
+          .find((el) => el.componentInstance.text() === "myFolders")!;
+      const foldersTree = () =>
+        fixture.debugElement
+          .queryAll(By.directive(StubVaultNavTreeComponent))
+          .filter((el) => el.componentInstance.source().type === "folders");
+
+      beforeEach(() => {
+        treeEnabled.set(true);
+        fixture.detectChanges();
+      });
+
+      it("is a nav group with a plain folder icon, under the Folders section heading", () => {
+        const group = foldersGroup();
+
+        expect(group).toBeDefined();
+        expect(group.componentInstance.icon()).toBe("bwi-folder");
+        expect(group.nativeElement.querySelector("bit-icon-tile")).toBeNull();
+        const section = group.nativeElement.closest("bit-nav-section");
+        expect(section).not.toBeNull();
+        expect(section.textContent).toContain("folders");
+      });
+
+      it("starts collapsed, so the tree is not rendered inside it", () => {
+        expect(foldersGroup().componentInstance.open()).toBe(false);
+        expect(foldersTree()).toHaveLength(0);
+      });
+
+      it("renders the tree once, inside the group, when expanded", () => {
+        const group = expandGroup("myFolders");
+
+        expect(foldersTree()).toHaveLength(1);
+        expect(group.contains(foldersTree()[0].nativeElement)).toBe(true);
+        expect(foldersTree()[0].nativeElement.closest("[role='group']")).not.toBeNull();
+      });
+
+      it("goes to the My folders page when its row is clicked", async () => {
+        foldersGroup().componentInstance.mainContentClicked.emit();
+        await fixture.whenStable();
+
+        expect(TestBed.inject(Router).url).toBe("/folders");
+      });
+
+      it("does not navigate again when My folders is already the page in view", async () => {
+        await navigateTo("/folders");
+        const navigate = jest.spyOn(TestBed.inject(Router), "navigateByUrl");
+
+        foldersGroup().componentInstance.mainContentClicked.emit();
+        await fixture.whenStable();
+
+        expect(navigate).not.toHaveBeenCalled();
+      });
+
+      it("opens itself when the page in view is a folder", async () => {
+        await navigateTo("/folders/11111111-1111-4111-8111-111111111111");
+        fixture.detectChanges();
+
+        expect(foldersGroup().componentInstance.open()).toBe(true);
+        expect(foldersTree()).toHaveLength(1);
+      });
+
+      it("renders the tree once, after the group, when the side nav is collapsed", () => {
+        TestBed.inject(SideNavService).open.set(false);
+        fixture.detectChanges();
+
+        expect(foldersTree()).toHaveLength(1);
+        const tree = foldersTree()[0].nativeElement as HTMLElement;
+        expect(foldersGroup().nativeElement.contains(tree)).toBe(false);
+        expect(tree.previousElementSibling).toBe(foldersGroup().nativeElement);
+        expect(tree.closest("bit-nav-section")).not.toBeNull();
+      });
+    });
+
+    it("renders the folders section after the lone vault of a personal-only account", () => {
+      viewModel$.next(personalOnly);
+      treeEnabled.set(true);
+      fixture.detectChanges();
+
+      const text = navText();
+      expect(text.indexOf("My vault")).toBeLessThan(text.indexOf("folders"));
+      expect(treeSources()).toEqual([]);
+      expandGroup("myFolders");
+      expect(treeSources()).toEqual([{ type: "folders" }]);
     });
   });
 

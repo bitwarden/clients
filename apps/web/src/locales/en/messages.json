@@ -922,6 +922,46 @@
   "unassigned": {
     "message": "Unassigned"
   },
+  "navTreeNoFolders": {
+    "message": "No folders yet",
+    "description": "Empty state in the side nav folder tree when the user has no folders."
+  },
+  "navTreeNoSharedFolders": {
+    "message": "No shared folders",
+    "description": "Empty state in the side nav shared folder tree when the organization has no shared folders the user can see."
+  },
+  "navTreeNoMatches": {
+    "message": "No folders match",
+    "description": "Shown in the side nav folder tree when the filter text matches no folder."
+  },
+  "navTreeFilterFolders": {
+    "message": "Filter folders",
+    "description": "Label and placeholder of the filter box above a long folder tree in the side nav."
+  },
+  "navTreeItemCount": {
+    "message": "$NAME$, $COUNT$ items",
+    "description": "Accessible name of a folder in the side nav tree that holds more than one item.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Banking"
+      },
+      "count": {
+        "content": "$2",
+        "example": "12"
+      }
+    }
+  },
+  "navTreeItemCountOne": {
+    "message": "$NAME$, 1 item",
+    "description": "Accessible name of a folder in the side nav tree that holds one item.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Banking"
+      }
+    }
+  },
   "noneFolder": {
     "message": "No folder",
     "description": "This is the folder for uncategorized items"
