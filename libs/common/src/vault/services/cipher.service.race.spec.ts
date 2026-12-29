@@ -32,11 +32,11 @@ import { ENCRYPTED_CIPHERS } from "./key-state/ciphers.state";
 const USER = "8a2c39a4-6f7e-4d4b-9a5b-1c2d3e4f5a6b" as UserId;
 const ID = "00000000-0000-4000-8000-000000000001" as CipherId;
 const KEYS = { userKey: {}, orgKeys: {} } as CipherDecryptionKeys;
-/** Long enough for all work that is not held, far below the recovery time. */
+/** Long enough for all work that is not paused, far below the recovery time. */
 const SETTLE_MS = 100;
 
-const cipher = (name: string) =>
-  Object.assign(new CipherData(), {
+function cipherNamed(name: string): CipherData {
+  return Object.assign(new CipherData(), {
     id: ID,
     name,
     type: CipherType.SecureNote,
@@ -44,9 +44,19 @@ const cipher = (name: string) =>
     revisionDate: "2026-01-01T00:00:00.000Z",
     creationDate: "2026-01-01T00:00:00.000Z",
   });
+}
 
-const listView = (c: Cipher) =>
-  ({ id: c.id, name: c.name.encryptedString }) as unknown as CipherListView;
+function toListView(cipher: Cipher): CipherListView {
+  return { id: cipher.id, name: cipher.name.encryptedString } as unknown as CipherListView;
+}
+
+function toFullView(cipher: Cipher): CipherView {
+  return Object.assign(new CipherView(cipher), { name: cipher.name.encryptedString });
+}
+
+function namesOf(views: { name?: string }[] | null): string[] | null {
+  return views?.map((view) => view.name!) ?? null;
+}
 
 /**
  * Races within one context, on the real state classes. `UpdateMode.OnChange` is the storage of the
@@ -57,33 +67,36 @@ describe.each(Object.values(UpdateMode))("CipherService races, storage emits %s"
   const sdk = mock<CipherSdkService>();
   let stateProvider: DefaultStateProvider;
   let service: CipherService;
-  let lists: (string[] | null)[];
-  let fulls: (string[] | null)[];
-
-  const settle = () => jest.advanceTimersByTimeAsync(SETTLE_MS);
-  /** Saves wait on a timer, so the clock has to run before they finish. */
-  const finish = async (work: Promise<unknown>) => {
-    await settle();
-    await work;
-  };
-  const store = (name: string) =>
-    stateProvider.getUser(USER, ENCRYPTED_CIPHERS).update(() => ({ [ID]: cipher(name) }));
-  const expectShown = (name: string) => {
-    expect(lists.at(-1)).toEqual([name]);
-    expect(fulls.at(-1)).toEqual([name]);
-  };
+  let emittedListViews: (string[] | null)[];
+  let emittedFullViews: (string[] | null)[];
 
   beforeEach(async () => {
     jest.useFakeTimers();
     jest.resetAllMocks();
     encryption.decryptManyWithFailures.mockImplementation(async (ciphers) => [
-      ciphers.map((c) => listView(c)),
+      ciphers.map(toListView),
       [],
     ]);
-    encryption.decrypt.mockImplementation(async (c) =>
-      Object.assign(new CipherView(c), { name: c.name.encryptedString }),
-    );
+    encryption.decrypt.mockImplementation(async (cipher) => toFullView(cipher));
+    createService();
 
+    // One stored item, shown by both view streams
+    await store("old");
+    emittedListViews = [];
+    emittedFullViews = [];
+    service
+      .cipherListViewsIncludingRestricted$(USER)
+      .subscribe((views) => emittedListViews.push(namesOf(views)));
+    service.cipherViews$(USER).subscribe((views) => emittedFullViews.push(namesOf(views)));
+    await settle();
+    expectViewsToShow("old");
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  function createService() {
     const logService = mock<LogService>();
     logService.startMeasurement.mockReturnValue(mock());
     const storage = new StorageServiceProvider(
@@ -121,83 +134,102 @@ describe.each(Object.values(UpdateMode))("CipherService races, storage emits %s"
       encryption,
       sdk,
     );
+  }
 
-    await store("old");
-    lists = [];
-    fulls = [];
-    service
-      .cipherListViewsIncludingRestricted$(USER)
-      .subscribe((views) => lists.push(views?.map((v) => v.name) ?? null));
-    service.cipherViews$(USER).subscribe((views) => fulls.push(views?.map((v) => v.name) ?? null));
+  async function settle() {
+    await jest.advanceTimersByTimeAsync(SETTLE_MS);
+  }
+
+  /** Saves wait on a timer, so the clock has to run before they finish. */
+  async function finish(action: Promise<unknown>) {
     await settle();
-    expectShown("old");
+    await action;
+  }
+
+  async function store(name: string) {
+    await stateProvider
+      .getUser(USER, ENCRYPTED_CIPHERS)
+      .update(() => ({ [ID]: cipherNamed(name) }));
+  }
+
+  /** Makes every decrypt of list views wait. The returned array holds a function to finish each. */
+  function pauseDecrypts(): (() => void)[] {
+    const finishDecrypt: (() => void)[] = [];
+    encryption.decryptManyWithFailures.mockImplementation(async (ciphers) => {
+      await new Promise<void>((resolve) => finishDecrypt.push(resolve));
+      return [ciphers.map(toListView), []];
+    });
+    return finishDecrypt;
+  }
+
+  function expectViewsToShow(name: string) {
+    expect(emittedListViews.at(-1)).toEqual([name]);
+    expect(emittedFullViews.at(-1)).toEqual([name]);
+  }
+
+  it("shows the item after storing one that is already stored", async () => {
+    await finish(service.upsert(cipherNamed("old"), USER));
+
+    expectViewsToShow("old");
   });
 
-  afterEach(() => {
-    jest.useRealTimers();
+  it("shows the item after replacing it with the same one", async () => {
+    await finish(service.replace({ [ID]: cipherNamed("old") }, USER));
+
+    expectViewsToShow("old");
   });
 
-  it("shows the views after an identical upsert", async () => {
-    await finish(service.upsert(cipher("old"), USER));
-
-    expectShown("old");
-  });
-
-  it("shows the views after an identical replace", async () => {
-    await finish(service.replace({ [ID]: cipher("old") }, USER));
-
-    expectShown("old");
-  });
-
-  it("shows the views after a failed server write", async () => {
+  it("shows the item after a failed server write", async () => {
+    // The server rejects the delete
     sdk.deleteWithServer.mockRejectedValue(new Error("offline"));
     await expect(service.deleteWithServer(ID, USER)).rejects.toThrow("offline");
     await settle();
 
-    expectShown("old");
+    expectViewsToShow("old");
   });
 
-  it("shows the views after a clear without a write", async () => {
+  it("shows the item again when nothing follows a clear", async () => {
     await service.clearCache(USER);
+
     await jest.advanceTimersByTimeAsync(CLEARED_VIEWS_RECOVERY_MS + SETTLE_MS);
 
-    expectShown("old");
+    expectViewsToShow("old");
   });
 
-  it("shows the newest data when an older decrypt finishes last", async () => {
-    const resolvers: (() => void)[] = [];
-    encryption.decryptManyWithFailures.mockImplementation(async (ciphers) => {
-      await new Promise<void>((resolve) => resolvers.push(resolve));
-      return [ciphers.map((c) => listView(c)), []];
-    });
+  it("shows the newest item when an older decrypt finishes last", async () => {
+    // Two versions are stored, neither is decrypted
+    const finishDecrypt = pauseDecrypts();
     await store("newer");
     await settle();
     await store("newest");
     await settle();
-    expect(resolvers).toHaveLength(2);
-    resolvers.reverse().forEach((resolve) => resolve());
+    expect(finishDecrypt).toHaveLength(2);
+
+    // The newest one finishes first
+    finishDecrypt[1]();
+    finishDecrypt[0]();
     await settle();
 
-    expectShown("newest");
-    expect(lists).not.toContainEqual(["newer"]);
+    // The older one was never shown
+    expectViewsToShow("newest");
+    expect(emittedListViews).not.toContainEqual(["newer"]);
   });
 
-  it("shows the views when a decrypt finishes while the views are cleared", async () => {
-    let finishDecrypt = () => {};
-    encryption.decryptManyWithFailures.mockImplementationOnce(async (ciphers) => {
-      await new Promise<void>((resolve) => (finishDecrypt = resolve));
-      return [ciphers.map((c) => listView(c)), []];
-    });
+  it("shows the new item when its decrypt finishes during a clear", async () => {
+    // A new item is stored, its decrypt is still running
+    const finishDecrypt = pauseDecrypts();
     await store("new");
     await settle();
+
+    // The decrypt finishes while the views are cleared
     const clearing = service.clearCache(USER);
-    finishDecrypt();
+    finishDecrypt[0]();
     await clearing;
     await settle();
-    expect(lists.at(-1)).toEqual(["new"]);
+    expect(emittedListViews.at(-1)).toEqual(["new"]);
 
-    // `cipherViews$` was done before the clear, so it waits for the recovery timer.
+    // `cipherViews$` was done before the clear, so it waits for the recovery timer
     await jest.advanceTimersByTimeAsync(CLEARED_VIEWS_RECOVERY_MS);
-    expectShown("new");
+    expectViewsToShow("new");
   });
 });

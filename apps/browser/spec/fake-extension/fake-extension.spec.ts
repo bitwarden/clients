@@ -1,11 +1,10 @@
 import { firstValueFrom, timer } from "rxjs";
 
-import { Backend, Channel, Context, ContextKind, FakeExtension } from "./fake-extension.spec-util";
+import { Backend, Channel, Context, ContextKind, FakeExtension } from "./fake-extension";
 
-const BACKENDS = Object.values(Backend);
 const SETTLE_MS = 10;
 
-describe.each(BACKENDS)("FakeExtension on %s", (backend) => {
+describe.each(Object.values(Backend))("FakeExtension on %s", (backend) => {
   let extension: FakeExtension;
   let background: Context;
   let popup: Context;
@@ -17,12 +16,17 @@ describe.each(BACKENDS)("FakeExtension on %s", (backend) => {
     popup = extension.open(ContextKind.Popup);
   });
 
-  afterEach(() => extension.dispose());
+  afterEach(() => {
+    extension.dispose();
+  });
 
-  const settle = () => extension.advance(SETTLE_MS);
+  async function settle() {
+    await extension.advance(SETTLE_MS);
+  }
 
   describe("contexts", () => {
-    const trace = async (seen: (Context | undefined)[]) => {
+    /** Records the context after each kind of wait. */
+    async function recordContexts(seen: (Context | undefined)[]) {
       seen.push(extension.current);
       await Promise.resolve();
       seen.push(extension.current);
@@ -32,32 +36,36 @@ describe.each(BACKENDS)("FakeExtension on %s", (backend) => {
       seen.push(extension.current);
       await Promise.all([Promise.resolve(), new Promise((resolve) => setTimeout(resolve, 1))]);
       seen.push(extension.current);
-    };
+    }
 
-    it("stay with their code across promises, timers and rxjs", async () => {
+    it("keeps the context of code across promises, timers and rxjs", async () => {
       const inBackground: (Context | undefined)[] = [];
       const inPopup: (Context | undefined)[] = [];
 
-      extension.run(background, () => void trace(inBackground));
-      extension.run(popup, () => void trace(inPopup));
+      // Both contexts wait at the same time.
+      extension.run(background, () => void recordContexts(inBackground));
+      extension.run(popup, () => void recordContexts(inPopup));
       await settle();
 
+      // Each one only ever saw itself.
       expect(inBackground).toEqual(Array(5).fill(background));
       expect(inPopup).toEqual(Array(5).fill(popup));
     });
 
-    it("do not leak into the test", async () => {
+    it("does not leak a context into the test", async () => {
       await extension.run(popup, async () => await Promise.resolve());
 
       expect(extension.current).toBeUndefined();
     });
 
-    it("stay with a waiter when another context resolves its promise", async () => {
+    it("keeps the context of a waiter when another context resolves its promise", async () => {
+      // The popup waits for a promise.
       let resolve!: () => void;
-      const gate = new Promise<void>((r) => (resolve = r));
+      const promise = new Promise<void>((resolvePromise) => (resolve = resolvePromise));
       let seen: Context | undefined;
-      extension.run(popup, () => void gate.then(() => (seen = extension.current)));
+      extension.run(popup, () => void promise.then(() => (seen = extension.current)));
 
+      // The background resolves it.
       extension.run(background, () => resolve());
       await settle();
 
@@ -76,12 +84,17 @@ describe.each(BACKENDS)("FakeExtension on %s", (backend) => {
       );
     });
 
-    const save = (value: unknown) =>
+    function saveInPopup(value: unknown) {
       extension.run(popup, () => chrome.storage.local.set({ key: value }, () => {}));
+    }
+
+    function removeInPopup() {
+      extension.run(popup, () => chrome.storage.local.remove("key", () => {}));
+    }
 
     it("reports a changed value to every context", async () => {
-      save("a");
-      save("b");
+      saveInPopup("a");
+      saveInPopup("b");
       await settle();
 
       expect(changes).toEqual([
@@ -91,18 +104,17 @@ describe.each(BACKENDS)("FakeExtension on %s", (backend) => {
     });
 
     it(`${backend === Backend.Firefox ? "reports" : "does not report"} an identical value`, async () => {
-      save({ nested: ["a"] });
-      save({ nested: ["a"] });
+      saveInPopup({ nested: ["a"] });
+      saveInPopup({ nested: ["a"] });
       await settle();
 
       expect(changes).toHaveLength(backend === Backend.Firefox ? 2 : 1);
     });
 
     it("reports a removed key once", async () => {
-      save("a");
-      const remove = () => extension.run(popup, () => chrome.storage.local.remove("key", () => {}));
-      remove();
-      remove();
+      saveInPopup("a");
+      removeInPopup();
+      removeInPopup();
       await settle();
 
       expect(changes.slice(1)).toEqual([{ key: { oldValue: "a" } }]);
@@ -111,7 +123,8 @@ describe.each(BACKENDS)("FakeExtension on %s", (backend) => {
 
   // https://developer.chrome.com/docs/extensions/develop/concepts/messaging
   describe("runtime.sendMessage", () => {
-    const send = (message: unknown) => {
+    /** Sends from the popup. The result fills in once the response arrives. */
+    function sendFromPopup(message: unknown) {
       const result: { response?: unknown; error?: string } = {};
       extension.run(popup, () =>
         chrome.runtime.sendMessage(message, (response) => {
@@ -120,9 +133,10 @@ describe.each(BACKENDS)("FakeExtension on %s", (backend) => {
         }),
       );
       return result;
-    };
+    }
 
     it("answers the sender with a copy", async () => {
+      // The background answers later.
       const answer = { list: ["a"] };
       extension.run(background, () =>
         chrome.runtime.onMessage.addListener((_message, _sender, respond) => {
@@ -130,48 +144,53 @@ describe.each(BACKENDS)("FakeExtension on %s", (backend) => {
           return true;
         }),
       );
-      const result = send({ command: "x" });
+
+      const result = sendFromPopup({ command: "x" });
       await settle();
 
+      // Equal, but not the same object.
       expect(result.response).toEqual(answer);
       expect(result.response).not.toBe(answer);
     });
 
-    it("sets lastError without a receiver, the sender's own listeners included", async () => {
-      const own = jest.fn();
-      extension.run(popup, () => chrome.runtime.onMessage.addListener(own));
+    it("sets lastError when only the sender itself listens", async () => {
+      const ownListener = jest.fn();
+      extension.run(popup, () => chrome.runtime.onMessage.addListener(ownListener));
 
-      const result = send({ command: "x" });
+      const result = sendFromPopup({ command: "x" });
       await settle();
 
-      expect(own).not.toHaveBeenCalled();
+      expect(ownListener).not.toHaveBeenCalled();
       expect(result.error).toContain("Receiving end does not exist");
     });
 
     it("sets lastError when no receiver answers", async () => {
       extension.run(background, () => chrome.runtime.onMessage.addListener(() => {}));
 
-      const result = send({ command: "x" });
+      const result = sendFromPopup({ command: "x" });
       await settle();
 
       expect(result.error).toContain("port closed");
     });
 
-    it("holds deliveries and releases them in any order", async () => {
+    it("delivers paused messages in the order the test picks", async () => {
       const received: string[] = [];
       extension.run(background, () =>
         chrome.runtime.onMessage.addListener((message) => void received.push(message.command)),
       );
-      extension.hold(Channel.Message);
-      send({ command: "first" });
-      send({ command: "second" });
+
+      // Two messages wait.
+      const messages = extension.pause(Channel.Message);
+      sendFromPopup({ command: "first" });
+      sendFromPopup({ command: "second" });
       await settle();
       expect(received).toEqual([]);
-      expect(extension.pending(Channel.Message)).toBe(2);
+      expect(messages.waiting).toBe(2);
 
-      extension.releaseNext(Channel.Message, 1);
+      // The second one goes first.
+      messages.finishNext(1);
       await settle();
-      extension.release(Channel.Message);
+      messages.finish();
       await settle();
 
       expect(received).toEqual(["second", "first"]);
@@ -181,6 +200,7 @@ describe.each(BACKENDS)("FakeExtension on %s", (backend) => {
   // https://developer.chrome.com/docs/extensions/develop/concepts/messaging#port-lifetime
   describe("runtime.connect", () => {
     it("carries messages both ways and disconnects when the popup closes", async () => {
+      // The background answers every message.
       const events: string[] = [];
       extension.run(background, () =>
         chrome.runtime.onConnect.addListener((port) => {
@@ -191,6 +211,8 @@ describe.each(BACKENDS)("FakeExtension on %s", (backend) => {
           port.onDisconnect.addListener(() => events.push("disconnected"));
         }),
       );
+
+      // The popup connects, sends one message and closes.
       extension.run(popup, () => {
         const port = chrome.runtime.connect({ name: "p" });
         port.onMessage.addListener((message) => events.push(`popup got ${message}`));
@@ -204,9 +226,11 @@ describe.each(BACKENDS)("FakeExtension on %s", (backend) => {
     });
 
     it("rejects messages after the other end closed", async () => {
+      // The popup is connected to the background.
       extension.run(background, () => chrome.runtime.onConnect.addListener(() => {}));
       const port = extension.run(popup, () => chrome.runtime.connect({ name: "p" }));
       await settle();
+
       extension.close(background);
       await settle();
 
@@ -215,16 +239,18 @@ describe.each(BACKENDS)("FakeExtension on %s", (backend) => {
   });
 
   it("stops the timers and listeners of a closed context", async () => {
-    const ran = jest.fn();
+    // The popup has a timer and a listener.
+    const callback = jest.fn();
     extension.run(popup, () => {
-      setTimeout(ran, 1);
-      chrome.runtime.onMessage.addListener(ran);
+      setTimeout(callback, 1);
+      chrome.runtime.onMessage.addListener(callback);
     });
 
+    // It closes before either is due.
     extension.close(popup);
     extension.run(background, () => chrome.runtime.sendMessage({ command: "x" }, () => {}));
     await settle();
 
-    expect(ran).not.toHaveBeenCalled();
+    expect(callback).not.toHaveBeenCalled();
   });
 });
