@@ -6,6 +6,7 @@ import { CipherType } from "../../enums";
 import {
   SHOW_CARDS_CURRENT_TAB,
   SHOW_IDENTITIES_CURRENT_TAB,
+  SHOW_PASSKEY_PROMPTS_IN_TOOLBAR_POPUP,
   USER_ENABLE_PASSKEYS,
   SHOW_AT_RISK_PASSWORD_NOTIFICATIONS,
 } from "../key-state/vault-settings.state";
@@ -23,6 +24,14 @@ export class VaultSettingsService implements VaultSettingsServiceAbstraction {
   readonly enablePasskeys$: Observable<boolean> = this.enablePasskeysState.state$.pipe(
     map((x) => x ?? true),
   );
+
+  private showPasskeyPromptsInToolbarPopupState: GlobalState<boolean> =
+    this.stateProvider.getGlobal(SHOW_PASSKEY_PROMPTS_IN_TOOLBAR_POPUP);
+  /**
+   * {@link VaultSettingsServiceAbstraction.showPasskeyPromptsInToolbarPopup$}
+   */
+  readonly showPasskeyPromptsInToolbarPopup$: Observable<boolean> =
+    this.showPasskeyPromptsInToolbarPopupState.state$.pipe(map((x) => x ?? true));
 
   private showCardsCurrentTabState: ActiveUserState<boolean> =
     this.stateProvider.getActive(SHOW_CARDS_CURRENT_TAB);
@@ -81,6 +90,13 @@ export class VaultSettingsService implements VaultSettingsServiceAbstraction {
    */
   async setEnablePasskeys(value: boolean): Promise<void> {
     await this.enablePasskeysState.update(() => value);
+  }
+
+  /**
+   * {@link VaultSettingsServiceAbstraction.setShowPasskeyPromptsInToolbarPopup}
+   */
+  async setShowPasskeyPromptsInToolbarPopup(value: boolean): Promise<void> {
+    await this.showPasskeyPromptsInToolbarPopupState.update(() => value);
   }
 
   /**

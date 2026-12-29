@@ -625,9 +625,9 @@ describe("BrowserPopupUtils", () => {
       jest.restoreAllMocks();
     });
 
-    describe("openToolbarPopupIfFullscreen", () => {
+    describe("openToolbarPopup", () => {
       it("opens the page in the sender window, then restores the default page", async () => {
-        const opened = await BrowserPopupUtils.openToolbarPopupIfFullscreen(path, options);
+        const opened = await BrowserPopupUtils.openToolbarPopup(path, options);
 
         expect(opened).toBe(true);
         expect(setPopup).toHaveBeenCalledTimes(2);
@@ -638,6 +638,65 @@ describe("BrowserPopupUtils", () => {
         expect(openPopup).toHaveBeenCalledWith({ windowId: 2 });
         expect(setPopup).toHaveBeenLastCalledWith({ popup: "popup/index.html#/" });
         expect(isPopupOpenWithUrl).toHaveBeenCalledWith(`singleActionPopout=${singleActionKey}`);
+      });
+
+      it("notices a failure in Firefox MV2, where only the browser namespace returns promises", async () => {
+        jest.replaceProperty(BrowserApi, "isFirefox", true);
+        jest.spyOn(BrowserApi, "isManifestVersion").mockReturnValue(false);
+        jest.spyOn(console, "warn").mockImplementation();
+        const rejecting = jest.fn().mockRejectedValue(new Error("requires a user gesture"));
+        const original = (globalThis as any).browser;
+        (globalThis as any).browser = { browserAction: { setPopup, openPopup: rejecting } };
+
+        try {
+          expect(await BrowserPopupUtils.openToolbarPopup(path, options)).toBe(false);
+          expect(rejecting).toHaveBeenCalledWith({ windowId: 2 });
+          expect(isPopupOpenWithUrl).not.toHaveBeenCalled();
+        } finally {
+          (globalThis as any).browser = original;
+        }
+      });
+
+      it("leaves the popup alone on Safari", async () => {
+        jest.replaceProperty(BrowserApi, "isSafariApi", true);
+
+        expect(await BrowserPopupUtils.openToolbarPopup(path, options)).toBe(false);
+        expect(setPopup).not.toHaveBeenCalled();
+      });
+
+      it("leaves the popup alone when the browser cannot open it", async () => {
+        jest
+          .spyOn(BrowserApi, "getBrowserAction")
+          .mockReturnValue({ setPopup } as unknown as typeof chrome.action);
+
+        expect(await BrowserPopupUtils.openToolbarPopup(path, options)).toBe(false);
+        expect(setPopup).not.toHaveBeenCalled();
+      });
+
+      it("logs the error, reports failure and restores the default page when opening throws", async () => {
+        const error = new Error("Failed to open popup.");
+        const consoleWarn = jest.spyOn(console, "warn").mockImplementation();
+        openPopup.mockRejectedValue(error);
+
+        expect(await BrowserPopupUtils.openToolbarPopup(path, options)).toBe(false);
+        expect(setPopup).toHaveBeenLastCalledWith({ popup: "popup/index.html#/" });
+        expect(consoleWarn).toHaveBeenCalledWith(expect.any(String), error);
+      });
+
+      it("reports failure when the popup never appears", async () => {
+        isPopupOpenWithUrl.mockResolvedValue(false);
+
+        const opened = BrowserPopupUtils.openToolbarPopup(path, options);
+        await jest.advanceTimersByTimeAsync(5000);
+
+        expect(await opened).toBe(false);
+      });
+    });
+
+    describe("openToolbarPopupIfFullscreen", () => {
+      it("opens the popup when the sender window is fullscreen on macOS", async () => {
+        expect(await BrowserPopupUtils.openToolbarPopupIfFullscreen(path, options)).toBe(true);
+        expect(openPopup).toHaveBeenCalledWith({ windowId: 2 });
       });
 
       it.each(["normal", "maximized"] as const)(
@@ -661,42 +720,11 @@ describe("BrowserPopupUtils", () => {
         expect(setPopup).not.toHaveBeenCalled();
       });
 
-      it.each(["isFirefox", "isSafariApi"] as const)(
-        "leaves the popup alone when %s",
-        async (browser) => {
-          jest.replaceProperty(BrowserApi, browser, true);
-
-          expect(await BrowserPopupUtils.openToolbarPopupIfFullscreen(path, options)).toBe(false);
-          expect(setPopup).not.toHaveBeenCalled();
-        },
-      );
-
-      it("leaves the popup alone when the browser cannot open it", async () => {
-        jest
-          .spyOn(BrowserApi, "getBrowserAction")
-          .mockReturnValue({ setPopup } as unknown as typeof chrome.action);
+      it("leaves the popup alone on Firefox", async () => {
+        jest.replaceProperty(BrowserApi, "isFirefox", true);
 
         expect(await BrowserPopupUtils.openToolbarPopupIfFullscreen(path, options)).toBe(false);
         expect(setPopup).not.toHaveBeenCalled();
-      });
-
-      it("logs the error, reports failure and restores the default page when opening throws", async () => {
-        const error = new Error("Failed to open popup.");
-        const consoleWarn = jest.spyOn(console, "warn").mockImplementation();
-        openPopup.mockRejectedValue(error);
-
-        expect(await BrowserPopupUtils.openToolbarPopupIfFullscreen(path, options)).toBe(false);
-        expect(setPopup).toHaveBeenLastCalledWith({ popup: "popup/index.html#/" });
-        expect(consoleWarn).toHaveBeenCalledWith(expect.any(String), error);
-      });
-
-      it("reports failure when the popup never appears", async () => {
-        isPopupOpenWithUrl.mockResolvedValue(false);
-
-        const opened = BrowserPopupUtils.openToolbarPopupIfFullscreen(path, options);
-        await jest.advanceTimersByTimeAsync(5000);
-
-        expect(await opened).toBe(false);
       });
     });
 

@@ -191,6 +191,7 @@ describe("VaultPopoutWindow", () => {
         sessionId: "sessionId",
         fallbackSupported: true,
         senderUrl: "https://jest-testing.com",
+        preferToolbarPopup: false,
       });
 
       expect(openPopoutSpy).toHaveBeenCalledWith(
@@ -216,6 +217,7 @@ describe("VaultPopoutWindow", () => {
         sessionId: "sessionId",
         fallbackSupported: false,
         senderUrl: "https://login.example.net/passkey",
+        preferToolbarPopup: false,
       });
 
       expect(openPopoutSpy).toHaveBeenCalledWith(
@@ -237,6 +239,7 @@ describe("VaultPopoutWindow", () => {
           sessionId: "sessionId",
           fallbackSupported: false,
           senderUrl,
+          preferToolbarPopup: false,
         });
 
         expect(openPopoutSpy).toHaveBeenCalledWith(
@@ -255,6 +258,7 @@ describe("VaultPopoutWindow", () => {
         sessionId: "sessionId",
         fallbackSupported: true,
         senderUrl: undefined,
+        preferToolbarPopup: false,
       });
 
       expect(returnedWindowId).toBeUndefined();
@@ -263,6 +267,36 @@ describe("VaultPopoutWindow", () => {
         { singleActionKey: `${VaultPopoutType.fido2Popout}_sessionId`, senderWindowId: 2 },
       );
       expect(openPopoutSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("openFido2Popout when the toolbar popup is preferred", () => {
+    const options = {
+      sessionId: "sessionId",
+      fallbackSupported: true,
+      senderUrl: undefined as string | undefined,
+      preferToolbarPopup: true,
+    };
+    const senderTab = { id: 1, windowId: 2 } as chrome.tabs.Tab;
+
+    it("uses the toolbar popup and opens no window", async () => {
+      const openPreferredSpy = jest
+        .spyOn(BrowserPopupUtils, "openToolbarPopup")
+        .mockResolvedValueOnce(true);
+
+      expect(await openFido2Popout(senderTab, options)).toBeUndefined();
+      expect(openPreferredSpy).toHaveBeenCalledWith(
+        "popup/index.html#/fido2?sessionId=sessionId&fallbackSupported=true&senderTabId=1",
+        { singleActionKey: `${VaultPopoutType.fido2Popout}_sessionId`, senderWindowId: 2 },
+      );
+      expect(openPopoutSpy).not.toHaveBeenCalled();
+    });
+
+    it("opens a popout window when the toolbar popup can't be opened", async () => {
+      jest.spyOn(BrowserPopupUtils, "openToolbarPopup").mockResolvedValueOnce(false);
+
+      expect(await openFido2Popout(senderTab, options)).toEqual(10);
+      expect(openPopoutSpy).toHaveBeenCalled();
     });
   });
 

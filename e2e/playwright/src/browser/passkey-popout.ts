@@ -3,6 +3,7 @@ import { BrowserContext, JSHandle, Page } from "@playwright/test";
 import type { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import type { UserId } from "@bitwarden/common/types/guid";
 import type { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import type { VaultSettingsService } from "@bitwarden/common/vault/abstractions/vault-settings/vault-settings.service";
 
 import { extensionManifest, popupUrl } from "./fixtures";
 
@@ -13,6 +14,7 @@ import { extensionManifest, popupUrl } from "./fixtures";
 type MainBackground = {
   accountService: AccountService;
   cipherService: CipherService;
+  vaultSettingsService: VaultSettingsService;
 };
 
 /** The background's global, where apps/browser/src/platform/background.ts assigns it. */
@@ -94,6 +96,22 @@ async function bitwardenMain(context: BrowserContext): Promise<JSHandle<MainBack
     }
     return background.bitwardenMain;
   });
+}
+
+/**
+ * Makes the extension show passkey prompts in a popout window. By default it uses its toolbar
+ * popup, which Playwright does not expose as a page.
+ */
+export async function showPasskeyPromptsInPopout(context: BrowserContext) {
+  const main = await bitwardenMain(context);
+
+  try {
+    await main.evaluate((main) =>
+      main.vaultSettingsService.setShowPasskeyPromptsInToolbarPopup(false),
+    );
+  } finally {
+    await main.dispose();
+  }
 }
 
 /**

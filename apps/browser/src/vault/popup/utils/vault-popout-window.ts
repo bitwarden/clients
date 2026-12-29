@@ -156,8 +156,9 @@ async function closeAddEditVaultItemPopout(delayClose = 0) {
 
 /**
  * Opens a popout window that facilitates FIDO2
- * authentication and passkey management. Uses the toolbar popup instead when a
- * popout window would hide the page, see {@link BrowserPopupUtils.openToolbarPopupIfFullscreen}.
+ * authentication and passkey management. Uses the toolbar popup instead when that is
+ * preferred, or when a popout window would hide the page, see
+ * {@link BrowserPopupUtils.openToolbarPopupIfFullscreen}.
  *
  * @param senderTab - The tab that sent the request.
  * @param options - Options passed as query params to the popout. `senderUrl` is the URL of the
@@ -171,9 +172,10 @@ async function openFido2Popout(
     sessionId: string;
     fallbackSupported: boolean;
     senderUrl: string | undefined;
+    preferToolbarPopup: boolean;
   },
 ): Promise<chrome.windows.Window["id"] | undefined> {
-  const { sessionId, fallbackSupported, senderUrl } = options;
+  const { sessionId, fallbackSupported, senderUrl, preferToolbarPopup } = options;
   let promptWindowPath =
     "popup/index.html#/fido2" +
     `?sessionId=${sessionId}` +
@@ -185,10 +187,10 @@ async function openFido2Popout(
   }
 
   const singleActionKey = `${VaultPopoutType.fido2Popout}_${sessionId}`;
-  const openedToolbarPopup = await BrowserPopupUtils.openToolbarPopupIfFullscreen(
-    promptWindowPath,
-    { singleActionKey, senderWindowId: senderTab.windowId },
-  );
+  const toolbarPopupOptions = { singleActionKey, senderWindowId: senderTab.windowId };
+  const openedToolbarPopup = preferToolbarPopup
+    ? await BrowserPopupUtils.openToolbarPopup(promptWindowPath, toolbarPopupOptions)
+    : await BrowserPopupUtils.openToolbarPopupIfFullscreen(promptWindowPath, toolbarPopupOptions);
   if (openedToolbarPopup) {
     return undefined;
   }

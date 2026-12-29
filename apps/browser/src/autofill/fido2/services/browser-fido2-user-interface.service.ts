@@ -1,5 +1,6 @@
 import {
   BehaviorSubject,
+  combineLatest,
   EmptyError,
   filter,
   firstValueFrom,
@@ -14,8 +15,11 @@ import {
   throwError,
 } from "rxjs";
 
+import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
+import { SharedUnlockSettingsService } from "@bitwarden/common/key-management/shared-unlock";
+import { WEBAUTHN_PRF_OPTIONS } from "@bitwarden/common/key-management/state-definitions";
 import { UserRequestedFallbackAbortReason } from "@bitwarden/common/platform/abstractions/fido2/fido2-client.service.abstraction";
 import {
   Fido2UserInterfaceService as Fido2UserInterfaceServiceAbstraction,
@@ -24,6 +28,9 @@ import {
   PickCredentialParams,
 } from "@bitwarden/common/platform/abstractions/fido2/fido2-user-interface.service.abstraction";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
+import { VaultSettingsService } from "@bitwarden/common/vault/abstractions/vault-settings/vault-settings.service";
+import { BiometricStateService } from "@bitwarden/key-management";
+import { StateProvider } from "@bitwarden/state";
 
 import { BrowserApi } from "../../../platform/browser/browser-api";
 import { fromChromeEvent } from "../../../platform/browser/from-chrome-event";
@@ -127,10 +134,17 @@ export type BrowserFido2ParentWindowReference = chrome.tabs.Tab & {
 
 /**
  * Browser implementation of the {@link Fido2UserInterfaceService}.
- * The user interface is implemented as a popout and the service uses the browser's messaging API to communicate with it.
+ * The user interface is implemented as a toolbar popup or a popout and the service uses the browser's messaging API to communicate with it.
  */
 export class BrowserFido2UserInterfaceService implements Fido2UserInterfaceServiceAbstraction<BrowserFido2ParentWindowReference> {
-  constructor(private authService: AuthService) {}
+  constructor(
+    private authService: AuthService,
+    private accountService: AccountService,
+    private biometricStateService: BiometricStateService,
+    private vaultSettingsService: VaultSettingsService,
+    private sharedUnlockSettingsService: SharedUnlockSettingsService,
+    private stateProvider: StateProvider,
+  ) {}
 
   async newSession(
     fallbackSupported: boolean,
@@ -139,9 +153,50 @@ export class BrowserFido2UserInterfaceService implements Fido2UserInterfaceServi
   ): Promise<Fido2UserInterfaceSession> {
     return await BrowserFido2UserInterfaceSession.create(
       this.authService,
+      () => this.preferToolbarPopup(),
       fallbackSupported,
       tab,
       abortController,
+    );
+  }
+
+  private async preferToolbarPopup(): Promise<boolean> {
+    if (!(await firstValueFrom(this.vaultSettingsService.showPasskeyPromptsInToolbarPopup$))) {
+      return false;
+    }
+
+    return !(await this.unlockMayOpenSystemDialog());
+  }
+
+  /**
+   * Whether the user may have to unlock the vault in a way that opens a dialog of the system or the
+   * browser. The toolbar popup can close when that dialog takes focus, which would dismiss the
+   * prompt. A popout window stays open.
+   */
+  private async unlockMayOpenSystemDialog(): Promise<boolean> {
+    if ((await this.authService.getAuthStatus()) !== AuthenticationStatus.Locked) {
+      return false;
+    }
+
+    const account = await firstValueFrom(this.accountService.activeAccount$);
+    if (account == null) {
+      return false;
+    }
+
+    const [biometrics, sharedWithDesktop, passkeyUnlock] = await firstValueFrom(
+      combineLatest([
+        this.biometricStateService.biometricUnlockEnabled$(account.id),
+        // The lock screen also offers biometrics when it shares its unlock state with desktop.
+        this.sharedUnlockSettingsService.allowSharingUnlockStateWithDesktop$(account.id),
+        this.stateProvider.getUserState$(WEBAUTHN_PRF_OPTIONS, account.id),
+      ]),
+    );
+
+    return (
+      biometrics ||
+      sharedWithDesktop ||
+      // Unlocking with a passkey is only available in Chromium.
+      (!BrowserApi.isFirefox && (passkeyUnlock?.options?.length ?? 0) > 0)
     );
   }
 }
@@ -149,12 +204,14 @@ export class BrowserFido2UserInterfaceService implements Fido2UserInterfaceServi
 export class BrowserFido2UserInterfaceSession implements Fido2UserInterfaceSession {
   static async create(
     authService: AuthService,
+    preferToolbarPopup: () => Promise<boolean>,
     fallbackSupported: boolean,
     tab: BrowserFido2ParentWindowReference,
     abortController?: AbortController,
   ): Promise<BrowserFido2UserInterfaceSession> {
     return new BrowserFido2UserInterfaceSession(
       authService,
+      preferToolbarPopup,
       fallbackSupported,
       tab,
       abortController,
@@ -192,6 +249,7 @@ export class BrowserFido2UserInterfaceSession implements Fido2UserInterfaceSessi
 
   private constructor(
     private readonly authService: AuthService,
+    private readonly preferToolbarPopup: () => Promise<boolean>,
     private readonly fallbackSupported: boolean,
     private readonly tab: BrowserFido2ParentWindowReference,
     readonly abortController = new AbortController(),
@@ -374,13 +432,22 @@ export class BrowserFido2UserInterfaceSession implements Fido2UserInterfaceSessi
       ),
     );
 
+    // It can reject before it is awaited below, when the session is aborted meanwhile.
+    connectPromise.catch(() => {});
+
     // Defensive measure in case an existing notification appeared before the passkey popout
     await BrowserApi.tabSendMessageData(this.tab, "closeNotificationBar");
+
+    const preferToolbarPopup = await this.preferToolbarPopup();
+    if (this.closed) {
+      throw new SessionClosedError();
+    }
 
     const popoutId = await openFido2Popout(this.tab, {
       sessionId: this.sessionId,
       fallbackSupported: this.fallbackSupported,
       senderUrl: this.tab.requestFrameUrl,
+      preferToolbarPopup,
     });
 
     if (this.closed) {

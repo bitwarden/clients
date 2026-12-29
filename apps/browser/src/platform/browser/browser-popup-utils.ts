@@ -57,7 +57,7 @@ export default class BrowserPopupUtils {
 
   /**
    * Identifies if the page is displayed in the toolbar popup, whatever its `uilocation` says.
-   * See {@link openToolbarPopupIfFullscreen} for when the two differ.
+   * See {@link openToolbarPopup} for when the two differ.
    *
    * @param win - The passed window object.
    */
@@ -224,9 +224,7 @@ export default class BrowserPopupUtils {
   }
 
   /**
-   * Opens the toolbar popup on a page that would otherwise open in a popout window, for when a
-   * popout can't be shown next to the page. On macOS, a window created while the browser is
-   * fullscreen gets its own fullscreen space, which hides the page that needs the user's attention.
+   * Opens the toolbar popup on a page that would otherwise open in a popout window.
    *
    * The page keeps the popout URL, so that it behaves as it does in a popout. Code that acts on the
    * window itself must check {@link inToolbarPopup}, as that window is the user's browser window.
@@ -235,26 +233,24 @@ export default class BrowserPopupUtils {
    * @param options - The key that identifies the popup, and the window to open it in.
    * @returns Whether the popup opened. When it did not, the caller should open a popout instead.
    */
-  static async openToolbarPopupIfFullscreen(
+  static async openToolbarPopup(
     extensionUrlPath: string,
     options: { senderWindowId: number; singleActionKey: string },
   ): Promise<boolean> {
     const { senderWindowId, singleActionKey } = options;
 
-    if (BrowserApi.isFirefox || BrowserApi.isSafariApi) {
+    if (BrowserApi.isSafariApi) {
       return false;
     }
 
-    const browserAction = BrowserApi.getBrowserAction() as typeof chrome.action;
+    // In Firefox's MV2 extensions only the `browser` namespace returns promises, and so tells when
+    // the popup could not be opened.
+    const browserAction = (
+      BrowserApi.isFirefox && !BrowserApi.isManifestVersion(3)
+        ? browser.browserAction
+        : BrowserApi.getBrowserAction()
+    ) as typeof chrome.action;
     if (typeof browserAction?.openPopup !== "function") {
-      return false;
-    }
-
-    if ((await BrowserApi.getPlatformInfo()).os !== "mac") {
-      return false;
-    }
-
-    if ((await BrowserApi.getWindow(senderWindowId))?.state !== "fullscreen") {
       return false;
     }
 
@@ -281,6 +277,26 @@ export default class BrowserPopupUtils {
     }
 
     return false;
+  }
+
+  /**
+   * Opens the toolbar popup on a page when a popout can't be shown next to the user's page. On
+   * macOS, a window created while the browser is fullscreen gets its own fullscreen space, which
+   * hides the page that needs the user's attention. See {@link openToolbarPopup}.
+   */
+  static async openToolbarPopupIfFullscreen(
+    extensionUrlPath: string,
+    options: { senderWindowId: number; singleActionKey: string },
+  ): Promise<boolean> {
+    if (BrowserApi.isFirefox || (await BrowserApi.getPlatformInfo()).os !== "mac") {
+      return false;
+    }
+
+    if ((await BrowserApi.getWindow(options.senderWindowId))?.state !== "fullscreen") {
+      return false;
+    }
+
+    return await BrowserPopupUtils.openToolbarPopup(extensionUrlPath, options);
   }
 
   /**

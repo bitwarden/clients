@@ -1570,7 +1570,15 @@ export default class MainBackground {
       this.billingAccountProfileStateService,
     );
 
-    this.fido2UserInterfaceService = new BrowserFido2UserInterfaceService(this.authService);
+    this.sharedUnlockSettingsService = new DefaultSharedUnlockSettingsService(this.stateProvider);
+    this.fido2UserInterfaceService = new BrowserFido2UserInterfaceService(
+      this.authService,
+      this.accountService,
+      this.biometricStateService,
+      this.vaultSettingsService,
+      this.sharedUnlockSettingsService,
+      this.stateProvider,
+    );
     this.fido2AuthenticatorService = new Fido2AuthenticatorService(
       this.cipherService,
       this.fido2UserInterfaceService,
@@ -1881,7 +1889,6 @@ export default class MainBackground {
       this.accountService,
     );
 
-    this.sharedUnlockSettingsService = new DefaultSharedUnlockSettingsService(this.stateProvider);
     this.sharedUnlockPeerService = new DefaultSharedUnlockPeerService(
       this.ipcService,
       this.accountService,

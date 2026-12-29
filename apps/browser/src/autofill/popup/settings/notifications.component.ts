@@ -17,6 +17,7 @@ import {
   FormFieldModule,
 } from "@bitwarden/components";
 
+import { BrowserApi } from "../../../platform/browser/browser-api";
 import { PopOutComponent } from "../../../platform/popup/components/pop-out.component";
 import { PopupHeaderComponent } from "../../../platform/popup/layout/popup-header.component";
 import { PopupPageComponent } from "../../../platform/popup/layout/popup-page.component";
@@ -46,6 +47,8 @@ export class NotificationsSettingsComponent implements OnInit {
   enableAddLoginNotification = false;
   enableChangedPasswordNotification = false;
   enablePasskeys = true;
+  showPasskeyPromptsInToolbarPopup = true;
+  protected readonly canShowPasskeyPromptsInToolbarPopup = !BrowserApi.isSafariApi;
 
   constructor(
     private userNotificationSettingsService: UserNotificationSettingsServiceAbstraction,
@@ -62,6 +65,10 @@ export class NotificationsSettingsComponent implements OnInit {
     );
 
     this.enablePasskeys = await firstValueFrom(this.vaultSettingsService.enablePasskeys$);
+
+    this.showPasskeyPromptsInToolbarPopup = await firstValueFrom(
+      this.vaultSettingsService.showPasskeyPromptsInToolbarPopup$,
+    );
   }
 
   async updateAddLoginNotification() {
@@ -78,5 +85,11 @@ export class NotificationsSettingsComponent implements OnInit {
 
   async updateEnablePasskeys() {
     await this.vaultSettingsService.setEnablePasskeys(this.enablePasskeys);
+  }
+
+  async updateShowPasskeyPromptsInToolbarPopup() {
+    await this.vaultSettingsService.setShowPasskeyPromptsInToolbarPopup(
+      this.showPasskeyPromptsInToolbarPopup,
+    );
   }
 }
