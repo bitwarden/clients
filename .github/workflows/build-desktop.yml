@@ -864,19 +864,20 @@ jobs:
 
       # The web installer only installs from a local bundle when it sits next to the
       # installer under the name electron-builder gave it, and the release prefixes every
-      # file name. Pack each bundle with the installer so offline installs work as-is.
-      - name: Pack offline installer ZIPs
+      # file name. Pack the bundle with the installer so offline installs work as-is.
+      # x64 only: without an ia32 build, the web installer uses the x64 bundle even on
+      # Arm64 Windows, so an Arm64 ZIP can't install offline. The x64 ZIP works on both.
+      # BTE-112 adds the Arm64 ZIP back.
+      - name: Pack offline installer ZIP
         if: ${{ needs.setup.outputs.has_secrets == 'true' }}
         run: |
           New-Item -ItemType Directory -Path ./dist/offline | Out-Null
-          foreach ($arch in "x64", "arm64") {
-            $files = @(
-              "./dist/nsis-web/Bitwarden-Installer-$env:_PACKAGE_VERSION.exe",
-              "./dist/nsis-web/bitwarden-$env:_PACKAGE_VERSION-$arch.nsis.7z"
-            )
-            Compress-Archive -Path $files -CompressionLevel NoCompression `
-              -DestinationPath "./dist/offline/Bitwarden-Offline-Installer-$env:_PACKAGE_VERSION-$arch.zip"
-          }
+          $files = @(
+            "./dist/nsis-web/Bitwarden-Installer-$env:_PACKAGE_VERSION.exe",
+            "./dist/nsis-web/bitwarden-$env:_PACKAGE_VERSION-x64.nsis.7z"
+          )
+          Compress-Archive -Path $files -CompressionLevel NoCompression `
+            -DestinationPath "./dist/offline/Bitwarden-Offline-Installer-$env:_PACKAGE_VERSION-x64.zip"
 
       - name: Upload portable exe artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -947,14 +948,6 @@ jobs:
         with:
           name: ${{ matrix.artifact_prefix }}Bitwarden-Offline-Installer-${{ env._PACKAGE_VERSION }}-x64.zip
           path: apps/desktop/dist/offline/Bitwarden-Offline-Installer-${{ env._PACKAGE_VERSION }}-x64.zip
-          if-no-files-found: error
-
-      - name: Upload offline installer ARM64 artifact
-        if: ${{ needs.setup.outputs.has_secrets == 'true' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: ${{ matrix.artifact_prefix }}Bitwarden-Offline-Installer-${{ env._PACKAGE_VERSION }}-arm64.zip
-          path: apps/desktop/dist/offline/Bitwarden-Offline-Installer-${{ env._PACKAGE_VERSION }}-arm64.zip
           if-no-files-found: error
 
       - name: Upload nupkg artifact
@@ -1288,19 +1281,20 @@ jobs:
 
       # The web installer only installs from a local bundle when it sits next to the
       # installer under the name electron-builder gave it, and the release prefixes every
-      # file name. Pack each bundle with the installer so offline installs work as-is.
-      - name: Pack offline installer ZIPs
+      # file name. Pack the bundle with the installer so offline installs work as-is.
+      # x64 only: without an ia32 build, the web installer uses the x64 bundle even on
+      # Arm64 Windows, so an Arm64 ZIP can't install offline. The x64 ZIP works on both.
+      # BTE-112 adds the Arm64 ZIP back.
+      - name: Pack offline installer ZIP
         if: ${{ needs.setup.outputs.has_secrets == 'true' }}
         run: |
           New-Item -ItemType Directory -Path ./dist/offline | Out-Null
-          foreach ($arch in "x64", "arm64") {
-            $files = @(
-              "./dist/nsis-web/Bitwarden-Beta-Installer-$env:_PACKAGE_VERSION.exe",
-              "./dist/nsis-web/bitwarden-beta-$env:_PACKAGE_VERSION-$arch.nsis.7z"
-            )
-            Compress-Archive -Path $files -CompressionLevel NoCompression `
-              -DestinationPath "./dist/offline/Bitwarden-Beta-Offline-Installer-$env:_PACKAGE_VERSION-$arch.zip"
-          }
+          $files = @(
+            "./dist/nsis-web/Bitwarden-Beta-Installer-$env:_PACKAGE_VERSION.exe",
+            "./dist/nsis-web/bitwarden-beta-$env:_PACKAGE_VERSION-x64.nsis.7z"
+          )
+          Compress-Archive -Path $files -CompressionLevel NoCompression `
+            -DestinationPath "./dist/offline/Bitwarden-Beta-Offline-Installer-$env:_PACKAGE_VERSION-x64.zip"
 
       - name: Upload portable exe artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -1371,14 +1365,6 @@ jobs:
         with:
           name: ${{ matrix.artifact_prefix }}Bitwarden-Beta-Offline-Installer-${{ env._PACKAGE_VERSION }}-x64.zip
           path: apps/desktop/dist/offline/Bitwarden-Beta-Offline-Installer-${{ env._PACKAGE_VERSION }}-x64.zip
-          if-no-files-found: error
-
-      - name: Upload offline installer ARM64 artifact
-        if: ${{ needs.setup.outputs.has_secrets == 'true' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: ${{ matrix.artifact_prefix }}Bitwarden-Beta-Offline-Installer-${{ env._PACKAGE_VERSION }}-arm64.zip
-          path: apps/desktop/dist/offline/Bitwarden-Beta-Offline-Installer-${{ env._PACKAGE_VERSION }}-arm64.zip
           if-no-files-found: error
 
       - name: Upload auto-update artifact
@@ -2782,6 +2768,16 @@ jobs:
         with:
           name: oss-Bitwarden-${{ env._PACKAGE_VERSION }}-amd64.deb
           path: apps/desktop/artifacts/linux/deb
+
+      - name: Check .deb for group or world writable entries
+        working-directory: apps/desktop/artifacts/linux/deb
+        run: |
+          WRITABLE=$(dpkg-deb -c "Bitwarden-${_PACKAGE_VERSION}-amd64.deb" | grep -E '^[-d](.{4}w|.{7}w)' || true)
+          if [ -n "$WRITABLE" ]; then
+            echo "The .deb contains group or world writable entries:"
+            echo "$WRITABLE"
+            exit 1
+          fi
 
       - name: Install deps
         run: |

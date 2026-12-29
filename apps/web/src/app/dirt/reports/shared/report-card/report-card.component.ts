@@ -1,9 +1,10 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { Component, input, Input } from "@angular/core";
+import { Component, inject, input, Input } from "@angular/core";
 
 import { BitSvg } from "@bitwarden/assets/svg";
 
+import { WebPremiumUpgradeNudgeService } from "../../../../billing/services/web-premium-upgrade-nudge.service";
 import { ReportVariant } from "../models/report-variant";
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
@@ -31,6 +32,8 @@ export class ReportCardComponent {
   @Input() variant: ReportVariant;
 
   readonly layout = input<"personal" | "organization">("organization");
+
+  protected readonly webPremiumUpgradeNudgeService = inject(WebPremiumUpgradeNudgeService);
 
   protected get disabled() {
     return this.variant != ReportVariant.Enabled;

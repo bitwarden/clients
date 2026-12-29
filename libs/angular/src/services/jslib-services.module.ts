@@ -54,6 +54,7 @@ import {
   DefaultAutomaticUserConfirmationService,
 } from "@bitwarden/auto-confirm";
 import {
+  ActivityCapability,
   AutomationCapability,
   AutomationDriver,
   EncryptedMigratorCapability,
@@ -63,6 +64,7 @@ import {
   LoginCapability,
   SdkCapability,
   StateCapability,
+  VaultTimeoutCapability,
 } from "@bitwarden/automation-driver";
 import { ApiService as ApiServiceAbstraction } from "@bitwarden/common/abstractions/api.service";
 import { AuditService as AuditServiceAbstraction } from "@bitwarden/common/abstractions/audit.service";
@@ -1671,6 +1673,22 @@ const safeProviders: SafeProvider[] = [
       unlockService: UnlockService,
     ) => new LockCapability(accountService, authService, lockService, unlockService),
     deps: [AccountServiceAbstraction, AuthServiceAbstraction, LockService, UnlockService],
+    multi: true,
+  }),
+  safeProvider({
+    provide: AutomationCapability,
+    useFactory: (accountService: AccountServiceAbstraction) =>
+      new ActivityCapability(accountService),
+    deps: [AccountServiceAbstraction],
+    multi: true,
+  }),
+  safeProvider({
+    provide: AutomationCapability,
+    useFactory: (
+      vaultTimeoutSettingsService: VaultTimeoutSettingsService,
+      messagingService: MessagingServiceAbstraction,
+    ) => new VaultTimeoutCapability(vaultTimeoutSettingsService, messagingService),
+    deps: [VaultTimeoutSettingsService, MessagingServiceAbstraction],
     multi: true,
   }),
   safeProvider({

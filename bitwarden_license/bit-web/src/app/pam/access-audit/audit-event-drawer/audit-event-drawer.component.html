@@ -1,16 +1,16 @@
 <bit-dialog dialogSize="small">
   <ng-container bitDialogTitle>
     <span>{{ row.kindLabelKey | i18n }}</span>
-    @if (row.inDoubt) {
-      <span
-        bitBadge
-        variant="warning"
-        class="tw-ms-2"
-        [bitTooltip]="'pamAuditOutcomeUnconfirmedTooltip' | i18n"
-        >{{ "pamAuditIncomplete" | i18n }}</span
-      >
-    }
   </ng-container>
+  @if (row.inDoubt) {
+    <span
+      bitDialogHeaderEnd
+      bitBadge
+      variant="warning"
+      [bitTooltip]="'pamAuditOutcomeUnconfirmedTooltip' | i18n"
+      >{{ "pamAuditIncomplete" | i18n }}</span
+    >
+  }
 
   <ng-container bitDialogContent>
     <dl class="tw-m-0 tw-flex tw-flex-col tw-gap-4">

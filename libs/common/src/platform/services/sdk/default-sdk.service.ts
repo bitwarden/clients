@@ -155,7 +155,7 @@ export class DefaultSdkService implements SdkService {
 
   async lock(userId: UserId): Promise<void> {}
 
-  logout(userId: UserId): void {}
+  async logout(userId: UserId): Promise<void> {}
 
   async setFlags(userId: UserId, flags: Map<string, boolean>): Promise<void> {}
 

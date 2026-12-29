@@ -46,9 +46,9 @@
       [class.tw-mb-6]="sponsoredPlanLayout()"
     >
       @if (acceptingSponsorship()) {
-        <h2 bitTypography="h2">{{ "chooseYourPlan" | vfo1I18n: "sponsoredPlanDetails" }}</h2>
+        <h2 bitTypography="h2">{{ "sponsoredPlanDetails" | i18n }}</h2>
       } @else {
-        <h2 bitTypography="h2">{{ "chooseYourPlan" | vfo1I18n: "choosePlan" }}</h2>
+        <h2 bitTypography="h2">{{ "choosePlan" | i18n }}</h2>
       }
       <bit-radio-group formControlName="productTier" [block]="true">
         @for (selectableProduct of selectableProducts(); track $index) {
@@ -116,10 +116,7 @@
                       }
                       @if (pm.maxCollections) {
                         <li>
-                          {{
-                            "limitedCollections"
-                              | vfo1I18n: "limitedSharedFolders" : pm.maxCollections
-                          }}
+                          {{ "limitedSharedFolders" | i18n: pm.maxCollections }}
                         </li>
                       }
                       @if (pm.maxAdditionalSeats) {
@@ -127,9 +124,7 @@
                       }
                       @if (!pm.maxCollections) {
                         <li>
-                          {{
-                            "createUnlimitedCollections" | vfo1I18n: "createUnlimitedSharedFolders"
-                          }}
+                          {{ "createUnlimitedSharedFolders" | i18n }}
                         </li>
                       }
                       @if (pm.baseStorageGb) {

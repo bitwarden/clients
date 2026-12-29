@@ -24,6 +24,7 @@ import {
   signal,
   untracked,
   viewChild,
+  viewChildren,
 } from "@angular/core";
 
 import { NoResults } from "@bitwarden/assets/svg";
@@ -34,8 +35,10 @@ import { CheckboxModule } from "../../checkbox";
 import { DialogService } from "../../dialog";
 import { FILTER_HOST, FilterControl, FilterHost } from "../../filter-menu/filter-tokens";
 import { IconComponent } from "../../icon/icon.component";
+import { IconButtonModule } from "../../icon-button";
 import { ItemComponent } from "../../item/item.component";
 import { ScrollLayoutService } from "../../layout/scroll-layout.directive";
+import { MenuModule } from "../../menu";
 import { SearchComponent } from "../../search/search.component";
 import { VariableHeightVirtualScrollStrategy } from "../../shared/variable-height-virtual-scroll.strategy";
 import { SkeletonTextComponent } from "../../skeleton";
@@ -67,6 +70,8 @@ import { TableStateKey } from "./table-state-keys";
 
 /** Grid track width for the internal selection column: the 24px checkbox plus the cell's `tw-px-4`. */
 const SELECTION_COLUMN_WIDTH = "56px";
+/** {@link SELECTION_COLUMN_WIDTH} plus the 24px menu chevron. */
+const PAGINATED_SELECTION_COLUMN_WIDTH = "80px";
 
 /** The `min` of a `minmax(min, max)` track. */
 const MINMAX_MIN = /^minmax\(\s*([^,]+?)\s*,/;
@@ -84,19 +89,13 @@ function grown(width: string): string {
   return `minmax(${MINMAX_MIN.exec(width)?.[1] ?? width.trim()}, 1fr)`;
 }
 
-/**
- * Fixed heights (px) of group headers when virtualized. Must match the header chrome
- * in {@link BitTableV2Component.groupHeaderClass}.
- */
+/** Minimum heights (px) of group headers when virtualized; enlarged text can grow them. */
 const GROUP_HEADER_HEIGHT = 28;
 const SUBGROUP_HEADER_HEIGHT = 22;
 
 /**
- * Fixed height (px) of a group description when virtualized: two `text-sm` lines (20px
- * each) plus the cell's `tw-pb-2`. Descriptions are consumer-supplied localized strings,
- * so they wrap in narrow tables even where English doesn't — two lines is the allowance,
- * and the cell clamps past it. The strategy never measures, so every description gets
- * this height whether or not it wraps.
+ * Minimum height (px) of a group description when virtualized. Localized descriptions can wrap, so
+ * every description gets two lines, clamped past that, whether or not it wraps.
  */
 const GROUP_DESCRIPTION_HEIGHT = 48;
 
@@ -193,6 +192,16 @@ type RenderItem<T> =
   | { kind: "group"; group: BitRowGroupComponent<T>; count: number; level: number }
   | { kind: "groupDescription"; group: BitRowGroupComponent<T>; level: number };
 
+/**
+ * Default line heights (px): rem size × 16px × the 1.5 line height. Taller rendered lines mean the
+ * browser enlarged text. A minimum font size grows small text first, so a probe must be no larger
+ * than the text it stands in for: `sm` for rows and top-level headers, `xs` for subgroup headers.
+ */
+const TEXT_PROBES = [
+  { size: "xs", class: "tw-text-xs", defaultHeight: 18 },
+  { size: "sm", class: "tw-text-sm", defaultHeight: 21 },
+] as const;
+
 @Component({
   selector: "bit-table-v2",
   exportAs: "bitTableV2",
@@ -218,7 +227,9 @@ type RenderItem<T> =
     BitRowComponent,
     CheckboxModule,
     IconComponent,
+    IconButtonModule,
     ItemComponent,
+    MenuModule,
     StatusLockupComponent,
     SkeletonTextComponent,
     SvgComponent,
@@ -304,12 +315,18 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
   /** Row selection config. Omit for a non-selectable table (no checkbox column). */
   readonly selection = input<SelectionConfig<T>>();
 
+  /**
+   * Label for the paginated header menu's select-all item, e.g. "Select all members". The row count
+   * shows at the item's end. Defaults to "Select all".
+   */
+  readonly selectAllLabel = input<string>();
+
   /** Emits the selected rows whenever the selection changes. */
   readonly selectedChange = output<readonly T[]>();
 
   /**
-   * Fixed row height in pixels. Setting it turns the table into a virtual scroll
-   * viewport; give columns explicit widths, and set {@link height}.
+   * Row height in pixels. Setting it turns the table into a virtual scroll viewport; give columns
+   * explicit widths, and set {@link height}. Rows scale up when the browser enlarges text.
    */
   readonly virtualRowHeight = input<number>();
 
@@ -412,6 +429,21 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
 
   /** Selection state, present only when {@link selection} is configured. */
   readonly selectionModel = this._selectionModel.asReadonly();
+
+  /**
+   * Multi-select on a client-paginated table, which adds a menu beside the header checkbox. A
+   * server-paginated table only holds the current page, so it can't offer select-all.
+   */
+  protected readonly paginatedSelection = computed(() => {
+    const paginator = this.paginator();
+    return !!this.selectionModel()?.multiSelect && !!paginator && !paginator.manual();
+  });
+
+  /** Selectable rows across every page, shown at the end of the header menu's select-all item. */
+  protected readonly selectableCount = computed(() => {
+    const sel = this.selectionModel();
+    return sel ? this.sorted().filter((row) => sel.isSelectable(row)).length : 0;
+  });
 
   /** Registers a projected filter chip. Called by the chip as it self-registers. */
   registerFilter(control: FilterControl): void {
@@ -762,7 +794,10 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
     if (!widths.some(growsToFill)) {
       widths[0] = grown(widths[0]);
     }
-    const parts = this.selectionModel() ? [SELECTION_COLUMN_WIDTH, ...widths] : widths;
+    const selectionWidth = this.paginatedSelection()
+      ? PAGINATED_SELECTION_COLUMN_WIDTH
+      : SELECTION_COLUMN_WIDTH;
+    const parts = this.selectionModel() ? [selectionWidth, ...widths] : widths;
     return parts.join(" ");
   });
 
@@ -790,6 +825,15 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
     const input = event.target as HTMLInputElement;
     input.checked = sel.allSelected();
     input.indeterminate = sel.indeterminate();
+  }
+
+  protected selectCurrentPage(sel: TableSelectionModel<T>): void {
+    sel.select(...sel.selectable());
+  }
+
+  /** In sort order, so a `max` cap keeps the first rows as shown. */
+  protected selectAllPages(sel: TableSelectionModel<T>): void {
+    sel.select(...this.sorted());
   }
 
   /** Registers a column. Called by {@link BitColumnComponent} via DI. */
@@ -894,7 +938,7 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
 
   /** Uniform height; `--bit-card-gap` removes the card's own margin. */
   protected readonly listCardHeight = computed(() => {
-    const advance = this.virtualRowHeight();
+    const advance = this.scaledRowHeight();
     return this.isList() && advance != null ? `calc(${advance}px - var(--bit-card-gap))` : null;
   });
 
@@ -1027,7 +1071,7 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
    * Empty until {@link virtualRowHeight} is set.
    */
   protected readonly itemHeights = computed<number[]>(() => {
-    const rowHeight = this.virtualRowHeight();
+    const rowHeight = this.scaledRowHeight();
     if (rowHeight === undefined) {
       return [];
     }
@@ -1036,17 +1080,73 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
         return rowHeight;
       }
       return item.kind === "groupDescription"
-        ? this.groupDescriptionHeight
+        ? this.groupDescriptionHeight()
         : this.headerHeight(item.level);
     });
   });
 
-  /** @see {@link GROUP_DESCRIPTION_HEIGHT} */
-  protected readonly groupDescriptionHeight = GROUP_DESCRIPTION_HEIGHT;
+  protected readonly textProbes = TEXT_PROBES;
 
-  /** Fixed virtualized height for a group header at `level` (0 = top, 1 = subgroup). */
+  private readonly textProbeElements = viewChildren<ElementRef<HTMLElement>>("textProbe");
+
+  /** Rendered line height of each {@link TEXT_PROBES} entry, in the same order. */
+  private readonly textLineHeights = signal<number[]>(TEXT_PROBES.map((p) => p.defaultHeight));
+
+  private readonly _measureTextEffect = effect((onCleanup) => {
+    const elements = this.textProbeElements().map((ref) => ref.nativeElement);
+    if (elements.length === 0) {
+      return;
+    }
+    const observer = new ResizeObserver(() =>
+      this.textLineHeights.set(elements.map((el) => el.getBoundingClientRect().height)),
+    );
+    elements.forEach((el) => observer.observe(el));
+    onCleanup(() => observer.disconnect());
+  });
+
+  /** Rendered and default line height (px) of one line of `size` text. */
+  private lineHeight(size: (typeof TEXT_PROBES)[number]["size"]) {
+    const i = TEXT_PROBES.findIndex((p) => p.size === size);
+    return { rendered: this.textLineHeights()[i], default: TEXT_PROBES[i].defaultHeight };
+  }
+
+  /**
+   * Pixels the browser added to one line of `size` text. Never negative: smaller text keeps the set
+   * heights, because the icons and padding around it don't shrink with it.
+   */
+  private textGrowth(size: (typeof TEXT_PROBES)[number]["size"]): number {
+    const { rendered, default: base } = this.lineHeight(size);
+    return Math.max(0, rendered - base);
+  }
+
+  /**
+   * {@link virtualRowHeight}, multiplied by `text-sm` growth and never shrunk. Rows are the consumer's
+   * markup, so we can't tell text from padding and scale it all; rows of mostly `text-xs`, which grows
+   * slightly more, fit within that padding.
+   * @internal
+   */
+  readonly scaledRowHeight = computed(() => {
+    const height = this.virtualRowHeight();
+    const { rendered, default: base } = this.lineHeight("sm");
+    return height === undefined ? undefined : Math.ceil(height * Math.max(1, rendered / base));
+  });
+
+  /**
+   * {@link GROUP_DESCRIPTION_HEIGHT} plus the growth of its two `text-sm` lines. We own this markup,
+   * so only its text grows; adding rather than multiplying keeps the padding fixed.
+   */
+  protected readonly groupDescriptionHeight = computed(
+    () => GROUP_DESCRIPTION_HEIGHT + Math.ceil(2 * this.textGrowth("sm")),
+  );
+
+  /**
+   * Virtualized height for a group header at `level` (0 = top, 1 = subgroup): its set height plus
+   * the growth of its one line of text, like {@link groupDescriptionHeight}.
+   */
   protected headerHeight(level: number): number {
-    return level === 0 ? GROUP_HEADER_HEIGHT : SUBGROUP_HEADER_HEIGHT;
+    return level === 0
+      ? GROUP_HEADER_HEIGHT + Math.ceil(this.textGrowth("sm"))
+      : SUBGROUP_HEADER_HEIGHT + Math.ceil(this.textGrowth("xs"));
   }
 
   /** Total pixel height of every render item (rows + group headers). */
@@ -1094,7 +1194,7 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
    * positions rows absolutely, so they contribute no in-flow height.
    */
   protected readonly viewportHeight = computed<string | undefined>(() => {
-    const rowHeight = this.virtualRowHeight();
+    const rowHeight = this.scaledRowHeight();
     if (rowHeight === undefined) {
       return undefined;
     }

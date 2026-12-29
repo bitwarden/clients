@@ -1,6 +1,20 @@
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { By } from "@angular/platform-browser";
 import { mock, MockProxy } from "jest-mock-extended";
 import { of } from "rxjs";
+
+// TabsModule uses browser observers not available in jsdom
+global.ResizeObserver = jest.fn().mockImplementation(() => ({
+  observe: jest.fn(),
+  unobserve: jest.fn(),
+  disconnect: jest.fn(),
+}));
+global.IntersectionObserver = jest.fn().mockImplementation(() => ({
+  observe: jest.fn(),
+  unobserve: jest.fn(),
+  disconnect: jest.fn(),
+}));
 
 import { CollectionAdminService } from "@bitwarden/admin-console/common";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
@@ -16,10 +30,21 @@ import { DIALOG_DATA, DialogRef, ToastService } from "@bitwarden/components";
 import { GroupApiService } from "../../../core";
 import { MemberActionsService } from "../../services";
 
+import { ByLinkTabComponent } from "./by-link-tab.component";
 import {
   InviteMembersDialogComponent,
   InviteMembersDialogParams,
 } from "./invite-members-dialog.component";
+
+@Component({
+  selector: "app-by-link-tab",
+  template: "",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class ByLinkTabStubComponent {
+  readonly organizationId = input<string>();
+  readonly disabled = input<boolean>();
+}
 
 const ORG_ID = "org-1" as OrganizationId;
 const USER_ID = "user-1" as UserId;
@@ -31,13 +56,22 @@ interface Harness {
   toastService: MockProxy<ToastService>;
 }
 
-async function createComponent({ membersV2Enabled = false } = {}): Promise<Harness> {
+interface HarnessOptions {
+  seats?: number;
+  occupiedSeatCount?: number;
+  subscriptionChangesBlocked?: boolean;
+  useInviteLinks?: boolean;
+  membersV2Enabled?: boolean;
+}
+
+async function createComponent(options: HarnessOptions = {}): Promise<Harness> {
   const organization = buildTestOrganization({
     id: ORG_ID,
-    seats: 100,
+    seats: options.seats ?? 100,
     productTierType: ProductTierType.Enterprise,
     useGroups: false,
     useCustomPermissions: true,
+    useInviteLinks: options.useInviteLinks ?? false,
   });
 
   const organizationService = mock<OrganizationService>();
@@ -57,7 +91,7 @@ async function createComponent({ membersV2Enabled = false } = {}): Promise<Harne
   const configService = mock<ConfigService>();
   configService.getFeatureFlag$.mockReturnValue(of(false));
   configService.getFeatureFlag.mockImplementation(
-    async (flag) => membersV2Enabled && flag === FeatureFlag.MembersTableV2,
+    async (flag) => (options.membersV2Enabled ?? false) && flag === FeatureFlag.MembersTableV2,
   );
 
   const memberActionsService = mock<MemberActionsService>();
@@ -66,7 +100,8 @@ async function createComponent({ membersV2Enabled = false } = {}): Promise<Harne
   const params: InviteMembersDialogParams = {
     organizationId: ORG_ID,
     isOnSecretsManagerStandalone: false,
-    occupiedSeatCount: 0,
+    occupiedSeatCount: options.occupiedSeatCount ?? 0,
+    subscriptionChangesBlocked: options.subscriptionChangesBlocked ?? false,
     allOrganizationUsers: [],
   };
 
@@ -84,7 +119,12 @@ async function createComponent({ membersV2Enabled = false } = {}): Promise<Harne
       { provide: MemberActionsService, useValue: memberActionsService },
       { provide: ConfigService, useValue: configService },
     ],
-  }).compileComponents();
+  })
+    .overrideComponent(InviteMembersDialogComponent, {
+      remove: { imports: [ByLinkTabComponent] },
+      add: { imports: [ByLinkTabStubComponent] },
+    })
+    .compileComponents();
 
   const fixture = TestBed.createComponent(InviteMembersDialogComponent);
 
@@ -94,6 +134,39 @@ async function createComponent({ membersV2Enabled = false } = {}): Promise<Harne
 /** Reaches past `protected` the way the template does, to drive the emails control. */
 function setEmails(component: InviteMembersDialogComponent, emails: string) {
   (component as any).formGroup.controls.emails.setValue(emails);
+}
+
+function emailsErrors(component: InviteMembersDialogComponent) {
+  return (component as any).formGroup.controls.emails.errors;
+}
+
+function formDisabled(component: InviteMembersDialogComponent): boolean {
+  return (component as any).formGroup.disabled;
+}
+
+function blockedCallout(fixture: ComponentFixture<InviteMembersDialogComponent>) {
+  return fixture.nativeElement.querySelector(
+    '[data-testid="subscription-changes-blocked-callout"]',
+  );
+}
+
+/** Switches to the "By link" tab, the way clicking its label does. */
+async function selectByLinkTab(fixture: ComponentFixture<InviteMembersDialogComponent>) {
+  (fixture.componentInstance as any).selectedTabIndex.set(1);
+  fixture.detectChanges();
+  await fixture.whenStable();
+  fixture.detectChanges();
+}
+
+/** The blocked callout inside the "By link" tab's panel, ignoring the "By email" tab's own. */
+function byLinkTabBlockedCallout(fixture: ComponentFixture<InviteMembersDialogComponent>) {
+  const byLinkPanel = fixture.nativeElement.querySelectorAll("bit-tab-body")[1];
+  return byLinkPanel.querySelector('[data-testid="subscription-changes-blocked-callout"]');
+}
+
+function byLinkTab(fixture: ComponentFixture<InviteMembersDialogComponent>) {
+  return fixture.debugElement.query(By.directive(ByLinkTabStubComponent))
+    .componentInstance as ByLinkTabStubComponent;
 }
 
 function invitedEmails(memberActionsService: MockProxy<MemberActionsService>): string[] {
@@ -147,6 +220,138 @@ describe("InviteMembersDialogComponent", () => {
       await component.submit();
 
       expect(memberActionsService.invite).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("when subscription changes are blocked", () => {
+    it("shows the blocked callout and disables the form when no seats are left", async () => {
+      const { fixture, component } = await createComponent({
+        seats: 10,
+        occupiedSeatCount: 10,
+        subscriptionChangesBlocked: true,
+      });
+      fixture.detectChanges();
+
+      expect(blockedCallout(fixture)).not.toBeNull();
+      expect(formDisabled(component)).toBe(true);
+    });
+
+    it("does not invite when no seats are left", async () => {
+      const { component, memberActionsService } = await createComponent({
+        seats: 10,
+        occupiedSeatCount: 10,
+        subscriptionChangesBlocked: true,
+      });
+
+      setEmails(component, "user@bitwarden.com");
+      await component.submit();
+
+      expect(memberActionsService.invite).not.toHaveBeenCalled();
+    });
+
+    it("leaves the form enabled without the callout when seats are left", async () => {
+      const { fixture, component } = await createComponent({
+        seats: 10,
+        occupiedSeatCount: 8,
+        subscriptionChangesBlocked: true,
+      });
+      fixture.detectChanges();
+
+      expect(blockedCallout(fixture)).toBeNull();
+      expect(formDisabled(component)).toBe(false);
+    });
+
+    it("shows the seats-remaining hint when seats are left", async () => {
+      const { fixture } = await createComponent({
+        seats: 10,
+        occupiedSeatCount: 8,
+        subscriptionChangesBlocked: true,
+      });
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).toContain("inviteMultipleEmailsWithSeatLimit");
+      expect(fixture.nativeElement.textContent).not.toContain("inviteMultipleEmailsNoSeatLimit");
+    });
+
+    it("shows an inline error when more emails are entered than seats are left", async () => {
+      const { component } = await createComponent({
+        seats: 10,
+        occupiedSeatCount: 8,
+        subscriptionChangesBlocked: true,
+      });
+
+      setEmails(component, "a@bitwarden.com, b@bitwarden.com, c@bitwarden.com");
+
+      expect(emailsErrors(component)?.tooManyEmails?.message).toBe(
+        "tooManyEmailsForRemainingSeatsWhileBlocked 2",
+      );
+    });
+  });
+
+  describe("By link tab when subscription changes are blocked", () => {
+    it("shows the blocked callout when no seats are left", async () => {
+      const { fixture } = await createComponent({
+        seats: 10,
+        occupiedSeatCount: 10,
+        subscriptionChangesBlocked: true,
+        useInviteLinks: true,
+      });
+      fixture.detectChanges();
+
+      await selectByLinkTab(fixture);
+
+      expect(byLinkTabBlockedCallout(fixture)).not.toBeNull();
+    });
+
+    it("disables the tab when no seats are left", async () => {
+      const { fixture } = await createComponent({
+        seats: 10,
+        occupiedSeatCount: 10,
+        subscriptionChangesBlocked: true,
+        useInviteLinks: true,
+      });
+      fixture.detectChanges();
+
+      await selectByLinkTab(fixture);
+
+      expect(byLinkTab(fixture).disabled()).toBe(true);
+    });
+
+    it("leaves the tab enabled without the callout when seats are left", async () => {
+      const { fixture } = await createComponent({
+        seats: 10,
+        occupiedSeatCount: 8,
+        subscriptionChangesBlocked: true,
+        useInviteLinks: true,
+      });
+      fixture.detectChanges();
+
+      await selectByLinkTab(fixture);
+
+      expect(byLinkTabBlockedCallout(fixture)).toBeNull();
+      expect(byLinkTab(fixture).disabled()).toBe(false);
+    });
+  });
+
+  describe("when subscription changes are not blocked", () => {
+    it("shows the no-seat-limit hint on a dynamic-seat plan", async () => {
+      const { fixture } = await createComponent({ seats: 10, occupiedSeatCount: 8 });
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).toContain("inviteMultipleEmailsNoSeatLimit");
+      expect(fixture.nativeElement.textContent).not.toContain("inviteMultipleEmailsWithSeatLimit");
+    });
+
+    it("leaves the form enabled without the callout when no seats are left", async () => {
+      const { fixture, component } = await createComponent({
+        seats: 10,
+        occupiedSeatCount: 10,
+        subscriptionChangesBlocked: false,
+      });
+      fixture.detectChanges();
+
+      expect(blockedCallout(fixture)).toBeNull();
+      expect(formDisabled(component)).toBe(false);
     });
   });
 

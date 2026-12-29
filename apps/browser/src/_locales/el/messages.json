@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Όνομα φακέλου"
   },
-  "folderHintText": {
-    "message": "Τοποθετήστε έναν φάκελο μέσα σε έναν άλλο προσθέτοντας ως πρόθεμα το όνομα του γονικού φακέλου ακολουθούμενο από «/». Παράδειγμα: Κοινωνικά/Φόρουμ"
-  },
   "nestFolderUnder": {
     "message": "Ένθεση φακέλου κάτω από"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "Δεν έχουν προστεθεί φάκελοι"
-  },
-  "createFoldersToOrganize": {
-    "message": "Δημιουργήστε φακέλους για να οργανώσετε τα στοιχεία της θυρίδας σας"
   },
   "deleteFolderPermanently": {
     "message": "Θέλετε σίγουρα να διαγράψετε οριστικά αυτόν τον φάκελο;"
@@ -727,6 +718,12 @@
   "archiveVerb": {
     "message": "Αρχειοθέτηση",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "Τακτοποιήστε το vault σας με το Αρχείο"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Αποθηκεύστε στην άκρη στοιχεία που δεν θέλετε να βλέπετε στα αποτελέσματα αναζήτησης ή στις προτάσεις αυτόματης συμπλήρωσης, χωρίς να τα χάσετε για πάντα."
   },
   "unArchive": {
     "message": "Αναίρεση αρχειοθέτησης"
@@ -1378,12 +1375,12 @@
   },
   "notificationViewAria": {
     "message": "Προβολή του «$ITEMNAME$», ανοίγει σε νέο παράθυρο",
+    "description": "Aria label for the view button in notification bar confirmation message",
     "placeholders": {
       "itemName": {
         "content": "$1"
       }
-    },
-    "description": "Aria label for the view button in notification bar confirmation message"
+    }
   },
   "notificationNewItemAria": {
     "message": "Νέο στοιχείο, ανοίγει σε νέο παράθυρο",
@@ -1456,15 +1453,16 @@
   },
   "loginUpdateTaskSuccess": {
     "message": "Μπράβο! Ακολουθήσατε τα βήματα για να κάνετε εσάς και τον οργανισμό $ORGANIZATION$ πιο ασφαλείς.",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "loginUpdateTaskSuccessAdditional": {
     "message": "Ευχαριστούμε που κάνατε τον οργανισμό $ORGANIZATION$ πιο ασφαλή. Έχετε να ενημερώσετε $TASK_COUNT$ ακόμη κωδικούς πρόσβασης.",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
@@ -1472,8 +1470,7 @@
       "task_count": {
         "content": "$2"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "nextSecurityTaskAction": {
     "message": "Αλλαγή επόμενου κωδικού πρόσβασης",
@@ -1534,6 +1531,15 @@
   },
   "aboutFillAssistLabelV2": {
     "message": "Σχετικά με την υποβοήθηση συμπλήρωσης"
+  },
+  "fillAssistDefaultOnDialogTitle": {
+    "message": "Η αυτόματη συμπλήρωση λειτουργεί πλέον σε περισσότερους ιστότοπους"
+  },
+  "fillAssistDefaultOnDialogBody": {
+    "message": "Η βοήθεια συμπλήρωσης είναι πλέον ενεργή. Χρησιμοποιεί κανόνες που έχουν σχεδιαστεί για τις σελίδες σύνδεσης δημοφιλών ιστότοπων, ώστε το Bitwarden να συμπληρώνει αυτόματα πιο αξιόπιστα. Μπορείτε να την απενεργοποιήσετε οποιαδήποτε στιγμή στις Ρυθμίσεις."
+  },
+  "goToSettings": {
+    "message": "Μετάβαση στις Ρυθμίσεις"
   },
   "honorDataBitwardenIgnoreAttributeLabel": {
     "message": "Να επιτρέπεται στους ιστότοπους να εξαιρούν πεδία από την αυτόματη συμπλήρωση"
@@ -1704,6 +1710,9 @@
   "importSharedFolderRequired": {
     "message": "Απαιτείται κοινόχρηστος φάκελος."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "Το αρχείο περιέχει μη συσχετισμένα στοιχεία. Για να συνεχίσετε, μετακινήστε το αρχείο σας σε έναν κοινόχρηστο φάκελο."
+  },
   "importIntoOrganization": {
     "message": "Τα στοιχεία θα εισαχθούν στο $ORGANIZATION$.",
     "placeholders": {
@@ -1715,15 +1724,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Μετακίνηση όλων των στοιχείων σε κοινόχρηστο φάκελο"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Δεν είναι δυνατή η εισαγωγή στοιχείων στο $ORGANIZATION$ χωρίς κοινόχρηστο φάκελο, και δεν διαχειρίζεστε κανέναν εκεί. Επιλέξτε άλλη τοποθεσία.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Εισαγωγή $COUNT$ στοιχείων",
@@ -1831,6 +1831,10 @@
     "message": "ΠΡΟΕΙΔΟΠΟΙΗΣΗ",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "Πληροφορίες",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "warningCapitalized": {
     "message": "Προειδοποίηση",
     "description": "Warning (should maintain locale-relevant capitalization)"
@@ -1871,9 +1875,6 @@
   "bitwardenForBusinessPageDesc": {
     "message": "Το Bitwarden για επιχειρήσεις σάς επιτρέπει να μοιράζεστε τα στοιχεία της θυρίδας σας με άλλους χρήστες μέσω ενός οργανισμού. Μάθετε περισσότερα στον ιστότοπο bitwarden.com."
   },
-  "moveToOrganization": {
-    "message": "Μετακίνηση σε οργανισμό"
-  },
   "movedItemToOrg": {
     "message": "Το «$ITEMNAME$» μετακινήθηκε στον οργανισμό $ORGNAME$",
     "placeholders": {
@@ -1898,6 +1899,15 @@
   },
   "updateEncryptionSettingsTitle": {
     "message": "Ενημέρωση ρυθμίσεων κρυπτογράφησης"
+  },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "openWebApp": {
+    "message": "Open web app"
   },
   "updateEncryptionSettingsDesc": {
     "message": "Οι νέες προτεινόμενες ρυθμίσεις κρυπτογράφησης θα βελτιώσουν την ασφάλεια του λογαριασμού σας. Εισαγάγετε τον κύριο κωδικό πρόσβασής σας για να τις ενημερώσετε τώρα."
@@ -2956,6 +2966,18 @@
   "selectRow": {
     "message": "Επιλογή γραμμής"
   },
+  "deselectAll": {
+    "message": "Αποεπιλογή όλων"
+  },
+  "selectionOptions": {
+    "message": "Επιλογές επιλογής"
+  },
+  "selectCurrentPage": {
+    "message": "Επιλογή τρέχουσας σελίδας"
+  },
+  "selectAll": {
+    "message": "Επιλογή όλων"
+  },
   "showingItemRange": {
     "message": "Εμφάνιση $START$ - $END$ από $TOTAL$",
     "placeholders": {
@@ -3051,23 +3073,23 @@
   },
   "filterResults": {
     "message": "$COUNT$ αποτελέσματα",
+    "description": "Shown above a filter menu's option list when a search matches more than one option.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "5"
       }
-    },
-    "description": "Shown above a filter menu's option list when a search matches more than one option."
+    }
   },
   "noFiltersMatchTerm": {
     "message": "Δεν υπάρχουν φίλτρα που να ταιριάζουν με “$SEARCH$”",
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes.",
     "placeholders": {
       "search": {
         "content": "$1",
         "example": "eng"
       }
-    },
-    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
+    }
   },
   "clearSearch": {
     "message": "Εκκαθάριση αναζήτησης"
@@ -3722,23 +3744,23 @@
   },
   "atRiskChangePrompt": {
     "message": "Ο κωδικός πρόσβασής σας για αυτόν τον ιστότοπο είναι σε κίνδυνο. Ο οργανισμός $ORGANIZATION$ ζήτησε να τον αλλάξετε.",
+    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known."
+    }
   },
   "atRiskNavigatePromptV2": {
     "message": "Ο κωδικός πρόσβασής σας για αυτόν τον ιστότοπο είναι σε κίνδυνο. Ο οργανισμός $ORGANIZATION$ ζήτησε να μεταβείτε στις ρυθμίσεις του λογαριασμού σας και να τον αλλάξετε.",
+    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided."
+    }
   },
   "reviewAndChangeAtRiskPassword": {
     "message": "Έλεγχος και αλλαγή ενός κωδικού πρόσβασης σε κίνδυνο"
@@ -3869,6 +3891,14 @@
   },
   "sendTypeFile": {
     "message": "Αρχείο"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Στείλτε αρχεία χωρίς κινδύνους",
+    "description": "Title of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated."
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Στείλτε αρχεία όπως φορολογικές δηλώσεις, συμβόλαια και ταυτότητες με ασφάλεια — και αποφύγετε τα επικίνδυνα συνημμένα email.",
+    "description": "Body of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated. 'IDs' means identity documents."
   },
   "item": {
     "message": "Στοιχείο"
@@ -6900,9 +6930,6 @@
   "autofillSuggestionsTip": {
     "message": "Αποθηκεύστε ένα αντικείμενο σύνδεσης για την αυτόματη συμπλήρωση αυτού του ιστοτόπου"
   },
-  "yourVaultIsEmpty": {
-    "message": "Το θυρίδα σας είναι άδεια"
-  },
   "noItemsMatchSearch": {
     "message": "Κανένα στοιχείο δεν ταιριάζει με την αναζήτησή σας"
   },
@@ -7154,39 +7181,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Συλλογή «$NAME$»",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Ο φάκελός μου «$NAME$»",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Φάκελος «$NAME$»",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Κάτοχος $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7296,21 +7296,6 @@
   "filters": {
     "message": "Φίλτρα"
   },
-  "filterVault": {
-    "message": "Φίλτρο θυρίδας"
-  },
-  "filterApplied": {
-    "message": "Εφαρμόστηκε ένα φίλτρο"
-  },
-  "filterAppliedPlural": {
-    "message": "Εφαρμόστηκαν $COUNT$ φίλτρα",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
   "personalDetails": {
     "message": "Προσωπικά στοιχεία"
   },
@@ -7398,7 +7383,7 @@
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
   },
   "unsupportedAppPairing": {
-    "message": "Unsupported app pairing",
+    "message": "Μη υποστηριζόμενη σύζευξη εφαρμογής",
     "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
@@ -7496,14 +7481,8 @@
   "assign": {
     "message": "Ανάθεση"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Μόνο μέλη του οργανισμού με πρόσβαση σε αυτές τις συλλογές θα είναι σε θέση να δουν τα αντικείμενα."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Μόνο τα μέλη του θησαυροφυλακίου με πρόσβαση σε αυτούς τους κοινόχρηστους φακέλους θα μπορούν να δουν το στοιχείο."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Μόνο μέλη του οργανισμού με πρόσβαση σε αυτές τις συλλογές θα είναι σε θέση να δουν τα αντικείμενα."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Μόνο τα μέλη του θησαυροφυλακίου με πρόσβαση σε αυτούς τους κοινόχρηστους φακέλους θα μπορούν να δουν τα στοιχεία."
@@ -7606,23 +7585,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Επιλέξτε συλλογές για ανάθεση"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 στοιχείο θα μεταφερθεί οριστικά στον επιλεγμένο οργανισμό. Δεν θα είστε πλέον κάτοχος αυτού του στοιχείου."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 στοιχείο θα μεταφερθεί οριστικά στην επιλεγμένη θυρίδα. Δεν θα είστε πλέον κάτοχος αυτού του στοιχείου."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ στοιχεία θα μεταφερθούν οριστικά στον επιλεγμένο οργανισμό. Δεν θα είστε πλέον ιδιοκτήτης αυτών των στοιχείων.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ στοιχεία θα μεταφερθούν οριστικά στο επιλεγμένο θησαυροφυλάκιο. Δεν θα είστε πλέον κάτοχος αυτών των στοιχείων.",
@@ -7661,26 +7625,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Οι κοινόχρηστοι φάκελοι προστέθηκαν με επιτυχία"
   },
-  "itemMovedToCollection": {
-    "message": "Το στοιχείο μετακινήθηκε σε συλλογή"
-  },
   "itemAddedToSharedFolder": {
     "message": "Το στοιχείο προστέθηκε σε κοινόχρηστο φάκελο"
-  },
-  "itemMovedToCollections": {
-    "message": "Το στοιχείο μετακινήθηκε σε συλλογές"
   },
   "itemAddedToSharedFolders": {
     "message": "Το στοιχείο προστέθηκε σε κοινόχρηστους φακέλους"
   },
-  "itemsMovedToCollection": {
-    "message": "Τα στοιχεία μετακινήθηκαν σε συλλογή"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Τα στοιχεία προστέθηκαν σε κοινόχρηστο φάκελο"
-  },
-  "itemsMovedToCollections": {
-    "message": "Τα στοιχεία μετακινήθηκαν σε συλλογές"
   },
   "itemsAddedToSharedFolders": {
     "message": "Τα στοιχεία προστέθηκαν σε κοινόχρηστους φακέλους"
@@ -7815,9 +7767,6 @@
   },
   "noItemsInTrash": {
     "message": "Δεν υπάρχουν στοιχεία στον κάδο"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Τα αντικείμενα που διαγράφετε θα εμφανιστούν εδώ και θα διαγραφούν οριστικά μετά από 30 ημέρες"
   },
   "noItemsInTrashDescription": {
     "message": "Τα στοιχεία που διαγράφετε θα εμφανίζονται εδώ και θα διαγράφονται οριστικά μετά από 30 ημέρες."
@@ -8092,9 +8041,6 @@
   "settingsVaultOptions": {
     "message": "Επιλογές θυρίδας"
   },
-  "emptyVaultDescription": {
-    "message": "Το θησαυροφυλάκιο προστατεύει περισσότερα από τους κωδικούς πρόσβασής σας. Αποθηκεύστε με ασφάλεια συνδέσεις, ταυτότητες, κάρτες και σημειώσεις εδώ."
-  },
   "emptyVaultsDescription": {
     "message": "Προσθέστε συνδέσεις, ταυτότητες, κάρτες και άλλα στοιχεία για να ξεκινήσετε."
   },
@@ -8210,18 +8156,15 @@
   },
   "newLoginNudgeBodyOne": {
     "message": "Συμπεριλάβετε ένα",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyBold": {
     "message": "Ιστότοπος",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyTwo": {
     "message": "ώστε αυτή η σύνδεση να εμφανίζεται ως πρόταση αυτόματης συμπλήρωσης.",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newCardNudgeTitle": {
     "message": "Απρόσκοπτη ηλεκτρονική ολοκλήρωση αγοράς"
@@ -8246,26 +8189,22 @@
   },
   "newSshNudgeBodyOne": {
     "message": "Αποθηκεύστε τα κλειδιά σας και συνδεθείτε με τον SSH agent για γρήγορο, κρυπτογραφημένο έλεγχο ταυτότητας.",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "newSshNudgeBodyTwo": {
     "message": "Μάθετε περισσότερα για τον SSH agent",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "generatorNudgeTitle": {
     "message": "Γρήγορη δημιουργία κωδικών πρόσβασης"
   },
   "generatorNudgeBodyOne": {
     "message": "Δημιουργήστε εύκολα ισχυρούς και μοναδικούς κωδικούς πρόσβασης κάνοντας κλικ στο",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyTwo": {
     "message": "για να σας βοηθήσει να διατηρείτε τις συνδέσεις σας ασφαλείς.",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyAria": {
     "message": "Δημιουργήστε εύκολα ισχυρούς και μοναδικούς κωδικούς πρόσβασης κάνοντας κλικ στο κουμπί Δημιουργία κωδικού πρόσβασης για να σας βοηθήσει να διατηρείτε τις συνδέσεις σας ασφαλείς.",
@@ -8336,6 +8275,21 @@
   },
   "andMoreFeatures": {
     "message": "Και πολλά άλλα!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Ενσωματωμένοι κωδικοί επαλήθευσης"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Αναφορές για κωδικούς πρόσβασης σε κίνδυνο"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Ασφαλής αποθήκευση και κοινοποίηση αρχείων"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Αξιόπιστες επαφές έκτακτης ανάγκης"
+  },
+  "prioritySupport247": {
+    "message": "Υποστήριξη προτεραιότητας 24/7"
   },
   "advancedOnlineSecurity": {
     "message": "Προηγμένη διαδικτυακή ασφάλεια"
@@ -9632,6 +9586,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Ζητήθηκε πρόσβαση"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Το κοινόχρηστο στοιχείο διαγράφηκε",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "Το στοιχείο σε αυτό το Send έχει διαγραφεί, επομένως ο σύνδεσμος κοινής χρήσης δεν λειτουργεί πλέον. Αυτό το Send θα αφαιρεθεί αυτόματα σε λίγα λεπτά.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Ακύρωση ανά πάσα στιγμή",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9612,20 @@
   "excludedFromList": {
     "message": "Εξαιρέθηκαν από τη λίστα",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Το στοιχείο επαναφέρθηκε στη λίστα",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Προέκυψε σφάλμα. Δοκιμάστε ξανά την επαναφορά.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
+  },
+  "attachmentsUpgradeTitle": {
+    "message": "Αποθηκεύστε ευαίσθητα έγγραφα με ασφάλεια"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Αποθηκεύστε διαβατήρια, ταυτότητες, ψηφιακές αποδείξεις και άλλα στο vault σας με κρυπτογράφηση."
   },
   "confirmingYourUpgrade": {
     "message": "Επιβεβαίωση της αναβάθμισής σας",

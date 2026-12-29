@@ -2,12 +2,12 @@
   [formGroup]="formGroup"
   [bitSubmit]="submit"
   bit-dialog
+  [subtitle]="dialogParams.organization.organizationName"
   dialogSize="large"
   [loading]="loading()"
 >
   <span bitDialogTitle>
     {{ "manageSeats" | i18n }}
-    <small class="tw-text-muted">{{ dialogParams.organization.organizationName }}</small>
   </span>
   <div bitDialogContent>
     <p>{{ "manageSeatsDescription" | i18n }}</p>

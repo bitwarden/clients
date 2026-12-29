@@ -11,7 +11,7 @@
   [bitSubmit]="submit"
   [class]="editing() ? '' : '[&_[bitfieldcontainer]]:!tw-transition-none'"
 >
-  @if (!loading) {
+  @if (!loading()) {
     @let isItemTypeSend = sendFormService.sendFormConfig.sendType === SendType.Item;
     @if (isItemTypeSend) {
       @if (itemSendItemDeleted | async) {

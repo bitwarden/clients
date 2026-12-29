@@ -1,4 +1,3 @@
-import { LiveAnnouncer } from "@angular/cdk/a11y";
 import { DOCUMENT } from "@angular/common";
 import {
   ChangeDetectionStrategy,
@@ -6,7 +5,6 @@ import {
   computed,
   DestroyRef,
   effect,
-  ElementRef,
   inject,
   input,
   output,
@@ -140,7 +138,6 @@ export class ImportDestinationComponent {
   private readonly syncService = inject(SyncService);
   private readonly presenter = inject(ImportOutcomePresenter);
   private readonly document = inject(DOCUMENT);
-  private readonly liveAnnouncer = inject(LiveAnnouncer);
   private readonly destinationService = inject(ImportDestinationServiceAbstraction);
   private readonly stagingService = inject(ImportStagingServiceAbstraction);
   private readonly importService = inject(ImportUpgradeServiceAbstraction);
@@ -202,9 +199,6 @@ export class ImportDestinationComponent {
     Validators.required,
   ]);
 
-  private readonly moveToSharedFolderInput = viewChild("moveToSharedFolder", {
-    read: ElementRef<HTMLInputElement>,
-  });
   private readonly sharedFolderSelect = viewChild(SelectComponent);
 
   protected readonly formGroup = new FormGroup({
@@ -278,9 +272,6 @@ export class ImportDestinationComponent {
     () => this.showMoveToSharedFolder() && this.moveToSharedFolder(),
   );
 
-  /** The refusal for an org the user has no shared folder in; unset until Import is refused. */
-  protected readonly noSharedFolderError = signal<string | undefined>(undefined);
-
   protected readonly moveToSharedFolderLabel = computed(() => {
     // The admin console is already in the organization, so its label doesn't name it.
     if (this.selectedOption()?.lockedToOrganization) {
@@ -346,7 +337,6 @@ export class ImportDestinationComponent {
     this.destinationControl.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
       this.moveToSharedFolderControl.reset(false);
       this.sharedFolderControl.reset(null);
-      this.noSharedFolderError.set(undefined);
     });
 
     effect(() => {
@@ -574,29 +564,19 @@ export class ImportDestinationComponent {
     return { sharedFolderRequired: { message: this.i18nService.t("importSharedFolderRequired") } };
   }
 
-  // Shows the inline error on the control the user can act on, and focuses it: the dropdown when
-  // the box is checked, otherwise the checkbox, since the dropdown is hidden until it is checked.
-  // An org with no shared folder to choose has neither, so the error goes in a callout.
+  // With the box checked, the inline error goes on the dropdown, which is focused. Otherwise the
+  // checkbox is optional, or the org has no shared folder to choose, so the refusal is a toast.
   private requireSharedFolder(): void {
-    if (!this.showMoveToSharedFolder()) {
-      const message = this.i18nService.t(
-        "importNoSharedFoldersForOrg",
-        this.selectedOption()?.organizationName ?? "",
-      );
-      this.noSharedFolderError.set(message);
-      void this.liveAnnouncer.announce(message, "assertive");
-      return;
-    }
     if (this.showSharedFolder()) {
       this.sharedFolderControl.markAsTouched();
       this.sharedFolderSelect()?.select().focus();
       return;
     }
-    this.moveToSharedFolderControl.setErrors(this.sharedFolderRequiredError());
-    this.moveToSharedFolderControl.markAsTouched();
-    this.moveToSharedFolderInput()?.nativeElement.focus();
-    // The checkbox's error text has no live region, so screen readers need it announced.
-    void this.liveAnnouncer.announce(this.i18nService.t("importSharedFolderRequired"), "assertive");
+    this.toastService.showToast({
+      variant: "error",
+      title: undefined,
+      message: this.i18nService.t("importUnassignedItemsRequireSharedFolder"),
+    });
   }
 
   private reportFailure(error: unknown): void {

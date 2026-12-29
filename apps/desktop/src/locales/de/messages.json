@@ -253,21 +253,6 @@
   "addSharedFolder": {
     "message": "Geteilten Ordner hinzufügen"
   },
-  "searchSharedFolder": {
-    "message": "Geteilten Ordner durchsuchen"
-  },
-  "searchMyFolder": {
-    "message": "Meine Ordner durchsuchen"
-  },
-  "viewSharedFolderWithName": {
-    "message": "Geteilten Ordner anzeigen - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Shared folder 1"
-      }
-    }
-  },
   "deleteSharedFolder": {
     "message": "Geteilten Ordner löschen"
   },
@@ -298,9 +283,6 @@
   "share": {
     "message": "Teilen"
   },
-  "moveToOrganization": {
-    "message": "In Organisation verschieben"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ verschoben nach $ORGNAME$",
     "placeholders": {
@@ -326,35 +308,23 @@
   "attachments": {
     "message": "Anhänge"
   },
-  "attachmentsNeedFix": {
-    "message": "Dieser Eintrag hat alte Datei-Anhänge, die repariert werden müssen."
-  },
   "attachmentsUpgradeTitle": {
-    "message": "Store sensitive documents safely"
+    "message": "Bewahre vertrauliche Dokumente sicher auf"
   },
   "attachmentsUpgradeDescription": {
-    "message": "Upload and attach your important documents to items in your vault."
+    "message": "Lade deine wichtigen Dokumente hoch und füge sie den Einträgen in deinem Tresor als Anhang hinzu."
   },
   "attachmentsUnlockIds": {
-    "message": "Passports and other IDs"
+    "message": "Reisepässe und andere Ausweisdokumente"
   },
   "attachmentsUnlockReceipts": {
-    "message": "Digital receipts"
+    "message": "Digitale Quittungen"
   },
   "attachmentsUnlockTaxForms": {
-    "message": "Tax forms"
+    "message": "Steuerformulare"
   },
   "viewItem": {
     "message": "Eintrag anzeigen"
-  },
-  "viewCollectionWithName": {
-    "message": "Sammlung anzeigen - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
   },
   "viewItemHeaderLogin": {
     "message": "Zugangsdaten anzeigen",
@@ -983,28 +953,28 @@
     "message": "Authenticator-Schlüssel"
   },
   "authenticatorKeyDescription": {
-    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+    "message": "Bitwarden speichert Authenticator-Schlüssel, sodass diese auch bei Verlust oder Diebstahl deines Geräts sicher sind. Mit Premium steht dir eine integrierte TOTP-Code-Generierung zu Verfügung."
   },
   "deleteAuthenticatorKey": {
-    "message": "Delete authenticator key"
+    "message": "Authenticator-Schlüssel löschen"
   },
   "deleteAuthenticatorKeyConfirmation": {
-    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+    "message": "Der Authenticator-Schlüssel wird dauerhaft aus deinem Zugangsdaten-Eintrag gelöscht. Nach der Löschung werden keine TOTP-Codes mehr generiert."
   },
   "totpCode": {
-    "message": "TOTP code"
+    "message": "TOTP-Code"
   },
   "totpCodeInactive": {
-    "message": "TOTP code is inactive until you add an authenticator key."
+    "message": "Der TOTP-Code ist inaktiv, bis du einen Authenticator-Schlüssel hinzufügst."
   },
   "upgradeToUnlockBuiltInTotpCodes": {
-    "message": "Upgrade to unlock built-in TOTP codes."
+    "message": "Upgrade, um integrierte TOTP-Codes freizuschalten."
   },
   "totpUpgradeTitle": {
-    "message": "Log in faster with built-in codes"
+    "message": "Schnellere Anmeldung mit eingebauten Codes"
   },
   "totpUpgradeDescription": {
-    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
+    "message": "Mit Premium können TOTP-Verifizierungscodes zu deinen Zugangsdaten hinzugefügt werden. Eine separate Authenticator-App ist nicht erforderlich."
   },
   "autofillOptions": {
     "message": "Auto-Ausfüllen-Optionen"
@@ -1041,7 +1011,7 @@
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
   },
   "unsupportedAppPairing": {
-    "message": "Unsupported app pairing",
+    "message": "Nicht unterstützte App-Kopplung",
     "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
@@ -1077,39 +1047,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Sammlung $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Mein Ordner $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Ordner $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Eigentümer $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -1252,9 +1195,6 @@
   },
   "deleteSelection": {
     "message": "Auswahl löschen"
-  },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "Die ausgewählten Einträge und Sammlungen werden dauerhaft gelöscht."
   },
   "deleteFolder": {
     "message": "Ordner löschen"
@@ -1451,18 +1391,8 @@
     "message": "Die Unternehmensrichtlinien-Anforderungen wurden auf deine Generator-Optionen angewendet.",
     "description": "Indicates that a policy limits the credential generator screen."
   },
-  "searchCollection": {
-    "message": "Sammlung durchsuchen"
-  },
   "searchFolder": {
     "message": "Ordner durchsuchen"
-  },
-  "searchFavorites": {
-    "message": "Favoriten durchsuchen"
-  },
-  "searchType": {
-    "message": "Suchmodus",
-    "description": "Search item type"
   },
   "newAttachment": {
     "message": "Neuen Anhang hinzufügen"
@@ -2569,7 +2499,7 @@
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
   },
   "noActionsAvailable": {
-    "message": "No actions available"
+    "message": "Keine Aktionen verfügbar"
   },
   "bulkActionsBar": {
     "message": "Massenaktionen"
@@ -3004,27 +2934,6 @@
     "message": "Papierkorb",
     "description": "Noun: a special folder to hold deleted items"
   },
-  "searchTrash": {
-    "message": "Papierkorb durchsuchen"
-  },
-  "searchArchive": {
-    "message": "Archiv durchsuchen"
-  },
-  "searchLogin": {
-    "message": "Zugangsdaten suchen"
-  },
-  "searchCard": {
-    "message": "Karte suchen"
-  },
-  "searchIdentity": {
-    "message": "Identität suchen"
-  },
-  "searchSecureNote": {
-    "message": "Sichere Notiz suchen"
-  },
-  "searchSshKey": {
-    "message": "SSH-Schlüssel suchen"
-  },
   "permanentlyDeleteItem": {
     "message": "Eintrag dauerhaft löschen"
   },
@@ -3058,23 +2967,17 @@
   "deletedCollections": {
     "message": "Gelöschte Sammlungen"
   },
-  "collectionDeleted": {
-    "message": "Sammlung gelöscht"
-  },
-  "collectionsDeleted": {
-    "message": "Sammlungen gelöscht"
-  },
   "itemAddedToFolder": {
-    "message": "Item added to folder"
+    "message": "Eintrag zum Ordner hinzugefügt"
   },
   "itemsAddedToFolder": {
-    "message": "Items added to folder"
+    "message": "Einträge zum Ordner hinzugefügt"
   },
   "itemNowHasNoFolder": {
-    "message": "Item now has no folder"
+    "message": "Der Eintrag hat jetzt keinen Ordner"
   },
   "itemsNowHaveNoFolder": {
-    "message": "Items now have no folder"
+    "message": "Einträge haben jetzt keinen Ordner"
   },
   "vaultTimeoutLogOutConfirmation": {
     "message": "Nach dem Ausloggen verlierest du jeglichen Zugriff auf deinen Tresor und es ist nach Ablauf der Timeout-Zeit eine Online-Authentifizierung erforderlich. Bist du sicher, dass du diese Einstellung nutzen möchtest?"
@@ -3755,9 +3658,6 @@
   "options": {
     "message": "Optionen"
   },
-  "moreOptions": {
-    "message": "Weitere Optionen"
-  },
   "optionsForItem": {
     "message": "Optionen für $NAME$",
     "placeholders": {
@@ -3943,12 +3843,6 @@
   },
   "allVaults": {
     "message": "Alle Tresore"
-  },
-  "searchOrganization": {
-    "message": "Organisation durchsuchen"
-  },
-  "searchMyVault": {
-    "message": "Meinen Tresor durchsuchen"
   },
   "forwardedEmail": {
     "message": "Weitergeleitetes E-Mail-Alias"
@@ -5055,6 +4949,10 @@
   },
   "chooseFile": {
     "message": "Datei auswählen"
+  },
+  "allFiles": {
+    "message": "Alle Dateien",
+    "description": "Entry in a file picker's file type list that shows every file."
   },
   "chooseFileSentenceCase": {
     "message": "Datei auswählen"
@@ -6499,9 +6397,6 @@
   "folderName": {
     "message": "Ordnername"
   },
-  "folderHintText": {
-    "message": "Verschachtel einen Ordner, indem du den Namen des übergeordneten Ordners hinzufügst, gefolgt von einem „/“. Beispiel: Sozial/Foren"
-  },
   "nestFolderUnder": {
     "message": "Ordner verschachteln unter"
   },
@@ -6642,14 +6537,8 @@
   "assignToTheseCollections": {
     "message": "Diesen Sammlungen zuweisen"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Nur Organisationsmitglieder mit Zugriff auf diese Sammlungen können diesen Eintrag sehen."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Nur Organisationsmitglieder mit Zugriff auf diese geteilten Ordner können den Eintrag sehen."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Nur Organisationsmitglieder mit Zugriff auf diese Sammlungen können die Einträge sehen."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Nur Organisationsmitglieder mit Zugriff auf die geteilten Ordner können diese Einträge sehen."
@@ -6674,9 +6563,6 @@
         "content": "$2"
       }
     }
-  },
-  "selectCollectionsToAssign": {
-    "message": "Zu zuweisende Sammlungen auswählen"
   },
   "personalItemsTransferWarning": {
     "message": "$PERSONAL_ITEMS_COUNT$ werden dauerhaft an die ausgewählte Organisation übertragen. Du wirst diese Einträge nicht mehr besitzen.",
@@ -6709,20 +6595,8 @@
       }
     }
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 Eintrag wird dauerhaft an die ausgewählte Organisation übertragen. Du wirst diesen Eintrag nicht mehr besitzen."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 Eintrag wird dauerhaft an den ausgewählten Tresor übertragen. Du wirst diesen Eintrag nicht mehr besitzen."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ werden dauerhaft an die ausgewählte Organisation übertragen. Du wirst diese Einträge nicht mehr besitzen.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ werden dauerhaft an den ausgewählten Tresor übertragen. Du wirst diese Einträge nicht mehr besitzen.",
@@ -6752,26 +6626,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Geteilte Ordner erfolgreich hinzugefügt"
   },
-  "itemMovedToCollection": {
-    "message": "Eintrag in Sammlung verschoben"
-  },
   "itemAddedToSharedFolder": {
     "message": "Eintrag zu geteiltem Ordner hinzugefügt"
-  },
-  "itemMovedToCollections": {
-    "message": "Eintrag in Sammlungen verschoben"
   },
   "itemAddedToSharedFolders": {
     "message": "Eintrag zu geteilten Ordnern hinzugefügt"
   },
-  "itemsMovedToCollection": {
-    "message": "Einträge in Sammlung verschoben"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Einträge zu geteiltem Ordner hinzugefügt"
-  },
-  "itemsMovedToCollections": {
-    "message": "Einträge in Sammlungen verschoben"
   },
   "itemsAddedToSharedFolders": {
     "message": "Einträge zu geteilten Ordnern hinzugefügt"
@@ -7199,9 +7061,6 @@
   "organizationIsSuspended": {
     "message": "Organisation ist deaktiviert"
   },
-  "organizationIsSuspendedDesc": {
-    "message": "Auf Einträge in deaktivierten Organisationen kann nicht zugegriffen werden. Kontaktiere den Besitzer deiner Organisation, um Unterstützung zu erhalten."
-  },
   "percentageCompleted": {
     "message": "Zu $PERCENT$% abgeschlossen",
     "placeholders": {
@@ -7214,14 +7073,8 @@
   "noItemsInTrash": {
     "message": "Keine Einträge im Papierkorb"
   },
-  "noItemsInTrashDesc": {
-    "message": "Einträge, die du löschst, erscheinen hier und werden nach 30 Tagen dauerhaft gelöscht"
-  },
   "noItemsInTrashDescription": {
     "message": "Einträge, die du löschst, erscheinen hier und werden nach 30 Tagen dauerhaft gelöscht."
-  },
-  "noItemsInVault": {
-    "message": "Keine Einträge im Tresor"
   },
   "noItemsInMyVault": {
     "message": "Keine Einträge in \"Mein Tresor\""
@@ -7276,9 +7129,6 @@
       }
     }
   },
-  "emptyVaultDescription": {
-    "message": "Der Tresor schützt mehr als nur deine Passwörter. Speicher hier sichere Zugangsdaten, Identitäten, Karten und Notizen."
-  },
   "emptySharedFolderDescription": {
     "message": "Füge Einträge zu diesem geteilten Ordner hinzu und gewähre anschließend anderen Mitgliedern von $VAULT_NAME$ Zugriff darauf.",
     "placeholders": {
@@ -7305,12 +7155,6 @@
   },
   "emptyVaultsDescription": {
     "message": "Füge Zugangsdaten, Identitäten, Karten und andere Einträge hinzu, um loszulegen."
-  },
-  "emptyFavorites": {
-    "message": "Du hast keine Einträge zu den Favoriten hinzugefügt"
-  },
-  "emptyFavoritesDesc": {
-    "message": "Füge häufig verwendete Einträge zu den Favoriten hinzu, um schnell darauf zuzugreifen."
   },
   "noSearchResults": {
     "message": "Keine Suchergebnisse gefunden"
@@ -7488,12 +7332,6 @@
   },
   "bankContactPhone": {
     "message": "Telefonnummer der Bank"
-  },
-  "searchBankAccount": {
-    "message": "Bankkonto suchen"
-  },
-  "searchPassport": {
-    "message": "Reisepässe suchen"
   },
   "copyAccountNumber": {
     "message": "Kontonummer kopieren"
@@ -7695,21 +7533,6 @@
   },
   "deleteCollection": {
     "message": "Sammlung löschen"
-  },
-  "deleteCollectionsCount": {
-    "message": "$COUNT$ Sammlungen löschen",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "Diese Sammlung wird dauerhaft gelöscht."
-  },
-  "deleteCollectionsDesc": {
-    "message": "Diese Sammlungen werden dauerhaft gelöscht."
   },
   "duplicateAttachmentNameError": {
     "message": "Einträge können nicht mehrere Anhänge mit dem gleichen Dateinamen haben"
@@ -7950,9 +7773,6 @@
   "coachmarkShareWithCollectionsTitle": {
     "message": "Einträge sicher mit anderen teilen"
   },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "Wenn du einen Eintrag in eine Sammlung verschiebst, kannst du ihn sicher mit anderen Personen in deiner Organisation teilen."
-  },
   "coachmarkShareWithSharedFoldersDescription": {
     "message": "Wenn du einen Eintrag in einen geteilten Ordner verschiebst, kannst du ihn sicher mit anderen Tresormitgliedern teilen."
   },
@@ -8037,16 +7857,67 @@
     "message": "Jederzeit kündbar",
     "description": "Reassurance under the Premium upgrade button"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Geteilter Eintrag gelöscht",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "Der Eintrag in diesem Send wurde gelöscht, daher funktioniert der geteilte Link nicht mehr. Dieses Send wird in wenigen Minuten automatisch entfernt.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "secureCheckoutViaStripe": {
     "message": "Sichere Bezahlung über Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
   },
+  "sendCreatedDescriptionEmail": {
+    "message": "Kopiere und teile diesen Send-Link. Er kann von den von dir angegebenen Personen für die nächsten $TIME$ angesehen werden.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionPassword": {
+    "message": "Kopiere und teile diesen Send-Link. Das Send wird für jeden mit dem Link und dem von dir festgelegten Passwort für die nächsten $TIME$ verfügbar sein.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionV2": {
+    "message": "Kopiere und teile diesen Send-Link. Das Send wird für jeden mit dem Link für die nächsten $TIME$ verfügbar sein.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedSuccessfully": {
+    "message": "Send erfolgreich erstellt!",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "durationTimeHours": {
+    "message": "$HOURS$ Stunden",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
   "confirmingYourUpgrade": {
-    "message": "Confirming your upgrade",
+    "message": "Dein Upgrade wird bestätigt",
     "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
   },
   "confirmingYourUpgradeDesc": {
-    "message": "We're confirming your payment. If it went through, Premium features like $FEATURE$ will be available soon.",
+    "message": "Wir überprüfen gerade deine Zahlung. Sobald diese erfolgreich war, stehen dir Premium-Funktionen wie $FEATURE$ in Kürze zur Verfügung.",
     "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
     "placeholders": {
       "feature": {
@@ -8056,38 +7927,38 @@
     }
   },
   "upgradedToPremium": {
-    "message": "Upgraded to Premium",
+    "message": "Auf Premium upgraden",
     "description": "Toast shown when Premium is confirmed after checkout"
   },
   "totpFeatureName": {
-    "message": "TOTP verification codes",
+    "message": "TOTP-Verifizierungscodes",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
   },
   "fileSendUpgradeTitle": {
-    "message": "Send sensitive files without the risk"
+    "message": "Versende sensible Dateien ohne Risiko"
   },
   "fileSendUpgradeDescription": {
-    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments."
+    "message": "Versende Dateien wie Steuererklärungen, Verträge und Ausweisdokumente sicher – und verzichte auf riskante E-Mail-Anhänge."
   },
   "fileSendUnlockEncrypted": {
-    "message": "End-to-end encrypted"
+    "message": "Ende-zu-Ende-verschlüsselt"
   },
   "fileSendUnlockExpiringLinks": {
-    "message": "Auto-expiring links"
+    "message": "Automatisch ablaufende Links"
   },
   "fileSendUnlockSize": {
-    "message": "Send files up to 500 MB"
+    "message": "Dateien bis zu 500 MB senden"
   },
   "fileSendFeatureName": {
-    "message": "file sends",
+    "message": "Datei-Sends",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
   },
   "attachmentsFeatureName": {
-    "message": "attachments",
+    "message": "Anhänge",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
   },
   "archiveFeatureName": {
-    "message": "archive",
+    "message": "Archivierung",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

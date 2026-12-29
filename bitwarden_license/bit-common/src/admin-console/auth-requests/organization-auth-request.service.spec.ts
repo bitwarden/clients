@@ -1,20 +1,19 @@
-import { MockProxy, mock } from "jest-mock-extended";
-import { of } from "rxjs";
+import { DeepMockProxy, MockProxy, mock } from "jest-mock-extended";
 
 import {
   OrganizationUserApiService,
   OrganizationUserResetPasswordDetailsResponse,
 } from "@bitwarden/admin-console/common";
 import { ListResponse } from "@bitwarden/common/models/response/list.response";
+import { MockSdkService } from "@bitwarden/common/platform/spec/mock-sdk.service";
 import { newGuid } from "@bitwarden/guid";
-import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
+import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import {
-  EncryptService,
-  EncString,
-  LegacyCompatKeyService,
-  SymmetricCryptoKey,
-} from "@bitwarden/legacy-crypto";
+  DeviceApprovalRequest,
+  OrganizationDeviceApprovalsClient,
+  UnsignedSharedKey,
+} from "@bitwarden/sdk-internal";
 import { UserId } from "@bitwarden/user-core";
 
 import { OrganizationAuthRequestApiService } from "./organization-auth-request-api.service";
@@ -29,29 +28,37 @@ import {
 
 describe("OrganizationAuthRequestService", () => {
   let organizationAuthRequestApiService: MockProxy<OrganizationAuthRequestApiService>;
-  let keyService: MockProxy<KeyService>;
   let legacyCompatKeyService: MockProxy<LegacyCompatKeyService>;
-  let encryptService: MockProxy<EncryptService>;
   let organizationUserApiService: MockProxy<OrganizationUserApiService>;
   let organizationAuthRequestService: OrganizationAuthRequestService;
   const mockUserId = newGuid() as UserId;
   let accountService: FakeAccountService;
+  let sdkService: MockSdkService;
+  let deviceApprovalsClient: DeepMockProxy<OrganizationDeviceApprovalsClient>;
+
+  const organizationId = newGuid();
+  const encryptedUserKey = "4.encryptedUserKey" as UnsignedSharedKey;
+  const wrappedUserKey1 = "2.wrappedUserKey1";
+  const wrappedUserKey2 = "7.wrappedUserKey2";
 
   beforeEach(() => {
     organizationAuthRequestApiService = mock<OrganizationAuthRequestApiService>();
-    keyService = mock<KeyService>();
     legacyCompatKeyService = mock<LegacyCompatKeyService>();
-    encryptService = mock<EncryptService>();
     organizationUserApiService = mock<OrganizationUserApiService>();
     accountService = mockAccountServiceWith(mockUserId);
+    sdkService = new MockSdkService();
+    deviceApprovalsClient = sdkService.simulate
+      .userLogin(mockUserId)
+      .commercial.mockDeep()
+      .device_approvals.mockDeep();
+    deviceApprovalsClient.make_device_approval.mockReturnValue({ encryptedUserKey });
 
     organizationAuthRequestService = new OrganizationAuthRequestService(
       organizationAuthRequestApiService,
-      keyService,
       legacyCompatKeyService,
-      encryptService,
       organizationUserApiService,
       accountService,
+      sdkService,
     );
   });
 
@@ -180,95 +187,163 @@ describe("OrganizationAuthRequestService", () => {
   });
 
   describe("approvePendingRequests", () => {
-    it("should approve the specified pending auth requests", async () => {
-      jest.spyOn(organizationAuthRequestApiService, "bulkUpdatePendingRequests");
-      jest.spyOn(keyService, "orgKeys$").mockReturnValue(of({ key: "fake-key" }));
+    const pendingAuthRequest = Object.assign(new PendingAuthRequestView(), {
+      id: "requestId1",
+      organizationUserId: "organizationUserId1",
+      publicKey: "publicKey1",
+    });
 
-      const organizationId = "organizationId";
-
-      const organizationUserResetPasswordDetailsResponse = new ListResponse(
-        {
-          Data: [
-            {
-              organizationUserId: "organizationUserId1",
-              resetPasswordKey: "resetPasswordKey",
-              encryptedPrivateKey: "encryptedPrivateKey",
-            },
-          ],
-        },
-        OrganizationUserResetPasswordDetailsResponse,
+    it("approves the pending auth requests with the member's user key from the account recovery key", async () => {
+      organizationUserApiService.getManyOrganizationUserAccountRecoveryDetails.mockResolvedValue(
+        new ListResponse(
+          {
+            Data: [
+              {
+                organizationUserId: "organizationUserId1",
+                resetPasswordKey: "resetPasswordKey",
+                encryptedPrivateKey: "encryptedPrivateKey",
+              },
+            ],
+          },
+          OrganizationUserResetPasswordDetailsResponse,
+        ),
       );
-
-      organizationUserApiService.getManyOrganizationUserAccountRecoveryDetails.mockResolvedValueOnce(
-        organizationUserResetPasswordDetailsResponse,
-      );
-
-      const encryptedUserKey = new EncString("encryptedUserKey");
-      encryptService.decapsulateKeyUnsigned.mockResolvedValue(
-        new SymmetricCryptoKey(new Uint8Array(32)),
-      );
-      encryptService.encapsulateKeyUnsigned.mockResolvedValue(encryptedUserKey);
-
-      const mockPendingAuthRequest = new PendingAuthRequestView();
-      mockPendingAuthRequest.id = "requestId1";
-      mockPendingAuthRequest.organizationUserId = "organizationUserId1";
-      mockPendingAuthRequest.publicKey = "publicKey1";
 
       await organizationAuthRequestService.approvePendingRequests(organizationId, [
-        mockPendingAuthRequest,
+        pendingAuthRequest,
       ]);
 
+      expect(deviceApprovalsClient.make_device_approval).toHaveBeenCalledWith(organizationId, {
+        wrappedOrganizationPrivateKey: "encryptedPrivateKey",
+        accountRecoveryKey: "resetPasswordKey",
+        v2UpgradeToken: undefined,
+        devicePublicKey: "publicKey1",
+      } as DeviceApprovalRequest);
       expect(organizationAuthRequestApiService.bulkUpdatePendingRequests).toHaveBeenCalledWith(
         organizationId,
-        [
-          new OrganizationAuthRequestUpdateRequest(
-            "requestId1",
-            true,
-            encryptedUserKey.encryptedString,
-          ),
-        ],
+        [new OrganizationAuthRequestUpdateRequest("requestId1", true, encryptedUserKey)],
+      );
+    });
+
+    it("approves the pending auth requests with the member's V2 user key from the V2 upgrade token", async () => {
+      organizationUserApiService.getManyOrganizationUserAccountRecoveryDetails.mockResolvedValue(
+        new ListResponse(
+          {
+            Data: [
+              {
+                organizationUserId: "organizationUserId1",
+                resetPasswordKey: "resetPasswordKey",
+                encryptedPrivateKey: "encryptedPrivateKey",
+                v2UpgradeToken: { wrappedUserKey1, wrappedUserKey2 },
+              },
+            ],
+          },
+          OrganizationUserResetPasswordDetailsResponse,
+        ),
+      );
+
+      await organizationAuthRequestService.approvePendingRequests(organizationId, [
+        pendingAuthRequest,
+      ]);
+
+      expect(deviceApprovalsClient.make_device_approval).toHaveBeenCalledWith(organizationId, {
+        wrappedOrganizationPrivateKey: "encryptedPrivateKey",
+        accountRecoveryKey: "resetPasswordKey",
+        v2UpgradeToken: {
+          wrapped_user_key_1: wrappedUserKey1,
+          wrapped_user_key_2: wrappedUserKey2,
+        },
+        devicePublicKey: "publicKey1",
+      } as DeviceApprovalRequest);
+      expect(organizationAuthRequestApiService.bulkUpdatePendingRequests).toHaveBeenCalledWith(
+        organizationId,
+        [new OrganizationAuthRequestUpdateRequest("requestId1", true, encryptedUserKey)],
       );
     });
   });
 
   describe("approvePendingRequest", () => {
-    it("should approve the specified pending auth request", async () => {
-      jest.spyOn(organizationAuthRequestApiService, "approvePendingRequest");
-      jest.spyOn(keyService, "orgKeys$").mockReturnValue(of({ key: "fake-key" }));
+    const pendingAuthRequest = Object.assign(new PendingAuthRequestView(), {
+      id: "requestId1",
+      organizationUserId: "organizationUserId1",
+      publicKey: "publicKey1",
+    });
 
-      const organizationId = "organizationId";
-
-      const organizationUserResetPasswordDetailsResponse =
+    it("approves the pending auth request with the member's user key from the account recovery key", async () => {
+      organizationUserApiService.getOrganizationUserResetPasswordDetails.mockResolvedValue(
         new OrganizationUserResetPasswordDetailsResponse({
           resetPasswordKey: "resetPasswordKey",
           encryptedPrivateKey: "encryptedPrivateKey",
-        });
-
-      organizationUserApiService.getOrganizationUserResetPasswordDetails.mockResolvedValue(
-        organizationUserResetPasswordDetailsResponse,
+        }),
       );
-
-      const encryptedUserKey = new EncString("encryptedUserKey");
-      encryptService.decapsulateKeyUnsigned.mockResolvedValue(
-        new SymmetricCryptoKey(new Uint8Array(32)),
-      );
-      encryptService.encapsulateKeyUnsigned.mockResolvedValue(encryptedUserKey);
-
-      const mockPendingAuthRequest = new PendingAuthRequestView();
-      mockPendingAuthRequest.id = "requestId1";
-      mockPendingAuthRequest.organizationUserId = "organizationUserId1";
-      mockPendingAuthRequest.publicKey = "publicKey1";
 
       await organizationAuthRequestService.approvePendingRequest(
         organizationId,
-        mockPendingAuthRequest,
+        pendingAuthRequest,
       );
 
+      expect(deviceApprovalsClient.make_device_approval).toHaveBeenCalledWith(organizationId, {
+        wrappedOrganizationPrivateKey: "encryptedPrivateKey",
+        accountRecoveryKey: "resetPasswordKey",
+        v2UpgradeToken: undefined,
+        devicePublicKey: "publicKey1",
+      } as DeviceApprovalRequest);
       expect(organizationAuthRequestApiService.approvePendingRequest).toHaveBeenCalledWith(
         organizationId,
-        mockPendingAuthRequest.id,
+        "requestId1",
         encryptedUserKey,
       );
+    });
+
+    it("approves the pending auth request with the member's V2 user key from the V2 upgrade token", async () => {
+      organizationUserApiService.getOrganizationUserResetPasswordDetails.mockResolvedValue(
+        new OrganizationUserResetPasswordDetailsResponse({
+          resetPasswordKey: "resetPasswordKey",
+          encryptedPrivateKey: "encryptedPrivateKey",
+          v2UpgradeToken: { wrappedUserKey1, wrappedUserKey2 },
+        }),
+      );
+
+      await organizationAuthRequestService.approvePendingRequest(
+        organizationId,
+        pendingAuthRequest,
+      );
+
+      expect(deviceApprovalsClient.make_device_approval).toHaveBeenCalledWith(organizationId, {
+        wrappedOrganizationPrivateKey: "encryptedPrivateKey",
+        accountRecoveryKey: "resetPasswordKey",
+        v2UpgradeToken: {
+          wrapped_user_key_1: wrappedUserKey1,
+          wrapped_user_key_2: wrappedUserKey2,
+        },
+        devicePublicKey: "publicKey1",
+      } as DeviceApprovalRequest);
+      expect(organizationAuthRequestApiService.approvePendingRequest).toHaveBeenCalledWith(
+        organizationId,
+        "requestId1",
+        encryptedUserKey,
+      );
+    });
+
+    it("does not approve the pending auth request when the SDK fails to make the device approval", async () => {
+      organizationUserApiService.getOrganizationUserResetPasswordDetails.mockResolvedValue(
+        new OrganizationUserResetPasswordDetailsResponse({
+          resetPasswordKey: "resetPasswordKey",
+          encryptedPrivateKey: "encryptedPrivateKey",
+          v2UpgradeToken: { wrappedUserKey1, wrappedUserKey2 },
+        }),
+      );
+      const error = new Error(
+        "The upgrade token could not be unwrapped with the member's V1 user key",
+      );
+      deviceApprovalsClient.make_device_approval.mockImplementation(() => {
+        throw error;
+      });
+
+      await expect(
+        organizationAuthRequestService.approvePendingRequest(organizationId, pendingAuthRequest),
+      ).rejects.toBe(error);
+      expect(organizationAuthRequestApiService.approvePendingRequest).not.toHaveBeenCalled();
     });
   });
 });

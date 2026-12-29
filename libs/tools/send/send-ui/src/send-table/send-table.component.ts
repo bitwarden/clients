@@ -77,6 +77,7 @@ export class SendTableComponent {
   /**
    * Emitted when a user clicks the "Copy Send Link" action.
    * The SendView is passed as the event payload for generating and copying the link.
+   * This action is only available if the Send is compliant with policy.
    */
   readonly copySend = output<SendView>();
 

@@ -7,6 +7,7 @@ import {
   effect,
   input,
   output,
+  signal,
   viewChild,
 } from "@angular/core";
 import { takeUntilDestroyed, toObservable, toSignal } from "@angular/core/rxjs-interop";
@@ -112,7 +113,7 @@ export class SendFormComponent implements AfterViewInit {
 
   readonly sendDetailsComponent = viewChild(SendDetailsComponent);
 
-  protected loading: boolean = true;
+  protected readonly loading = signal(true);
 
   SendType = SendType;
 
@@ -180,9 +181,9 @@ export class SendFormComponent implements AfterViewInit {
   }
 
   async init() {
-    this.loading = true;
+    this.loading.set(true);
     await this.sendFormService.initializeSendForm(this.config());
-    this.loading = false;
+    this.loading.set(false);
   }
 
   submit = async () => {

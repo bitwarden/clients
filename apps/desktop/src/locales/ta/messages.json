@@ -253,21 +253,6 @@
   "addSharedFolder": {
     "message": "பகிர்ந்த கோப்புறையைச் சேர்க்கவும்"
   },
-  "searchSharedFolder": {
-    "message": "பகிர்ந்த கோப்புறையைத் தேடவும்"
-  },
-  "searchMyFolder": {
-    "message": "எனது கோப்புறைகளைத் தேடவும்"
-  },
-  "viewSharedFolderWithName": {
-    "message": "பகிர்ந்த கோப்புறையைப் பார்க்கவும் - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Shared folder 1"
-      }
-    }
-  },
   "deleteSharedFolder": {
     "message": "பகிர்ந்த கோப்புறையை நீக்கவும்"
   },
@@ -298,9 +283,6 @@
   "share": {
     "message": "பகிர்"
   },
-  "moveToOrganization": {
-    "message": "அமைப்புக்கு நகர்த்து"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$, $ORGNAME$ க்கு நகர்த்தப்பட்டது",
     "placeholders": {
@@ -326,9 +308,6 @@
   "attachments": {
     "message": "இணைப்புகள்"
   },
-  "attachmentsNeedFix": {
-    "message": "இந்த உருப்படியில் சரிசெய்யப்பட வேண்டிய பழைய கோப்பு இணைப்புகள் உள்ளன."
-  },
   "attachmentsUpgradeTitle": {
     "message": "Store sensitive documents safely"
   },
@@ -346,15 +325,6 @@
   },
   "viewItem": {
     "message": "பொருளைக் காண்க"
-  },
-  "viewCollectionWithName": {
-    "message": "தொகுப்பைப் பார்க்கவும் - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
   },
   "viewItemHeaderLogin": {
     "message": "உள்நுழைவைப் பார்க்கவும்",
@@ -1077,39 +1047,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "தொகுப்பு $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "எனது கோப்புறை $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "கோப்புறை $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "உரிமையாளர் $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -1252,9 +1195,6 @@
   },
   "deleteSelection": {
     "message": "தேர்வை நீக்கவும்"
-  },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "தேர்ந்தெடுக்கப்பட்ட உருப்படிகளும் தொகுப்புகளும் நிரந்தரமாக நீக்கப்படும்."
   },
   "deleteFolder": {
     "message": "கோப்புறையை அழி"
@@ -1451,18 +1391,8 @@
     "message": "நிறுவனக் கொள்கை தேவைகள் உங்கள் ஜெனரேட்டர் விருப்பங்களுக்குப் பயன்படுத்தப்பட்டுள்ளன.",
     "description": "Indicates that a policy limits the credential generator screen."
   },
-  "searchCollection": {
-    "message": "சேகரிப்பைத் தேடு"
-  },
   "searchFolder": {
     "message": "கோப்புறையைத் தேடு"
-  },
-  "searchFavorites": {
-    "message": "பிடித்தவைகளைத் தேடு"
-  },
-  "searchType": {
-    "message": "தேடல் வகை",
-    "description": "Search item type"
   },
   "newAttachment": {
     "message": "புதிய இணைப்பைச் சேர்"
@@ -3004,27 +2934,6 @@
     "message": "குப்பை",
     "description": "Noun: a special folder to hold deleted items"
   },
-  "searchTrash": {
-    "message": "குப்பையை தேடு"
-  },
-  "searchArchive": {
-    "message": "காப்பகத்தைத் தேடவும்"
-  },
-  "searchLogin": {
-    "message": "உள்நுழைவைத் தேடவும்"
-  },
-  "searchCard": {
-    "message": "அட்டையைத் தேடவும்"
-  },
-  "searchIdentity": {
-    "message": "அடையாளத்தைத் தேடவும்"
-  },
-  "searchSecureNote": {
-    "message": "பாதுகாப்பான குறிப்பைத் தேடவும்"
-  },
-  "searchSshKey": {
-    "message": "SSH விசையைத் தேடவும்"
-  },
   "permanentlyDeleteItem": {
     "message": "உருப்படியை நிரந்தரமாக நீக்கவும்"
   },
@@ -3057,12 +2966,6 @@
   },
   "deletedCollections": {
     "message": "நீக்கப்பட்ட தொகுப்புகள்"
-  },
-  "collectionDeleted": {
-    "message": "தொகுப்பு நீக்கப்பட்டது"
-  },
-  "collectionsDeleted": {
-    "message": "தொகுப்புகள் நீக்கப்பட்டன"
   },
   "itemAddedToFolder": {
     "message": "Item added to folder"
@@ -3755,9 +3658,6 @@
   "options": {
     "message": "விருப்பங்கள்"
   },
-  "moreOptions": {
-    "message": "கூடுதல் விருப்பங்கள்"
-  },
   "optionsForItem": {
     "message": "$NAME$ க்கான விருப்பங்கள்",
     "placeholders": {
@@ -3943,12 +3843,6 @@
   },
   "allVaults": {
     "message": "அனைத்து வால்ட்களும்"
-  },
-  "searchOrganization": {
-    "message": "நிறுவனத்தைத் தேடு"
-  },
-  "searchMyVault": {
-    "message": "எனது வால்ட்டைத் தேடு"
   },
   "forwardedEmail": {
     "message": "மின்னஞ்சல் புனைப்பெயர் அனுப்பப்பட்டது"
@@ -5055,6 +4949,10 @@
   },
   "chooseFile": {
     "message": "கோப்பைத் தேர்ந்தெடு"
+  },
+  "allFiles": {
+    "message": "All files",
+    "description": "Entry in a file picker's file type list that shows every file."
   },
   "chooseFileSentenceCase": {
     "message": "கோப்பைத் தேர்ந்தெடுக்கவும்"
@@ -6499,9 +6397,6 @@
   "folderName": {
     "message": "கோப்புறையின் பெயர்"
   },
-  "folderHintText": {
-    "message": "பெற்றோர் கோப்புறையின் பெயருக்குப் பிறகு “/” ஐச் சேர்ப்பதன் மூலம் ஒரு கோப்புறையை உள்ளிடுக. எடுத்துக்காட்டு: சமூக/மன்றங்கள்"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -6642,14 +6537,8 @@
   "assignToTheseCollections": {
     "message": "இந்தத் தொகுப்புகளுக்கு ஒதுக்கு"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "இந்தத் தொகுப்புகளுக்கான அணுகல் உள்ள அமைப்பின் உறுப்பினர்கள் மட்டுமே உருப்படியைக் காண முடியும்."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "இந்தப் பகிர்ந்த கோப்புறைகளுக்கான அணுகல் உள்ள வால்ட் உறுப்பினர்களால் மட்டுமே இந்த உருப்படியைப் பார்க்க முடியும்."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "இந்தத் தொகுப்புகளுக்கான அணுகல் உள்ள அமைப்பின் உறுப்பினர்கள் மட்டுமே உருப்படிகளைக் காண முடியும்."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "இந்தப் பகிர்ந்த கோப்புறைகளுக்கான அணுகல் உள்ள வால்ட் உறுப்பினர்களால் மட்டுமே இந்த உருப்படிகளைப் பார்க்க முடியும்."
@@ -6674,9 +6563,6 @@
         "content": "$2"
       }
     }
-  },
-  "selectCollectionsToAssign": {
-    "message": "ஒதுக்க தொகுப்புகளைத் தேர்ந்தெடுக்கவும்"
   },
   "personalItemsTransferWarning": {
     "message": "$PERSONAL_ITEMS_COUNT$ நிரந்தரமாகத் தேர்ந்தெடுக்கப்பட்ட அமைப்புக்கு மாற்றப்படும். இந்த உருப்படிகளின் உரிமையாளர் நீங்கள் இனி இருக்க மாட்டீர்கள்.",
@@ -6709,20 +6595,8 @@
       }
     }
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 உருப்படி நிரந்தரமாகத் தேர்ந்தெடுக்கப்பட்ட அமைப்புக்கு மாற்றப்படும். இந்த உருப்படியின் உரிமையாளர் நீங்கள் இனி இருக்க மாட்டீர்கள்."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 உருப்படி தேர்ந்தெடுக்கப்பட்ட வால்ட்டிற்கு நிரந்தரமாக மாற்றப்படும். இனி இந்த உருப்படி உங்களுக்குச் சொந்தமாக இருக்காது."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ உருப்படிகள் தேர்ந்தெடுக்கப்பட்ட நிறுவனத்திற்கு நிரந்தரமாக மாற்றப்படும். இனி இந்த உருப்படிகள் உங்களுக்குச் சொந்தமாக இருக்காது.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ உருப்படிகள் தேர்ந்தெடுக்கப்பட்ட வால்ட்டிற்கு நிரந்தரமாக மாற்றப்படும். இனி இந்த உருப்படிகள் உங்களுக்குச் சொந்தமாக இருக்காது.",
@@ -6752,26 +6626,14 @@
   "successfullyAddedSharedFolders": {
     "message": "பகிர்ந்த கோப்புறைகள் வெற்றிகரமாகச் சேர்க்கப்பட்டன"
   },
-  "itemMovedToCollection": {
-    "message": "உருப்படி தொகுப்பிற்கு நகர்த்தப்பட்டது"
-  },
   "itemAddedToSharedFolder": {
     "message": "உருப்படி பகிர்ந்த கோப்புறையில் சேர்க்கப்பட்டது"
-  },
-  "itemMovedToCollections": {
-    "message": "உருப்படி தொகுப்புகளுக்கு நகர்த்தப்பட்டது"
   },
   "itemAddedToSharedFolders": {
     "message": "உருப்படி பகிர்ந்த கோப்புறைகளில் சேர்க்கப்பட்டது"
   },
-  "itemsMovedToCollection": {
-    "message": "உருப்படிகள் தொகுப்பிற்கு நகர்த்தப்பட்டன"
-  },
   "itemsAddedToSharedFolder": {
     "message": "உருப்படிகள் பகிர்ந்த கோப்புறையில் சேர்க்கப்பட்டன"
-  },
-  "itemsMovedToCollections": {
-    "message": "உருப்படிகள் தொகுப்புகளுக்கு நகர்த்தப்பட்டன"
   },
   "itemsAddedToSharedFolders": {
     "message": "உருப்படிகள் பகிர்ந்த கோப்புறைகளில் சேர்க்கப்பட்டன"
@@ -7199,9 +7061,6 @@
   "organizationIsSuspended": {
     "message": "நிறுவனம் இடைநிறுத்தப்பட்டுள்ளது"
   },
-  "organizationIsSuspendedDesc": {
-    "message": "இடைநிறுத்தப்பட்ட நிறுவனங்களில் உள்ள உருப்படிகளை அணுக முடியாது. உதவிக்கு உங்கள் நிறுவன உரிமையாளரைத் தொடர்பு கொள்ளவும்."
-  },
   "percentageCompleted": {
     "message": "$PERCENT$% முடிந்தது",
     "placeholders": {
@@ -7214,14 +7073,8 @@
   "noItemsInTrash": {
     "message": "குப்பைத்தொட்டியில் உருப்படிகள் எதுவும் இல்லை"
   },
-  "noItemsInTrashDesc": {
-    "message": "நீங்கள் நீக்கும் உருப்படிகள் இங்கே தோன்றும் மற்றும் 30 நாட்களுக்குப் பிறகு நிரந்தரமாக நீக்கப்படும்"
-  },
   "noItemsInTrashDescription": {
     "message": "நீங்கள் நீக்கும் உருப்படிகள் இங்கே தோன்றும் மற்றும் 30 நாட்களுக்குப் பிறகு நிரந்தரமாக நீக்கப்படும்."
-  },
-  "noItemsInVault": {
-    "message": "பெட்டகத்தில் உருப்படிகள் எதுவும் இல்லை"
   },
   "noItemsInMyVault": {
     "message": "எனது பெட்டகத்தில் உருப்படிகள் எதுவும் இல்லை"
@@ -7276,9 +7129,6 @@
       }
     }
   },
-  "emptyVaultDescription": {
-    "message": "பெட்டகம் உங்கள் கடவுச்சொற்களை விட மேலானவற்றைப் பாதுகாக்கிறது. பாதுகாப்பான உள்நுழைவுகள், அடையாளங்கள், அட்டைகள் மற்றும் குறிப்புகளை இங்கே பாதுகாப்பாகச் சேமிக்கவும்."
-  },
   "emptySharedFolderDescription": {
     "message": "இந்த பகிர்ந்த கோப்புறையில் உருப்படிகளைச் சேர்த்து, பிற $VAULT_NAME$ உறுப்பினர்களுக்கு அணுகலை வழங்கவும்.",
     "placeholders": {
@@ -7305,12 +7155,6 @@
   },
   "emptyVaultsDescription": {
     "message": "தொடங்குவதற்கு உள்நுழைவுகள், அடையாளங்கள், அட்டைகள் மற்றும் பிற உருப்படிகளைச் சேர்க்கவும்."
-  },
-  "emptyFavorites": {
-    "message": "நீங்கள் எந்த உருப்படியையும் விருப்பமானதாகக் குறிக்கவில்லை"
-  },
-  "emptyFavoritesDesc": {
-    "message": "விரைவான அணுகலுக்கு அடிக்கடி பயன்படுத்தப்படும் உருப்படிகளை விருப்பமானவைகளில் சேர்க்கவும்."
   },
   "noSearchResults": {
     "message": "தேடல் முடிவுகள் எதுவும் கிடைக்கவில்லை"
@@ -7488,12 +7332,6 @@
   },
   "bankContactPhone": {
     "message": "வங்கி தொடர்பு தொலைபேசி எண்"
-  },
-  "searchBankAccount": {
-    "message": "வங்கிக் கணக்கைத் தேடு"
-  },
-  "searchPassport": {
-    "message": "கடவுச்சீட்டுகளைத் தேடு"
   },
   "copyAccountNumber": {
     "message": "கணக்கு எண்ணை நகலெடு"
@@ -7695,21 +7533,6 @@
   },
   "deleteCollection": {
     "message": "தொகுப்பை நீக்கவும்"
-  },
-  "deleteCollectionsCount": {
-    "message": "$COUNT$ தொகுப்புகளை நீக்கவும்",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "இந்தத் தொகுப்பு நிரந்தரமாக நீக்கப்படும்."
-  },
-  "deleteCollectionsDesc": {
-    "message": "இந்தத் தொகுப்புகள் நிரந்தரமாக நீக்கப்படும்."
   },
   "duplicateAttachmentNameError": {
     "message": "உருப்படிகள் ஒரே கோப்புப் பெயரைக் கொண்ட பல இணைப்புகளைக் கொண்டிருக்க முடியாது"
@@ -7950,9 +7773,6 @@
   "coachmarkShareWithCollectionsTitle": {
     "message": "Safely share items with others"
   },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "By moving an item into a collection, you can securely share it with other people in your organization."
-  },
   "coachmarkShareWithSharedFoldersDescription": {
     "message": "By moving an item into a shared folder, you can securely share it with other vault members."
   },
@@ -8037,9 +7857,60 @@
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "secureCheckoutViaStripe": {
     "message": "Secure checkout via Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "sendCreatedDescriptionEmail": {
+    "message": "Copy and share this Send link. It can be viewed by the people you specified for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionPassword": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link and password you set for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionV2": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedSuccessfully": {
+    "message": "Send created successfully!",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "durationTimeHours": {
+    "message": "$HOURS$ hours",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",

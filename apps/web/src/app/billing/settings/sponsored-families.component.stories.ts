@@ -17,7 +17,6 @@ import { SyncService } from "@bitwarden/common/platform/sync";
 import { ProviderService } from "@bitwarden/common/provider";
 import { ToastService } from "@bitwarden/components";
 import { LockService } from "@bitwarden/unlock";
-import { Vfo1TerminologyService } from "@bitwarden/vault";
 
 import { PreloadedEnglishI18nModule } from "../../core/tests";
 import { HeaderModule } from "../../layouts/header/header.module";
@@ -91,24 +90,5 @@ export default {
 
 type Story = StoryObj<SponsoredFamiliesComponent>;
 
-/** Sponsored families settings page — includes the "shared collections" info bullet. */
+/** Sponsored families settings page — includes the "shared folders" info bullet. */
 export const Default: Story = {};
-
-/**
- * With the VFO1 terminology flag on — renders the updated "Sponsored Families Plan" copy
- * (intro paragraph and "The Bitwarden Families plan includes" heading) and the info bullet
- * renders "Shared folders for family members" instead of "Shared collections for family
- * members".
- */
-export const Vfo1Enabled: Story = {
-  decorators: [
-    moduleMetadata({
-      providers: [
-        {
-          provide: Vfo1TerminologyService,
-          useValue: { enabled: () => true, iconClass: (icon: string) => icon },
-        },
-      ],
-    }),
-  ],
-};

@@ -253,21 +253,6 @@
   "addSharedFolder": {
     "message": "Lägg till delad mapp"
   },
-  "searchSharedFolder": {
-    "message": "Sök delad mapp"
-  },
-  "searchMyFolder": {
-    "message": "Sök i Mina mappar"
-  },
-  "viewSharedFolderWithName": {
-    "message": "Visa delad mapp - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Shared folder 1"
-      }
-    }
-  },
   "deleteSharedFolder": {
     "message": "Ta bort delad mapp"
   },
@@ -298,9 +283,6 @@
   "share": {
     "message": "Dela"
   },
-  "moveToOrganization": {
-    "message": "Flytta till organisation"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ flyttades till $ORGNAME$",
     "placeholders": {
@@ -326,9 +308,6 @@
   "attachments": {
     "message": "Bilagor"
   },
-  "attachmentsNeedFix": {
-    "message": "Det här objektet har gamla filbilagor som behöver åtgärdas."
-  },
   "attachmentsUpgradeTitle": {
     "message": "Store sensitive documents safely"
   },
@@ -346,15 +325,6 @@
   },
   "viewItem": {
     "message": "Visa objekt"
-  },
-  "viewCollectionWithName": {
-    "message": "Visa samling - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
   },
   "viewItemHeaderLogin": {
     "message": "Visa inloggning",
@@ -1077,39 +1047,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Samling $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Min mapp $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Mapp $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Ägare $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -1252,9 +1195,6 @@
   },
   "deleteSelection": {
     "message": "Ta bort markering"
-  },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "De valda objekten och samlingarna tas bort permanent."
   },
   "deleteFolder": {
     "message": "Radera mapp"
@@ -1451,18 +1391,8 @@
     "message": "Företagets policykrav har tillämpats på dina generatoralternativ.",
     "description": "Indicates that a policy limits the credential generator screen."
   },
-  "searchCollection": {
-    "message": "Sök i samling"
-  },
   "searchFolder": {
     "message": "Sök i mapp"
-  },
-  "searchFavorites": {
-    "message": "Sök i favoriter"
-  },
-  "searchType": {
-    "message": "Sök efter typ",
-    "description": "Search item type"
   },
   "newAttachment": {
     "message": "Lägg till ny bilaga"
@@ -3004,27 +2934,6 @@
     "message": "Papperskorgen",
     "description": "Noun: a special folder to hold deleted items"
   },
-  "searchTrash": {
-    "message": "Sök i papperskorgen"
-  },
-  "searchArchive": {
-    "message": "Sök i arkiv"
-  },
-  "searchLogin": {
-    "message": "Sök inloggning"
-  },
-  "searchCard": {
-    "message": "Sök kort"
-  },
-  "searchIdentity": {
-    "message": "Sök identitet"
-  },
-  "searchSecureNote": {
-    "message": "Sök säker anteckning"
-  },
-  "searchSshKey": {
-    "message": "Sök SSH-nyckel"
-  },
   "permanentlyDeleteItem": {
     "message": "Radera objekt permanent"
   },
@@ -3057,12 +2966,6 @@
   },
   "deletedCollections": {
     "message": "Borttagna samlingar"
-  },
-  "collectionDeleted": {
-    "message": "Samling borttagen"
-  },
-  "collectionsDeleted": {
-    "message": "Samlingar borttagna"
   },
   "itemAddedToFolder": {
     "message": "Item added to folder"
@@ -3755,9 +3658,6 @@
   "options": {
     "message": "Alternativ"
   },
-  "moreOptions": {
-    "message": "Fler alternativ"
-  },
   "optionsForItem": {
     "message": "Alternativ för $NAME$",
     "placeholders": {
@@ -3943,12 +3843,6 @@
   },
   "allVaults": {
     "message": "Alla valv"
-  },
-  "searchOrganization": {
-    "message": "Sök i organisation"
-  },
-  "searchMyVault": {
-    "message": "Sök i mitt valv"
   },
   "forwardedEmail": {
     "message": "Vidarebefordrat e-postalias"
@@ -5055,6 +4949,10 @@
   },
   "chooseFile": {
     "message": "Välj fil"
+  },
+  "allFiles": {
+    "message": "All files",
+    "description": "Entry in a file picker's file type list that shows every file."
   },
   "chooseFileSentenceCase": {
     "message": "Välj fil"
@@ -6499,9 +6397,6 @@
   "folderName": {
     "message": "Mappnamn"
   },
-  "folderHintText": {
-    "message": "Nästla en mapp genom att lägga till namnet på den överordnade mappen följt av \"/\". Exempel: Sociala/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -6642,14 +6537,8 @@
   "assignToTheseCollections": {
     "message": "Tilldela till dessa samlingar"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Endast organisationsmedlemmar med tillgång till dessa samlingar kan se objektet."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Endast valvmedlemmar med åtkomst till dessa delade mappar kan se objektet."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Endast organisationsmedlemmar med tillgång till dessa samlingar kan se objekten."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Endast valvmedlemmar med åtkomst till dessa delade mappar kan se objekten."
@@ -6674,9 +6563,6 @@
         "content": "$2"
       }
     }
-  },
-  "selectCollectionsToAssign": {
-    "message": "Välj samlingar som ska tilldelas"
   },
   "personalItemsTransferWarning": {
     "message": "$PERSONAL_ITEMS_COUNT$ kommer att överföras permanent till den valda organisationen. Du kommer inte längre att äga dessa föremål.",
@@ -6709,20 +6595,8 @@
       }
     }
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 objekt kommer att permanent överföras till den valda organisationen. Du kommer inte längre att äga detta objekt."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 objekt överförs permanent till det valda valvet. Du äger inte längre detta objekt."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ objekt överförs permanent till den valda organisationen. Du äger inte längre dessa objekt.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ objekt överförs permanent till det valda valvet. Du äger inte längre dessa objekt.",
@@ -6752,26 +6626,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Delade mappar har lagts till"
   },
-  "itemMovedToCollection": {
-    "message": "Objekt flyttat till samling"
-  },
   "itemAddedToSharedFolder": {
     "message": "Objekt tillagt i delad mapp"
-  },
-  "itemMovedToCollections": {
-    "message": "Objekt flyttat till samlingar"
   },
   "itemAddedToSharedFolders": {
     "message": "Objekt tillagt i delade mappar"
   },
-  "itemsMovedToCollection": {
-    "message": "Objekt flyttade till samling"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Objekt tillagda i delad mapp"
-  },
-  "itemsMovedToCollections": {
-    "message": "Objekt flyttade till samlingar"
   },
   "itemsAddedToSharedFolders": {
     "message": "Objekt tillagda i delade mappar"
@@ -7199,9 +7061,6 @@
   "organizationIsSuspended": {
     "message": "Organisationen är avstängd"
   },
-  "organizationIsSuspendedDesc": {
-    "message": "Det går inte att komma åt objekt i avstängda organisationer. Kontakta din organisationsägare för hjälp."
-  },
   "percentageCompleted": {
     "message": "$PERCENT$ % klart",
     "placeholders": {
@@ -7214,14 +7073,8 @@
   "noItemsInTrash": {
     "message": "Inga objekt i papperskorgen"
   },
-  "noItemsInTrashDesc": {
-    "message": "Objekt som du tar bort kommer att visas här och raderas permanent efter 30 dagar"
-  },
   "noItemsInTrashDescription": {
     "message": "Objekt du tar bort visas här och tas bort permanent efter 30 dagar."
-  },
-  "noItemsInVault": {
-    "message": "Inga objekt i valvet"
   },
   "noItemsInMyVault": {
     "message": "Inga objekt i Mitt valv"
@@ -7276,9 +7129,6 @@
       }
     }
   },
-  "emptyVaultDescription": {
-    "message": "Valvet skyddar mer än bara dina lösenord. Förvara säkra inloggningar, ID-handlingar, kort och anteckningar säkert här."
-  },
   "emptySharedFolderDescription": {
     "message": "Lägg till objekt i den här delade mappen och ge sedan åtkomst till andra medlemmar i $VAULT_NAME$.",
     "placeholders": {
@@ -7305,12 +7155,6 @@
   },
   "emptyVaultsDescription": {
     "message": "Lägg till inloggningar, ID, kort och andra objekt för att komma igång."
-  },
-  "emptyFavorites": {
-    "message": "Du har inga favoritobjekt"
-  },
-  "emptyFavoritesDesc": {
-    "message": "Lägg till ofta använda objekt till favoriter för snabb åtkomst."
   },
   "noSearchResults": {
     "message": "Inga sökresultat returnerades"
@@ -7488,12 +7332,6 @@
   },
   "bankContactPhone": {
     "message": "Bankens kontakttelefon"
-  },
-  "searchBankAccount": {
-    "message": "Sök bankkonto"
-  },
-  "searchPassport": {
-    "message": "Sök pass"
   },
   "copyAccountNumber": {
     "message": "Kopiera kontonummer"
@@ -7695,21 +7533,6 @@
   },
   "deleteCollection": {
     "message": "Ta bort samling"
-  },
-  "deleteCollectionsCount": {
-    "message": "Ta bort $COUNT$ samlingar",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "Den här samlingen tas bort permanent."
-  },
-  "deleteCollectionsDesc": {
-    "message": "Dessa samlingar tas bort permanent."
   },
   "duplicateAttachmentNameError": {
     "message": "Objekt kan inte ha flera bilagor med samma filnamn"
@@ -7950,9 +7773,6 @@
   "coachmarkShareWithCollectionsTitle": {
     "message": "Dela objekt säkert med andra"
   },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "Genom att flytta ett objekt till en samling kan du dela det säkert med andra personer i organisationen."
-  },
   "coachmarkShareWithSharedFoldersDescription": {
     "message": "Genom att flytta ett objekt till en delad mapp kan du dela det säkert med andra medlemmar i valvet."
   },
@@ -8037,9 +7857,60 @@
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "secureCheckoutViaStripe": {
     "message": "Secure checkout via Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "sendCreatedDescriptionEmail": {
+    "message": "Copy and share this Send link. It can be viewed by the people you specified for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionPassword": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link and password you set for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionV2": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedSuccessfully": {
+    "message": "Send created successfully!",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "durationTimeHours": {
+    "message": "$HOURS$ hours",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",

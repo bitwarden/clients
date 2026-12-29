@@ -26,6 +26,12 @@ export class DefaultPremiumCheckoutPendingService implements PremiumCheckoutPend
     return pending ?? null;
   }
 
+  async acknowledgeCheckoutPending(userId: UserId): Promise<void> {
+    await this.stateProvider
+      .getUser(userId, PREMIUM_CHECKOUT_PENDING_KEY)
+      .update((pending) => (pending == null ? null : { ...pending, acknowledged: true }));
+  }
+
   async clearCheckoutPending(userId: UserId): Promise<void> {
     await this.stateProvider.getUser(userId, PREMIUM_CHECKOUT_PENDING_KEY).update(() => null);
   }
