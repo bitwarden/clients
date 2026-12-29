@@ -11,6 +11,7 @@ export const ScheduledTaskNames = {
   targetingRulesUpdate: "targetingRulesUpdate",
   phishingDomainUpdate: "phishingDomainUpdate",
   pamLeaseExpiry: "pamLeaseExpiry",
+  autoBackupInterval: "autoBackupInterval",
 } as const;
 
 export type ScheduledTaskName = (typeof ScheduledTaskNames)[keyof typeof ScheduledTaskNames];

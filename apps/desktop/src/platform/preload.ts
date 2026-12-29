@@ -180,6 +180,53 @@ export default {
       ipcRenderer.invoke("filePicker.pickFiles", options),
   },
 
+  autoBackup: {
+    pickFolder: (): Promise<string | null> => ipcRenderer.invoke("autoBackup.pickFolder"),
+    saveFile: (req: {
+      targetPath: string;
+      fileName: string;
+      data: string | Uint8Array;
+    }): Promise<void> => ipcRenderer.invoke("autoBackup.saveFile", req),
+    listFiles: (
+      targetPath: string,
+    ): Promise<Array<{ idOrPath: string; fileName: string; createdAtMs: number }>> =>
+      ipcRenderer.invoke("autoBackup.listFiles", targetPath),
+    deleteFile: (filePath: string): Promise<void> =>
+      ipcRenderer.invoke("autoBackup.deleteFile", filePath),
+    sftpSave: (req: {
+      config: {
+        host: string;
+        port: number;
+        username: string;
+        password?: string;
+        privateKey?: string;
+        remotePath: string;
+      };
+      fileName: string;
+      data: string | Uint8Array;
+    }): Promise<void> => ipcRenderer.invoke("autoBackup.sftpSave", req),
+    sftpList: (config: {
+      host: string;
+      port: number;
+      username: string;
+      password?: string;
+      privateKey?: string;
+      remotePath: string;
+    }): Promise<Array<{ idOrPath: string; fileName: string; createdAtMs: number }>> =>
+      ipcRenderer.invoke("autoBackup.sftpList", config),
+    sftpDelete: (req: {
+      config: {
+        host: string;
+        port: number;
+        username: string;
+        password?: string;
+        privateKey?: string;
+        remotePath: string;
+      };
+      filePath: string;
+    }): Promise<void> => ipcRenderer.invoke("autoBackup.sftpDelete", req),
+  },
+
   storage,
   passwords,
   clipboard,

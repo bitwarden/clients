@@ -185,6 +185,12 @@ import {
   VFO1_VAULT_LIST_STEP,
   VFO1_WALKTHROUGH_STEPS,
 } from "@bitwarden/vault";
+import {
+  AutoBackupService,
+  AutoBackupStorageRegistry,
+  registerRemoteAutoBackupAdapters,
+  VaultExportServiceAbstraction,
+} from "@bitwarden/vault-export-core";
 
 import { DesktopLoginComponentService } from "../../auth/login/desktop-login-component.service";
 import { DesktopAuthRequestAnsweringService } from "../../auth/services/auth-request-answering/desktop-auth-request-answering.service";
@@ -232,6 +238,8 @@ import { DuckDuckGoMessageHandlerService } from "../../services/duckduckgo-messa
 import { EncryptedMessageHandlerService } from "../../services/encrypted-message-handler.service";
 import { NativeMessagingService } from "../../services/native-messaging.service";
 import { DesktopCipherService } from "../../vault/services/desktop-cipher.service";
+import { DesktopAutoBackupStorageAdapter } from "../tools/export/desktop-auto-backup-storage.adapter";
+import { SftpAutoBackupStorageAdapter } from "../tools/export/sftp-auto-backup-storage.adapter";
 import { DesktopShareItemPresenter } from "../tools/share-item/desktop-share-item.presenter";
 
 import { DesktopFileDownloadService } from "./desktop-file-download.service";
@@ -418,6 +426,29 @@ const safeProviders: SafeProvider[] = [
     provide: FileDownloadService,
     useClass: DesktopFileDownloadService,
     deps: [],
+  }),
+  safeProvider({
+    provide: AutoBackupStorageRegistry,
+    useFactory: () => {
+      const registry = new AutoBackupStorageRegistry()
+        .register("local", new DesktopAutoBackupStorageAdapter())
+        .register("sftp", new SftpAutoBackupStorageAdapter());
+      return registerRemoteAutoBackupAdapters(registry);
+    },
+    deps: [],
+  }),
+  safeProvider({
+    provide: AutoBackupService,
+    deps: [
+      StateProvider,
+      AccountServiceAbstraction,
+      KeyServiceAbstraction,
+      EncryptService,
+      VaultExportServiceAbstraction,
+      TaskSchedulerService,
+      AutoBackupStorageRegistry,
+      LogService,
+    ],
   }),
   safeProvider({
     provide: NativeFilePickerService,
