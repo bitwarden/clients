@@ -421,16 +421,18 @@ module.exports = {
         ...theme("width"),
         "90vw": "90vw",
       }),
+      // Unitless line heights follow the rendered font size; Firefox keeps a % line height at the
+      // original size when a minimum font size enlarges text, so the text overflows its lines.
       fontSize: {
-        "3xl": ["1.875rem", "150%"],
-        "2xl": ["1.5rem", "150%"],
-        xl: ["1.25rem", "150%"],
-        lg: ["1.125rem", "150%"],
-        md: ["1rem", "150%"],
-        base: ["1rem", "150%"],
-        sm: ["0.875rem", "150%"],
-        xs: [".75rem", "150%"],
-        xxs: [".5rem", "150%"],
+        "3xl": ["1.875rem", "1.5"],
+        "2xl": ["1.5rem", "1.5"],
+        xl: ["1.25rem", "1.5"],
+        lg: ["1.125rem", "1.5"],
+        md: ["1rem", "1.5"],
+        base: ["1rem", "1.5"],
+        sm: ["0.875rem", "1.5"],
+        xs: [".75rem", "1.5"],
+        xxs: [".5rem", "1.5"],
       },
       container: {
         "@3xl": "769px",
