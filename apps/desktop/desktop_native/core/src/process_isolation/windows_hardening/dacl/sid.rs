@@ -13,13 +13,12 @@
 
 use anyhow::Result;
 use windows::{
-    core::{Owned, PWSTR},
+    core::Owned,
     Win32::{
-        Foundation::{LocalFree, HANDLE, HLOCAL},
+        Foundation::HANDLE,
         Security::{
-            Authorization::ConvertSidToStringSidW, CreateWellKnownSid, GetLengthSid,
-            GetTokenInformation, TokenUser, PSID, SECURITY_MAX_SID_SIZE, TOKEN_QUERY, TOKEN_USER,
-            WELL_KNOWN_SID_TYPE,
+            CreateWellKnownSid, GetLengthSid, GetTokenInformation, TokenUser, PSID,
+            SECURITY_MAX_SID_SIZE, TOKEN_QUERY, TOKEN_USER, WELL_KNOWN_SID_TYPE,
         },
         System::Threading::OpenProcessToken,
     },
@@ -32,12 +31,12 @@ const TOKEN_USER_WORDS: usize =
     (size_of::<TOKEN_USER>() + SECURITY_MAX_SID_SIZE as usize).div_ceil(size_of::<u64>());
 
 /// An owned SID, stored as its raw bytes.
-pub(crate) struct Sid(Vec<u8>);
+pub(super) struct Sid(Vec<u8>);
 
 impl Sid {
     /// SID of the user running this process, read from its access token.
     /// Ref: <https://learn.microsoft.com/en-us/windows/win32/secauthz/access-tokens>
-    pub(crate) fn current_user() -> Result<Self> {
+    pub(super) fn current_user() -> Result<Self> {
         let mut raw = HANDLE::default();
         // SAFETY: The pseudo handle is always valid and `raw` is a valid out pointer.
         // Ref: https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-openprocesstoken
@@ -88,23 +87,8 @@ impl Sid {
         Ok(Self(sid))
     }
 
-    /// The SID in its string form, e.g. `S-1-5-21-…-1001`, as used in SDDL.
-    /// Ref: <https://learn.microsoft.com/en-us/windows/win32/api/sddl/nf-sddl-convertsidtostringsidw>
-    pub(crate) fn to_string_sid(&self) -> Result<String> {
-        let mut raw = PWSTR::null();
-        // SAFETY: `self` holds a valid SID for the duration of the call, and `raw` is a valid
-        // out pointer.
-        unsafe { ConvertSidToStringSidW(PSID(self.as_ptr().cast_mut().cast()), &mut raw)? };
-        // SAFETY: The call succeeded, so `raw` is a NUL-terminated string allocated with
-        // LocalAlloc, read before it is freed below.
-        let text = unsafe { raw.to_string() };
-        // SAFETY: `raw` was allocated by ConvertSidToStringSidW and is not used after this.
-        unsafe { LocalFree(Some(HLOCAL(raw.0.cast()))) };
-        Ok(text?)
-    }
-
     /// Pointer to the SID bytes, valid while `self` lives.
-    pub(crate) fn as_ptr(&self) -> *const u8 {
+    pub(super) fn as_ptr(&self) -> *const u8 {
         self.0.as_ptr()
     }
 }

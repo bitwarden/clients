@@ -36,7 +36,7 @@ const MAX_LONG_PATH: u32 = 32_768;
 /// A process ID. Only valid until the process exits; then Windows may reuse it.
 /// Ref: <https://learn.microsoft.com/en-us/windows/win32/procthread/process-handles-and-identifiers>
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub(crate) struct Pid(u32);
+pub(super) struct Pid(u32);
 
 impl From<u32> for Pid {
     fn from(raw: u32) -> Self {
@@ -53,21 +53,7 @@ impl fmt::Display for Pid {
 /// When a process started. Together with its `Pid` it identifies one process instance,
 /// since PIDs are reused.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub(crate) struct CreationTime(u64);
-
-impl CreationTime {
-    /// FILETIME ticks (100 ns) between 1601-01-01, the FILETIME epoch, and the Unix epoch.
-    const UNIX_EPOCH_TICKS: u64 = 116_444_736_000_000_000;
-
-    /// The current time, in the same units as a process's creation time.
-    pub(crate) fn now() -> Self {
-        let since_unix = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap_or_default();
-        let ticks = u64::try_from(since_unix.as_nanos() / 100).unwrap_or(u64::MAX);
-        Self(Self::UNIX_EPOCH_TICKS.saturating_add(ticks))
-    }
-}
+pub(super) struct CreationTime(u64);
 
 #[cfg(test)]
 impl From<u64> for CreationTime {
@@ -77,7 +63,7 @@ impl From<u64> for CreationTime {
 }
 
 /// A process, held open through a handle.
-pub(crate) struct Process {
+pub(super) struct Process {
     pid: Pid,
     handle: ProcessHandle,
 }
@@ -92,7 +78,7 @@ enum ProcessHandle {
 
 impl Process {
     /// This process.
-    pub(crate) fn current() -> Self {
+    pub(super) fn current() -> Self {
         Self {
             pid: Pid(std::process::id()),
             handle: ProcessHandle::Current,
@@ -100,7 +86,7 @@ impl Process {
     }
 
     /// Opens the process with `pid`, asking for `access`.
-    pub(crate) fn open(pid: Pid, access: PROCESS_ACCESS_RIGHTS) -> windows::core::Result<Self> {
+    pub(super) fn open(pid: Pid, access: PROCESS_ACCESS_RIGHTS) -> windows::core::Result<Self> {
         // SAFETY: Plain FFI call with by-value arguments.
         // Ref: https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-openprocess
         let raw = unsafe { OpenProcess(access, false, pid.0)? };
@@ -121,7 +107,7 @@ impl Process {
 
     /// Raw handle for Win32 calls, valid while `self` lives. Has exactly the access
     /// `Process::open` was given (full access for `Process::current`).
-    pub(crate) fn handle(&self) -> HANDLE {
+    pub(super) fn handle(&self) -> HANDLE {
         match &self.handle {
             ProcessHandle::Opened(handle) => **handle,
             // SAFETY: GetCurrentProcess has no preconditions; the pseudo handle carries
@@ -132,7 +118,7 @@ impl Process {
     }
 
     /// When the process started. Needs `PROCESS_QUERY_LIMITED_INFORMATION`.
-    pub(crate) fn creation_time(&self) -> Result<CreationTime> {
+    pub(super) fn creation_time(&self) -> Result<CreationTime> {
         let mut created = FILETIME::default();
         let mut unused = [FILETIME::default(); 3];
         let [exited, kernel, user] = &mut unused;
@@ -147,7 +133,7 @@ impl Process {
     }
 
     /// The process's executable. Needs `PROCESS_QUERY_LIMITED_INFORMATION`.
-    pub(crate) fn image_path(&self) -> Option<ImagePath> {
+    pub(super) fn image_path(&self) -> Option<ImagePath> {
         let mut buf = vec![0u16; MAX_LONG_PATH as usize];
         let mut len = MAX_LONG_PATH;
         // SAFETY: `buf` is writable for `len` UTF-16 units. Missing
@@ -226,7 +212,7 @@ impl Process {
 /// An executable path, in UTF-16. Compares case-insensitively, like Windows paths.
 /// Ref: <https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file>
 #[derive(Debug)]
-pub(crate) struct ImagePath(Vec<u16>);
+pub(super) struct ImagePath(Vec<u16>);
 
 impl PartialEq for ImagePath {
     fn eq(&self, other: &Self) -> bool {
@@ -239,13 +225,6 @@ impl PartialEq for ImagePath {
 }
 
 impl Eq for ImagePath {}
-
-impl From<&std::path::Path> for ImagePath {
-    fn from(path: &std::path::Path) -> Self {
-        use std::os::windows::ffi::OsStrExt;
-        Self(path.as_os_str().encode_wide().collect())
-    }
-}
 
 #[cfg(test)]
 mod tests {

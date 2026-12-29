@@ -4,40 +4,41 @@
 //! from the same package and be the plugin's executable. The package is identified by its package
 //! family name, read from the client process found through the named pipe.
 //!
-//! This keeps other packaged apps from talking to the server. It cannot stop code that runs as the
-//! same user from starting a process with this package's identity; the executable check narrows
-//! that to the plugin's own executable.
+//! This keeps other packaged apps from talking to the server.
 
 use std::{
-    os::windows::io::{AsHandle, AsRawHandle},
+    os::windows::{
+        ffi::OsStrExt,
+        io::{AsHandle, AsRawHandle},
+    },
     path::PathBuf,
     sync::Arc,
+    time::{SystemTime, UNIX_EPOCH},
 };
 
 use anyhow::{anyhow, bail, Context, Result};
 use interprocess::local_socket::tokio::Stream as LocalSocketStream;
 use tracing::{error, info, warn};
 use windows::{
-    core::PWSTR,
+    core::{Owned, PWSTR},
     Win32::{
         Foundation::{
-            APPMODEL_ERROR_NO_PACKAGE, ERROR_INSUFFICIENT_BUFFER, ERROR_SUCCESS, HANDLE,
+            APPMODEL_ERROR_NO_PACKAGE, ERROR_INSUFFICIENT_BUFFER, ERROR_SUCCESS, FILETIME, HANDLE,
             WAIT_TIMEOUT, WIN32_ERROR,
         },
+        Globalization::{CompareStringOrdinal, CSTR_EQUAL},
         Storage::Packaging::Appx::{GetCurrentPackageFamilyName, GetPackageFamilyName},
         System::{
             Pipes::GetNamedPipeClientProcessId,
             Threading::{
-                WaitForSingleObject, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SYNCHRONIZE,
+                GetProcessTimes, OpenProcess, QueryFullProcessImageNameW, WaitForSingleObject,
+                PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SYNCHRONIZE,
             },
         },
     },
 };
 
-use crate::{
-    ipc::server::PeerCheck,
-    process_isolation::{CreationTime, ImagePath, Pid, Process},
-};
+use crate::ipc::server::PeerCheck;
 
 /// The passkey plugin's executable, next to the app's own in the package.
 /// See `custom-appx-extensions.*.xml` and `electron-builder*.json`.
@@ -47,10 +48,8 @@ const PLUGIN_EXECUTABLE: &str = "bitwarden_plugin_authenticator.exe";
 struct ExpectedPlugin {
     /// This app's package family name.
     package_family_name: String,
-    /// The plugin's executable, for logging.
+    /// The plugin's executable.
     path: PathBuf,
-    /// The plugin's executable, for comparing with a client's.
-    image: ImagePath,
 }
 
 /// A [`PeerCheck`] that accepts only this app's own passkey plugin.
@@ -106,12 +105,10 @@ fn expected_plugin() -> Result<ExpectedPlugin> {
         .parent()
         .ok_or_else(|| anyhow!("This app's executable has no parent directory"))?
         .join(PLUGIN_EXECUTABLE);
-    let image = ImagePath::from(path.as_path());
 
     Ok(ExpectedPlugin {
         package_family_name,
         path,
-        image,
     })
 }
 
@@ -122,25 +119,21 @@ fn check_peer(stream: &LocalSocketStream, expected: &ExpectedPlugin) -> Result<(
 
     // Taken before the client process is looked up, so a process that started after this cannot
     // pass for the client.
-    let accepted_at = CreationTime::now();
+    let accepted_at = filetime_now();
     let mut pid = 0_u32;
     // SAFETY: The pipe handle is valid while `pipe` is borrowed, and `pid` is a valid out
     // pointer.
     // Ref: https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-getnamedpipeclientprocessid
     unsafe { GetNamedPipeClientProcessId(HANDLE(pipe.as_handle().as_raw_handle()), &raw mut pid) }
         .context("Could not read the client's process ID")?;
-    let process = Process::open(
-        Pid::from(pid),
-        PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_SYNCHRONIZE,
-    )
-    .context("Could not open the client process")?;
+    let process = ClientProcess::open(pid).context("Could not open the client process")?;
 
     // The process ID is only the client's while the client runs: once it exits, Windows may give
     // the ID to a new process. A process that is still running and started before the connection
     // was accepted is the one that connected.
     // SAFETY: The handle is valid while `process` lives and was opened with SYNCHRONIZE.
     // Ref: https://learn.microsoft.com/en-us/windows/win32/api/synchapi/nf-synchapi-waitforsingleobject
-    if unsafe { WaitForSingleObject(process.handle(), 0) } != WAIT_TIMEOUT {
+    if unsafe { WaitForSingleObject(*process.0, 0) } != WAIT_TIMEOUT {
         bail!("The client process has exited");
     }
     let created = process
@@ -153,10 +146,9 @@ fn check_peer(stream: &LocalSocketStream, expected: &ExpectedPlugin) -> Result<(
     // SAFETY: The closure is only called by `package_family_name`, with a valid length pointer
     // and either no buffer or one of that length. The handle is valid while `process` lives and
     // was opened with PROCESS_QUERY_LIMITED_INFORMATION.
-    let package_family_name = package_family_name(|len, buf| unsafe {
-        GetPackageFamilyName(process.handle(), len, buf)
-    })?
-    .ok_or_else(|| anyhow!("The client is not running from an Appx package"))?;
+    let package_family_name =
+        package_family_name(|len, buf| unsafe { GetPackageFamilyName(*process.0, len, buf) })?
+            .ok_or_else(|| anyhow!("The client is not running from an Appx package"))?;
     // Package family names are ASCII and compare case-insensitively.
     if !package_family_name.eq_ignore_ascii_case(&expected.package_family_name) {
         bail!(
@@ -167,14 +159,95 @@ fn check_peer(stream: &LocalSocketStream, expected: &ExpectedPlugin) -> Result<(
 
     let image = process
         .image_path()
-        .ok_or_else(|| anyhow!("Could not read the client's executable"))?;
-    if image != expected.image {
+        .context("Could not read the client's executable")?;
+    if !same_path(&image, &path_to_wide(&expected.path)) {
         bail!(
             "The client is not the passkey plugin's executable, {}",
             expected.path.display()
         );
     }
     Ok(())
+}
+
+/// A client process, held open so its process ID cannot be reused while it is checked.
+struct ClientProcess(Owned<HANDLE>);
+
+impl ClientProcess {
+    /// Opens the process with `pid`, with just enough access to check it.
+    fn open(pid: u32) -> windows::core::Result<Self> {
+        // SAFETY: Plain FFI call with by-value arguments.
+        // Ref: https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-openprocess
+        let raw = unsafe {
+            OpenProcess(
+                PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_SYNCHRONIZE,
+                false,
+                pid,
+            )?
+        };
+        // SAFETY: `raw` is a fresh handle owned by nobody else; `Owned` closes it on drop.
+        Ok(Self(unsafe { Owned::new(raw) }))
+    }
+
+    /// When the process started, in FILETIME ticks.
+    fn creation_time(&self) -> windows::core::Result<u64> {
+        let mut created = FILETIME::default();
+        let mut unused = [FILETIME::default(); 3];
+        let [exited, kernel, user] = &mut unused;
+        // SAFETY: All four out pointers are valid, distinct FILETIMEs, and the handle has
+        // PROCESS_QUERY_LIMITED_INFORMATION.
+        // Ref: https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getprocesstimes
+        unsafe { GetProcessTimes(*self.0, &raw mut created, exited, kernel, user)? };
+        Ok(filetime_ticks(created))
+    }
+
+    /// The process's executable, in UTF-16.
+    fn image_path(&self) -> windows::core::Result<Vec<u16>> {
+        // Longest Windows path, in UTF-16 units, including the terminator.
+        const MAX_LONG_PATH: u32 = 32_768;
+        let mut buf = vec![0_u16; MAX_LONG_PATH as usize];
+        let mut len = MAX_LONG_PATH;
+        // SAFETY: `buf` is writable for `len` UTF-16 units, and the handle has
+        // PROCESS_QUERY_LIMITED_INFORMATION.
+        // Ref: https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-queryfullprocessimagenamew
+        unsafe {
+            QueryFullProcessImageNameW(
+                *self.0,
+                PROCESS_NAME_WIN32,
+                PWSTR(buf.as_mut_ptr()),
+                &raw mut len,
+            )?
+        };
+        buf.truncate(len as usize);
+        Ok(buf)
+    }
+}
+
+/// FILETIME ticks (100 ns since 1601-01-01) in a single number.
+fn filetime_ticks(time: FILETIME) -> u64 {
+    (u64::from(time.dwHighDateTime) << 32) | u64::from(time.dwLowDateTime)
+}
+
+/// The current time, in FILETIME ticks, to compare with a process's creation time.
+fn filetime_now() -> u64 {
+    /// FILETIME ticks between 1601-01-01, the FILETIME epoch, and the Unix epoch.
+    const UNIX_EPOCH_TICKS: u64 = 116_444_736_000_000_000;
+    let since_unix = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default();
+    let ticks = u64::try_from(since_unix.as_nanos() / 100).unwrap_or(u64::MAX);
+    UNIX_EPOCH_TICKS.saturating_add(ticks)
+}
+
+/// `path` in UTF-16, as Windows APIs report paths.
+fn path_to_wide(path: &std::path::Path) -> Vec<u16> {
+    path.as_os_str().encode_wide().collect()
+}
+
+/// Whether two paths are the same, ignoring case as Windows does, using the OS uppercase table.
+fn same_path(a: &[u16], b: &[u16]) -> bool {
+    // SAFETY: Both slices are valid UTF-16 buffers for the duration of the call.
+    // Ref: https://learn.microsoft.com/en-us/windows/win32/api/stringapiset/nf-stringapiset-comparestringordinal
+    unsafe { CompareStringOrdinal(a, b, true) == CSTR_EQUAL }
 }
 
 /// A package family name, read with `query`, a Win32 function that takes a length and an optional
@@ -234,9 +307,21 @@ mod tests {
 
     #[test]
     fn the_current_time_is_after_this_process_started() {
-        let created = Process::current().creation_time().expect("creation time");
+        let created = ClientProcess::open(std::process::id())
+            .and_then(|process| process.creation_time())
+            .expect("creation time");
 
-        assert!(CreationTime::now() > created);
+        assert!(filetime_now() > created);
+    }
+
+    #[test]
+    fn paths_compare_without_case() {
+        let path = path_to_wide(std::path::Path::new(r"C:\Program Files\App\Plugin.exe"));
+        let upper = path_to_wide(std::path::Path::new(r"C:\PROGRAM FILES\APP\PLUGIN.EXE"));
+        let other = path_to_wide(std::path::Path::new(r"C:\Program Files\App\Other.exe"));
+
+        assert!(same_path(&path, &upper));
+        assert!(!same_path(&path, &other));
     }
 
     #[tokio::test]
@@ -245,7 +330,6 @@ mod tests {
         let path = std::env::current_exe().expect("test executable");
         let expected = ExpectedPlugin {
             package_family_name: "Bitwarden.Test_0123456789abc".to_owned(),
-            image: ImagePath::from(path.as_path()),
             path,
         };
 

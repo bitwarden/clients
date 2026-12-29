@@ -21,8 +21,6 @@ mod process_watcher;
 use std::{sync::Once, thread};
 
 use anyhow::Result;
-pub(crate) use dacl::Sid;
-pub(crate) use process::{CreationTime, ImagePath, Pid, Process};
 
 /// Ensures only one watcher and hardening thread run, even if `isolate_process` is called
 /// twice.

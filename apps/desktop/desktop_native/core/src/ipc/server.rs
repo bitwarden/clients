@@ -111,7 +111,7 @@ impl Server {
 
         #[cfg(windows)]
         let security_descriptor = match &peer_check {
-            Some(_) => Some(current_user_only()?),
+            Some(_) => Some(super::pipe_security::current_user_only()?),
             None => None,
         };
 
@@ -204,19 +204,6 @@ impl Drop for Server {
     fn drop(&mut self) {
         self.stop();
     }
-}
-
-/// A security descriptor for a named pipe that only the current user can open, for reading and
-/// writing. `P` protects the DACL, so it inherits no entries, such as the default ones that let
-/// everyone read. A sandboxed (AppContainer) process is denied even when run by the same user,
-/// as no entry grants it access.
-/// Ref: <https://learn.microsoft.com/en-us/windows/win32/secauthz/security-descriptor-string-format>
-#[cfg(windows)]
-fn current_user_only(
-) -> Result<interprocess::os::windows::security_descriptor::SecurityDescriptor, Box<dyn Error>> {
-    let user = crate::process_isolation::Sid::current_user()?.to_string_sid()?;
-    let sddl = widestring::U16CString::from_str(format!("D:P(A;;GRGW;;;{user})"))?;
-    Ok(interprocess::os::windows::security_descriptor::SecurityDescriptor::deserialize(&sddl)?)
 }
 
 async fn listen_incoming(
