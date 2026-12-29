@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, effect, signal } from "@angular/core";
-import { TestBed } from "@angular/core/testing";
+import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -35,7 +35,12 @@ const items: Item[] = [
     FilterMenuModule,
   ],
   template: `
-    <bit-table-v2 [tableDef]="table" [filter]="filter" [optionValues]="optionValues">
+    <bit-table-v2
+      [tableDef]="table"
+      [filter]="filter"
+      [optionValues]="optionValues"
+      [countBy]="countBy()"
+    >
       <bit-filter-menu key="type" placeholderText="Type" multiple>
         <bit-filter-option [value]="'login'">Login</bit-filter-option>
         <bit-filter-option [value]="'card'">Card</bit-filter-option>
@@ -52,7 +57,9 @@ const items: Item[] = [
   `,
 })
 class CountsHostComponent {
-  protected readonly table = defineTable<Item>(signal(items));
+  readonly rows = signal(items);
+  readonly countBy = signal<((row: Item) => unknown) | undefined>(undefined);
+  protected readonly table = defineTable<Item>(this.rows);
   private tests = 0;
 
   /** How many times the table has tested a row since this was last called. */
@@ -79,6 +86,7 @@ class CountsHostComponent {
 }
 
 describe("BitTableV2Component option counts", () => {
+  let fixture: ComponentFixture<CountsHostComponent>;
   let host: CountsHostComponent;
   let table: BitTableV2Component<Item, never, Filters>;
   let folderChip: FilterMenuComponent;
@@ -94,7 +102,7 @@ describe("BitTableV2Component option counts", () => {
         { provide: DialogService, useValue: {} },
       ],
     });
-    const fixture = TestBed.createComponent(CountsHostComponent);
+    fixture = TestBed.createComponent(CountsHostComponent);
     fixture.detectChanges();
     host = fixture.componentInstance;
     table = fixture.debugElement.query(By.directive(BitTableV2Component)).componentInstance;
@@ -134,5 +142,29 @@ describe("BitTableV2Component option counts", () => {
 
     expect(host.takeRowTests()).toBe(items.length * 2);
     expect(folderCounts()).toEqual([0, 1]);
+  });
+
+  describe("with an item listed in two rows", () => {
+    // `folder` is counted in one pass through `optionValues`; `id` is not listed there, so it takes
+    // one pass for each value.
+    const counts = () => ({
+      folder: table.optionCounts("folder", [null, "work", "home"]),
+      id: table.optionCounts("id", [null]),
+    });
+
+    beforeEach(() => host.rows.set([items[1], ...items]));
+
+    it("counts every row by default", () => {
+      expect(counts()).toEqual({ folder: [5, 3, 3], id: [5] });
+    });
+
+    it("counts the item once with `countBy`", () => {
+      host.countBy.set((row) => row.id);
+      fixture.detectChanges();
+
+      expect(counts()).toEqual({ folder: [4, 2, 2], id: [4] });
+      // The rows on screen are unaffected.
+      expect(table.filteredCount()).toBe(5);
+    });
   });
 });

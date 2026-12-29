@@ -312,6 +312,18 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
    */
   readonly optionValues = input<{ readonly [K in keyof F]?: (row: T) => Iterable<unknown> }>();
 
+  /**
+   * A row's key for chip option counts. Rows with the same key count once, for a table that lists
+   * one item in more than one row group. Omit to count every row.
+   *
+   * Only one row for each key is tested against {@link filter}, so rows that share a key must
+   * match it alike.
+   *
+   * Unlike {@link trackBy}, whose key must be unique to each row, and only for option counts:
+   * {@link filteredCount} and the row group counts still count rows.
+   */
+  readonly countBy = input<(row: T) => unknown>();
+
   /** Row selection config. Omit for a non-selectable table (no checkbox column). */
   readonly selection = input<SelectionConfig<T>>();
 
@@ -455,18 +467,31 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
     this._filters.update((filters) => filters.filter((f) => f !== control));
   }
 
+  /** The rows chip options are counted from: one for each {@link countBy} key, else every row. */
+  private readonly countedRows = computed<T[]>(() => {
+    const rows = this.tableDef().data();
+    const countBy = this.countBy();
+    if (!countBy) {
+      return rows;
+    }
+
+    const rowsByKey = new Map(rows.map((row) => [countBy(row), row]));
+    return [...rowsByKey.values()];
+  });
+
   /**
    * Counts for chip options: for each entry of `values`, rows matching {@link filter} with `key`
    * pinned to that value and every other active filter applied. One pass over the rows when the
-   * chip is listed in {@link optionValues}, else one pass for each value. `undefined` with no
-   * `[filter]` (server-side) — the chip then shows an explicit `count` instead.
+   * chip is listed in {@link optionValues}, else one pass for each value. Rows that share a
+   * {@link countBy} key count once. `undefined` with no `[filter]` (server-side) — the chip then
+   * shows an explicit `count` instead.
    */
   optionCounts(key: string, values: readonly unknown[]): readonly number[] | undefined {
     const filter = this.filter();
     if (!filter) {
       return undefined;
     }
-    const rows = this.tableDef().data();
+    const rows = this.countedRows();
     const others = this.filterValuesWithout(key);
     const rowValues = this.optionValues()?.[key as keyof F];
     if (!rowValues) {
