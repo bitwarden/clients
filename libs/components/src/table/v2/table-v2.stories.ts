@@ -22,7 +22,7 @@ import {
   StoryObj,
 } from "@storybook/angular";
 import { filter as rxFilter, map } from "rxjs";
-import { expect, screen, userEvent, within } from "storybook/test";
+import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { GlobalStateProvider, StateProvider } from "@bitwarden/state";
@@ -2799,6 +2799,61 @@ export const LabeledFilterRowAppliedNarrow: Story = {
     props: { applied: LABELED_APPLIED },
     template: `<demo-labeled-filter-table [width]="380" [applied]="applied"></demo-labeled-filter-table>`,
   }),
+};
+
+const POPUP_EDGE_INSET = 8;
+
+/**
+ * Opens the filter `key` and asserts its menu opens directly below that filter's button, 4px
+ * clear of it, and stays 8px inside the left and right edges of the story's viewport.
+ */
+async function expectMenuBelowTrigger(canvasElement: HTMLElement, key: string) {
+  const trigger = canvasElement.querySelector<HTMLElement>(
+    `bit-filter-menu[key="${key}"] [data-testid="filter-menu-trigger"]`,
+  )!;
+  await userEvent.click(trigger);
+  const panel = await waitFor(async () => {
+    const el = document.querySelector<HTMLElement>(".bit-menu-panel");
+    await expect(el).not.toBeNull();
+    return el!;
+  });
+  await waitFor(async () => {
+    const button = trigger.getBoundingClientRect();
+    const menu = panel.getBoundingClientRect();
+    await expect(Math.abs(menu.top - (button.bottom + 4))).toBeLessThan(1);
+    await expect(menu.left).toBeGreaterThanOrEqual(POPUP_EDGE_INSET - 1);
+    await expect(menu.right).toBeLessThanOrEqual(
+      document.documentElement.clientWidth - POPUP_EDGE_INSET + 1,
+    );
+  });
+}
+
+/**
+ * The menu of a button on the first row opens directly under that button with the applied chips
+ * showing, not under the whole filter block.
+ */
+export const LabeledFilterRowMenuPlacement: Story = {
+  render: () => ({
+    props: { applied: LABELED_APPLIED },
+    template: `<demo-labeled-filter-table [width]="480" [applied]="applied"></demo-labeled-filter-table>`,
+  }),
+  play: async ({ canvasElement }) => {
+    await expectMenuBelowTrigger(canvasElement, "type");
+  },
+};
+
+/**
+ * The menu of a button on the wrapped second row opens under that button, not under the row
+ * block, and is never clipped by the left edge.
+ */
+export const LabeledFilterRowMenuPlacementSecondRow: Story = {
+  render: () => ({
+    props: { applied: LABELED_APPLIED },
+    template: `<demo-labeled-filter-table [width]="380" [applied]="applied"></demo-labeled-filter-table>`,
+  }),
+  play: async ({ canvasElement }) => {
+    await expectMenuBelowTrigger(canvasElement, "folder");
+  },
 };
 
 /** Collapsed with nothing applied: a plain toggle and no chips. */
