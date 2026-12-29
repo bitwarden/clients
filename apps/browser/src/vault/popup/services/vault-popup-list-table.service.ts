@@ -316,7 +316,6 @@ export class VaultPopupListTableService {
     // click-to-autofill setting is on, and never when the URI is blocked.
     const primaryAutofill =
       !gated && isAutofill && !currentUriIsBlocked && clickItemsToAutofillVaultView;
-    // Standalone "Fill" chip: autofill rows when click-to-autofill is off and the URI isn't blocked.
     const showAutofillBadge =
       !gated && isAutofill && !currentUriIsBlocked && !clickItemsToAutofillVaultView;
 
