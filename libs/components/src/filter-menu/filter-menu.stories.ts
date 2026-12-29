@@ -467,7 +467,7 @@ const largeFolderTree = (): FilterOptionNode<string>[] =>
   imports: [FilterMenuModule],
   providers: [{ provide: FILTER_HOST, useValue: buttonDemoHost }],
   template: `
-    <div class="tw-flex tw-w-[480px] tw-gap-1.5 tw-p-4">
+    <div class="tw-flex tw-flex-wrap tw-gap-2 tw-p-4" [style.width.px]="width()">
       <bit-filter-menu
         #type
         key="type"
@@ -533,6 +533,7 @@ const largeFolderTree = (): FilterOptionNode<string>[] =>
 })
 class FilterMenuButtonDemoComponent {
   readonly preselect = input(false, { transform: booleanAttribute });
+  readonly width = input(480);
   protected readonly tree = largeFolderTree();
 
   private readonly type = viewChild.required<FilterMenuComponent>("type");
@@ -926,6 +927,23 @@ export const DisabledReason: Story = {
 export const ButtonAppearance: Story = {
   render: () => ({
     template: `<filter-menu-button-demo></filter-menu-button-demo>`,
+  }),
+};
+
+/**
+ * In a popup-width row the four filters share one line: labels truncate with an ellipsis (the
+ * full text is the button's title) while the icons and chevrons stay put.
+ */
+export const ButtonAppearanceOneRow: Story = {
+  render: () => ({
+    template: `<filter-menu-button-demo [width]="440"></filter-menu-button-demo>`,
+  }),
+};
+
+/** Too narrow even for truncated labels: the row wraps, left aligned with the same 8px gaps. */
+export const ButtonAppearanceNarrowWraps: Story = {
+  render: () => ({
+    template: `<filter-menu-button-demo [width]="300"></filter-menu-button-demo>`,
   }),
 };
 

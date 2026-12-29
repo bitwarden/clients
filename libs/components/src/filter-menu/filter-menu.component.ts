@@ -254,9 +254,13 @@ export class FilterMenuComponent
   protected readonly isButton = computed(() => this.appearance() === "button");
 
   // The chip directive's chrome is overridden so the inner button draws the control.
+  // Button appearance: the host may grow only up to its natural width (max-content), so buttons sit
+  // left aligned with no stretched gaps. Its basis is a small floor, which is what a wrapping row
+  // measures: all of them fit on one line while truncated labels can still make room, and the row
+  // wraps only once even that no longer fits.
   protected readonly hostClasses = computed(() =>
     this.isButton()
-      ? "tw-flex-auto tw-min-w-0 !tw-flex !tw-max-w-none !tw-rounded-none !tw-border-0 !tw-bg-transparent !tw-p-0 !tw-shadow-none"
+      ? "tw-min-w-0 tw-shrink tw-grow tw-basis-24 !tw-flex !tw-max-w-max !tw-rounded-none !tw-border-0 !tw-bg-transparent !tw-p-0 !tw-shadow-none"
       : "",
   );
 

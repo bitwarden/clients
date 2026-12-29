@@ -788,6 +788,22 @@ describe("FilterMenuComponent button appearance", () => {
       expect(chipTrigger.getAttribute("data-testid")).not.toBe("filter-menu-trigger");
     });
 
+    it("lets the host shrink and grow only up to its natural width, never flex-auto", () => {
+      const hostEl = typeTrigger().closest("bit-filter-menu")!;
+
+      expect(hostEl.classList).not.toContain("tw-flex-auto");
+      expect(hostEl.classList).toContain("tw-shrink");
+      expect(hostEl.classList).toContain("tw-min-w-0");
+      expect(hostEl.classList).toContain("!tw-max-w-max");
+    });
+
+    it("truncates the label and keeps the full text as its title", () => {
+      const label = typeTrigger().querySelector("span.tw-truncate") as HTMLElement;
+
+      expect(label.getAttribute("title")).toBe("Type");
+      expect(typeTrigger().classList).toContain("tw-w-full");
+    });
+
     it("renders the leading icon before the label, hidden from assistive tech", () => {
       const icon = typeTrigger().querySelector(
         '[data-testid="filter-menu-trigger-icon"]',
@@ -796,7 +812,7 @@ describe("FilterMenuComponent button appearance", () => {
       expect(icon.classList).toContain("bwi-list");
       expect(icon.getAttribute("aria-hidden")).toBe("true");
       expect(
-        icon.compareDocumentPosition(typeTrigger().querySelector("span.tw-whitespace-nowrap")!) &
+        icon.compareDocumentPosition(typeTrigger().querySelector("span.tw-truncate")!) &
           Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
       expect(typeTrigger().textContent?.trim()).toBe("Type");
@@ -828,15 +844,6 @@ describe("FilterMenuComponent button appearance", () => {
       expect(typeTrigger().textContent).not.toContain("Login");
       expect(typeTrigger().textContent).not.toContain("All types");
       expect(vaultTrigger().textContent).not.toContain("Acme Corp");
-    });
-
-    it("never truncates the label", () => {
-      const label = Array.from(typeTrigger().querySelectorAll("span")).find(
-        (el) => el.children.length === 0 && el.textContent?.includes("Type"),
-      );
-
-      expect(label?.className).toContain("tw-whitespace-nowrap");
-      expect(label?.className).not.toContain("tw-truncate");
     });
 
     it("stays neutral with or without a selection", () => {
