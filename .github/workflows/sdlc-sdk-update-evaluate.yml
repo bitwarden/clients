@@ -153,6 +153,7 @@ jobs:
         with:
           anthropic_api_key: ${{ steps.get-kv-secrets.outputs.ANTHROPIC-RESPONSE-API-KEY }}
           allowed_bots: "bw-ghapp"
+          restrict_untrusted_prs: "false"
           bot_id: ${{ env._AGENT_ID }}
           bot_name: ${{ env._AGENT_NAME }}
           track_progress: true
