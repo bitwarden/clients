@@ -10,8 +10,9 @@ import { ServiceUtils } from "../service-utils";
  * same name-delimited nesting {@link getNestedCollectionTree} uses for collections, so a folder
  * whose parent path is missing nests and sorts identically to a collection in that situation.
  *
- * @param i18nService Optional — when provided, uses the locale-aware collator for sorting instead
- *   of the plain `localeCompare` fallback.
+ * @param i18nService Optional — when provided, uses the locale-aware collator for sorting.
+ *   Otherwise falls back to a numeric-aware `localeCompare` so numbered folders ("2" before "10")
+ *   keep their natural order.
  */
 export function getNestedFolderTree(
   folders: FolderView[],
@@ -23,7 +24,8 @@ export function getNestedFolderTree(
 
   const sortFn = i18nService
     ? Utils.getSortFunction<FolderView>(i18nService, "name")
-    : (a: FolderView, b: FolderView) => a.name.localeCompare(b.name);
+    : (a: FolderView, b: FolderView) =>
+        a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" });
 
   // Folders need to be cloned because ServiceUtils.nestedTraverse actively modifies their names,
   // and these are the same FolderView instances held in state.
