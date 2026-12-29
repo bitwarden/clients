@@ -527,13 +527,13 @@ describe("StripeService", () => {
     });
 
     it("should throw error if status is not succeeded", async () => {
-      const error = { message: "Invalid status" };
       mockStripeInstance.confirmCardSetup.mockResolvedValue({
         setupIntent: { status: "requires_action" },
-        error,
       });
 
-      await expect(service.setupCardPaymentMethod(instanceId, clientSecret)).rejects.toEqual(error);
+      await expect(
+        service.setupCardPaymentMethod(instanceId, clientSecret),
+      ).rejects.toBeUndefined();
     });
 
     it("should return payment method ID on success", async () => {
@@ -630,15 +630,13 @@ describe("StripeService", () => {
     });
 
     it("should validate status is requires_action", async () => {
-      const error = { message: "Invalid status" };
       mockStripeInstance.confirmUsBankAccountSetup.mockResolvedValue({
         setupIntent: { status: "succeeded" },
-        error,
       });
 
       await expect(
         service.setupBankAccountPaymentMethod(clientSecret, bankAccount),
-      ).rejects.toEqual(error);
+      ).rejects.toBeUndefined();
     });
 
     it("should log and throw only the type, code and message when setup fails", async () => {

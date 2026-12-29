@@ -298,9 +298,9 @@ export class StripeService {
   }
 
   /**
-   * Reduces a Stripe [error]{@link https://docs.stripe.com/js/errors} to its type, code and message.
+   * Reduces a Stripe [error]{@link https://docs.stripe.com/api/errors} to its type, code and message.
    * The full error object carries the SetupIntent (including its client secret) and the payment
-   * method details, which must never be logged, so only the summary is logged and rethrown.
+   * method details, which must never be logged, so only the summary is logged and thrown.
    */
   private summarizeStripeError(
     error: StripeErrorSummary | undefined,
