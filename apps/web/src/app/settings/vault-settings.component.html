@@ -1,0 +1,21 @@
+<app-header>
+  <bit-breadcrumbs slot="breadcrumbs">
+    <bit-breadcrumb [route]="['/settings']" icon="bwi-cog">{{ "settings" | i18n }}</bit-breadcrumb>
+    <bit-breadcrumb [route]="[]" queryParamsHandling="preserve">{{
+      "vault" | i18n
+    }}</bit-breadcrumb>
+  </bit-breadcrumbs>
+</app-header>
+
+<bit-container>
+  <div class="tw-w-full tw-max-w-md">
+    @if (hasOrganizations()) {
+      <h2 bitTypography="h2" class="tw-mb-4">{{ "newItemDefaultsHeader" | i18n }}</h2>
+      <vault-default-item-owner-settings />
+    } @else {
+      <p bitTypography="body1" class="tw-text-muted">
+        {{ "settingsVaultNoOrganizations" | i18n }}
+      </p>
+    }
+  </div>
+</bit-container>

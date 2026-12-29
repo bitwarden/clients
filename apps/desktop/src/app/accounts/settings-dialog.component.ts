@@ -68,6 +68,7 @@ import { SessionTimeoutSettingsComponent } from "@bitwarden/key-management-ui";
 import { I18nPipe } from "@bitwarden/ui-common";
 import { AutoUnlockService } from "@bitwarden/unlock";
 import {
+  DefaultItemOwnerSettingsComponent,
   PermitCipherDetailsPopoverComponent,
   VaultCopyButtonsService,
   ShowQuickCopyActionsDetailsPopoverComponent,
@@ -113,6 +114,7 @@ const AUTOTYPE_NUDGE_OPTIONS: PremiumUpgradeNudgeOptions = {
     ButtonModule,
     CalloutModule,
     CheckboxModule,
+    DefaultItemOwnerSettingsComponent,
     DialogModule,
     FormFieldModule,
     FormsModule,

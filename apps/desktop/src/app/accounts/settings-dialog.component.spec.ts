@@ -58,7 +58,7 @@ import { SessionTimeoutSettingsComponent } from "@bitwarden/key-management-ui";
 // eslint-disable-next-line no-restricted-imports
 import { SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
 import { AutoUnlockService } from "@bitwarden/unlock";
-import { VaultCopyButtonsService } from "@bitwarden/vault";
+import { DefaultItemOwnerSettingsComponent, VaultCopyButtonsService } from "@bitwarden/vault";
 
 import { SetPinComponent } from "../../auth/components/set-pin.component";
 import { SshAgentPromptType } from "../../autofill/models/ssh-agent-setting";
@@ -92,6 +92,13 @@ const makePolicy = (enabled: boolean) =>
     enabled,
     revisionDate: new Date().toISOString(),
   });
+
+@Component({
+  selector: "vault-default-item-owner-settings",
+  template: "",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class MockDefaultItemOwnerSettingsComponent {}
 
 describe("SettingsDialogComponent", () => {
   let component: SettingsDialogComponent;
@@ -199,7 +206,12 @@ describe("SettingsDialogComponent", () => {
 
     TestBed.overrideComponent(SettingsDialogComponent, {
       add: {
-        imports: [MockSessionTimeoutSettingsComponent, MockTabGroupComponent, MockTabComponent],
+        imports: [
+          MockDefaultItemOwnerSettingsComponent,
+          MockSessionTimeoutSettingsComponent,
+          MockTabGroupComponent,
+          MockTabComponent,
+        ],
         providers: [
           {
             provide: DialogService,
@@ -208,7 +220,7 @@ describe("SettingsDialogComponent", () => {
         ],
       },
       remove: {
-        imports: [SessionTimeoutSettingsComponent, TabsModule],
+        imports: [DefaultItemOwnerSettingsComponent, SessionTimeoutSettingsComponent, TabsModule],
         providers: [DialogService],
       },
     });

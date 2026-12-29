@@ -8096,5 +8096,33 @@
   "settingsSearchKeywordsBiometrics": {
     "message": "Biometrics, fingerprint, face recognition, touchid, touch id, windows hello, windows-hello, system unlock, system-unlock, polkit",
     "description": "Comma-separated search synonyms for the biometric unlock settings. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "defaultItemOwner": {
+    "message": "Default owner",
+    "description": "Label for selecting the default vault or organization when creating new items"
+  },
+  "defaultItemOwnerDesc": {
+    "message": "Choose the default vault or organization for newly created items.",
+    "description": "Hint text explaining the default owner setting for new vault items"
+  },
+  "defaultItemCollection": {
+    "message": "Default collection",
+    "description": "Label for selecting the default collection when creating new items in the default organization"
+  },
+  "defaultItemCollectionDesc": {
+    "message": "Choose the default collection when creating items in your default organization.",
+    "description": "Hint text explaining the default collection setting for new vault items"
+  },
+  "newItemDefaultsHeader": {
+    "message": "New item defaults",
+    "description": "Section heading for default owner and collection settings when creating new vault items"
+  },
+  "settingsSearchKeywordsDefaultItemOwner": {
+    "message": "Default vault, organization, collection, owner, new item",
+    "description": "Comma-separated search synonyms for the default item owner and collection settings."
+  },
+  "noDefaultCollection": {
+    "message": "None",
+    "description": "Option indicating no default collection is selected for new vault items"
   }
 }

@@ -1,0 +1,12 @@
+<div class="tw-flex tw-flex-col tw-gap-2">
+  <app-settings-select
+    [setting]="settings.defaultItemOwner"
+    [control]="state.form.controls.organizationId"
+    [items]="state.ownerSelectItems()"
+  />
+  <app-settings-select
+    [setting]="settings.defaultItemCollection"
+    [control]="state.form.controls.collectionId"
+    [items]="state.collectionSelectItems()"
+  />
+</div>
