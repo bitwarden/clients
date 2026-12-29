@@ -309,6 +309,18 @@ describe("TreeViewComponent", () => {
       expect(ids()).toEqual(["work", "clients", "acme", "tools", "personal", "virtual", "off"]);
     });
 
+    it("keeps a collapsed ancestor collapsed when the host emits a new nodes array", () => {
+      host.revealId.set("acme");
+      fixture.detectChanges();
+      press("work", "ArrowLeft");
+      expect(row("work").getAttribute("aria-expanded")).toBe("false");
+
+      host.nodes.set([...host.nodes()]);
+      fixture.detectChanges();
+
+      expect(row("work").getAttribute("aria-expanded")).toBe("false");
+    });
+
     it("reveals again when the revealed node changes", () => {
       host.revealId.set("acme");
       fixture.detectChanges();
