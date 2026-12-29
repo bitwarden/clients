@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from "@angular/common";
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -625,7 +626,7 @@ const LARGE_ROWS: LargeVaultRow[] = (() => {
 })
 class DemoLabeledFilterTableComponent {
   readonly width = input(480);
-  readonly collapsed = input(false);
+  readonly collapsed = input(false, { transform: booleanAttribute });
   readonly applied = input<Partial<LargeVaultFilters>>({});
 
   protected readonly expanded = linkedSignal(() => !this.collapsed());
