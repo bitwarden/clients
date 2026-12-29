@@ -45,7 +45,10 @@ class StoryPageComponent {
   name = "";
 }
 
-const navButtons = (showBerry = false): BottomNavigationButton[] => [
+const navButtons = (
+  showBerry = false,
+  berryVariant?: BottomNavigationButton["berryVariant"],
+): BottomNavigationButton[] => [
   {
     label: "vault",
     page: "/tabs/vault",
@@ -76,6 +79,7 @@ const navButtons = (showBerry = false): BottomNavigationButton[] => [
     icon: SettingsInactive,
     iconActive: SettingsActive,
     showBerry,
+    berryVariant,
   },
 ];
 
@@ -159,5 +163,21 @@ export const WithBerry: Story = {
   }),
   args: {
     navButtons: navButtons(true),
+  },
+};
+
+export const WithPrimaryBerry: Story = {
+  render: (args) => ({
+    props: args,
+    template: /*html*/ `
+      <story-container>
+        <div class="tw-flex-1 tw-overflow-y-auto">
+          <router-outlet></router-outlet>
+        </div>
+        <bit-bottom-navigation [navButtons]="navButtons"></bit-bottom-navigation>
+      </story-container>`,
+  }),
+  args: {
+    navButtons: navButtons(true, "primary"),
   },
 };
