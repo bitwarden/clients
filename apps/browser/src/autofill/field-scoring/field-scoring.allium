@@ -25,7 +25,8 @@
 --     the behaviour with its flag on.
 --   - Which vault item is chosen, and what the menu looks like.
 --   - How a value is written: expiry formats, split codes, composed names, states and
---     countries. These stay as they are.
+--     countries. These stay as they are, except that a state or country dropdown without
+--     the short code is then tried with the item's own value.
 --   - How Fill Assist rules, custom fields, linked fields and SSH key items choose
 --     their fields. These stay as they are. They appear here only where they take a
 --     field before the classification does.
@@ -290,7 +291,7 @@ given {
 
 config {
     -- How probable the item's fill type must be before a fill the user did not ask for
-    -- writes to a field. A starting value, to be settled with the fill baseline.
+    -- writes to a field. A starting value, to be settled when the fill path is scored.
     automatic_fill_minimum: Decimal = 0.7
 }
 
@@ -460,8 +461,13 @@ rule FillCustomFields {
         )
 }
 
--- One identifier per group: the most probable one. On page load a username is written
--- only next to a password that is written too, so a lone email field is left alone.
+-- One identifier per group, the most probable one, with two exceptions:
+--   - If that is an email field, the group's other email fields get the username too. A
+--     form that asks for an email twice wants the same value both times.
+--   - A sign-up form gets it in every username and email field. The page wants both, and
+--     the login has only one value for them.
+-- On page load a username is written only next to a password that is written too, so a
+-- lone email field is left alone.
 rule FillUsername {
     when: FillRequested(request)
     requires: not request.frame.has_targeted_fields
@@ -478,13 +484,35 @@ rule FillUsername {
             and (is_empty or not request.only_empty_passwords)
         requires: identifiers.count > 0
         requires: request.allow_username_alone or passwords.count > 0
+        let best = most_probable(identifiers, request.focused_field)    -- black box
+        let sign_up_identifiers = identifiers where role in {username, email}
+        let fills_every_identifier =
+            group.category = account_creation and sign_up_identifiers.count > 0
 
-        ensures: FieldFill.created(
-            request: request,
-            field: most_probable(identifiers, request.focused_field),   -- black box
-            value_role: username,
-            decided_by: classification
-        )
+        ensures:
+            if fills_every_identifier:
+                for field in sign_up_identifiers:
+                    FieldFill.created(
+                        request: request,
+                        field: field,
+                        value_role: username,
+                        decided_by: classification
+                    )
+            else if best.role = email:
+                for field in identifiers where role = email:
+                    FieldFill.created(
+                        request: request,
+                        field: field,
+                        value_role: username,
+                        decided_by: classification
+                    )
+            else:
+                FieldFill.created(
+                    request: request,
+                    field: best,
+                    value_role: username,
+                    decided_by: classification
+                )
 
     @guidance
         -- most_probable returns the focused field if it is among the candidates,
@@ -614,31 +642,45 @@ rule FillGeneratedPassword {
 
 -- The item was chosen by the user, so its type is taken as given: a card or an identity
 -- is filled wherever its roles are found, whatever the form seems to be for. Each value
--- is written once in the frame.
+-- is written once in each group, because a page may ask for the same details in two forms,
+-- such as a billing and a delivery address. An email goes in every email field of a
+-- group, since the second one asks to confirm the first.
 rule FillCardOrIdentity {
     when: FillRequested(request)
     requires: not request.frame.has_targeted_fields
     requires: request.item.kind in {card, identity}
 
-    for value_role in value_roles(request.item):                        -- black box
-        let open_fields = request.frame.fields - request.custom_field_matches
-        let candidates = open_fields where can_receive_value
-            and role = value_role
-            and (if request.item.kind = card: card_probability else: identity_probability)
-                >= request.minimum_probability
-        requires: candidates.count > 0
+    for group in request.frame.groups:
+        for value_role in value_roles(request.item):                    -- black box
+            let open_fields = group.fields - request.custom_field_matches
+            let candidates = open_fields where can_receive_value
+                and role = value_role
+                and (if request.item.kind = card: card_probability else: identity_probability)
+                    >= request.minimum_probability
+            requires: candidates.count > 0
 
-        ensures: FieldFill.created(
-            request: request,
-            field: most_probable(candidates, request.focused_field),    -- black box
-            value_role: value_role,
-            decided_by: classification
-        )
+            ensures:
+                if value_role = email:
+                    for field in candidates:
+                        FieldFill.created(
+                            request: request,
+                            field: field,
+                            value_role: email,
+                            decided_by: classification
+                        )
+                else:
+                    FieldFill.created(
+                        request: request,
+                        field: most_probable(candidates, request.focused_field), -- black box
+                        value_role: value_role,
+                        decided_by: classification
+                    )
 
     @guidance
         -- value_roles lists the roles the item has a value for, including values
         -- composed from others, such as a full name or a combined expiry date.
-        -- Here most_probable prefers a field in the focused field's group.
+        -- A caller that knows which form the user is in narrows the page to it before the
+        -- fill, as today.
 }
 
 ------------------------------------------------------------

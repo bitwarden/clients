@@ -16,6 +16,7 @@ Tests come before the code they cover: each test must fail first. For groups 4 a
 - [x] 2.4 Define `WeightTable` and `WeightOverrideTable`; verify with type tests (`@ts-expect-error`) that a missing weight, an unknown name and an override without a reason all fail
 - [x] 2.5 Add `weights.ts` with hand-set starting values and an origin note saying so, and an empty `weight-overrides.ts`; test that an override wins and other weights are untouched
 - [x] 2.6 Test that password type and `autocomplete` each outweigh every single text source after overrides; verify it passes with the starting values
+- [x] 2.7 Test then correct the words of `none` after scoring on the updated corpus: add details of a job and numbers no role stands for, remove the bare word "answer"; verify that every word of today's constants is still found
 
 ## 3. Classifier
 
@@ -27,6 +28,10 @@ Tests come before the code they cover: each test must fail first. For groups 4 a
 - [x] 3.6 Test that field values change nothing, and that filtering page details to one form gives the same result for its fields
 - [x] 3.7 Verify the module stands alone: a test or lint rule fails if `field-scoring/` imports `autofill.service`, browser APIs or a third-party package
 - [x] 3.8 Write `field-scoring/design.md` (how scores work, how to edit a weight, how to replace the fitted table) and link it and `field-scoring.allium` from `README.md`; verify that the links resolve
+- [x] 3.9 Test then count "number" alone as a card number only when a field of the group names a card; verify an order number on a contact form and a "Number" field in a card form
+- [x] 3.10 Test then let a card number nearby support only the card roles a field's own words or `autocomplete` name; verify an unknown field in a card form
+- [x] 3.11 Test then match words of up to three letters only as whole words, and read `autocomplete="organization-title"` as `none`; verify a generated id such as "size__c-c41"
+- [x] 3.12 Score the classifier on the corpus's `train` and `dev` sites, never `test`, and record the result in design.md
 
 ## 4. Inline menu
 
@@ -43,14 +48,15 @@ Tests come before the code they cover: each test must fail first. For groups 4 a
 
 - [ ] 5.1 Inject `ConfigService` into `AutofillService` in `main.background.ts` and the popup's `services.module.ts`; verify with `pnpm run test:types` and the existing suite
 - [ ] 5.2 Test then add the "user asked for this" marker to the fill options and set it in the orchestrator's user-requested paths, including `orchestration/workflow/plans.ts`; leave it off automated login; verify that a fill without it is treated as automatic, and update `orchestration/design.md` and `orchestration/workflow/model.md`
-- [ ] 5.3 Test then implement login field selection: focused group, login over sign-up, two-step screens, a step with only a verification code, email as the login's username, new passwords, a reset-password form, and a change form classified as a login form
+- [ ] 5.3 Test then implement login field selection: focused group, login over sign-up, two-step screens, a step with only a verification code, email as the login's username, the likelier of two usernames, a repeated email field, a sign-up form with a username and an email, hidden email and decoy password fields, new passwords, a reset-password form, and a change form classified as a login form
 - [ ] 5.4 Test then fill a generated password in every field on which the menu offers to generate one; verify a sign-up field with the plain password role and a change-password form
-- [ ] 5.5 Test then implement card field selection, reusing the existing expiry formatting; verify that existing expiry cases give the same values
-- [ ] 5.6 Test then implement identity field selection, reusing the existing name, address, state and country formatting; verify that a first name is not written to a last name field
+- [ ] 5.5 Test then implement card field selection per form, reusing the existing expiry formatting; verify that existing expiry cases give the same values, and that two forms on a page are both filled
+- [ ] 5.6 Test then implement identity field selection, per form, reusing the existing name, address, state and country formatting; verify that a first name is not written to a last name field, that two forms on a page are both filled, and that a repeated email field gets the email. For state and country dropdowns, try the short code and then the item's own value; verify that text fields and the old path are unchanged
 - [ ] 5.7 Test then apply the bar of 0.7 to page load and automated login; verify that an uncertain field is filled on request but in neither of those, and that automated login submits nothing when no login field was filled; describe the bar in the automated login section of `autofill.design.md`
 - [ ] 5.8 Verify by test that custom fields, linked fields, SSH key items and Fill Assist pages produce the same script with the flag on and off
 - [ ] 5.9 Verify by test that untrusted frame, insecure page, visibility, read-only and only-empty-fields checks hold with the flag on
 - [ ] 5.10 Run the existing `autofill.service.spec.ts` with the flag off and verify that it passes unchanged; describe field selection in `autofill.design.md`
+- [ ] 5.11 Before group 6, score the finished fill path on the corpus's `train` and `dev` sites, from outside both repositories and never on `test`; verify that it meets the autofill bar in design.md, Migration Plan, and update the numbers there
 
 ## 6. Triage
 
@@ -60,7 +66,7 @@ Tests come before the code they cover: each test must fail first. For groups 4 a
 
 - [ ] 7.1 Test all four flag combinations on a login, sign-up, card, contact and newsletter page; verify that menu and fill each follow only their own flag
 - [ ] 7.2 Measure page collection with `BW_INCLUDE_CONTENT_SCRIPT_MEASUREMENTS` with the flag off and on, on a small and a very large form; record the results in the pull request and discuss any noticeable slowdown before merging
-- [ ] 7.3 In a built extension against a local server with both flags on, check the inline menu and autofill on Test the Web's login, multi-step, sign-up, payment and identity patterns; and an automated login under a sign-in policy; record any pattern that worked with the flags off and fails with them on
+- [ ] 7.3 In a built extension against a local server with both flags on, check the inline menu and autofill on Test the Web's login, multi-step, sign-up, payment and identity patterns; a sign-up form with a username and an email, a page with two forms, and a payment form in a frame; and an automated login under a sign-in policy; record any pattern that worked with the flags off and fails with them on
 - [ ] 7.4 Verify that clients has no reference to form-corpus in code, scripts, package files or workflows
 - [ ] 7.5 Verify that `allium check` reports no errors for `field-scoring.allium` and that its open questions are answered or still listed in design.md
 - [ ] 7.6 Run `pnpm run lint:fix`, `pnpm run prettier`, `pnpm run test:types` and `pnpm test`; verify that all pass
@@ -69,7 +75,13 @@ Tests come before the code they cover: each test must fail first. For groups 4 a
 
 These happen outside this change:
 
-- Add the classifier, the weight generator and a scored fill baseline to form-corpus.
+- Add the classifier and the weight generator to form-corpus. The scored fill baseline is already there. The classifier needs its own clients checkout, because moving the pinned one invalidates the stored T1 to T3 page snapshots.
+- Fix these gaps in a separate clients change, since no classifier can make up for them. The first four are in the collector, the last is in the fill:
+  - fields partly above the edge of their frame count as hidden (the card number and security code of one payment provider);
+  - the real field behind a drawn dropdown counts as hidden;
+  - HTML comments are read as part of a label;
+  - usernames in `type="search"` inputs are ignored;
+  - password fields that stay read-only until clicked are skipped.
 - Replace the starting weights with the first generated table, in a clients pull request.
 - Ask the tech lead to create both flags in LaunchDarkly. Rollout steps are a release decision.
 - Turn on each flag only when its bar in design.md, Migration Plan, is met.

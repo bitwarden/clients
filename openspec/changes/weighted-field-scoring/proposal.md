@@ -16,7 +16,11 @@ A labelled corpus now exists to measure against. A throwaway experiment on it, s
 - Add both flag keys to clients and to the server. Both default to off, and with both off nothing changes.
 - Show the classifier's scores and reasons in the autofill triage tool.
 
-Not in this change: the weight generator and a scored baseline for fill decisions (a separate change in form-corpus), collecting submit button text, SSH key classification, and removing the old heuristics.
+Not in this change:
+
+- The weight generator, a separate change in form-corpus. The scored baseline for fill decisions that this plan was waiting for now exists there.
+- Changes to what the collector gathers, such as submit button text, and the gaps in collecting and filling that the corpus found since (listed in tasks.md, Workflow follow-up).
+- SSH key classification, and removing the old heuristics.
 
 ## Capabilities
 

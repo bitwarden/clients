@@ -22,12 +22,22 @@ Autofill SHALL choose fields from the classification only when the feature flag 
 
 ### Requirement: Best field for each value
 
-Autofill SHALL write a value only to an eligible field whose most probable role is the role of that value, and SHALL fill nothing when there is no such field. When several fields qualify, each card or identity value and each form's username SHALL go to the best match only.
+Autofill SHALL write a value only to an eligible field whose most probable role is the role of that value, and SHALL fill nothing when there is no such field. When several fields of a form qualify, the value SHALL go to the best match of that form only, unless "Values a form asks for more than once" says otherwise.
 
 #### Scenario: Two candidate usernames
 
 - **WHEN** a login form has a "Username" field and a "Nickname" field
 - **THEN** the username is filled in "Username" only
+
+#### Scenario: Two likely usernames
+
+- **WHEN** a login form has a "School ID" field followed by a "User ID" field, and the second is more probably the username
+- **THEN** the username is filled in "User ID" only
+
+#### Scenario: Hidden email beside a visible one
+
+- **WHEN** a login form has a hidden email field and a visible one
+- **THEN** only the visible field receives the username
 
 #### Scenario: No match
 
@@ -39,9 +49,28 @@ Autofill SHALL write a value only to an eligible field whose most probable role 
 - **WHEN** a form has a "Last name" field and no "First name" field
 - **THEN** the last name is filled and the first name is not filled anywhere
 
+### Requirement: Values a form asks for more than once
+
+An email address SHALL go to every email field of a form, because a second one asks to confirm the first. On a form most probably for account creation, a login's username SHALL go to every username and email field. Card and identity values SHALL be filled in every form that has a matching field, unless the fill is limited to the form the user is in.
+
+#### Scenario: Confirm email
+
+- **WHEN** a form has the fields "Email" and "Confirm email", and the user fills an identity
+- **THEN** both fields receive the identity's email
+
+#### Scenario: Sign-up with a username and an email
+
+- **WHEN** a user asks to fill a login on an account creation form with a "Username" and an "Email" field
+- **THEN** both fields receive the login's username
+
+#### Scenario: Two forms ask for the same details
+
+- **WHEN** a page has a billing form and a delivery form, each with a "City" field, and the user fills an identity from the popup
+- **THEN** both fields receive the city
+
 ### Requirement: Fields of a login
 
-A login's username SHALL fit a username, email or phone field. Its password and verification code SHALL go to every qualifying field of a form, because a form may ask for a password twice or split a code over several fields. Forms that change a password are the exception, see "Saved passwords stay out of new-password fields".
+A login's username SHALL fit a username, email or phone field. On an account creation form, a phone field SHALL receive it only when there is no username or email field. Its password and verification code SHALL go to every qualifying field of a form, because a form may ask for a password twice or split a code over several fields. Forms that change a password are the exception, see "Saved passwords stay out of new-password fields".
 
 #### Scenario: Login that asks for an email
 
@@ -52,6 +81,11 @@ A login's username SHALL fit a username, email or phone field. Its password and 
 
 - **WHEN** a form's only field is a verification code and codes are allowed for this fill
 - **THEN** the login's code is filled
+
+#### Scenario: Hidden decoy password
+
+- **WHEN** a login form has a hidden password field and a visible one
+- **THEN** only the visible field receives the password
 
 ### Requirement: The user's choice counts
 
@@ -152,7 +186,7 @@ Checks for untrusted frames, insecure pages, master password reprompt, visibilit
 
 ### Requirement: Unchanged fill paths
 
-Custom fields, linked fields, SSH key items and pages with Fill Assist site rules SHALL be filled as before. How values are formatted, such as card expiry dates and split verification codes, SHALL also stay the same.
+Custom fields, linked fields, SSH key items and pages with Fill Assist site rules SHALL be filled as before. How values are formatted, such as card expiry dates and split verification codes, SHALL also stay the same, except for state and country dropdowns.
 
 #### Scenario: Custom field
 
@@ -163,3 +197,22 @@ Custom fields, linked fields, SSH key items and pages with Fill Assist site rule
 
 - **WHEN** a single field holds the card's month and year
 - **THEN** the date is written in the same format as before this change
+
+### Requirement: State and country dropdowns
+
+When autofill chooses fields from the classification and a state or country field is a dropdown, it SHALL look for an option that matches the short code first, and then for one that matches the item's own value. When neither matches, the dropdown SHALL be left as it is.
+
+#### Scenario: Country dropdown with full names only
+
+- **WHEN** an identity's country is "United States" and the dropdown's options have the values and texts "United States" and "Canada", without short codes
+- **THEN** "United States" is selected
+
+#### Scenario: Country dropdown with short codes
+
+- **WHEN** an identity's country is "United States" and the dropdown has an option with the value "US"
+- **THEN** that option is selected, as before this change
+
+#### Scenario: Dropdown with the flag off
+
+- **WHEN** the autofill flag is off and a country dropdown has no option for the short code
+- **THEN** it is filled as before this change

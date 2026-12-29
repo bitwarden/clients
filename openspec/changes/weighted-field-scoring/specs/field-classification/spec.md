@@ -81,6 +81,35 @@ The classifier SHALL recognise evidence that a field wants nothing filled, and S
 - **WHEN** a field is labelled "What was the name of your first pet?"
 - **THEN** the most probable fill type is none
 
+#### Scenario: Job title
+
+- **WHEN** a contact form has a field labelled "Job title", or one that declares `autocomplete="organization-title"`
+- **THEN** the most probable fill type of that field is none
+
+### Requirement: Words with a second meaning
+
+The classifier SHALL count a word that often means something else only when the context supports the role. "Number" on its own SHALL count as a card number only when a field of the same form plainly names a card. A card number elsewhere in the form SHALL support only the card roles that a field's own words or `autocomplete` name. A word of up to three letters SHALL match only a whole word of the text.
+
+#### Scenario: Order number on a contact form
+
+- **WHEN** a contact form has a field labelled "Order number" and no field that names a card
+- **THEN** the most probable fill type of that field is none
+
+#### Scenario: Unknown field in a card form
+
+- **WHEN** a card form has a field whose words match no role
+- **THEN** the most probable role of that field is none
+
+#### Scenario: Short word inside a generated id
+
+- **WHEN** a field's id is "size__c-c41" and nothing else about it names a card
+- **THEN** its most probable role is not a card role
+
+#### Scenario: Hint that an answer is required
+
+- **WHEN** a contact form has a field labelled "Your Name Answer required"
+- **THEN** the most probable fill type of that field is Identity
+
 ### Requirement: Language coverage
 
 The classifier SHALL recognise every non-English word that the existing heuristics recognise for a role it supports.

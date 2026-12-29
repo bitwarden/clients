@@ -31,6 +31,46 @@ Read these as promising, not proven: the word lists and starting weights were ch
 - Giving every source the same weight lost card and login fields. Strong weights for `autocomplete` and password inputs, and a signal for a nearby card number, recovered the card fields.
 - Most remaining login misses are the first screen of a two-step login. Three of the four unsafe offers on T0 are security questions.
 
+### What the built classifier scores
+
+After groups 1 to 4 were built, form-corpus gained a scored baseline for fills, a set of pages that users reported (T3), and measured fixes for today's heuristics. The classifier was then scored on all tiers with its hand-set starting weights. T2 and T3 cover `train` and `dev`, and T2 includes the sites picked to fill quotas. The `test` split was not used.
+
+Fields given the right offer:
+
+| Tier                         | Today | Today with the corpus's fixes | As first built | Now |
+| ---------------------------- | ----- | ----------------------------- | -------------- | --- |
+| Ordinary sites (T2), of 416  | 279   | 357                           | 375            | 384 |
+| Reported pages (T3), of 422  | 281   | 355                           | 369            | 392 |
+| Synthetic (T0), of 185       | 160   | –                             | 174            | 174 |
+| Known hard pages (T1), of 90 | 73    | –                             | 85             | 85  |
+
+Unsafe offers, meaning an offer on a field that should get nothing:
+
+| Tier       | Today | As first built | Now |
+| ---------- | ----- | -------------- | --- |
+| T2, of 134 | 12    | 18             | 9   |
+| T3, of 139 | 6     | 27             | 10  |
+| T0, of 15  | 1     | 3              | 3   |
+| T1, of 7   | 0     | 0              | 0   |
+
+"Now" includes the rules for words with a second meaning in Decision 4. They were written after looking at these misses, so the numbers flatter them. The one final score on `test` will show by how much.
+
+Values filled correctly, simulated from the rules in Decision 9 (group 5 is not built yet):
+
+| Tier                        | Today      | One field per page | Decision 9 |
+| --------------------------- | ---------- | ------------------ | ---------- |
+| Ordinary sites (T2), random | 185 of 204 | 179 of 203         | 194 of 203 |
+| – fields written by mistake | 6 of 75    | 1 of 75            | 1 of 75    |
+| Reported pages (T3)         | 246 of 270 | 241 of 269         | 250 of 269 |
+| – fields written by mistake | 7 of 113   | 3 of 113           | 4 of 113   |
+
+What follows from this:
+
+- Scoring beats the heuristics on both real-site tiers, even with the corpus's fixes applied to them.
+- "One field per page" was the first version of Decision 9. It would have been a step back, because today's code writes every match, and pages do ask for the same value twice.
+- Still short of today with the starting weights: login on T0 (67 against 69 of 70), account creation on T0 (17 against 18 of 19), and unsafe offers on T0 (3 against 1) and T3 (10 against 6).
+- The remaining misses are mostly about the form's purpose, which is a matter of form weights: a lone email on the second screen of a login without a form, read as a newsletter; sign-up forms without a password, read as address forms; and a search box in the page header that shares a group with other formless fields. These are left to the generator instead of being tuned by hand.
+
 ## Goals / Non-Goals
 
 **Goals:**
@@ -45,7 +85,7 @@ Read these as promising, not proven: the word lists and starting weights were ch
 - Fitting weights in clients. Clients holds the result only.
 - Changing what the collector gathers. Submit button text would help two-step logins, but is a later change.
 - Combining evidence across frames or earlier screens of a flow.
-- Changing how values are formatted, or which vault item is selected.
+- Changing how values are formatted, or which vault item is selected. One exception: state and country dropdowns (Decision 9).
 
 ## Decisions
 
@@ -95,16 +135,16 @@ _Alternatives._ Predicting the fill type directly needs separate weights for eve
 
 No signal short-circuits the scores. A password input and a recognised `autocomplete` value get strong weights. Starting values, from the experiment:
 
-| Source                                        | Weight | Multiplies the odds by about |
-| --------------------------------------------- | ------ | ---------------------------- |
-| Password input type                           | 4.8    | 120                          |
-| `autocomplete` names the role                 | 3.3    | 27                           |
-| Card number in the same group, for card roles | 3.1    | 22                           |
-| Label matches                                 | 2.6    | 13                           |
-| Name or id matches                            | 2.5    | 12                           |
-| Other input type (email, tel)                 | 2.5    | 12                           |
-| Placeholder or title matches                  | 2.3    | 10                           |
-| Longest match of any role                     | 2.0    | 7                            |
+| Source                                         | Weight | Multiplies the odds by about |
+| ---------------------------------------------- | ------ | ---------------------------- |
+| Password input type                            | 4.8    | 120                          |
+| `autocomplete` names the role                  | 3.3    | 27                           |
+| Card number nearby, for a role the field names | 3.1    | 22                           |
+| Label matches                                  | 2.6    | 13                           |
+| Name or id matches                             | 2.5    | 12                           |
+| Other input type (email, tel)                  | 2.5    | 12                           |
+| Placeholder or title matches                   | 2.3    | 10                           |
+| Longest match of any role                      | 2.0    | 7                            |
 
 So label, name and longest match (7.1) outvote a wrong `autocomplete` (3.3). A test asserts that the first two rows stay above every single text source once hand edits are applied.
 
@@ -116,7 +156,14 @@ _Alternative: fixed rules for strong signals._ Rejected: pages declare wrong val
 
 **Field.** Text sources are normalized (case, camel case, punctuation) and matched as whole words or phrases, longest first, so "company name" beats "name". Languages that join words need care: existing substring matching for non-English words is kept where whole-word matching would lose a word the heuristics recognise today.
 
-`none` has words like any role: security questions, captcha, coupon codes, comments. This uses the existing source weights rather than a special rule.
+`none` has words like any role: security questions, captcha, coupon codes, comments, details of a job, and numbers that no role stands for, such as a license plate. This uses the existing source weights rather than a special rule.
+
+Four rules cover words with a second meaning. Without them, unsafe offers rose above today's:
+
+- **"Number" alone** counts as a card number only when a field of the group plainly names a card. Otherwise "Order number" and "Number of guests" would look like card numbers.
+- **A card number nearby** supports only the card roles that the field's own words or `autocomplete` name. Its weight is higher than the start of `none`, so without this every unknown field of a card form would become a card field.
+- **A word of up to three letters** has to be one word of the text. "cc" is then not found in a generated id such as "size__c-c41".
+- **`autocomplete="organization-title"`** means a job title, which no vault item holds, so it speaks for `none`. The bare word "answer" does not, because "Answer required" is a common hint next to ordinary fields.
 
 **Form group**, meaning all fields sharing a form, or all formless fields of a frame:
 
@@ -181,7 +228,15 @@ Until the first generated table arrives, `weights.ts` holds hand-set starting va
 
 "With that role" means that it is the field's most probable role. Beating `none` is not enough: without a "First name" field, first name still beats `none` on "Last name" and would be written there.
 
-0.7 is a starting value; in the experiment, offers scored 0.7 or higher were right 148 times out of 153.
+0.7 is a starting value. In the experiment, offers scored 0.7 or higher were right 148 times out of 153. The built classifier supports it:
+
+| Bar | Login fields reached, T2 | Other fields reached, T2 | Login fields reached, T3 | Other fields reached, T3 |
+| --- | ------------------------ | ------------------------ | ------------------------ | ------------------------ |
+| 0.5 | 65 of 71                 | 6                        | 85 of 95                 | 8                        |
+| 0.7 | 64 of 71                 | 4                        | 77 of 95                 | 8                        |
+| 0.8 | 61 of 71                 | 3                        | 68 of 95                 | 6                        |
+
+Raising it to 0.8 would lose 3 and 9 login fields to avoid 1 and 2 others. New weights change these probabilities, so the bar is checked again with them.
 
 A sign-in policy (automated login) follows the page load rule. An administrator approved the site, but no user asked for the fill, and it submits: a wrong guess would send the password without anyone seeing it first. It therefore no longer fills new passwords, which it does today.
 
@@ -213,8 +268,11 @@ Being stricter must be the default. The fill options get an explicit "the user a
 
 `generateFillScript` keeps its first steps (Fill Assist, custom fields), then branches once on the flag per item type. The new branch only chooses fields. It reuses the existing code for card expiry, names, addresses, states, countries, split codes, focus and auto-submit.
 
-- **Login**: if the user focused a field, only its group counts. Otherwise every group with a field that most probably wants a login is filled, and other groups are considered only when there is none. The username goes in one username, email or phone field per group. A group with only a verification code counts, since that is the second step of many logins.
-- **Card and identity**: the best field per value across the page, in document order on a tie, preferring the focused group.
+- **Login**: if the user focused a field, only its group counts. Otherwise every group with a field that most probably wants a login is filled, and other groups are considered only when there is none. The username goes in one username, email or phone field per group, with the two exceptions below. A group with only a verification code counts, since that is the second step of many logins.
+  - If that field is an email, the group's other email fields get the username too. They ask to confirm it.
+  - On an account creation form, every username and email field gets it. A phone field gets it only when the form has neither.
+- **Card and identity**: the best field per value **in each group**, the focused field first and document order on a tie. An email also goes in the group's other email fields. A page may ask for the same details in two forms, and today's code fills both. When the caller knows which form the user is in, it narrows the page to that form first, as today.
+- **States and countries**: today the item's value is turned into its short code, and a dropdown without that code stays empty. On the new path, a dropdown is tried with the short code first and then with the item's own value. Text fields and the old path are unchanged.
 - **New passwords**: never filled with the saved password on a change form, meaning an `account-update` or `account-recovery` form, or a form with both a current and a new password that is not for account creation. The last part keeps a protection that exists today (`collectExcludedPasswordFieldIds`), which the category alone would lose on a close call. Elsewhere the caller's option decides, for fills the user asked for.
 - **Generated passwords**: filled in the fields on which the menu offers to generate one, which includes sign-up fields with the plain password role.
 - **SSH key**: unchanged.
@@ -228,7 +286,7 @@ Being stricter must be the default. The fill options get an explicit "the user a
 | `inline-menu-field-scoring` | `InlineMenuFieldScoring` | Background, passed to the content script |
 | `autofill-field-scoring`    | `AutofillFieldScoring`   | Background                               |
 
-Two flags, because the menu already has a scored baseline and the fill path does not. On the server the keys join the other Autofill flags in `FeatureFlagKeys`, whose keys are already registered for `/config`. The contributing docs now prefer a team-owned class; moving the team's flags there is better done for all of them at once.
+Two flags, because the menu and the fill path are scored separately, and each has its own bar (see Migration Plan). On the server the keys join the other Autofill flags in `FeatureFlagKeys`, whose keys are already registered for `/config`. The contributing docs now prefer a team-owned class; moving the team's flags there is better done for all of them at once.
 
 ### 11. Triage shows the reasons
 
@@ -236,7 +294,8 @@ The triage tool lists role, category and fill type probabilities and each signal
 
 ## Risks / Trade-offs
 
-- **Login gets worse for some users.** Login was still slightly behind in the experiment. → Flags stay off until login and card do no worse than today on T0 and T1; the two-step login signal targets the largest group of misses.
+- **Login gets worse for some users.** Login was still slightly behind in the experiment. → Each flag stays off until its bar in the Migration Plan is met; the two-step login signal targets the largest group of misses.
+- **A login's email address lands in a username box** on sign-up forms that ask for both. → Accepted. The user asked for the fill and sees the result. In the simulation, filling both got 3 more fields right on T2 random sites and 4 more on T3, with no new mistakes.
 - **The gain is smaller than measured.** → One final score on the untouched `test` split before the menu flag is turned on.
 - **Non-English pages regress unseen**, because T2 is English only. → Tests for every non-English word the heuristics recognise today; roll out gradually.
 - **Only one flag is on, so menu and fill disagree.** The menu can offer a login on a field that the fill then leaves empty. → Accepted. Making the fill follow the menu would be a workaround to remove again once both flags are on. Tests cover all four combinations.
@@ -249,15 +308,27 @@ The triage tool lists role, category and fill type probabilities and each signal
 ## Migration Plan
 
 1. Merge the flags, classifier and both routes with the flags off. Merge the server keys.
-2. In form-corpus: add the classifier behind its contract, build the generator, then a scored baseline for fill decisions.
+2. In form-corpus: add the classifier behind its contract and build the generator. The classifier needs a clients checkout of its own there, since moving the pinned one would invalidate the stored T1 to T3 page snapshots.
 3. Replace the starting weights with the first generated table in a clients pull request.
-4. Turn on `inline-menu-field-scoring` gradually once login and card are no worse than today on T0 and T1, and unsafe offers have not risen.
-5. Turn on `autofill-field-scoring` once the fill baseline exists and meets the same bar.
+4. Turn on `inline-menu-field-scoring` gradually once it meets its bar.
+5. Turn on `autofill-field-scoring` gradually once it meets its bar.
 6. Remove the flags and the old heuristics. Self-hosted servers get the new behavior only with this step.
+
+The bars, measured on `train` and `dev`:
+
+| Flag                        | Condition                                                                 | Now                                                                |
+| --------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `inline-menu-field-scoring` | Login, card and account creation no worse than today on T0 and T1         | Not met on T0: login 67 against 69, account creation 17 against 18 |
+|                             | Unsafe offers at most 1 on T0, 0 on T1, 12 on T2 and 6 on T3              | Not met: 3 on T0 and 10 on T3                                      |
+|                             | More right offers than the fixed heuristics: over 357 on T2 and 355 on T3 | Met: 384 and 392                                                   |
+| `autofill-field-scoring`    | At least 185 of 204 values right on T2 random sites and 246 of 270 on T3  | Met in the simulation; group 5 is to confirm it                    |
+|                             | At most 6 and 7 fields written by mistake                                 | Met in the simulation; group 5 is to confirm it                    |
+
+The generated weights are expected to close the gaps of the menu flag. If they do not, the flag stays off. A corpus that grows changes these counts, so today's side is measured again on the same fields.
 
 **Rollback:** turn the flag off. Pages already open keep their path until reloaded. Nothing is stored, so nothing needs migrating.
 
 ## Open Questions
 
 - Should `new-password` get its own, weaker weight? Six examples are too few to tell; the generator can answer this as labels grow.
-- Is 0.7 the right bar for page load? To be set with the fill baseline, before that flag is turned on.
+- Is 0.7 the right bar for page load? The first numbers support it (Decision 7). To be settled when the finished fill path is scored with generated weights, before that flag is turned on.
