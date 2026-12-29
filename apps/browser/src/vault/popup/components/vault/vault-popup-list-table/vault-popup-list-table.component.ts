@@ -703,6 +703,8 @@ export class VaultPopupListTableComponent {
   protected readonly trackRow = (_: number, row: VaultTableRow) =>
     `${row._section}:${row.cipher.id}`;
 
+  protected readonly cipherId = (row: VaultTableRow) => row.cipher.id;
+
   protected readonly isAutofill = (row: VaultTableRow) => row._section === "autofill";
   protected readonly isFavorites = (row: VaultTableRow) => row._section === "favorites";
   protected readonly isAllItems = (row: VaultTableRow) => row._section === "allItems";

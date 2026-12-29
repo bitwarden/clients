@@ -931,6 +931,43 @@ describe("VaultPopupListTableComponent", () => {
       expect(folderCounts()).toEqual({ "f-1": 2, "f-2": 1 });
     });
 
+    describe("Type chip's All count", () => {
+      beforeEach(() => {
+        const suggested = makeCipher({ id: "suggested" });
+        const favorite = makeCipher({ id: "favorite", favorite: true, folderId: "f-1" });
+        const card = makeCipher({ id: "card", type: CipherType.Card });
+        cipherTypes$.next([
+          { value: CipherType.Login, label: "Login" },
+          { value: CipherType.Card, label: "Card" },
+        ]);
+        folders$.next([{ value: { id: "f-1", name: "Work" } as FolderView, label: "Work" }]);
+        // The suggestion and the favorite are each listed again under all items.
+        autoFillCiphers$.next([suggested]);
+        favoriteCiphers$.next([favorite]);
+        filteredCiphers$.next([suggested, favorite, card]);
+        fixture.nativeElement.style.height = "600px";
+        fixture.detectChanges();
+      });
+
+      const allCount = () => (chipFor("cipherType") as FilterMenuComponent)["unsetCount"]();
+      const typeCounts = () => [
+        ...(chipFor("cipherType") as FilterMenuComponent).optionCounts().values(),
+      ];
+
+      it("counts each cipher once, so the types add up to it", () => {
+        expect(component["rows"]()).toHaveLength(5);
+        expect(allCount()).toBe(3);
+        expect(typeCounts()).toEqual([2, 1]);
+      });
+
+      it("counts each cipher once against the other chips", () => {
+        (chipFor("folder") as FilterMenuComponent).setValue(["f-1"]);
+        fixture.detectChanges();
+
+        expect(allCount()).toBe(1);
+      });
+    });
+
     it("flattens nested folder options into one option per node", () => {
       const parent = { id: "f-1", name: "Parent" } as FolderView;
       const child = { id: "f-2", name: "Parent/Child" } as FolderView;
