@@ -91,7 +91,7 @@ import {
   VaultItemFilterOption,
 } from "../../tokens/vault-item-filter.token";
 import { isRowActivationClick } from "../../utils/row-activation";
-import { sharedFolderDisplayName, sharedFolderName } from "../../utils/shared-folder-name";
+import { placedSharedFolders, sharedFolderDisplayName } from "../../utils/shared-folder-name";
 import {
   folderValues,
   idString,
@@ -599,12 +599,12 @@ export class VaultItemsTableComponent<C extends CipherViewLike> {
 
   private readonly folderNames = computed(() => this.nameMap(this.folders()));
 
-  /** Each shared folder's display name — see {@link sharedFolderLabel}. */
+  /** Each shared folder's display name, by its path from the nearest folder the member can see. */
   private readonly collectionNames = computed(() =>
     this.nameMap(
-      this.collections().map((collection) => ({
+      placedSharedFolders(this.collections()).map((collection) => ({
         id: collection.id,
-        name: this.sharedFolderLabel(collection),
+        name: sharedFolderDisplayName(collection, this.i18nService),
       })),
     ),
   );
@@ -1283,14 +1283,6 @@ export class VaultItemsTableComponent<C extends CipherViewLike> {
   }
 
   /**
-   * A shared folder's display name (see {@link sharedFolderDisplayName}) without its parent path
-   * (see {@link sharedFolderName}).
-   */
-  private sharedFolderLabel(collection: CollectionView): string {
-    return sharedFolderName({ name: sharedFolderDisplayName(collection, this.i18nService) });
-  }
-
-  /**
    * Builds the shared folder tree via {@link getNestedCollectionTree}, the same name-delimited
    * nesting used for the collections sidebar — so a collection whose parent path is missing
    * (or belongs to a different organization) nests and sorts identically here and there, rather
@@ -1308,7 +1300,7 @@ export class VaultItemsTableComponent<C extends CipherViewLike> {
   ): FilterOptionNode<CollectionId>[] {
     const toNode = (node: TreeNode<CollectionView>): FilterOptionNode<CollectionId> => ({
       value: node.node.id,
-      label: this.sharedFolderLabel(node.node),
+      label: sharedFolderDisplayName(node.node, this.i18nService),
       options: node.children.map(toNode),
     });
     return getNestedCollectionTree([...sharedFolders])

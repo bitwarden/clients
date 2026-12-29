@@ -8,7 +8,6 @@ import { CollectionId, OrganizationId } from "@bitwarden/common/types/guid";
 import { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 
 import { cipherInScope, VaultScope, VaultScopeType } from "../../models/vault-scope";
-import { sharedFolderName } from "../../utils/shared-folder-name";
 
 import { SharedFolderPermission } from "./shared-folder-permission";
 
@@ -17,7 +16,7 @@ export type SharedFolderRow = {
   id: CollectionId;
   organizationId: OrganizationId;
 
-  /** The folder's own name, without its parent path — see {@link sharedFolderName}. */
+  /** The folder's own name, or its full path when its parent is hidden from the member. */
   name: string;
 
   permissions: SharedFolderPermission;
@@ -80,7 +79,7 @@ export function sharedFolderRows({
   // Keyed by id rather than read off the tree, whose nodes are clones renamed to their last path
   // segment. Copied because the helper sorts its argument in place.
   const roots = getNestedCollectionTree([...sharedFolders]);
-  const nestedCounts = new Map(roots.map((root) => [root.node.id, root.children.length]));
+  const rootsById = new Map(roots.map((root) => [root.node.id, root]));
 
   // Each folder's top-level ancestor, or itself for a top-level folder.
   const rootOf = new Map<string, string>();
@@ -94,14 +93,17 @@ export function sharedFolderRows({
   );
 
   return sharedFolders
-    .filter((collection) => nestedCounts.has(collection.id))
-    .map((collection) => ({
+    .flatMap((collection) => {
+      const root = rootsById.get(collection.id);
+      return root ? [{ collection, root }] : [];
+    })
+    .map(({ collection, root }) => ({
       id: collection.id,
       organizationId: collection.organizationId,
-      name: sharedFolderName(collection),
+      name: root.node.name,
       permissions: sharedFolderPermission(collection, organization),
       items: itemCounts.get(collection.id) ?? 0,
-      nestedSharedFolders: nestedCounts.get(collection.id) ?? 0,
+      nestedSharedFolders: root.children.length,
       hasEnabledAccessRule: collection.hasEnabledAccessRule,
       canEdit: collection.canEdit(organization),
       canDelete: collection.canDelete(organization),

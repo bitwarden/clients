@@ -5,7 +5,11 @@ import {
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { CollectionId, OrganizationId } from "@bitwarden/common/types/guid";
 
-import { sharedFolderDisplayName, sharedFolderName } from "./shared-folder-name";
+import {
+  placedSharedFolders,
+  sharedFolderDisplayName,
+  sharedFolderName,
+} from "./shared-folder-name";
 
 describe("sharedFolderName", () => {
   it.each([
@@ -15,6 +19,28 @@ describe("sharedFolderName", () => {
     ["", ""],
   ])("names %p as %p", (name, expected) => {
     expect(sharedFolderName({ name })).toBe(expected);
+  });
+});
+
+describe("placedSharedFolders", () => {
+  const organizationId = "org" as OrganizationId;
+  const folder = (id: string, name: string) =>
+    new CollectionView({ id: id as CollectionId, organizationId, name });
+
+  it("names each folder by its path from the nearest folder in the list", () => {
+    const engineering = folder("engineering", "Engineering");
+    const folders = [
+      folder("customer-1", "Customers/Customer 1/Engineering"),
+      engineering,
+      folder("backend", "Engineering/Team/Backend"),
+    ];
+
+    expect(placedSharedFolders(folders).map(({ id, name }) => [id, name])).toEqual([
+      ["customer-1", "Customers/Customer 1/Engineering"],
+      ["engineering", "Engineering"],
+      ["backend", "Team/Backend"],
+    ]);
+    expect(engineering.name).toBe("Engineering");
   });
 });
 
