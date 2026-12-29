@@ -68,9 +68,6 @@ export enum FeatureFlag {
   ImportUpgrade = "pm-35053-import-upgrade",
   PM34203TemporaryItemSharing = "pm-34203-temporary-item-sharing",
 
-  /* Provider and Business Unit Portals */
-  ProviderPortalEvents = "pm-44611-provider-portal-events",
-
   /* DIRT */
   EventManagementForBlumira = "event-management-for-blumira",
   EventManagementForDataDogAndCrowdStrike = "event-management-for-datadog-and-crowdstrike",
@@ -153,9 +150,6 @@ export const DefaultFeatureFlagValue = {
   /* Tools */
   [FeatureFlag.ImportUpgrade]: FALSE,
   [FeatureFlag.PM34203TemporaryItemSharing]: FALSE,
-
-  /* Provider and Business Unit Portals */
-  [FeatureFlag.ProviderPortalEvents]: FALSE,
 
   /* DIRT */
   [FeatureFlag.EventManagementForBlumira]: FALSE,
