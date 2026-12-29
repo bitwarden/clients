@@ -205,14 +205,15 @@ pub mod autofill {
             // is, so the server listens at that one path rather than at every alternative path.
             let paths = vec![desktop_core::ipc::path(&name)];
 
-            // On macOS, only the app's own autofill extension may connect.
-            #[cfg(target_os = "macos")]
+            // On macOS and Windows, only the app's own autofill extension or passkey plugin may
+            // connect.
+            #[cfg(any(target_os = "macos", target_os = "windows"))]
             let started = desktop_core::ipc::server::Server::start_with_peer_check(
                 paths.clone(),
                 send,
                 desktop_core::autofill::autofill_extension_peer_check(),
             );
-            #[cfg(not(target_os = "macos"))]
+            #[cfg(not(any(target_os = "macos", target_os = "windows")))]
             let started = desktop_core::ipc::server::Server::start(paths.clone(), send);
 
             let server = started.map_err(|e| {

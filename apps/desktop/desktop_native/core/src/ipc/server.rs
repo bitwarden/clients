@@ -80,6 +80,9 @@ impl Server {
     }
 
     /// Like [`Server::start`], but only serves the clients that `peer_check` accepts.
+    ///
+    /// On Windows, the named pipe is also restricted to the current user, so other users and
+    /// sandboxed (AppContainer) apps cannot open it at all.
     pub fn start_with_peer_check(
         paths: Vec<PathBuf>,
         client_to_server_send: mpsc::Sender<Message>,
@@ -106,6 +109,12 @@ impl Server {
         let client_senders: ClientSenders = Arc::new(Mutex::new(HashMap::new()));
         let next_client_id: ClientIdCounter = Arc::new(AtomicU32::new(1));
 
+        #[cfg(windows)]
+        let security_descriptor = match &peer_check {
+            Some(_) => Some(current_user_only()?),
+            None => None,
+        };
+
         for path in paths.iter() {
             // If the unix socket file already exists, we get an error when trying to bind to it. So
             // we remove it first. Any processes that were using the old socket should
@@ -117,6 +126,14 @@ impl Server {
 
             let name = path.as_os_str().to_fs_name::<GenericFilePath>()?;
             let opts = ListenerOptions::new().name(name);
+            #[cfg(windows)]
+            let opts = match &security_descriptor {
+                Some(descriptor) => {
+                    use interprocess::{os::windows::local_socket::ListenerOptionsExt, TryClone};
+                    opts.security_descriptor(descriptor.try_clone()?)
+                }
+                None => opts,
+            };
             let Ok(listener) = opts.create_tokio() else {
                 info!("Failed to create IPC listener for path: {}", path.display());
                 continue;
@@ -187,6 +204,19 @@ impl Drop for Server {
     fn drop(&mut self) {
         self.stop();
     }
+}
+
+/// A security descriptor for a named pipe that only the current user can open, for reading and
+/// writing. `P` protects the DACL, so it inherits no entries, such as the default ones that let
+/// everyone read. A sandboxed (AppContainer) process is denied even when run by the same user,
+/// as no entry grants it access.
+/// Ref: <https://learn.microsoft.com/en-us/windows/win32/secauthz/security-descriptor-string-format>
+#[cfg(windows)]
+fn current_user_only(
+) -> Result<interprocess::os::windows::security_descriptor::SecurityDescriptor, Box<dyn Error>> {
+    let user = crate::process_isolation::Sid::current_user()?.to_string_sid()?;
+    let sddl = widestring::U16CString::from_str(format!("D:P(A;;GRGW;;;{user})"))?;
+    Ok(interprocess::os::windows::security_descriptor::SecurityDescriptor::deserialize(&sddl)?)
 }
 
 async fn listen_incoming(
@@ -595,5 +625,44 @@ mod tests {
 
         server.stop();
         let _ = std::fs::remove_file(path);
+    }
+}
+
+#[cfg(all(test, windows))]
+mod windows_tests {
+    use futures::SinkExt;
+    use interprocess::local_socket::{tokio::Stream, GenericFilePath, ToFsName};
+
+    use super::*;
+
+    #[tokio::test]
+    async fn the_current_user_can_connect_to_a_restricted_pipe() {
+        let path = PathBuf::from(format!(
+            r"\\.\pipe\bw-ipc-server-restricted-test-{}",
+            std::process::id()
+        ));
+        let (server_send, mut server_recv) = mpsc::channel(MESSAGE_CHANNEL_BUFFER);
+        // A peer check makes the server restrict its pipe to the current user.
+        let server =
+            Server::start_with_peer_check(vec![path.clone()], server_send, Arc::new(|_| true))
+                .expect("server start");
+
+        let name = path
+            .as_os_str()
+            .to_fs_name::<GenericFilePath>()
+            .expect("name");
+        let stream = Stream::connect(name).await.expect("connect");
+        let mut stream = crate::ipc::internal_ipc_codec(stream);
+        stream
+            .send(Bytes::from_static(
+                r#"{"clientType":"autofill"}"#.as_bytes(),
+            ))
+            .await
+            .expect("send");
+
+        let message = server_recv.recv().await.expect("connected");
+        assert!(matches!(message.kind, MessageType::Connected));
+
+        server.stop();
     }
 }

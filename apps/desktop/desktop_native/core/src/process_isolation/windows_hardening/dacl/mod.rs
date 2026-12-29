@@ -34,6 +34,7 @@ mod restricted;
 mod sid;
 
 use anyhow::{anyhow, Result};
+pub(crate) use sid::Sid;
 use tracing::{info, warn};
 use windows::Win32::{
     Foundation::ERROR_ACCESS_DENIED,

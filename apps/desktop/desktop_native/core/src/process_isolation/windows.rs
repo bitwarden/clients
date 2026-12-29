@@ -3,6 +3,8 @@ use tracing::info;
 
 mod windows_hardening;
 
+pub(crate) use windows_hardening::{CreationTime, ImagePath, Pid, Process, Sid};
+
 #[allow(missing_docs)]
 pub fn disable_coredumps() -> Result<()> {
     bail!("Not implemented on Windows")
