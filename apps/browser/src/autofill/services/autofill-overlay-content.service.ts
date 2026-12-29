@@ -1674,16 +1674,16 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
 
     for (let iframeIndex = 0; iframeIndex < iframeElements.length; iframeIndex++) {
       const iframe = iframeElements[iframeIndex];
-      let iframeHref = iframe.src;
+      let iframeHref: string | undefined = undefined;
       try {
         const contentHref = iframe.contentWindow?.location?.href;
-        if (contentHref) {
-          iframeHref = contentHref;
-        }
+        iframeHref = contentHref && contentHref !== "about:blank" ? contentHref : iframe.src;
       } catch {
         // Cross-origin iframe; fall back to iframe.src attribute
+        iframeHref = iframe.src;
       }
-      if (!subFrameUrlVariations.has(iframeHref) && !subFrameUrlVariations.has(iframe.src)) {
+
+      if (!iframeHref || !subFrameUrlVariations.has(iframeHref)) {
         continue;
       }
 

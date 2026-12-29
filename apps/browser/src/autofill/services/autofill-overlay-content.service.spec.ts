@@ -2714,6 +2714,26 @@ describe("AutofillOverlayContentService", () => {
         });
       });
 
+      it("does not match stale src attribute when same-origin contentWindow navigated elsewhere", async () => {
+        document.body.innerHTML = `<iframe id="subframe" src="https://example.com/blank.html"></iframe>`;
+        const iframe = document.querySelector("iframe") as HTMLIFrameElement;
+        Object.defineProperty(iframe, "contentWindow", {
+          value: { location: { href: "https://example.com/navigated-page" } },
+          configurable: true,
+        });
+        sendMockExtensionMessage(
+          {
+            command: "getSubFrameOffsets",
+            subFrameUrl: "https://example.com/blank.html",
+          },
+          mock<chrome.runtime.MessageSender>(),
+          sendResponseSpy,
+        );
+        await flushPromises();
+
+        expect(sendResponseSpy).toHaveBeenCalledWith(null);
+      });
+
       it("returns null if a matching iframe is not found", async () => {
         document.body.innerHTML = "<iframe src='https://some-other-source.com/'></iframe>";
         sendMockExtensionMessage(

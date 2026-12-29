@@ -429,7 +429,7 @@ describe("OverlayBackground", () => {
         expect(subFrameOffsetsSpy[tabId]).toStrictEqual(new Map([[frameId, null]]));
       });
 
-      it("skips building sub frame offsets when inline menu visibility is Off", async () => {
+      it("skips building sub frame offsets and setting up rebuild listeners when inline menu visibility is Off", async () => {
         inlineMenuVisibilityMock$.next(AutofillOverlayVisibility.Off);
         const tab = createChromeTabMock({ id: tabId });
         const frameId = 1;
@@ -440,6 +440,10 @@ describe("OverlayBackground", () => {
         await flushPromises();
 
         expect(getFrameDetailsSpy).not.toHaveBeenCalled();
+        expect(tabsSendMessageSpy).not.toHaveBeenCalledWith(
+          tab,
+          expect.objectContaining({ command: "setupRebuildSubFrameOffsetsListeners" }),
+        );
         expect(tabsSendMessageSpy).not.toHaveBeenCalledWith(
           tab,
           expect.objectContaining({ command: "getSubFrameOffsets" }),

@@ -160,6 +160,9 @@ export class OverlayBackground implements OverlayBackgroundInterface {
   private readonly addNewVaultItem$ = new Subject<CurrentAddNewItemData>();
   private readonly requestGeneratedPassword$ = new Subject<GenerateRequest>();
   private readonly clearGeneratedPassword$ = new Subject<void>();
+  private readonly inlineMenuVisibility$ = new BehaviorSubject<InlineMenuVisibilitySetting>(
+    AutofillOverlayVisibility.Off,
+  );
   private credential$ = new BehaviorSubject<string>("");
   private credentialPipelineSubscription: Subscription | undefined;
   private pageDetailsForTab: PageDetailsForTab = {};
@@ -198,8 +201,11 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     autofillOverlayElementClosed: ({ message, sender }) =>
       this.overlayElementClosed(message, sender),
     autofillOverlayAddNewVaultItem: ({ message, sender }) => this.addNewVaultItem(message, sender),
-    triggerAutofillOverlayReposition: ({ sender }) =>
-      void this.withSenderTab(sender, () => this.triggerOverlayReposition(sender)),
+    triggerAutofillOverlayReposition: ({ sender }) => {
+      if (this.isInlineMenuEnabled()) {
+        void this.withSenderTab(sender, () => this.triggerOverlayReposition(sender));
+      }
+    },
     checkIsInlineMenuCiphersPopulated: ({ sender }) =>
       this.checkIsInlineMenuCiphersPopulated(sender),
     updateFocusedFieldData: ({ message, sender }) => this.setFocusedFieldData(message, sender),
@@ -231,9 +237,16 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     checkIsAutofillInlineMenuButtonVisible: () => this.checkIsInlineMenuButtonVisible(),
     checkIsAutofillInlineMenuListVisible: () => this.checkIsInlineMenuListVisible(),
     getCurrentTabFrameId: ({ sender }) => this.getSenderFrameId(sender),
-    updateSubFrameData: ({ message, sender }) => this.updateSubFrameData(message, sender),
-    triggerSubFrameFocusInRebuild: ({ sender }) =>
-      void this.withSenderTab(sender, () => this.triggerSubFrameFocusInRebuild(sender)),
+    updateSubFrameData: ({ message, sender }) => {
+      if (this.isInlineMenuEnabled()) {
+        this.updateSubFrameData(message, sender);
+      }
+    },
+    triggerSubFrameFocusInRebuild: ({ sender }) => {
+      if (this.isInlineMenuEnabled()) {
+        void this.withSenderTab(sender, () => this.triggerSubFrameFocusInRebuild(sender));
+      }
+    },
     destroyAutofillInlineMenuListeners: ({ message, sender }) =>
       void this.withSenderTab(sender, (tab) =>
         this.triggerDestroyInlineMenuListeners(tab, message.subFrameData?.frameId),
@@ -347,6 +360,7 @@ export class OverlayBackground implements OverlayBackgroundInterface {
    * Initializes event observables that handle events which affect the overlay's behavior.
    */
   private initOverlayEventObservables() {
+    this.autofillSettingsService.inlineMenuVisibility$?.subscribe(this.inlineMenuVisibility$);
     this.updateOverlayCiphers$
       .pipe(
         throttleTime(100, undefined, { leading: true, trailing: true }),
@@ -1229,6 +1243,7 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     sender: chrome.runtime.MessageSender,
   ) {
     if (
+      this.isInlineMenuEnabled() &&
       sender.frameId !== null &&
       sender.frameId !== undefined &&
       sender.frameId !== 0 &&
@@ -1381,9 +1396,6 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     if (tabId === null || tabId === undefined) {
       return;
     }
-    if ((await this.getInlineMenuVisibility()) === AutofillOverlayVisibility.Off) {
-      return;
-    }
     let subFrameDepth = 0;
     let subFrameOffsetsForTab = this.subFrameOffsetsForTab[tabId];
     if (!subFrameOffsetsForTab) {
@@ -1479,10 +1491,6 @@ export class OverlayBackground implements OverlayBackgroundInterface {
   private async rebuildSubFrameOffsets(sender: chrome.runtime.MessageSender) {
     this.cancelUpdateInlineMenuPosition$.next();
     this.cancelInlineMenuDelayedClose$.next(true);
-
-    if ((await this.getInlineMenuVisibility()) === AutofillOverlayVisibility.Off) {
-      return;
-    }
 
     const tab = sender.tab;
     const tabId = tab?.id;
@@ -2651,6 +2659,10 @@ export class OverlayBackground implements OverlayBackgroundInterface {
       });
     }
     await this.updateInlineMenuPosition(sender, AutofillOverlayElement.Button);
+  }
+
+  private isInlineMenuEnabled(): boolean {
+    return this.inlineMenuVisibility$.value !== AutofillOverlayVisibility.Off;
   }
 
   /**
