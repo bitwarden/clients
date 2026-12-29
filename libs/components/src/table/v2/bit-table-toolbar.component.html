@@ -115,7 +115,6 @@
       <div [class]="searchClasses()">
         <ng-container *ngTemplateOutlet="searchSlot"></ng-container>
       </div>
-      <!-- Collapsed, the chip row is replaced by this single trigger + applied-count berry. -->
       @if (showFilterTrigger()) {
         <div class="tw-relative tw-flex-none">
           <button
@@ -194,7 +193,6 @@
         </span>
       }
     </div>
-    <!-- Collapsed, a single row of just the active filters, overflowing behind a "+N" chip. -->
     @if (collapsed() && activeFilters().length) {
       <div #activeChipRow [class]="activeFilterRowClasses()">
         <bit-chip-group
