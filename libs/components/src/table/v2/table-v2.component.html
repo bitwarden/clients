@@ -179,7 +179,7 @@
         [attr.aria-colspan]="columnCount()"
         class="tw-px-1 tw-pb-2 tw-text-sm tw-text-fg-body-subtle"
         [class.tw-line-clamp-2]="forceHeight"
-        [style.height.px]="forceHeight ? groupDescriptionHeight : null"
+        [style.height.px]="forceHeight ? groupDescriptionHeight() : null"
         [bitTooltip]="item.group.description()"
       >
         {{ item.group.description() }}
@@ -274,6 +274,15 @@
           </ng-content>
         </div>
       } @else if (isVirtualized()) {
+        <!--
+          Hidden text lines; their heights show how much the browser enlarged text. `tw-w-fit` keeps
+          table width changes from resizing them.
+        -->
+        <div aria-hidden="true" class="tw-invisible tw-h-0 tw-overflow-hidden">
+          @for (probe of textProbes; track probe.class) {
+            <div #textProbe class="tw-w-fit" [class]="probe.class">&nbsp;</div>
+          }
+        </div>
         <!--
           Virtualized body: rows and group headers live in one viewport, positioned
           by `VariableHeightVirtualScrollStrategy` from `itemHeights()` (so mixed row/header
