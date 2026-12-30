@@ -14,14 +14,13 @@ import {
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import {
-  CryptoFunctionService,
   CsprngArray,
   EncryptionType,
   EncryptService,
   EncString,
   SymmetricCryptoKey,
 } from "@bitwarden/legacy-crypto";
-import { PureCrypto } from "@bitwarden/sdk-internal";
+import { PublicKeyEncryptionAlgorithm, PureCrypto } from "@bitwarden/sdk-internal";
 
 import { FakeAccountService, mockAccountServiceWith } from "../../../../spec/fake-account-service";
 import { FakeStateProvider } from "../../../../spec/fake-state-provider";
@@ -49,7 +48,6 @@ import {
 describe("deviceTrustService", () => {
   let deviceTrustService: DeviceTrustService;
 
-  const cryptoFunctionService = mock<CryptoFunctionService>();
   const keyService = mock<KeyService>();
   const encryptService = mock<EncryptService>();
   const appIdService = mock<AppIdService>();
@@ -365,7 +363,8 @@ describe("deviceTrustService", () => {
       const mockDeviceId = "mockDeviceId";
 
       let makeDeviceKeySpy: jest.SpyInstance;
-      let rsaGenerateKeyPairSpy: jest.SpyInstance;
+      let generateKeyPairSpy: jest.SpyInstance;
+      let derivePublicKeySpy: jest.SpyInstance;
       let cryptoSvcRsaEncryptSpy: jest.SpyInstance;
       let encryptServiceWrapDecapsulationKeySpy: jest.SpyInstance;
       let encryptServiceWrapEncapsulationKeySpy: jest.SpyInstance;
@@ -408,9 +407,13 @@ describe("deviceTrustService", () => {
           .spyOn(deviceTrustService as any, "makeDeviceKey")
           .mockResolvedValue(mockDeviceKey);
 
-        rsaGenerateKeyPairSpy = jest
-          .spyOn(cryptoFunctionService, "rsaGenerateKeyPair")
-          .mockResolvedValue(mockDeviceRsaKeyPair);
+        generateKeyPairSpy = jest
+          .spyOn(PureCrypto, "make_public_key_encryption_private_key")
+          .mockReturnValue(mockDeviceRsaKeyPair[1]);
+
+        derivePublicKeySpy = jest
+          .spyOn(PureCrypto, "derive_public_key_encryption_public_key")
+          .mockReturnValue(mockDeviceRsaKeyPair[0]);
 
         cryptoSvcRsaEncryptSpy = jest
           .spyOn(encryptService, "encapsulateKeyUnsigned")
@@ -444,7 +447,9 @@ describe("deviceTrustService", () => {
         const response = await deviceTrustService.trustDevice(mockUserId);
 
         expect(makeDeviceKeySpy).toHaveBeenCalledTimes(1);
-        expect(rsaGenerateKeyPairSpy).toHaveBeenCalledTimes(1);
+        expect(generateKeyPairSpy).toHaveBeenCalledTimes(1);
+        expect(generateKeyPairSpy).toHaveBeenCalledWith(PublicKeyEncryptionAlgorithm.RsaOaepSha1);
+        expect(derivePublicKeySpy).toHaveBeenCalledTimes(1);
         expect(keyService.userKey$).toHaveBeenCalledTimes(1);
 
         expect(cryptoSvcRsaEncryptSpy).toHaveBeenCalledTimes(1);
@@ -488,11 +493,6 @@ describe("deviceTrustService", () => {
           method: "makeDeviceKey",
           spy: () => makeDeviceKeySpy,
           errorText: "makeDeviceKey error",
-        },
-        {
-          method: "rsaGenerateKeyPair",
-          spy: () => rsaGenerateKeyPairSpy,
-          errorText: "rsaGenerateKeyPair error",
         },
         {
           method: "rsaEncrypt",
@@ -665,7 +665,6 @@ describe("deviceTrustService", () => {
     userDecryptionOptionsService.userDecryptionOptionsById$.mockReturnValue(decryptionOptions);
 
     return new DeviceTrustService(
-      cryptoFunctionService,
       keyService,
       encryptService,
       appIdService,

@@ -3,7 +3,7 @@
   [bitSubmit]="submit"
   bit-dialog
   [loading]="loading()"
-  [title]="titleKeys[0] | vfo1I18n: titleKeys[1]"
+  [title]="titleKey | i18n"
   subtitle=""
 >
   <span bitBadge [variant]="policyEnabled() ? 'success' : 'secondary'" bitDialogHeaderEnd>{{
@@ -13,11 +13,11 @@
     @if (loading()) {
       <bit-spinner></bit-spinner>
     } @else {
-      @let prereqKeys = prerequisiteKeys;
-      @let warnKeys = warningKeys;
-      @if (prereqKeys) {
+      @let prereqKey = prerequisiteKey;
+      @let warnKey = warningKey;
+      @if (prereqKey) {
         <bit-callout type="info" [title]="'prerequisite' | i18n">
-          {{ prereqKeys[0] | vfo1I18n: prereqKeys[1] }}
+          {{ prereqKey | i18n }}
           @if (policy.prerequisiteLinkHref && policy.prerequisiteLinkTextKey) {
             <a bitLink [href]="policy.prerequisiteLinkHref" target="_blank" rel="noreferrer">
               {{ policy.prerequisiteLinkTextKey | i18n }}
@@ -25,11 +25,11 @@
           }
         </bit-callout>
       }
-      @if (warnKeys) {
-        <bit-callout type="warning">{{ warnKeys[0] | vfo1I18n: warnKeys[1] }}</bit-callout>
+      @if (warnKey) {
+        <bit-callout type="warning">{{ warnKey | i18n }}</bit-callout>
       }
       @if (policy.showDescription) {
-        <p bitTypography="body1">{{ descriptionKeys[0] | vfo1I18n: descriptionKeys[1] }}</p>
+        <p bitTypography="body1">{{ descriptionKey | i18n }}</p>
       }
       <ng-template #policyForm></ng-template>
     }

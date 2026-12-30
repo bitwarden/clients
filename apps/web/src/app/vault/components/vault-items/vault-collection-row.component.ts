@@ -20,7 +20,6 @@ import { Organization } from "@bitwarden/common/admin-console/models/domain/orga
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import { MenuTriggerForDirective } from "@bitwarden/components";
-import { Vfo1TerminologyService } from "@bitwarden/vault";
 
 import { GroupView } from "../../../admin-console/organizations/core";
 
@@ -42,8 +41,6 @@ import { VAULT_ROW_LEASE_BADGE, VaultRowLeaseBadge } from "./vault-row-lease-bad
   standalone: false,
 })
 export class VaultCollectionRowComponent<C extends CipherViewLike> {
-  private readonly vfo1TerminologyService = inject(Vfo1TerminologyService);
-
   protected readonly leaseBadge: VaultRowLeaseBadge | null = inject(VAULT_ROW_LEASE_BADGE, {
     optional: true,
   });
@@ -146,27 +143,24 @@ export class VaultCollectionRowComponent<C extends CipherViewLike> {
       const permission = permissionList.find(
         (p) => p.perm === convertToPermission(this.collection),
       );
-      return this.i18nService.t(
-        permissionLabelId(permission, this.vfo1TerminologyService.enabled()),
-      );
+      return this.i18nService.t(permissionLabelId(permission, true));
     }
     return this.i18nService.t("noAccess");
   }
 
   get permissionTooltip() {
     if (this.collection.id == Unassigned) {
-      return this.i18nService.t(
-        this.vfo1TerminologyService.enabled()
-          ? "sharedFolderAdminConsoleManaged"
-          : "collectionAdminConsoleManaged",
-      );
+      return this.i18nService.t("sharedFolderAdminConsoleManaged");
     }
     return "";
   }
 
-  /** Query params to navigate to this collection, using the terminology-appropriate param key. */
-  get collectionQueryParams() {
-    return this.vfo1TerminologyService.collectionQueryParams(this.collection.id);
+  /**
+   * Query params to navigate to this collection. Nulls the stale `collectionId` param so that a
+   * `queryParamsHandling: "merge"` navigation removes it from the URL.
+   */
+  get collectionQueryParams(): { sharedFolderId: string | null; collectionId: string | null } {
+    return { sharedFolderId: this.collection.id ?? null, collectionId: null };
   }
 
   protected edit(readonly: boolean) {

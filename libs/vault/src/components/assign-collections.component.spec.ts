@@ -27,8 +27,6 @@ import {
   ToastService,
 } from "@bitwarden/components";
 
-import { Vfo1TerminologyService } from "../services/vfo1-terminology.service";
-
 import {
   AssignCollectionsComponent,
   CollectionAssignmentParams,
@@ -104,7 +102,7 @@ describe("AssignCollectionsComponent", () => {
 
   let toastService: MockProxy<ToastService>;
 
-  async function setup(vfo1Enabled = false) {
+  async function setup() {
     toastService = mock<ToastService>();
 
     await TestBed.configureTestingModule({
@@ -115,10 +113,6 @@ describe("AssignCollectionsComponent", () => {
         { provide: ToastService, useValue: toastService },
         { provide: AccountService, useValue: accountService },
         { provide: I18nService, useValue: { t: (...keys: string[]) => keys.join(" ") } },
-        {
-          provide: Vfo1TerminologyService,
-          useValue: { iconClass: (icon: string) => icon, enabled: () => vfo1Enabled },
-        },
       ],
     }).compileComponents();
 
@@ -129,7 +123,7 @@ describe("AssignCollectionsComponent", () => {
   }
 
   beforeEach(async () => {
-    await setup(false);
+    await setup();
   });
 
   describe("read only collections", () => {
@@ -142,14 +136,14 @@ describe("AssignCollectionsComponent", () => {
       const hint = fixture.debugElement.query(By.css('[data-testid="view-only-hint"]'));
 
       expect(hint.nativeElement.textContent.trim()).toBe(
-        "cannotRemoveViewOnlyCollections Read Only Collection",
+        "cannotRemoveViewOnlySharedFolders Read Only Collection",
       );
     });
 
     it("does not show read only collections in the list", () => {
       expect(component["availableCollections"]).toEqual([
         {
-          icon: "bwi-collection-shared",
+          icon: "bwi-shared-folder",
           id: editCollection.id,
           labelName: editCollection.name,
           listName: editCollection.name,
@@ -271,8 +265,6 @@ describe("AssignCollectionsComponent", () => {
           tieredOrg("business-org", ProductTierType.Enterprise),
         ]),
       );
-      TestBed.resetTestingModule();
-      await setup(true);
 
       await firstValueFrom(component["organizations$"]);
 
@@ -292,8 +284,6 @@ describe("AssignCollectionsComponent", () => {
     // fresh tile object per read would re-trigger that effect indefinitely.
     it("returns a stable tile reference across reads", async () => {
       organizations$.mockReturnValue(of([tieredOrg("org-id", ProductTierType.Enterprise)]));
-      TestBed.resetTestingModule();
-      await setup(true);
 
       await firstValueFrom(component["organizations$"]);
 
@@ -326,7 +316,7 @@ describe("AssignCollectionsComponent", () => {
     it("returns a single plain segment when there is no org name", () => {
       expect(component["transferWarningSegments"]("", 3)).toEqual({
         italicize: false,
-        text: "personalItemsTransferWarningPlural 3",
+        text: "personalItemsVaultTransferWarningPlural 3",
       });
     });
   });
@@ -360,70 +350,7 @@ describe("AssignCollectionsComponent", () => {
     });
   });
 
-  describe("vault terminology disabled", () => {
-    it("transferWarningText uses the org-name keys when an org name is present", () => {
-      expect(component["transferWarningText"]("Acme", 3)).toBe(
-        "personalItemsWithOrgTransferWarningPlural 3 Acme",
-      );
-      expect(component["transferWarningText"]("Acme", 1)).toBe(
-        "personalItemWithOrgTransferWarningSingular Acme",
-      );
-    });
-
-    it("transferWarningText uses the collection keys when no org name is present", () => {
-      expect(component["transferWarningText"]("", 3)).toBe("personalItemsTransferWarningPlural 3");
-      expect(component["transferWarningText"]("", 1)).toBe("personalItemTransferWarningSingular");
-    });
-
-    it("submitButtonText returns the assign label regardless of the personal item count", () => {
-      component["personalItemsCount"] = 1;
-      expect(component["submitButtonText"]).toBe("assign");
-
-      component["personalItemsCount"] = 0;
-      expect(component["submitButtonText"]).toBe("assign");
-    });
-
-    it("emits the assign submit button text on init", async () => {
-      const emitted: string[] = [];
-      component.submitButtonTextChange.subscribe((text) => emitted.push(text));
-
-      await component.ngOnInit();
-
-      expect(emitted).toContain("assign");
-    });
-
-    it.each([
-      [1, 1, "itemMovedToCollection"],
-      [1, 2, "itemMovedToCollections"],
-      [2, 1, "itemsMovedToCollection"],
-      [2, 2, "itemsMovedToCollections"],
-    ])(
-      "collectionAssignmentToastKey maps %i ciphers / %i collections to %s",
-      (ciphers, collections, key) => {
-        expect(component["collectionAssignmentToastKey"](ciphers, collections)).toBe(key);
-      },
-    );
-
-    it("moveToOrganization shows collection-count toast (1 cipher, 0 collections)", async () => {
-      await component["moveToOrganization"](
-        "org-id" as OrganizationId,
-        [{ id: "c1" } as CipherView],
-        [],
-        mockUserId,
-      );
-
-      expect(toastService.showToast).toHaveBeenCalledWith(
-        expect.objectContaining({ message: "itemMovedToCollections" }),
-      );
-    });
-  });
-
-  describe("vault terminology enabled", () => {
-    beforeEach(async () => {
-      TestBed.resetTestingModule();
-      await setup(true);
-    });
-
+  describe("shared folder terminology", () => {
     it("transferWarningText uses the vault keys when no org name is present", () => {
       expect(component["transferWarningText"]("", 3)).toBe(
         "personalItemsVaultTransferWarningPlural 3",

@@ -2,8 +2,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
+  effect,
   inject,
   signal,
+  untracked,
   viewChild,
 } from "@angular/core";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
@@ -12,6 +15,7 @@ import {
   combineLatest,
   concatMap,
   filter,
+  first,
   firstValueFrom,
   from,
   map,
@@ -21,7 +25,6 @@ import {
   take,
 } from "rxjs";
 
-import { UserNamePipe } from "@bitwarden/angular/pipes/user-name.pipe";
 import { RegistrationUserAddIcon, SearchFolder } from "@bitwarden/assets/svg";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyApiServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/policy/policy-api.service.abstraction";
@@ -44,6 +47,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { getById } from "@bitwarden/common/platform/misc";
+import { OrganizationId } from "@bitwarden/common/types/guid";
 import {
   BerryComponent,
   BitCellComponent,
@@ -56,10 +60,12 @@ import {
   type BitwardenIcon,
   ChipGroupComponent,
   type ChipGroupItem,
+  type ColumnName,
   defineTable,
   FilterMenuModule,
   IconModule,
   type SelectionConfig,
+  type SortState,
   StatusLockupComponent,
   SvgComponent,
   type TableRowRange,
@@ -68,7 +74,6 @@ import {
 } from "@bitwarden/components";
 import { OrganizationUserStatusType } from "@bitwarden/sdk-internal";
 import { UserId } from "@bitwarden/user-core";
-import { Vfo1I18nPipe, Vfo1IconPipe } from "@bitwarden/vault";
 import {
   BillingConstraintService,
   SeatLimitAction,
@@ -76,7 +81,9 @@ import {
 
 import { HeaderModule } from "../../../../layouts/header/header.module";
 import { OrganizationUserView } from "../../core/views/organization-user.view";
+import { OrganizationTableStateService } from "../../manage/organization-table-state.service";
 import { SharedOrganizationModule } from "../../shared";
+import { MemberConfirmAction } from "../bulk-actions/dialogs/member-action-confirm-dialog.component";
 import { MembersBulkActionsBarComponent } from "../bulk-actions/members-bulk-actions-bar.component";
 import { AccountRecoveryDialogResultType } from "../components/account-recovery";
 import { MemberDialogResult, MemberDialogTab } from "../components/member-dialog";
@@ -105,6 +112,24 @@ import {
   ROLE_OPTIONS,
   TwoFactorFilter,
 } from "./members-filter";
+import { hasFilterParams } from "./members-filter-scope";
+
+type MemberColumn = ColumnName<OrganizationUserView, "options">;
+
+const SORTABLE_COLUMNS: readonly MemberColumn[] = [
+  "name",
+  "status",
+  "type",
+  "groupNames",
+  "collectionNames",
+];
+
+function isSortableColumn(value: string | undefined): value is MemberColumn {
+  return SORTABLE_COLUMNS.some((column) => column === value);
+}
+
+/** The paginator's page size until the user picks another. */
+const DEFAULT_PAGE_SIZE = 10;
 
 /** Badge text and variant per status, listed in the order the Status column sorts. */
 const STATUS_BADGES = [
@@ -120,6 +145,21 @@ const STATUS_BADGES = [
 ] as const;
 
 type StatusBadge = (typeof STATUS_BADGES)[number];
+
+/** The items a member's Options menu can hold. */
+export const MemberRowAction = Object.freeze({
+  Invite: "invite",
+  Confirm: "confirm",
+  ResendInvite: "resendInvite",
+  Restore: "restore",
+  Edit: "edit",
+  EventLogs: "eventLogs",
+  RecoverAccount: "recoverAccount",
+  Revoke: "revoke",
+  Remove: "remove",
+  Delete: "delete",
+} as const);
+export type MemberRowAction = (typeof MemberRowAction)[keyof typeof MemberRowAction];
 
 @Component({
   templateUrl: "members-v2.component.html",
@@ -143,8 +183,6 @@ type StatusBadge = (typeof STATUS_BADGES)[number];
     StatusLockupComponent,
     SvgComponent,
     TooltipDirective,
-    Vfo1I18nPipe,
-    Vfo1IconPipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -165,11 +203,18 @@ export class MembersV2Component {
   private readonly logService = inject(LogService);
   private readonly validationService = inject(ValidationService);
   private readonly memberExportService = inject(MemberExportService);
-  private readonly userNamePipe = inject(UserNamePipe);
   private readonly configService = inject(ConfigService);
   private readonly needsConfirmationCountService = inject(NeedsConfirmationCountService);
+  private readonly tableState = inject(OrganizationTableStateService);
+  private readonly destroyRef = inject(DestroyRef);
 
   private readonly userId$: Observable<UserId> = this.accountService.activeAccount$.pipe(getUserId);
+  private readonly userId = toSignal(this.userId$);
+
+  private readonly organizationId$ = this.route.params.pipe(
+    map((params): OrganizationId => params.organizationId),
+  );
+  private readonly organizationId = toSignal(this.organizationId$);
 
   protected readonly emptyIcon = RegistrationUserAddIcon;
   protected readonly noMatchesIcon = SearchFolder;
@@ -180,6 +225,7 @@ export class MembersV2Component {
   protected readonly twoFactorFilter = TwoFactorFilter;
   protected readonly memberTab = MemberDialogTab;
   protected readonly userStatusType = OrganizationUserStatusType;
+  protected readonly memberRowAction = MemberRowAction;
 
   private readonly organization$ = this.route.params.pipe(
     concatMap((params) =>
@@ -201,12 +247,15 @@ export class MembersV2Component {
   protected readonly firstLoaded = signal(false);
   protected readonly isProcessing = this.memberActionsService.isProcessing;
 
-  private readonly membersTable = viewChild(BitTableV2Component);
+  private readonly membersTable =
+    viewChild<BitTableV2Component<OrganizationUserView, "options", MemberFilters>>(
+      BitTableV2Component,
+    );
 
   /** Only in the default view do Accepted members come first. */
   private readonly defaultView = computed(() => {
     const table = this.membersTable();
-    return !table || isDefaultView(table.sort(), table.filterValues() as MemberFilters);
+    return !table || isDefaultView(table.sort(), table.filterValues());
   });
 
   /**
@@ -354,6 +403,19 @@ export class MembersV2Component {
     );
   });
 
+  /**
+   * Each member's Options menu items, from {@link rowActions}. Built once per load, like
+   * {@link accessChips}.
+   */
+  protected readonly rowMenus = computed(() => {
+    const organization = this.organization();
+    return new Map<OrganizationUserView, MemberRowAction[]>(
+      organization == null
+        ? []
+        : this.members().map((member) => [member, this.rowActions(member, organization)]),
+    );
+  });
+
   private readonly privilegedControlsFlag = toSignal(
     this.configService.getFeatureFlag$(FeatureFlag.Pam),
     { initialValue: false },
@@ -378,10 +440,45 @@ export class MembersV2Component {
    */
   private readonly deepLink: Params = this.route.snapshot.queryParams;
 
-  /** Seeds the table's search from `?search=`. The table prefers `members.search` when present. */
-  protected readonly initialFilters: MemberFilters = this.deepLink.search
-    ? { search: this.deepLink.search }
-    : {};
+  /**
+   * Whether the URL the page opened with states its own view — any `members.*` param, or an Event
+   * Logs deep link — so the remembered view isn't layered over it.
+   */
+  private readonly urlStatesView = hasFilterParams(this.deepLink);
+
+  /**
+   * The view this organization's members page was last left with this session, read once on load.
+   * Held in memory and cleared on lock and logout.
+   */
+  private readonly storedView = toSignal(
+    combineLatest([this.userId$, this.organizationId$]).pipe(
+      switchMap(([userId, organizationId]) =>
+        this.tableState.state$(userId, organizationId, "members").pipe(first()),
+      ),
+    ),
+  );
+
+  /**
+   * Seeds the table's search from `?search=`, else its search and filters from the remembered
+   * view. The table prefers `members.*` params when present.
+   */
+  protected readonly initialFilters = computed<MemberFilters>(() => {
+    if (this.deepLink.search) {
+      return { search: this.deepLink.search };
+    }
+    const stored = this.storedView();
+    if (stored == null || this.urlStatesView) {
+      return {};
+    }
+    return stored.filters ?? {};
+  });
+
+  protected readonly sort = signal<SortState<MemberColumn>>({ direction: "asc" });
+
+  protected readonly pageSize = signal(DEFAULT_PAGE_SIZE);
+
+  /** The table's last filter values, kept so they can still be saved once it's torn down. */
+  private readonly lastFilterValues = signal<MemberFilters | undefined>(undefined);
 
   /**
    * Members matching the search on name, email or id and every filter: Status, Role, in any of
@@ -408,6 +505,58 @@ export class MembersV2Component {
     // Stripe is slow, so kick this off in the background but without blocking page load.
     // Anyone who needs it will still await the first emission.
     this.billingMetadata$.pipe(take(1), takeUntilDestroyed()).subscribe();
+
+    // Filters and search restore through `initialFilters`; sort and page size are restored here.
+    effect(() => {
+      const stored = this.storedView();
+      if (stored == null || this.urlStatesView) {
+        return;
+      }
+      untracked(() => {
+        if (isSortableColumn(stored.sortColumn)) {
+          this.sort.set({ column: stored.sortColumn, direction: stored.sortDirection ?? "asc" });
+        }
+        if (stored.pageSize != null && stored.pageSize > 0) {
+          this.pageSize.set(stored.pageSize);
+        }
+      });
+    });
+
+    effect(() => {
+      const filterValues = this.membersTable()?.filterValues();
+      if (filterValues != null) {
+        this.lastFilterValues.set(filterValues);
+      }
+    });
+
+    this.destroyRef.onDestroy(() => this.saveView());
+  }
+
+  /**
+   * Remembers the table's search, filters, sort and page size for the next visit this session.
+   * A search that came from an Event Logs deep link isn't remembered over the user's own.
+   */
+  private saveView(): void {
+    const userId = this.userId();
+    const organizationId = this.organizationId();
+    const filterValues = this.lastFilterValues();
+    if (userId == null || organizationId == null || filterValues == null) {
+      return;
+    }
+
+    const { column, direction } = this.sort();
+    const searchFromDeepLink =
+      this.deepLink.search != null && filterValues.search === this.deepLink.search;
+
+    void this.tableState.save(userId, organizationId, "members", {
+      filters: {
+        ...filterValues,
+        search: searchFromDeepLink ? this.storedView()?.filters?.search : filterValues.search,
+      },
+      sortColumn: column,
+      sortDirection: column != null ? direction : undefined,
+      pageSize: this.pageSize(),
+    });
   }
 
   /**
@@ -519,14 +668,14 @@ export class MembersV2Component {
     const result = await firstValueFrom(
       this.memberActionsService.sendInvite(organization, user.id),
     );
-    await this.handleMemberActionResult(result, "hasBeenInvited", user, organization);
+    await this.handleMemberActionResult(result, "inviteSent", organization);
   }
 
   async reinvite(user: OrganizationUserView, organization: Organization) {
     const result = await firstValueFrom(
       this.memberActionsService.reinviteUser(organization, user.id),
     );
-    await this.handleMemberActionResult(result, "hasBeenReinvited", user, organization);
+    await this.handleMemberActionResult(result, "inviteSent", organization);
   }
 
   async confirm(user: OrganizationUserView, organization: Organization) {
@@ -538,11 +687,43 @@ export class MembersV2Component {
     }
 
     const result = await this.memberActionsService.confirmUser(user, publicKeyResult, organization);
-    await this.handleMemberActionResult(result, "hasBeenConfirmed", user, organization);
+    await this.handleMemberActionResult(result, "memberConfirmed", organization);
   }
 
   openEventsDialog(user: OrganizationUserView, organization: Organization) {
     this.memberDialogManager.openEventsDialog(user, organization);
+  }
+
+  /**
+   * The member's Options menu items, in menu order, leaving out any the admin can't take. Revoke,
+   * Remove and Delete never show on the admin's own row.
+   */
+  private rowActions(member: OrganizationUserView, organization: Organization): MemberRowAction[] {
+    const notSelf = !member.isSelf(organization);
+    const actions: [show: boolean, action: MemberRowAction][] = [
+      [member.canSendInvite, MemberRowAction.Invite],
+      [member.canConfirm, MemberRowAction.Confirm],
+      [member.canReinvite, MemberRowAction.ResendInvite],
+      [member.canRestoreAccess(organization), MemberRowAction.Restore],
+      [this.canManageMember(), MemberRowAction.Edit],
+      [
+        organization.useEvents && member.status === OrganizationUserStatusType.Confirmed,
+        MemberRowAction.EventLogs,
+      ],
+      [this.allowResetPassword(member, organization), MemberRowAction.RecoverAccount],
+      [notSelf && member.canRevokeAccess(organization), MemberRowAction.Revoke],
+      [notSelf && member.canRemoveFromOrg(organization), MemberRowAction.Remove],
+      [notSelf && member.canDeleteAccount(organization), MemberRowAction.Delete],
+    ];
+    return actions.filter(([show]) => show).map(([, action]) => action);
+  }
+
+  /**
+   * Whether Edit member shows: the same gate as the rest of the row menu, Manage users. The member
+   * dialog itself limits what the admin can change.
+   */
+  private canManageMember(): boolean {
+    return this.showUserManagementControls();
   }
 
   /** Whether the key icon follows a member's name, as in the v1 page's Policies column. */
@@ -581,41 +762,58 @@ export class MembersV2Component {
     }
 
     const result = await this.memberActionsService.restoreUser(organization, user.id);
-    await this.handleMemberActionResult(result, "restoredUserId", user, organization);
+    await this.handleMemberActionResult(result, "memberRestored", organization);
   }
 
   async revoke(user: OrganizationUserView, organization: Organization) {
-    if (!(await this.memberDialogManager.openRevokeUserConfirmationDialog(user))) {
+    if (!(await this.confirmRowAction(MemberConfirmAction.Revoke, user, organization))) {
       return;
     }
 
     const result = await this.memberActionsService.revokeUser(organization, user.id);
-    await this.handleMemberActionResult(result, "revokedUserId", user, organization);
+    await this.handleMemberActionResult(result, "memberRevoked", organization);
   }
 
   async remove(user: OrganizationUserView, organization: Organization) {
-    if (!(await this.memberDialogManager.openRemoveUserConfirmationDialog(user))) {
+    if (!(await this.confirmRowAction(MemberConfirmAction.Remove, user, organization))) {
       return;
     }
 
     const result = await this.memberActionsService.removeUser(organization, user.id);
-    await this.handleMemberActionResult(result, "removedUserId", user, organization);
+    await this.handleMemberActionResult(result, "memberRemovedFromOrg", organization);
   }
 
   async deleteUser(user: OrganizationUserView, organization: Organization) {
-    if (!(await this.memberDialogManager.openDeleteUserConfirmationDialog(user, organization))) {
+    if (!(await this.confirmRowAction(MemberConfirmAction.Delete, user, organization))) {
       return;
     }
 
     const result = await this.memberActionsService.deleteUser(organization, user.id);
-    await this.handleMemberActionResult(result, "organizationUserDeleted", user, organization);
+    await this.handleMemberActionResult(result, "memberAccountDeleted", organization);
+  }
+
+  /**
+   * Opens the single-member Revoke, Remove or Delete dialog, with any no-master-password warning
+   * inline. Like the bulk actions, Delete skips the v1 page's "Delete is a new action!" warning.
+   */
+  private confirmRowAction(
+    action: MemberConfirmAction,
+    user: OrganizationUserView,
+    organization: Organization,
+  ): Promise<boolean> {
+    return this.memberDialogManager.openMemberActionConfirm({
+      action,
+      members: [user],
+      selfExcluded: false,
+      organizationName: organization.name,
+      single: true,
+    });
   }
 
   /** Toasts the outcome of a row action and, when it succeeded, reloads the members. */
   private async handleMemberActionResult(
     result: MemberActionResult,
     successKey: string,
-    user: OrganizationUserView,
     organization: Organization,
   ) {
     if (result.success === false) {
@@ -627,7 +825,7 @@ export class MembersV2Component {
     if (result.success) {
       this.toastService.showToast({
         variant: "success",
-        message: this.i18nService.t(successKey, this.userNamePipe.transform(user)),
+        message: this.i18nService.t(successKey),
       });
       await this.load(organization);
     }

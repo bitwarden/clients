@@ -7,10 +7,11 @@ import {
   viewChild,
 } from "@angular/core";
 import { Meta, StoryObj, moduleMetadata } from "@storybook/angular";
-import { getByRole, userEvent } from "storybook/test";
+import { expect, getByRole, getByTestId, userEvent, waitFor } from "storybook/test";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 
+import { BannerComponent } from "../banner";
 import { ButtonModule } from "../button";
 import { IconComponent } from "../icon/icon.component";
 import { IconButtonModule } from "../icon-button";
@@ -32,7 +33,7 @@ import { PopoverService } from "./popover.service";
       <button type="button" bitButton buttonType="primary" (click)="open()">Open</button>
       <div
         #target
-        class="tw-w-fit tw-p-6 tw-border tw-border-solid tw-border-secondary-300 tw-rounded-lg tw-bg-background"
+        class="tw-w-fit tw-p-6 tw-border tw-border-solid tw-border-border-base tw-rounded-lg tw-bg-bg-primary"
       >
         Anchor
       </div>
@@ -165,6 +166,7 @@ export const Default: Story = {
     const canvasEl = context.canvasElement;
     const button = getByRole(canvasEl, "button");
     await userEvent.click(button);
+    await waitFor(() => expect(getByTestId(document.body, "bit-popover-title")).toHaveFocus());
   },
 };
 
@@ -290,15 +292,15 @@ export const Stepper: Story = {
         <p class="tw-mb-2 tw-mt-0">A new and improved dashboard is now live! Enjoy a smoother, more intuitive experience.</p>
         <ul class="tw-list-none tw-ps-0 tw-mb-2 tw-mt-0">
           <li class="tw-flex tw-items-center tw-gap-2 tw-mb-1">
-            <bit-icon name="bwi-check" class="tw-text-success-600"></bit-icon>
+            <bit-icon name="bwi-check" class="tw-text-fg-success"></bit-icon>
             Upper &amp; lower case letters
           </li>
           <li class="tw-flex tw-items-center tw-gap-2 tw-mb-1">
-            <bit-icon name="bwi-close" class="tw-text-danger-600"></bit-icon>
+            <bit-icon name="bwi-close" class="tw-text-fg-danger"></bit-icon>
             A symbol (#$&amp;)
           </li>
           <li class="tw-flex tw-items-center tw-gap-2">
-            <bit-icon name="bwi-close" class="tw-text-danger-600"></bit-icon>
+            <bit-icon name="bwi-close" class="tw-text-fg-danger"></bit-icon>
             A longer password
           </li>
         </ul>
@@ -732,44 +734,44 @@ export const SpotlightTour: Story = {
         <div class="tw-grid tw-grid-cols-3 tw-gap-4">
           <!-- Step 1: Create Button -->
           <div
-            class="tw-p-6 tw-border tw-border-solid tw-border-secondary-300 tw-rounded-lg tw-bg-background tw-text-center"
+            class="tw-p-6 tw-border tw-border-solid tw-border-border-base tw-rounded-lg tw-bg-bg-primary tw-text-center"
             [bitPopoverAnchorFor]="step1Popover"
             [popoverOpen]="tourStep() === 1"
             [spotlight]="true"
             [position]="'below-center'"
             #step1Ref="popoverAnchor"
           >
-            <bit-icon name="bwi-plus-circle" class="tw-text-4xl tw-text-primary-600 tw-mb-3"></bit-icon>
+            <bit-icon name="bwi-plus-circle" class="tw-text-4xl tw-text-fg-brand tw-mb-3"></bit-icon>
             <h3 class="tw-text-base tw-font-semibold tw-mb-2">Create</h3>
-            <p class="tw-text-sm tw-text-muted tw-mb-0">Add new items</p>
+            <p class="tw-text-sm tw-text-fg-body-subtle tw-mb-0">Add new items</p>
           </div>
 
           <!-- Step 2: Search Button -->
           <div
-            class="tw-p-6 tw-border tw-border-solid tw-border-secondary-300 tw-rounded-lg tw-bg-background tw-text-center"
+            class="tw-p-6 tw-border tw-border-solid tw-border-border-base tw-rounded-lg tw-bg-bg-primary tw-text-center"
             [bitPopoverAnchorFor]="step2Popover"
             [popoverOpen]="tourStep() === 2"
             [spotlight]="true"
             [position]="'below-center'"
             #step2Ref="popoverAnchor"
           >
-            <bit-icon name="bwi-search" class="tw-text-4xl tw-text-primary-600 tw-mb-3"></bit-icon>
+            <bit-icon name="bwi-search" class="tw-text-4xl tw-text-fg-brand tw-mb-3"></bit-icon>
             <h3 class="tw-text-base tw-font-semibold tw-mb-2">Search</h3>
-            <p class="tw-text-sm tw-text-muted tw-mb-0">Find anything</p>
+            <p class="tw-text-sm tw-text-fg-body-subtle tw-mb-0">Find anything</p>
           </div>
 
           <!-- Step 3: Settings Button -->
           <div
-            class="tw-p-6 tw-border tw-border-solid tw-border-secondary-300 tw-rounded-lg tw-bg-background tw-text-center"
+            class="tw-p-6 tw-border tw-border-solid tw-border-border-base tw-rounded-lg tw-bg-bg-primary tw-text-center"
             [bitPopoverAnchorFor]="step3Popover"
             [popoverOpen]="tourStep() === 3"
             [spotlight]="true"
             [position]="'below-center'"
             #step3Ref="popoverAnchor"
           >
-            <bit-icon name="bwi-cog" class="tw-text-4xl tw-text-primary-600 tw-mb-3"></bit-icon>
+            <bit-icon name="bwi-cog" class="tw-text-4xl tw-text-fg-brand tw-mb-3"></bit-icon>
             <h3 class="tw-text-base tw-font-semibold tw-mb-2">Settings</h3>
-            <p class="tw-text-sm tw-text-muted tw-mb-0">Configure options</p>
+            <p class="tw-text-sm tw-text-fg-body-subtle tw-mb-0">Configure options</p>
           </div>
         </div>
       </div>
@@ -845,28 +847,28 @@ export const MultipleSpotlights: Story = {
         <div class="tw-grid tw-grid-cols-2 tw-gap-8">
           <!-- Popover 1 -->
           <div
-            class="tw-p-8 tw-border tw-border-solid tw-border-secondary-300 tw-rounded-lg tw-bg-background tw-text-center"
+            class="tw-p-8 tw-border tw-border-solid tw-border-border-base tw-rounded-lg tw-bg-bg-primary tw-text-center"
             [bitPopoverAnchorFor]="popover1"
             [(popoverOpen)]="popover1Open"
             [spotlight]="true"
             [position]="'below-center'"
           >
-            <bit-icon name="bwi-star" class="tw-text-4xl tw-text-primary-600 tw-mb-3"></bit-icon>
+            <bit-icon name="bwi-star" class="tw-text-4xl tw-text-fg-brand tw-mb-3"></bit-icon>
             <h3 class="tw-text-base tw-font-semibold tw-mb-2">Feature 1</h3>
-            <p class="tw-text-sm tw-text-muted tw-mb-0">First feature card</p>
+            <p class="tw-text-sm tw-text-fg-body-subtle tw-mb-0">First feature card</p>
           </div>
 
           <!-- Popover 2 -->
           <div
-            class="tw-p-8 tw-border tw-border-solid tw-border-secondary-300 tw-rounded-lg tw-bg-background tw-text-center"
+            class="tw-p-8 tw-border tw-border-solid tw-border-border-base tw-rounded-lg tw-bg-bg-primary tw-text-center"
             [bitPopoverAnchorFor]="popover2"
             [(popoverOpen)]="popover2Open"
             [spotlight]="true"
             [position]="'below-center'"
           >
-            <bit-icon name="bwi-heart" class="tw-text-4xl tw-text-primary-600 tw-mb-3"></bit-icon>
+            <bit-icon name="bwi-heart" class="tw-text-4xl tw-text-fg-brand tw-mb-3"></bit-icon>
             <h3 class="tw-text-base tw-font-semibold tw-mb-2">Feature 2</h3>
-            <p class="tw-text-sm tw-text-muted tw-mb-0">Second feature card</p>
+            <p class="tw-text-sm tw-text-fg-body-subtle tw-mb-0">Second feature card</p>
           </div>
         </div>
       </div>
@@ -893,6 +895,7 @@ export const MultipleSpotlights: Story = {
 };
 
 export const SpotlightFollowsLayoutShift: Story = {
+  decorators: [moduleMetadata({ imports: [BannerComponent] })],
   render: () => ({
     props: {
       bannerVisible: signal(false),
@@ -903,19 +906,17 @@ export const SpotlightFollowsLayoutShift: Story = {
     template: /*html*/ `
       <div class="tw-h-[600px] tw-mt-32">
         @if (bannerVisible()) {
-          <div class="tw-mb-6 tw-p-8 tw-rounded-lg tw-bg-background-alt2 tw-text-center">
-            Banner above the anchor
-          </div>
+          <bit-banner class="tw-block tw-mb-6">Banner above the anchor</bit-banner>
         }
         <div
-          class="tw-p-8 tw-border tw-border-solid tw-border-secondary-300 tw-rounded-lg tw-bg-background tw-text-center"
+          class="tw-p-8 tw-border tw-border-solid tw-border-border-base tw-rounded-lg tw-bg-bg-primary tw-text-center"
           [bitPopoverAnchorFor]="popover"
           [popoverOpen]="true"
           [spotlight]="true"
           [position]="'below-center'"
         >
           <h3 class="tw-text-base tw-font-semibold tw-mb-2">Anchor</h3>
-          <p class="tw-text-sm tw-text-muted tw-mb-0">Moves when the banner toggles</p>
+          <p class="tw-text-sm tw-text-fg-body-subtle tw-mb-0">Moves when the banner toggles</p>
         </div>
       </div>
 

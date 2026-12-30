@@ -5,6 +5,9 @@ import { firstValueFrom, Observable, of, switchMap, lastValueFrom } from "rxjs";
 import { PremiumBadgeComponent } from "@bitwarden/angular/billing/components/premium-badge";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
 import {
   ButtonModule,
@@ -15,6 +18,7 @@ import {
 } from "@bitwarden/components";
 import {
   DefaultSendFormConfigService,
+  FILE_SEND_NUDGE_OPTIONS,
   SendAddEditDialogComponent,
   SendFormService,
   SendItemDialogResult,
@@ -66,6 +70,8 @@ export class NewSendDropdownComponent {
   }
 
   private readonly sendPolicyService = inject(SendPolicyService);
+  private readonly configService = inject(ConfigService);
+  private readonly premiumUpgradeNudgeService = inject(PremiumUpgradeNudgeService);
   protected readonly allowedSendTypes = toSignal(this.sendPolicyService.allowedSendTypes$, {
     initialValue: [SendType.Text, SendType.File],
   });
@@ -80,8 +86,18 @@ export class NewSendDropdownComponent {
    * @param type The type of Send to create.
    */
   async createSend(type: SendType) {
-    if (!(await firstValueFrom(this.canAccessPremium$)) && type === SendType.File) {
-      return;
+    if (type === SendType.File) {
+      if (await this.configService.getFeatureFlag(FeatureFlag.PM42214_FeatureBasedUpgradePaths)) {
+        if (
+          !(await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(
+            FILE_SEND_NUDGE_OPTIONS,
+          ))
+        ) {
+          return;
+        }
+      } else if (!(await firstValueFrom(this.canAccessPremium$))) {
+        return;
+      }
     }
     const formConfig = await this.addEditFormConfigService.buildConfig("add", undefined, type);
     const sendFormDialogRef = await SendAddEditDialogComponent.openDrawer(this.dialogService, {

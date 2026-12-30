@@ -13,10 +13,7 @@
           (closed)="handleBlur()"
         >
           @for (p of permissionList; track p) {
-            <bit-option
-              [value]="p.perm"
-              [label]="p.labelId | vfo1I18n: p.vfo1LabelId ?? p.labelId"
-            />
+            <bit-option [value]="p.perm" [label]="p.vfo1LabelId ?? p.labelId | i18n" />
           }
         </bit-select>
       </bit-form-field>
@@ -126,10 +123,7 @@
                     (closed)="handleBlur()"
                   >
                     @for (p of permissionList; track p) {
-                      <bit-option
-                        [value]="p.perm"
-                        [label]="p.labelId | vfo1I18n: p.vfo1LabelId ?? p.labelId"
-                      />
+                      <bit-option [value]="p.perm" [label]="p.vfo1LabelId ?? p.labelId | i18n" />
                     }
                   </bit-select>
                 </bit-form-field>

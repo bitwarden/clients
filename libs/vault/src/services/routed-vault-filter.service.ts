@@ -10,8 +10,6 @@ import {
   RoutedVaultFilterModel,
 } from "../models/routed-vault-filter.model";
 
-import { Vfo1TerminologyService } from "./vfo1-terminology.service";
-
 /**
  * Injection token for the base route path used in vault filter navigation.
  */
@@ -28,7 +26,6 @@ export const VAULT_FILTER_BASE_ROUTE = new SafeInjectionToken<string>("VaultFilt
 export class RoutedVaultFilterService implements OnDestroy {
   private onDestroy = new Subject<void>();
   private baseRoute: string = inject(VAULT_FILTER_BASE_ROUTE, { optional: true }) ?? "";
-  private vfo1TerminologyService = inject(Vfo1TerminologyService);
 
   /**
    * Filter values extracted from the URL.
@@ -43,7 +40,8 @@ export class RoutedVaultFilterService implements OnDestroy {
         const type = isRoutedVaultFilterItemType(unsafeType) ? unsafeType : undefined;
 
         return {
-          // Accept both param names during the shared-folder terminology transition.
+          // Accept the legacy param names too, so bookmarks from before the shared-folder rename
+          // keep working.
           collectionId:
             ((queryParams.get("sharedFolderId") ??
               queryParams.get("collectionId")) as CollectionId | null) ?? undefined,
@@ -80,16 +78,15 @@ export class RoutedVaultFilterService implements OnDestroy {
    */
   createRoute(filter: RoutedVaultFilterModel): [commands: any[], extras?: NavigationExtras] {
     const commands: string[] = this.baseRoute ? [this.baseRoute] : [];
-    const vfo1Enabled = this.vfo1TerminologyService.enabled();
     const organizationId =
       filter.organizationIdParamType === "path" ? null : (filter.organizationId ?? null);
     const extras: NavigationExtras = {
       queryParams: {
-        ...this.vfo1TerminologyService.collectionQueryParams(filter.collectionId),
+        sharedFolderId: filter.collectionId ?? null,
+        collectionId: null,
         folderId: filter.folderId ?? null,
-        ...(vfo1Enabled
-          ? { vaultId: organizationId, organizationId: null }
-          : { organizationId, vaultId: null }),
+        vaultId: organizationId,
+        organizationId: null,
         type: filter.type ?? null,
         controlledAccess: filter.controlledAccess ?? null,
       },

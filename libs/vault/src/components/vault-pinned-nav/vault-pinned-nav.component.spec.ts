@@ -40,6 +40,18 @@ const collection = (id: string, name: string, organizationId = orgId) => {
 @Component({ template: "", changeDetection: ChangeDetectionStrategy.OnPush })
 class DummyComponent {}
 
+// The app always nests the Pinned section in an organization's nav group.
+@Component({
+  template: `<bit-nav-group text="Acme" [open]="true">
+    <vault-pinned-nav [organizationId]="organizationId" />
+  </bit-nav-group>`,
+  imports: [NavigationModule, VaultPinnedNavComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class HostComponent {
+  protected readonly organizationId = orgId;
+}
+
 global.ResizeObserver = class ResizeObserver {
   observe() {}
   unobserve() {}
@@ -61,15 +73,16 @@ Object.defineProperty(window, "matchMedia", {
 });
 
 describe("VaultPinnedNavComponent", () => {
-  let fixture: ComponentFixture<VaultPinnedNavComponent>;
+  let fixture: ComponentFixture<HostComponent>;
   let service: PinnedSharedFoldersService;
 
   const collections$ = new BehaviorSubject<CollectionView[]>([]);
   const i18nService = mock<I18nService>();
 
-  const text = () => (fixture.nativeElement as HTMLElement).textContent ?? "";
-  const items = () => Array.from(fixture.nativeElement.querySelectorAll("bit-nav-item"));
-  const groups = () => fixture.nativeElement.querySelectorAll("bit-nav-group");
+  const root = () => fixture.nativeElement.querySelector("vault-pinned-nav") as HTMLElement;
+  const text = () => root().textContent ?? "";
+  const items = () => Array.from(root().querySelectorAll("bit-nav-item"));
+  const groups = () => root().querySelectorAll("bit-nav-group");
 
   const settle = async () => {
     await fixture.whenStable();
@@ -114,8 +127,7 @@ describe("VaultPinnedNavComponent", () => {
     TestBed.inject(SideNavService).open.set(true);
     service = TestBed.inject(PinnedSharedFoldersService);
 
-    fixture = TestBed.createComponent(VaultPinnedNavComponent);
-    fixture.componentRef.setInput("organizationId", orgId);
+    fixture = TestBed.createComponent(HostComponent);
     fixture.detectChanges();
     await settle();
   });
@@ -129,7 +141,7 @@ describe("VaultPinnedNavComponent", () => {
     });
 
     it("hides the empty state for good once it is dismissed", async () => {
-      (fixture.nativeElement.querySelector("bit-nav-section-empty button") as HTMLElement).click();
+      (root().querySelector("bit-nav-section-empty button") as HTMLElement).click();
       await settle();
 
       expect(text()).not.toContain("pinnedEmptyStatePrefix");
@@ -183,7 +195,7 @@ describe("VaultPinnedNavComponent", () => {
       await service.pin(userId, "3" as CollectionId);
       await settle();
 
-      (fixture.nativeElement.querySelector("button[bitIconButton]") as HTMLElement).click();
+      (root().querySelector("button[bitIconButton]") as HTMLElement).click();
       await settle();
       (document.querySelector("#vault-pinned-nav_menu-item_pin-3") as HTMLElement).click();
       await settle();
@@ -194,15 +206,11 @@ describe("VaultPinnedNavComponent", () => {
     it("offers Unpin only on folders the user pinned", async () => {
       await service.pin(userId, "1" as CollectionId);
       await settle();
-      (
-        fixture.nativeElement.querySelector(
-          "[data-testid='nav-group-collapse-arrow']",
-        ) as HTMLElement
-      ).click();
+      (root().querySelector("[data-testid='nav-group-collapse-arrow']") as HTMLElement).click();
       await settle();
 
       const optionButtons = Array.from(
-        fixture.nativeElement.querySelectorAll("button[aria-haspopup='menu']"),
+        root().querySelectorAll("button[aria-haspopup='menu']"),
       ) as HTMLElement[];
       expect(optionButtons).toHaveLength(2);
 
@@ -243,7 +251,7 @@ describe("VaultPinnedNavComponent", () => {
       await settle();
 
       expect(groups()).toHaveLength(1);
-      const group = fixture.nativeElement.querySelector("bit-nav-group") as HTMLElement;
+      const group = root().querySelector("bit-nav-group") as HTMLElement;
       expect(group.querySelector("a")?.getAttribute("href")).toBe("/vault/org-a/shared-folders/1");
       // Collapsed until the chevron is used.
       expect(text()).not.toContain("Brand");
@@ -253,11 +261,7 @@ describe("VaultPinnedNavComponent", () => {
       await service.pin(userId, "1" as CollectionId);
       await settle();
 
-      (
-        fixture.nativeElement.querySelector(
-          "[data-testid='nav-group-collapse-arrow']",
-        ) as HTMLElement
-      ).click();
+      (root().querySelector("[data-testid='nav-group-collapse-arrow']") as HTMLElement).click();
       await settle();
 
       expect(text()).toContain("Brand");

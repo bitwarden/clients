@@ -4,7 +4,6 @@ import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/an
 import { OrganizationUserApiService } from "@bitwarden/admin-console/common";
 import { OrganizationUserStatusType } from "@bitwarden/common/admin-console/enums";
 import { DIALOG_DATA } from "@bitwarden/components";
-import { Vfo1TerminologyService } from "@bitwarden/vault";
 
 import { PreloadedEnglishI18nModule } from "../../../../../core/tests";
 import { DeleteManagedMemberWarningService } from "../../services/delete-managed-member/delete-managed-member-warning.service";
@@ -51,24 +50,9 @@ const mockDeleteManagedMemberWarningService = {
   acknowledgeWarning: () => Promise.resolve(),
 };
 
-type StoryArgs = {
-  /** Toggles the vfo1-foundation flag - "Collection" copy becomes "Shared folder" copy. */
-  vfo1FoundationEnabled: boolean;
-};
-
 export default {
   title: "Admin Console/Organizations/Members/Bulk Actions/Bulk Delete Dialog",
   component: BulkDeleteDialogComponent,
-  argTypes: {
-    vfo1FoundationEnabled: {
-      control: "boolean",
-      description: 'Toggle the vfo1-foundation flag ("Collection" → "Shared folder" copy).',
-      name: "Shared folder terminology (flag on)",
-    },
-  },
-  args: {
-    vfo1FoundationEnabled: false,
-  },
   decorators: [
     moduleMetadata({
       imports: [BulkDeleteDialogComponent],
@@ -84,24 +68,20 @@ export default {
       providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
     }),
   ],
-} as Meta<StoryArgs>;
+} as Meta;
 
-type Story = StoryObj<StoryArgs>;
+type Story = StoryObj;
 
 /**
  * Before submitting, lists the members to be deleted along with a warning description.
  */
 export const Default: Story = {
-  render: ({ vfo1FoundationEnabled }) => ({
+  render: () => ({
     moduleMetadata: {
       providers: [
         {
           provide: DIALOG_DATA,
           useValue: { organizationId: "org-1", users: mockUsers },
-        },
-        {
-          provide: Vfo1TerminologyService,
-          useValue: { enabled: () => vfo1FoundationEnabled },
         },
       ],
     },
@@ -113,16 +93,12 @@ export const Default: Story = {
  * When the selection is empty, shows the "no applicable members" callout instead of a table.
  */
 export const EmptySelection: Story = {
-  render: ({ vfo1FoundationEnabled }) => ({
+  render: () => ({
     moduleMetadata: {
       providers: [
         {
           provide: DIALOG_DATA,
           useValue: { organizationId: "org-1", users: [] },
-        },
-        {
-          provide: Vfo1TerminologyService,
-          useValue: { enabled: () => vfo1FoundationEnabled },
         },
       ],
     },

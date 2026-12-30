@@ -41,6 +41,7 @@ let parentUrl: string = null;
 let parentOrigin: string = null;
 let postMessageOrigin: string = null;
 let callbackUri: string = null;
+let openedInAuthTab = false;
 let mobileResponse = false;
 let stopWebAuthn = false;
 let sentSuccess = false;
@@ -117,6 +118,9 @@ function parseParameters() {
     parentOrigin = new URL(parentUrl).origin;
   }
   postMessageOrigin = resolvePostMessageOrigin(parentUrl);
+
+  // Only the exact value opts in. Anything else keeps the activation gate.
+  openedInAuthTab = getQsParam("tab") === "authtab";
 
   const version = getQsParam("v");
 
@@ -260,7 +264,9 @@ function onMessage() {
 function error(message: string) {
   if (callbackUri) {
     const uri = callbackUri + "?error=" + encodeURIComponent(message);
-    navigateToUrl(uri);
+    if (canAutoReturnToApp(uri)) {
+      navigateToUrl(uri);
+    }
     returnButton(uri);
   } else if (parentUrl) {
     parent.postMessage("error|" + message, postMessageOrigin);
@@ -277,12 +283,24 @@ function success(assertedCredential: PublicKeyCredential) {
 
   if (callbackUri) {
     const uri = callbackUri + "?data=" + encodeURIComponent(dataString);
-    navigateToUrl(uri);
+    if (canAutoReturnToApp(uri)) {
+      navigateToUrl(uri);
+    }
     returnButton(uri);
   } else if (parentUrl) {
     parent.postMessage("success|" + dataString, postMessageOrigin);
     sentSuccess = true;
   }
+}
+
+// App Links only open the app for a user-initiated https navigation (activation expires after 5s).
+// Inside an Auth Tab the browser matches the redirect itself, so the app opts out with tab=authtab.
+function canAutoReturnToApp(uri: string): boolean {
+  const needsUserActivation = uri.startsWith("https:") && !openedInAuthTab;
+  if (needsUserActivation) {
+    return navigator.userActivation?.isActive ?? true;
+  }
+  return true;
 }
 
 function info(message: string) {
@@ -294,7 +312,7 @@ function info(message: string) {
 }
 
 function returnButton(uri: string) {
-  // provides 'return' button in case scripted navigation is blocked
+  // provides 'return' button in case scripted navigation is blocked or skipped
   const button = document.getElementById("webauthn-button");
   button.innerText = decodeURI(btnReturnText);
   button.onclick = () => {

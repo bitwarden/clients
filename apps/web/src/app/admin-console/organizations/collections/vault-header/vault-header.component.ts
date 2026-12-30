@@ -17,6 +17,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { TreeNode } from "@bitwarden/common/vault/models/domain/tree-node";
 import {
+  BitwardenIcon,
   BreadcrumbsModule,
   DialogService,
   MenuModule,
@@ -24,14 +25,7 @@ import {
   SimpleDialogOptions,
   IconModule,
 } from "@bitwarden/components";
-import {
-  NewCipherMenuComponent,
-  All,
-  RoutedVaultFilterModel,
-  Vfo1I18nPipe,
-  Vfo1IconPipe,
-  Vfo1TerminologyService,
-} from "@bitwarden/vault";
+import { NewCipherMenuComponent, All, RoutedVaultFilterModel } from "@bitwarden/vault";
 
 import { HeaderModule } from "../../../../layouts/header/header.module";
 import { SharedModule } from "../../../../shared";
@@ -51,8 +45,6 @@ import { CollectionDialogTabType } from "../../shared/components/collection-dial
     JslibModule,
     NewCipherMenuComponent,
     IconModule,
-    Vfo1IconPipe,
-    Vfo1I18nPipe,
   ],
 })
 export class VaultHeaderComponent {
@@ -61,7 +53,6 @@ export class VaultHeaderComponent {
   private readonly collectionAdminService = inject(CollectionAdminService);
   private readonly router = inject(Router);
   private readonly accountService = inject(AccountService);
-  private readonly vfo1TerminologyService = inject(Vfo1TerminologyService);
 
   protected readonly All = All;
   protected readonly Unassigned = Unassigned;
@@ -105,8 +96,6 @@ export class VaultHeaderComponent {
   readonly openAddItemDialogEvent = output();
 
   protected readonly title = computed(() => {
-    const collectionsKey = this.vfo1TerminologyService.enabled() ? "sharedFolders" : "collections";
-
     const collection = this.collection();
     if (collection != null) {
       return collection.node.name;
@@ -116,47 +105,31 @@ export class VaultHeaderComponent {
       return this.i18nService.t("unassigned");
     }
 
-    const orgName = this.organization().name;
-    if (this.vfo1TerminologyService.enabled() || !orgName) {
-      return this.i18nService.t(collectionsKey);
-    }
-
-    return this.i18nService.t("orgNameCollections", orgName);
+    return this.i18nService.t("sharedFolders");
   });
 
-  protected readonly organizationBreadcrumb = computed(() =>
-    this.i18nService.t(
-      this.vfo1TerminologyService.enabled() ? "orgNameSharedFolders" : "orgNameCollections",
-      this.organization().name,
-    ),
-  );
-
-  protected readonly icon = computed(() =>
-    this.filter().collectionId !== undefined
-      ? this.vfo1TerminologyService.iconClass("bwi-collection-shared")
-      : undefined,
-  );
-
-  protected readonly showBreadcrumbs = computed(
-    () => this.filter().collectionId !== undefined && this.filter().collectionId !== All,
+  protected readonly icon = computed((): BitwardenIcon | undefined =>
+    this.filter().collectionId !== undefined ? "bwi-shared-folder" : undefined,
   );
 
   /**
-   * With the VFO1 flag on, the trail runs the full nesting path — "Shared folders" (linking back to
-   * the organization's shared folders page), ancestors, then the
-   * collection in view as the final, non-linked crumb (which `bit-header` promotes to the page
-   * heading). With the flag off, the legacy trail of ancestors followed by the page title is kept.
+   * Whether to show the full nesting trail: "Shared folders" (linking back to the organization's
+   * shared folders page), ancestors, then the collection in view as the final, non-linked crumb
+   * (which `bit-header` promotes to the page heading).
    */
-  protected readonly showFullNestingBreadcrumbs = computed(
-    () => this.vfo1TerminologyService.enabled() && this.showBreadcrumbs(),
+  protected readonly showBreadcrumbs = computed(
+    () => this.filter().collectionId !== undefined && this.filter().collectionId !== All,
   );
 
   /** Query params that return to the shared folders page, clearing any selected collection. */
   protected readonly orgRootQueryParams = computed(() => this.collectionQueryParams(undefined));
 
-  /** Builds query params to navigate to a collection, using the terminology-appropriate param key. */
-  protected collectionQueryParams(collectionId: string | undefined) {
-    return this.vfo1TerminologyService.collectionQueryParams(collectionId);
+  /** Builds query params to navigate to a collection, clearing any stale `collectionId` param. */
+  protected collectionQueryParams(collectionId: string | undefined): {
+    sharedFolderId: string | null;
+    collectionId: null;
+  } {
+    return { sharedFolderId: collectionId ?? null, collectionId: null };
   }
 
   /**
@@ -184,14 +157,9 @@ export class VaultHeaderComponent {
 
   private async showFreeOrgUpgradeDialog(): Promise<void> {
     const org = this.organization();
-    const vfo1Enabled = this.vfo1TerminologyService.enabled();
     const contentKey = org.canEditSubscription
-      ? vfo1Enabled
-        ? "freeOrgMaxSharedFolderReachedManageBilling"
-        : "freeOrgMaxCollectionReachedManageBilling"
-      : vfo1Enabled
-        ? "freeOrgMaxSharedFolderReachedNoManageBilling"
-        : "freeOrgMaxCollectionReachedNoManageBilling";
+      ? "freeOrgMaxSharedFolderReachedManageBilling"
+      : "freeOrgMaxSharedFolderReachedNoManageBilling";
     const orgUpgradeSimpleDialogOpts: SimpleDialogOptions = {
       title: this.i18nService.t("upgradeOrganization"),
       content: this.i18nService.t(contentKey, org.maxCollections ?? undefined),

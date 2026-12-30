@@ -9,7 +9,6 @@ import {
   DialogService,
   ToastService,
 } from "@bitwarden/components";
-import { Vfo1I18nPipe } from "@bitwarden/vault";
 
 import { SharedModule } from "../../../../shared";
 import { AccessSelectorModule, PermissionMode } from "../../shared/components/access-selector";
@@ -25,7 +24,7 @@ import {
 @Component({
   selector: "app-group-add-dialog",
   templateUrl: "group-add-dialog.component.html",
-  imports: [SharedModule, AccessSelectorModule, Vfo1I18nPipe],
+  imports: [SharedModule, AccessSelectorModule],
   providers: [GroupAddEditService],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

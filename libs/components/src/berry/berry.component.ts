@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, input, model } from "@angular/core";
+import {
+  booleanAttribute,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  model,
+} from "@angular/core";
 
 import { PulseComponent } from "../pulse";
 
@@ -10,8 +17,6 @@ export type BerryVariant =
  * supplemental status information about another element,
  * like a navigation item, button, or icon button.
  * They draw users’ attention to status changes or new notifications.
- *
- * The `premium` variant pulses on render.
  *
  * `NOTE:` By default, the full numeric value is displayed. Use `maxDigits` to cap the number of
  * digits shown — values at or above `10^maxDigits` display as `(10^maxDigits - 1)+` (e.g., `maxDigits=2` shows `99+`).
@@ -36,6 +41,12 @@ export class BerryComponent {
   readonly maxDigits = input<number>();
   readonly value = input<number>();
   readonly type = input<"status" | "count">("count");
+  /**
+   * Pulses a premium berry on render. Ignored by other variants.
+   */
+  readonly pulse = input(false, { transform: booleanAttribute });
+
+  protected readonly pulsing = computed(() => this.variant() === "premium" && this.pulse());
 
   readonly content = computed(() => {
     const value = this.value();
@@ -70,14 +81,15 @@ export class BerryComponent {
     return (this.content()?.toString().length ?? 0) > 2 ? "tw-px-1.5" : "";
   });
 
-  // Premium draws the dot inside bit-pulse so the halo sits behind it; the host only lays out.
+  // A pulsing berry draws the dot inside bit-pulse so the halo sits behind it; the host only lays out.
   protected readonly containerClasses = computed(() =>
-    this.variant() === "premium" ? "tw-inline-flex tw-align-middle" : this.berryClasses(),
+    this.pulsing() ? "tw-inline-flex tw-shrink-0 tw-align-middle" : this.berryClasses(),
   );
 
   protected readonly berryClasses = computed(() => {
     const baseClasses = [
       "tw-inline-flex",
+      "tw-shrink-0",
       "tw-items-center",
       "tw-justify-center",
       "tw-align-middle",
@@ -97,9 +109,8 @@ export class BerryComponent {
       warning: "tw-bg-bg-warning",
       danger: "tw-bg-bg-danger",
       contrast: "tw-bg-bg-primary",
-      // box-content keeps the border outside the fill: 8px + 2px on each side = 12px.
-      premium:
-        "tw-box-content tw-border-2 tw-border-solid tw-border-border-accent-primary-stronger tw-bg-bg-accent-primary",
+      // A ring keeps the host 8px so hosts position the dot, not the stroke.
+      premium: "tw-ring-2 tw-ring-border-accent-primary-dark tw-bg-bg-accent-primary",
     };
 
     return [

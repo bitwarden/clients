@@ -34,7 +34,7 @@ import { DefaultBiometricStateService } from "@bitwarden/key-management";
 import { NodeCryptoFunctionService } from "@bitwarden/legacy-crypto/node";
 import { FlightRecorderLogRecorder } from "@bitwarden/logging";
 import { DefaultManagedSettingsService } from "@bitwarden/managed-settings";
-import { FlightRecorderClient } from "@bitwarden/sdk-internal";
+import { enableFlightRecorderCollection, FlightRecorderClient } from "@bitwarden/sdk-internal";
 import {
   DefaultActiveUserStateProvider,
   DefaultDerivedStateProvider,
@@ -64,15 +64,22 @@ import { ChromiumImporterService } from "./main/tools/import/chromium-importer.s
 import { OnePasswordSsoMain } from "./main/tools/import/onepassword-sso.main";
 import { TrayMain } from "./main/tray.main";
 import { UpdaterMain } from "./main/updater.main";
-import { WindowMain } from "./main/window.main";
+import {
+  shouldBypassXdgPortalFileDialogs,
+  WindowMain,
+  XDG_PORTAL_BYPASS_REQUIRED_VERSION,
+} from "./main/window.main";
 import { flagEnabled } from "./platform/flags";
 import { ClipboardMain } from "./platform/main/clipboard.main";
 import { DesktopCredentialStorageListener } from "./platform/main/desktop-credential-storage-listener";
 import { ElectronStorageService } from "./platform/main/electron-storage.service";
+import { FilePickerMain } from "./platform/main/file-picker.main";
 import { MainSdkService } from "./platform/main/main-sdk.service";
 import { SafeShell } from "./platform/main/safe-shell.main";
 import { CachedBackend } from "./platform/main/storage/cached-backend";
 import { ElectronStoreBackend } from "./platform/main/storage/electron-store-backend";
+import { JsonFileBackend } from "./platform/main/storage/json-file-backend";
+import { StorageBackend } from "./platform/main/storage/storage-backend";
 import { VersionMain } from "./platform/main/version.main";
 import { DesktopSettingsService } from "./platform/services/desktop-settings.service";
 import { ElectronLogMainService } from "./platform/services/electron-log.main.service";
@@ -107,6 +114,7 @@ export class Main {
   biometricsService: DesktopBiometricsService;
   nativeMessagingMain: NativeMessagingMain;
   clipboardMain: ClipboardMain;
+  filePickerMain: FilePickerMain;
   desktopAutofillMain: DesktopAutofillMain;
   desktopAutofillSettingsService: DesktopAutofillSettingsService;
   sharedUnlockSettingsService: SharedUnlockSettingsService;
@@ -120,6 +128,8 @@ export class Main {
   ipcService: IpcService;
   /** Read-only: main must not write policy state, the renderer would not observe it. */
   policyService: PolicyService;
+  /** Set when another instance holds the single-instance lock. This process only quits. */
+  private secondInstance = false;
 
   constructor() {
     // Set paths for portable builds
@@ -132,6 +142,14 @@ export class Main {
       appDataPath = path.join(process.env.SNAP_USER_DATA, "appdata");
     }
 
+    // Chromium reads its command line switches before "ready", so this has to happen here.
+    if (shouldBypassXdgPortalFileDialogs()) {
+      app.commandLine.appendSwitch(
+        "xdg-portal-required-version",
+        XDG_PORTAL_BYPASS_REQUIRED_VERSION,
+      );
+    }
+
     app.on("ready", () => {
       // on ready stuff...
     });
@@ -140,6 +158,15 @@ export class Main {
       app.setPath("userData", appDataPath);
     }
     app.setPath("logs", path.join(app.getPath("userData"), "logs"));
+
+    // The lock lives in userData, so it's taken after the path is set, and before storage so a
+    // second instance never reads or writes data.json. Its argv reaches the running instance
+    // through `second-instance`.
+    if (!isMacAppStore() && !app.requestSingleInstanceLock()) {
+      this.secondInstance = true;
+      app.quit();
+      return;
+    }
 
     const args = process.argv.slice(1);
     const watch = args.some((val) => val === "--watch");
@@ -153,31 +180,33 @@ export class Main {
       });
     }
 
+    // Always read through JsonFileBackend, so a corrupt file is deleted before electron-store
+    // parses it. The flag only picks which backend writes.
+    const jsonFileBackend = new JsonFileBackend(app.getPath("userData"));
+    const jsonFileStorageEnabled = cachedFlagEnabled(
+      jsonFileBackend,
+      FeatureFlag.PM47525_DesktopJsonFileStorage,
+    );
     // logService is created below, but flushes only run from timers after construction.
     const storageBackend = new CachedBackend(
-      new ElectronStoreBackend(app.getPath("userData")),
+      jsonFileStorageEnabled ? jsonFileBackend : new ElectronStoreBackend(app.getPath("userData")),
       (error) => this.logService.error("Failed to write the storage file, will retry", error),
     );
 
-    // Main has no ConfigService, so it reads the cached server configs straight from the store.
-    let flightRecorderEnabled = false;
-    try {
-      const configs = (storageBackend.read().global_config_byServer ?? {}) as Record<
-        string,
-        { featureStates?: Record<string, unknown> }
-      >;
-      flightRecorderEnabled = Object.values(configs).some(
-        (config) => config?.featureStates?.[FeatureFlag.PM30935_FlightRecorderTsLogging] === true,
-      );
-    } catch {
-      // Ignore errors
-    }
+    const flightRecorderEnabled = cachedFlagEnabled(
+      storageBackend,
+      FeatureFlag.PM30935_FlightRecorderTsLogging,
+    );
     const flightRecorder = new FlightRecorderLogRecorder(
       SdkLoadService.Ready.then(() => new FlightRecorderClient()),
     );
     flightRecorder.setEnabled(flightRecorderEnabled);
 
     this.logService = new ElectronLogMainService(null, app.getPath("userData"), flightRecorder);
+    this.logService.info(`JSON file storage enabled: ${jsonFileStorageEnabled}`);
+    for (const message of jsonFileBackend.startupErrors) {
+      this.logService.error(message);
+    }
 
     this.storageService = new ElectronStorageService(storageBackend);
     this.memoryStorageService = new MemoryStorageService();
@@ -363,6 +392,9 @@ export class Main {
     this.clipboardMain = new ClipboardMain();
     this.clipboardMain.init();
 
+    this.filePickerMain = new FilePickerMain(this.i18nService);
+    this.filePickerMain.init();
+
     this.sshAgentService = new MainSshAgentService(this.logService, this.messagingService);
 
     new EphemeralValueStorageService();
@@ -388,6 +420,7 @@ export class Main {
     this.mainDesktopAutotypeService = new MainDesktopAutotypeService(
       this.logService,
       this.windowMain,
+      this.ipcService,
     );
 
     app.on("will-quit", () => {
@@ -398,6 +431,9 @@ export class Main {
   }
 
   bootstrap() {
+    if (this.secondInstance) {
+      return;
+    }
     this.desktopCredentialStorageListener.init();
     this.mainBiometricsIpcListener.init();
     // Run migrations first, then other things
@@ -418,6 +454,14 @@ export class Main {
         // before `windowMain.init()`, so the renderer always finds main's IPC client and handlers ready.
         await this.sdkLoadService.loadAndInit();
         await this.ipcService.init();
+        // Collects the renderer's flight recorder events. Not flag-gated: the renderer checks the
+        // flag before forwarding.
+        try {
+          await enableFlightRecorderCollection(this.ipcService.client, "DesktopMain");
+        } catch (e) {
+          this.logService.error("[FlightRecorder] Failed to enable collection", e);
+        }
+        await this.mainDesktopAutotypeService.init();
 
         await this.windowMain.init(showWindow);
         this.ssoCookieMain.init(this.windowMain.session);
@@ -536,5 +580,21 @@ export class Main {
         app.disableHardwareAcceleration();
       }
     }
+  }
+}
+
+/**
+ * Whether any cached server config enables `flag`. Main has no ConfigService, so it reads the
+ * configs the renderer stored.
+ */
+function cachedFlagEnabled(storageBackend: StorageBackend, flag: FeatureFlag): boolean {
+  try {
+    const configs = (storageBackend.read().global_config_byServer ?? {}) as Record<
+      string,
+      { featureStates?: Record<string, unknown> }
+    >;
+    return Object.values(configs).some((config) => config?.featureStates?.[flag] === true);
+  } catch {
+    return false;
   }
 }

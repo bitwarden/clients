@@ -1,0 +1,29 @@
+<div class="tw-flex tw-h-full tw-flex-col">
+  <bit-control-card [disabled]="select().disabled()" [labelFor]="field().labelForId()">
+    <ng-container ngProjectAs="bit-label">
+      <ng-content select="bit-label" />
+      @if (field().required()) {
+        <sup aria-hidden class="tw-relative tw-top-[-1px] tw-text-sm tw-text-fg-danger">*</sup>
+        <span class="tw-sr-only"> ({{ "required" | i18n }})</span>
+      }
+    </ng-container>
+    <span ngProjectAs="bit-hint" [id]="hintId" class="tw-flex tw-flex-col"
+      ><ng-content select="bit-hint"
+    /></span>
+    <div class="tw-w-48 tw-shrink-0">
+      <div bitFieldContainer [hasError]="field().hasError()">
+        <!-- Stretches to the field's height so the select fills it and stays centered, as in bit-form-field. -->
+        <div class="tw-flex tw-w-full tw-items-center">
+          <div class="tw-relative tw-size-full tw-min-w-0">
+            <ng-content />
+          </div>
+        </div>
+      </div>
+    </div>
+  </bit-control-card>
+  @if (field().hasError()) {
+    <div [id]="errorId" class="tw-ms-0.5">
+      <bit-error [error]="field().error()" />
+    </div>
+  }
+</div>

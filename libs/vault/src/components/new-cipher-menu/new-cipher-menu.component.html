@@ -55,8 +55,8 @@
       }
       @if (canCreateCollection()) {
         <button type="button" bitMenuItem (click)="collectionAdded.emit()">
-          <bit-icon fixedWidth [name]="'bwi-collection-shared' | vfo1Icon" slot="start" />
-          {{ "collection" | vfo1I18n: "sharedFolder" }}
+          <bit-icon fixedWidth name="bwi-shared-folder" slot="start" />
+          {{ "sharedFolder" | i18n }}
         </button>
       }
     </bit-menu>

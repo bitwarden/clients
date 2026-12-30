@@ -129,7 +129,11 @@ pub(crate) fn duplicate_process_token(handle: HANDLE) -> Result<HANDLE> {
 }
 
 fn get_system_pid_list() -> Vec<(u32, &'static str)> {
-    let sys = System::new_all();
+    // sysinfo returns Err when the platform is unsupported; return an empty
+    // list so the caller fails gracefully rather than panicking.
+    let Ok(sys) = System::new_all() else {
+        return vec![];
+    };
     SYSTEM_PROCESS_NAMES
         .iter()
         .flat_map(|&name| {

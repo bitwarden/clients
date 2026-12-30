@@ -1,3 +1,5 @@
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { FieldType } from "@bitwarden/common/vault/enums/field-type.enum";
@@ -6,7 +8,7 @@ import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { FieldView } from "@bitwarden/common/vault/models/view/field.view";
 import { IdentityView } from "@bitwarden/common/vault/models/view/identity.view";
 import { LoginUriView } from "@bitwarden/common/vault/models/view/login-uri.view";
-import { import_ssh_key, SshKeyView } from "@bitwarden/sdk-internal";
+import { SshKeyImporter } from "@bitwarden/common/vault/services/ssh-key-importer";
 
 import { ImportResult } from "../../models";
 import { ImportRecordError, ImportRecordErrorReason } from "../../models/import-record-error";
@@ -33,13 +35,20 @@ const UNSUPPORTED_RECORD_TYPES = new Set(["file", "photo"]);
 export class KeeperDirectImporter extends BaseImporter {
   private references = new Map<string, Reference[]>();
   private idToCipher = new Map<string, CipherView>();
+  private sshKeyImporter: SshKeyImporter;
 
-  convertVaultToImportResult(vault: Vault): KeeperDirectImportResult {
+  constructor(configService: ConfigService, logService: LogService) {
+    super(logService);
+    this.sshKeyImporter = new SshKeyImporter(configService);
+  }
+
+  async convertVaultToImportResult(vault: Vault): Promise<KeeperDirectImportResult> {
     const result = new ImportResult();
     const errors: ImportRecordError[] = [];
 
     this.references.clear();
     this.idToCipher.clear();
+    await this.sshKeyImporter.loadFeatureFlags();
 
     const items = vault.getItems();
     this.parseRecords(items, result, errors);
@@ -257,21 +266,14 @@ export class KeeperDirectImporter extends BaseImporter {
 
     const passphrase = this.getFirstFieldValue(record, "password") ?? "";
 
-    let keyView: SshKeyView | null = null;
     try {
-      keyView = import_ssh_key(keyPair.privateKey, passphrase);
+      cipher.sshKey = this.sshKeyImporter.import(keyPair.privateKey, passphrase);
     } catch {
       this.logService.warning(`Unable to import SSH key (title: ${record.title})`);
       return false;
     }
-    if (!keyView) {
-      return false;
-    }
 
     cipher.type = CipherType.SshKey;
-    cipher.sshKey.privateKey = keyView.privateKey;
-    cipher.sshKey.publicKey = keyView.publicKey;
-    cipher.sshKey.keyFingerprint = keyView.fingerprint;
 
     consumedFieldIndices.add(keyPairIndex);
 

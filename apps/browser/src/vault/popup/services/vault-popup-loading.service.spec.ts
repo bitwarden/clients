@@ -1,11 +1,9 @@
 import { TestBed } from "@angular/core/testing";
-import { firstValueFrom, NEVER, of, skip, Subject } from "rxjs";
+import { firstValueFrom, skip, Subject } from "rxjs";
 
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { VaultCopyButtonsService } from "@bitwarden/vault";
 
 import { VaultPopupItemsService } from "./vault-popup-items.service";
-import { VaultPopupListFiltersService } from "./vault-popup-list-filters.service";
 import { VaultPopupListTableFiltersService } from "./vault-popup-list-table-filters.service";
 import { VaultPopupLoadingService } from "./vault-popup-loading.service";
 
@@ -28,12 +26,10 @@ describe("VaultPopupLoadingService", () => {
       providers: [
         VaultPopupLoadingService,
         { provide: VaultPopupItemsService, useValue: { loading$: itemsLoading$ } },
-        { provide: VaultPopupListFiltersService, useValue: { allFilters$: NEVER } },
         {
           provide: VaultPopupListTableFiltersService,
           useValue: { organizations$, collections$, folders$ },
         },
-        { provide: ConfigService, useValue: { getFeatureFlag$: () => of(true) } },
         {
           provide: VaultCopyButtonsService,
           useValue: { showQuickCopyActions$: showQuickCopyActions$ },

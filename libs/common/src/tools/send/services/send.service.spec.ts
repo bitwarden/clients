@@ -567,7 +567,6 @@ describe("SendService", () => {
       sendView.expirationDate = null;
 
       keyService.userKey$.mockReturnValue(of(userKey));
-      legacyCompatKeyService.makeSendKey.mockResolvedValue(mockCryptoKey);
       encryptService.encryptBytes.mockResolvedValue({ encryptedString: "encryptedKey" } as any);
       encryptService.encryptString.mockResolvedValue({ encryptedString: "encrypted" } as any);
     });

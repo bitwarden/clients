@@ -1,0 +1,80 @@
+<!-- Same markup and classes as the component library's bit-search, so the field looks identical. -->
+<div bitFieldContainer class="tw-relative tw-items-center tw-ps-3 tw-pe-1">
+  <!-- Covers the field so clicks anywhere focus the input -->
+  <label class="tw-absolute tw-inset-0 tw-cursor-text" for="settings-search_input_query">
+    <span class="tw-sr-only">{{ "searchSettings" | i18n }}</span>
+  </label>
+  <bit-icon name="bwi-search" />
+  <input
+    #searchInput
+    type="text"
+    class="tw-relative tw-block tw-size-full tw-border-none tw-bg-transparent tw-ps-2 tw-pe-1 tw-text-fg-heading tw-placeholder-fg-body-subtle focus:tw-outline-none"
+    id="settings-search_input_query"
+    role="combobox"
+    autocomplete="off"
+    spellcheck="false"
+    aria-autocomplete="list"
+    [attr.aria-controls]="listboxId"
+    [attr.aria-expanded]="expanded()"
+    [attr.aria-activedescendant]="activeOptionId()"
+    [placeholder]="'searchSettings' | i18n"
+    [value]="query()"
+    (input)="onInput($event)"
+    (focus)="onFocus()"
+    (keydown)="onKeydown($event)"
+  />
+  @if (query()) {
+    <button
+      type="button"
+      id="settings-search_button_clear"
+      bitIconButton="bwi-clear"
+      size="small"
+      [label]="'resetSearch' | i18n"
+      (click)="clear()"
+    ></button>
+  }
+</div>
+
+<!-- Preventing mousedown keeps focus on the input when an option or the scrollbar is clicked. -->
+<div
+  [hidden]="!panelOpen()"
+  class="tw-absolute tw-inset-x-0 tw-top-full tw-z-10 tw-mt-1 tw-max-h-80 tw-overflow-y-auto tw-rounded-xl tw-border tw-border-solid tw-border-border-light tw-bg-bg-primary tw-bg-clip-padding tw-p-2 tw-shadow-lg"
+  data-testid="settings-search-panel"
+  (mousedown)="$event.preventDefault()"
+>
+  <!-- The panel matches bit-menu. -->
+  <ul
+    role="listbox"
+    [id]="listboxId"
+    [attr.aria-label]="'settingsSearchResults' | i18n"
+    [hidden]="!expanded()"
+    class="tw-m-0 tw-list-none tw-space-y-1 tw-p-0"
+  >
+    @for (result of results(); track result.entry.id; let i = $index) {
+      <li
+        role="option"
+        [id]="optionId(result.entry.id)"
+        [attr.aria-selected]="i === activeIndex()"
+        [class]="optionClasses"
+        (click)="select(result.entry)"
+      >
+        <span>{{ result.label }}</span>
+        <span
+          class="tw-flex tw-items-center tw-gap-1 tw-text-xs tw-font-normal tw-text-fg-body-subtle"
+          data-testid="settings-search-breadcrumb"
+        >
+          {{ "settings" | i18n }}
+          <bit-icon name="bwi-angle-right" />
+          {{ pageLabelKey(result.entry.page) | i18n }}
+        </span>
+      </li>
+    }
+  </ul>
+  @if (empty()) {
+    <p class="tw-m-0 tw-p-2 tw-text-sm tw-text-fg-body-subtle" data-testid="settings-search-empty">
+      {{ "settingsSearchNoResults" | i18n }}
+    </p>
+  }
+</div>
+
+<div role="status" class="tw-sr-only" data-testid="settings-search-status">{{ statusText() }}</div>

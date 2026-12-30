@@ -8,8 +8,6 @@ import { getRootFontSizePx, pxToRem } from "../shared";
 import { resolveArrowStep, resolveDragFromClosed, resolveDragFromOpen } from "./side-nav-resize";
 import { SIDE_NAV_WIDTH_BOUNDS, SideNavWidthService } from "./side-nav-width.service";
 
-export type SideNavVersion = "default" | "vfo1";
-
 /**
  * The side nav state machine: open/closed, push/overlay, transition gating, and what a resize
  * gesture means.
@@ -23,8 +21,6 @@ export type SideNavVersion = "default" | "vfo1";
 })
 export class SideNavService {
   private rootFontSizePx: number;
-
-  readonly version = signal<SideNavVersion>("default");
 
   /**
    * Whether the side navigation is open or closed.
@@ -88,7 +84,7 @@ export class SideNavService {
     // Get computed root font size to support user-defined a11y font increases
     this.rootFontSizePx = getRootFontSizePx();
 
-    // vfo1 top-level groups have no route, so a navigation means the user picked a page.
+    // Top-level groups have no route, so a navigation means the user picked a page.
     // Some layouts render the nav only after navigation ends, so the component would miss it.
     this.router.events
       .pipe(
@@ -96,7 +92,7 @@ export class SideNavService {
         takeUntilDestroyed(),
       )
       .subscribe(() => {
-        if (this.version() === "vfo1" && this.isOverlay()) {
+        if (this.isOverlay()) {
           this.open.set(false);
         }
       });

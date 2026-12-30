@@ -30,7 +30,6 @@ import { SendType } from "@bitwarden/common/tools/send/types/send-type";
 import {
   CryptoFunctionService,
   EncryptService,
-  LegacyCompatKeyService,
   SymmetricCryptoKey,
 } from "@bitwarden/legacy-crypto";
 import { SendReceiveClient, SendType as SdkSendType } from "@bitwarden/sdk-internal";
@@ -47,7 +46,6 @@ jest.mock("@bitwarden/sdk-internal", () => ({
 describe("SendReceiveCommand", () => {
   let command: SendReceiveCommand;
 
-  const legacyCompatKeyService = mock<LegacyCompatKeyService>();
   const encryptService = mock<EncryptService>();
   const cryptoFunctionService = mock<CryptoFunctionService>();
   const platformUtilsService = mock<PlatformUtilsService>();
@@ -73,8 +71,6 @@ describe("SendReceiveCommand", () => {
     environmentService.availableRegions.mockReturnValue(PRODUCTION_REGIONS);
 
     platformUtilsService.isDev.mockReturnValue(false);
-
-    legacyCompatKeyService.makeSendKey.mockResolvedValue({} as any);
 
     cryptoFunctionService.pbkdf2.mockResolvedValue(new Uint8Array(32));
 

@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Názov priečinka"
   },
-  "folderHintText": {
-    "message": "Vnorte priečinok pridaním názvu nadradeného priečinka a znaku \"/\". Príklad: Sociálne siete/Fóra"
-  },
   "nestFolderUnder": {
     "message": "Vnoriť priečinok do"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "Neboli pridané žiadne priečinky"
-  },
-  "createFoldersToOrganize": {
-    "message": "Vytvorte priečinky na usporiadanie položiek trezoru"
   },
   "deleteFolderPermanently": {
     "message": "Naozaj chcete natrvalo odstrániť tento priečinok?"
@@ -727,6 +718,12 @@
   "archiveVerb": {
     "message": "Archivovať",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "Urobte si poriadok vo svojom trezore pomocou archívu"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Skryte položky, ktoré nechcete vidieť vo výsledkoch vyhľadávania alebo v návrhoch automatického vypĺňania, bez toho, aby ste o ne navždy prišli."
   },
   "unArchive": {
     "message": "Zrušiť archiváciu"
@@ -1378,12 +1375,12 @@
   },
   "notificationViewAria": {
     "message": "Zobraziť $ITEMNAME$, otvorí sa v novom okne",
+    "description": "Aria label for the view button in notification bar confirmation message",
     "placeholders": {
       "itemName": {
         "content": "$1"
       }
-    },
-    "description": "Aria label for the view button in notification bar confirmation message"
+    }
   },
   "notificationNewItemAria": {
     "message": "Nová položka, otvorí sa v novom okne",
@@ -1456,15 +1453,16 @@
   },
   "loginUpdateTaskSuccess": {
     "message": "Skvelá práca! Podnikli ste kroky, aby ste vy a $ORGANIZATION$ boli bezpečnejší.",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "loginUpdateTaskSuccessAdditional": {
     "message": "Ďakujeme, že ste pre $ORGANIZATION$ zabezpečili väčšiu bezpečnosť. Máte ďalšie ($TASK_COUNT$) heslá na aktualizáciu.",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
@@ -1472,8 +1470,7 @@
       "task_count": {
         "content": "$2"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "nextSecurityTaskAction": {
     "message": "Zmeniť ďalšie heslo",
@@ -1534,6 +1531,15 @@
   },
   "aboutFillAssistLabelV2": {
     "message": "Info o pomoci pri vypĺňaní"
+  },
+  "fillAssistDefaultOnDialogTitle": {
+    "message": "Automatické vypĺňanie teraz funguje na viacerých weboch"
+  },
+  "fillAssistDefaultOnDialogBody": {
+    "message": "„Pomoc pri vypĺňaní je teraz zapnutá. Využíva pravidlá vytvorené pre prihlasovacie stránky populárnych webov, aby pomohla Bitwardenu spoľahlivejšie automaticky vypĺňať údaje. Túto funkciu môžete kedykoľvek vypnúť v nastaveniach."
+  },
+  "goToSettings": {
+    "message": "Prejsť do nastavení"
   },
   "honorDataBitwardenIgnoreAttributeLabel": {
     "message": "Povoliť webovým stránkam vylúčiť polia z automatického vypĺňania"
@@ -1704,6 +1710,9 @@
   "importSharedFolderRequired": {
     "message": "Vyžaduje sa zdieľaný priečinok."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "Súbor obsahuje nepriradené položky. Ak chcete pokračovať, presuňte súbor do zdieľaného priečinka."
+  },
   "importIntoOrganization": {
     "message": "Položky budú importované do $ORGANIZATION$.",
     "placeholders": {
@@ -1715,15 +1724,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Presunúť všetky položky do zdieľaného priečinka"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Položky nemôžu byť importované do $ORGANIZATION$ bez zdieľaného priečinka a žiadne v ňom nespravujete. Vyberte iné umiestnenie.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Importovať položky ($COUNT$).",
@@ -1831,6 +1831,10 @@
     "message": "UPOZORNENIE",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "Informácie",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "warningCapitalized": {
     "message": "Upozornenie",
     "description": "Warning (should maintain locale-relevant capitalization)"
@@ -1871,9 +1875,6 @@
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden pre podniky vám umožňuje zdieľať položky trezoru s ostatnými pomocou organizácie. Viac informácií nájdete na webovej stránke bitwarden.com."
   },
-  "moveToOrganization": {
-    "message": "Presunúť do organizácie"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ presunuté do $ORGNAME$",
     "placeholders": {
@@ -1898,6 +1899,15 @@
   },
   "updateEncryptionSettingsTitle": {
     "message": "Aktualizujte nastavenie šifrovania"
+  },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "openWebApp": {
+    "message": "Open web app"
   },
   "updateEncryptionSettingsDesc": {
     "message": "Nové odporúčané nastavenia šifrovania zlepšia bezpečnosť vášho účtu. Ak ich chcete aktualizovať teraz, zadajte hlavné heslo."
@@ -2956,6 +2966,18 @@
   "selectRow": {
     "message": "Vybrať riadok"
   },
+  "deselectAll": {
+    "message": "Zrušiť výber"
+  },
+  "selectionOptions": {
+    "message": "Možnosti výberu"
+  },
+  "selectCurrentPage": {
+    "message": "Vybrať aktuálnu stránku"
+  },
+  "selectAll": {
+    "message": "Vybrať všetko"
+  },
   "showingItemRange": {
     "message": "Zobrazuje sa $START$ – $END$ z $TOTAL$",
     "placeholders": {
@@ -3051,23 +3073,23 @@
   },
   "filterResults": {
     "message": "Výsledky: $COUNT$",
+    "description": "Shown above a filter menu's option list when a search matches more than one option.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "5"
       }
-    },
-    "description": "Shown above a filter menu's option list when a search matches more than one option."
+    }
   },
   "noFiltersMatchTerm": {
     "message": "Žiadny filter nezodpovedá výrazu \"$SEARCH$\"",
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes.",
     "placeholders": {
       "search": {
         "content": "$1",
         "example": "eng"
       }
-    },
-    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
+    }
   },
   "clearSearch": {
     "message": "Vymazať vyhľadávanie"
@@ -3078,6 +3100,9 @@
   "selectedLowercase": {
     "message": "vybrané",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "Žiadne akcie nie sú k dispozícii"
   },
   "bulkActionsBar": {
     "message": "Hromadné operácie"
@@ -3719,23 +3744,23 @@
   },
   "atRiskChangePrompt": {
     "message": "Vaše heslo pre túto stránku je rizikové. Organizácia $ORGANIZATION$ vás požiadala o jeho zmenu.",
+    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known."
+    }
   },
   "atRiskNavigatePromptV2": {
     "message": "Vaše heslo pre túto stránku je ohrozené. $ORGANIZATION$ vás žiada, aby ste prešli do nastavení účtu a heslo zmenili.",
+    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided."
+    }
   },
   "reviewAndChangeAtRiskPassword": {
     "message": "Skontrolujte a zmeňte jedno ohrozené heslo"
@@ -3866,6 +3891,14 @@
   },
   "sendTypeFile": {
     "message": "Súbor"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Posielajte súbory bez rizika",
+    "description": "Title of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated."
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Bezpečne posielajte súbory, ako sú daňové priznania, zmluvy a doklady totožnosti a vyhnite sa rizikovým prílohám v e-mailoch.",
+    "description": "Body of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated. 'IDs' means identity documents."
   },
   "item": {
     "message": "Položka"
@@ -6897,9 +6930,6 @@
   "autofillSuggestionsTip": {
     "message": "Uložte položku prihlásenia pre tento web na automatické vyplnenie"
   },
-  "yourVaultIsEmpty": {
-    "message": "Váš trezor je prázdny"
-  },
   "noItemsMatchSearch": {
     "message": "Vyhľadávaniu nezodpovedajú žiadne položky"
   },
@@ -7151,39 +7181,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Zbierka $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Môj priečinok $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Priečinok $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Vlastník $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7293,21 +7296,6 @@
   "filters": {
     "message": "Filtre"
   },
-  "filterVault": {
-    "message": "Filtrovať trezor"
-  },
-  "filterApplied": {
-    "message": "Bol použitý jeden filter"
-  },
-  "filterAppliedPlural": {
-    "message": "Použitých filtrov ($COUNT$)",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
   "personalDetails": {
     "message": "Osobné údaje"
   },
@@ -7335,6 +7323,30 @@
   },
   "authenticatorKey": {
     "message": "Kľúč overovacej aplikácie"
+  },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden ukladá kľúče overovateľa, takže sú v bezpečí aj v prípade straty alebo krádeže vášho zariadenia. S verziou Prémium získate integrovanú funkciu generovania kódov TOTP."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Odstrániť kľúč overovateľa"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "Kľúč overovateľa bude natrvalo odstránený z vašej položky prihlásenia. Po jeho odstránení sa už nebudú generovať kódy TOTP."
+  },
+  "totpCode": {
+    "message": "TOTP kód"
+  },
+  "totpCodeInactive": {
+    "message": "Kód TOTP je neaktívny, kým nepridáte kľúč overovateľa."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgradujte na odomknutie integrovaných TOTP kódov."
+  },
+  "totpUpgradeTitle": {
+    "message": "Prihláste sa rýchlejšie pomocou integrovaných kódov"
+  },
+  "totpUpgradeDescription": {
+    "message": "Prémium pridáva overovacie TOTP kódy k prihláseniam vo vašom trezore. Nie je potrebná žiadna samostatná overovacia aplikácia."
   },
   "autofillOptions": {
     "message": "Možnosti automatického vypĺňania"
@@ -7369,6 +7381,10 @@
   "invalidAppPairing": {
     "message": "Neplatné spárovanie aplikácie",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Nepodporované párovanie aplikácií",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "Webová stránka pridaná"
@@ -7465,14 +7481,8 @@
   "assign": {
     "message": "Priradiť"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Položku si budú môcť pozrieť len členovia organizácie s prístupom k týmto zbierkam."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Položku si budú môcť pozrieť len členovia trezora s prístupom k týmto zdieľaným priečinkom."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Položky si budú môcť pozrieť len členovia organizácie s prístupom k týmto zbierkam."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Položky si budú môcť pozrieť len členovia trezora s prístupom k týmto zdieľaným priečinkom."
@@ -7575,23 +7585,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Vyberte zbierky na priradenie"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "Položka sa natrvalo presunie do vybranej organizácie. Už ju nebudete vlastniť."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "Položka sa natrvalo presunie do vybraného trezora. Už ju nebudete vlastniť."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "Do vybranej organizácie sa natrvalo presunú $PERSONAL_ITEMS_COUNT$. Tieto položky už nebudete vlastniť.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "Položky ($PERSONAL_ITEMS_COUNT$) budú natrvalo prevedené na vybraný trezor. Tieto položky už nebudú vo vašom vlastníctve.",
@@ -7630,26 +7625,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Zdieľané priečinky boli úspešne pridané"
   },
-  "itemMovedToCollection": {
-    "message": "Položka bola presunutá do zbierky"
-  },
   "itemAddedToSharedFolder": {
     "message": "Položka bola pridaná do zdieľaného priečinka"
-  },
-  "itemMovedToCollections": {
-    "message": "Položka bola presunutá do zbierok"
   },
   "itemAddedToSharedFolders": {
     "message": "Položka bola pridaná do zdieľaných priečinkov"
   },
-  "itemsMovedToCollection": {
-    "message": "Položky blli presunuté do zbierky"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Položky pridané do zdieľaného priečinka"
-  },
-  "itemsMovedToCollections": {
-    "message": "Položky boli presunuté do zbierok"
   },
   "itemsAddedToSharedFolders": {
     "message": "Položky pridané do zdieľaných priečinkov"
@@ -7784,9 +7767,6 @@
   },
   "noItemsInTrash": {
     "message": "V koši nie sú žiadne položky"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Položky, ktoré odstránite, sa zobrazia tu a po 30 dňoch sa odstránia natrvalo"
   },
   "noItemsInTrashDescription": {
     "message": "Položky, ktoré odstránite, sa zobrazia tu a po 30 dňoch sa odstránia natrvalo."
@@ -8061,9 +8041,6 @@
   "settingsVaultOptions": {
     "message": "Možnosti trezoru"
   },
-  "emptyVaultDescription": {
-    "message": "Trezor chráni viac ako len heslá. Môžete tu bezpečne ukladať prihlasovacie údaje, identifikačné údaje, karty a poznámky."
-  },
   "emptyVaultsDescription": {
     "message": "Ak chcete začať, pridajte prihlasovacie údaje, preukazy, karty a ďalšie položky."
   },
@@ -8179,18 +8156,15 @@
   },
   "newLoginNudgeBodyOne": {
     "message": "Zahrnúť",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyBold": {
     "message": "webstránku",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyTwo": {
     "message": "aby sa tieto prihlasovacie údaje zobrazili ako návrh na automatické vyplnenie.",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newCardNudgeTitle": {
     "message": "Bezproblémová online registrácia"
@@ -8215,26 +8189,22 @@
   },
   "newSshNudgeBodyOne": {
     "message": "Uložte si kľúče a pripojte sa pomocou agenta SSH na rýchle šifrované overovanie.",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "newSshNudgeBodyTwo": {
     "message": "Viac informácií o agentovi SSH",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "generatorNudgeTitle": {
     "message": "Rýchle vytváranie hesiel"
   },
   "generatorNudgeBodyOne": {
     "message": "Jednoducho vytvorte silné a jedinečné heslá kliknutím na",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyTwo": {
     "message": "aby ste mohli ochrániť prihlasovacie údaje.",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyAria": {
     "message": "Jednoducho vytvorte silné a jedinečné heslá kliknutím na tlačidlo Generovať heslo, aby ste zabezpečili prihlasovacie údaje.",
@@ -8305,6 +8275,21 @@
   },
   "andMoreFeatures": {
     "message": "A ešte viac!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Vstavané overovacie kódy"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Reporty o rizikových heslách"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Bezpečné ukladanie a zdieľanie súborov"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Dôveryhodné núdzové kontakty"
+  },
+  "prioritySupport247": {
+    "message": "Prioritná podpora 24/7"
   },
   "advancedOnlineSecurity": {
     "message": "Pokročilá online ochrana"
@@ -9601,6 +9586,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Vyžiadaný prístup"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Zdieľaná položka bola odstránená",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "Položka v tomto Sende bola odstránená, takže odkaz na zdieľanie už nefunguje. Tento Send bude automaticky odstránený o niekoľko minút.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Možnosť zrušiť kedykoľvek",
     "description": "Reassurance under the Premium upgrade button"
@@ -9615,5 +9608,57 @@
   },
   "month": {
     "message": "mesiac"
+  },
+  "excludedFromList": {
+    "message": "Vylúčené zo zoznamu",
+    "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Položka bola obnovená do zoznamu",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Vyskytla sa chyba. Skúste znova obnoviť.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
+  },
+  "attachmentsUpgradeTitle": {
+    "message": "Uchovávajte citlivé dokumenty bezpečne"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Ukladajte pasy, preukazy totožnosti, digitálne účtenky a ďalšie položky vo svojom trezore so šifrovaním."
+  },
+  "confirmingYourUpgrade": {
+    "message": "Potvrdenie upgradu",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "Potvrdzujeme vašu platbu. Ak platba prešla, prémiové funkcie ako $FEATURE$ budú čoskoro k dispozícii.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Upgradované na Prémium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "Overovacie kódy TOTP",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendFeatureName": {
+    "message": "sendy so súborom",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "prílohy",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "archív",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

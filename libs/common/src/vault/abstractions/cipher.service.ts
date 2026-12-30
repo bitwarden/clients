@@ -105,7 +105,19 @@ export abstract class CipherService {
     /** When true, will override the match strategy for the cipher if it is Never. */
     overrideNeverMatchStrategy?: true,
   ): Promise<CipherView[]>;
+  /**
+   * @deprecated Use {@link decryptByIds}. It keeps restricted ciphers, so filter them with
+   * `CipherViewLikeUtils.isRestricted`, and it doesn't wait for the vault to load first.
+   */
   abstract getAllDecryptedForIds(userId: UserId, ids: string[]): Promise<CipherView[]>;
+  /**
+   * Decrypts only the requested ciphers into full cipher views, without decrypting the
+   * rest of the vault.
+   *
+   * @param userId The user whose ciphers to decrypt
+   * @param ids The ids of the ciphers to decrypt
+   */
+  abstract decryptByIds(userId: UserId, ids: string[]): Promise<CipherView[]>;
   /**
    * Like {@link getAllDecryptedForIds}, but keeps restricted ciphers, which carry only the
    * name and, for logins, the URIs. Only for surfaces that must name a restricted cipher.
@@ -288,6 +300,17 @@ export abstract class CipherService {
     cipher: CipherData | CipherData[],
     userId?: UserId,
   ): Promise<Record<CipherId, CipherData>>;
+  /**
+   * Sets the user's per-user fields (folder, favorite, archived date) on a stored cipher, with no
+   * network call. Leaves the revision date and every other field alone.
+   *
+   * @returns false when the cipher is not stored, so nothing was written.
+   */
+  abstract updateUserFields(
+    id: CipherId,
+    fields: Pick<CipherData, "folderId" | "favorite" | "archivedDate">,
+    userId: UserId,
+  ): Promise<boolean>;
   abstract replace(ciphers: { [id: string]: CipherData }, userId: UserId): Promise<any>;
   abstract clear(userId?: string): Promise<void>;
   abstract moveManyWithServer(ids: string[], folderId: string, userId: UserId): Promise<any>;

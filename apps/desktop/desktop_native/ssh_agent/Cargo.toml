@@ -17,7 +17,7 @@ rsa = "=0.10.0"
 secure_memory = { path = "../secure_memory" }
 sha2 = "=0.11.0"
 signature = "=3.0.0"
-ssh-key = { version = "=0.7.0-rc.13", features = [
+ssh-key = { version = "=0.7.0", features = [
     "encryption",
     "ed25519",
     "mldsa44-ed25519",

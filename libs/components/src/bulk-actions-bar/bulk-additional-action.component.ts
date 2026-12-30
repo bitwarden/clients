@@ -23,6 +23,6 @@ export class BulkAdditionalActionComponent {
   readonly action = input.required<() => void>();
   readonly label = input.required<string>();
   readonly icon = input<BitwardenIcon>();
-  readonly variant = input<"primary" | "danger">("primary");
   readonly disabled = input(false, { transform: booleanAttribute });
+  readonly variant = input<"primary" | "danger">("primary");
 }

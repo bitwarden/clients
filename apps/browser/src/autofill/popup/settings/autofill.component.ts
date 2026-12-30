@@ -1,8 +1,8 @@
 import { CommonModule } from "@angular/common";
-import { Component, DestroyRef, OnInit } from "@angular/core";
+import { Component, DestroyRef, NgZone, OnInit } from "@angular/core";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from "@angular/forms";
-import { RouterModule } from "@angular/router";
+import { ActivatedRoute, RouterModule } from "@angular/router";
 import {
   concatMap,
   filter,
@@ -13,6 +13,7 @@ import {
   shareReplay,
   startWith,
   switchMap,
+  take,
 } from "rxjs";
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
@@ -194,6 +195,8 @@ export class AutofillComponent implements OnInit {
     private accountService: AccountService,
     private autofillBrowserSettingsService: AutofillBrowserSettingsService,
     private restrictedItemTypesService: RestrictedItemTypesService,
+    private route: ActivatedRoute,
+    private ngZone: NgZone,
   ) {
     this.autofillOnPageLoadOptions = [
       { name: this.i18nService.t("autoFillOnPageLoadYes"), value: true },
@@ -226,6 +229,35 @@ export class AutofillComponent implements OnInit {
     this.disablePasswordManagerURI = DisablePasswordManagerUris[this.browserClientVendor];
     this.browserShortcutsURI = BrowserShortcutsUris[this.browserClientVendor];
     this.browserClientIsUnknown = this.browserClientVendor === BrowserClientVendors.Unknown;
+
+    if (this.route.snapshot.queryParamMap.get("focus") === "fill-assist") {
+      this.scrollAndFocusAfterStable();
+    }
+  }
+
+  // Waits for the zone to stabilize so the controls exist before scrolling.
+  // Scroll is instant because smooth's animation window overlaps with this
+  // page's async render, letting the target move after the animation locks
+  // in its position. viewChild did not resolve reliably here, so elements
+  // are looked up by id. takeUntilDestroyed stops the wait if the user
+  // navigates away first.
+  private scrollAndFocusAfterStable() {
+    const run = () => {
+      document
+        .getElementById("additional-options")
+        ?.scrollIntoView({ behavior: "instant", block: "start" });
+      // Force the focus ring regardless of input modality where supported.
+      // Cast because focusVisible is missing from TypeScript's FocusOptions.
+      document.getElementById("fill-assist")?.focus({
+        preventScroll: true,
+        focusVisible: true,
+      } as FocusOptions & { focusVisible?: boolean });
+    };
+    if (this.ngZone.isStable) {
+      run();
+      return;
+    }
+    this.ngZone.onStable.pipe(take(1), takeUntilDestroyed(this.destroyRef)).subscribe(() => run());
   }
 
   async ngOnInit() {

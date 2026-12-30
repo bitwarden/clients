@@ -124,8 +124,7 @@ export class FillAssistPolicy extends BasePolicyEditDefinition {
   category = PolicyCategory.VaultManagement;
   priority = 25;
   component = FillAssistPolicyComponent;
-  prerequisiteKey = "requireSingleOrganizationPolicy";
-  prerequisiteKeyVfo1 = "requireSingleOrganizationPolicyVfo1";
+  prerequisiteKey = "requireSingleOrganizationPolicyVfo1";
 }
 
 @Component({

@@ -1,11 +1,9 @@
 import { distinctUntilChanged, map, NEVER, Observable, share, skip, switchMap } from "rxjs";
 
-import { AccessEventService } from "@bitwarden/bit-pam";
+import { AccessEventService, LEASED_CIPHERS } from "@bitwarden/bit-pam";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getOptionalUserId } from "@bitwarden/common/auth/services/account.service";
 import { StateProvider } from "@bitwarden/common/platform/state";
-
-import { LEASED_CIPHERS } from "../leased-cipher.state";
 
 /**
  * The popup hears no pushes, so it ticks when the background rewrites the leased copies, which it

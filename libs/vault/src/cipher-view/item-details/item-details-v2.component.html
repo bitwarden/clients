@@ -31,18 +31,14 @@
     </div>
     <ng-container>
       <div class="tw-flex tw-flex-col tw-mt-2 md:tw-flex-row md:tw-flex-wrap">
-        @if (!cipher().organizationId && !hideOwner() && vfo1Enabled()) {
+        @if (!cipher().organizationId && !hideOwner()) {
           <span
             class="tw-flex tw-items-center tw-mt-2 tw-mr-4"
             bitTypography="body2"
             [attr.aria-label]="'myVault' | i18n"
             data-testid="item-details-list"
           >
-            <i
-              class="bwi bwi-user bwi-lg"
-              aria-hidden="true"
-              [title]="'owner' | vfo1I18n: 'vault'"
-            ></i>
+            <i class="bwi bwi-user bwi-lg" aria-hidden="true" [title]="'vault' | i18n"></i>
             <span aria-hidden="true" class="tw-pl-1.5">{{ "myVault" | i18n }}</span>
           </span>
         }
@@ -59,7 +55,7 @@
                 appOrgIcon
                 [tierType]="organization().productTierType"
                 [size]="'large'"
-                [title]="'owner' | vfo1I18n: 'vault'"
+                [title]="'vault' | i18n"
               ></i>
             } @else {
               <i

@@ -13,7 +13,6 @@ import {
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { DialogService } from "@bitwarden/components";
 
@@ -38,9 +37,6 @@ describe("ServiceAccountComponent", () => {
   beforeEach(async () => {
     organizationService = mock<OrganizationService>();
 
-    const configService = mock<ConfigService>();
-    configService.getFeatureFlag$.mockReturnValue(of(false));
-
     await TestBed.configureTestingModule({
       declarations: [ServiceAccountComponent],
       providers: [
@@ -53,7 +49,6 @@ describe("ServiceAccountComponent", () => {
           useValue: { activeAccount$: of({ id: userId } as Account) },
         },
         { provide: OrganizationService, useValue: organizationService },
-        { provide: ConfigService, useValue: configService },
         {
           provide: ServiceAccountService,
           useValue: mock<ServiceAccountService>({

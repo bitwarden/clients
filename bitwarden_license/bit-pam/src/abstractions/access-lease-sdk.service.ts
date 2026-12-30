@@ -1,5 +1,5 @@
 import { UserId } from "@bitwarden/common/types/guid";
-import type { CipherView as SdkCipherView } from "@bitwarden/sdk-internal";
+import type { Cipher as SdkCipher, CipherView as SdkCipherView } from "@bitwarden/sdk-internal";
 
 import type {
   AccessLeaseExtensionRequest,
@@ -25,4 +25,9 @@ export abstract class AccessLeaseSdkService {
    * stored.
    */
   abstract leasedCipher(cipherId: string): Promise<SdkCipherView | undefined>;
+  /**
+   * {@link leasedCipher}, still encrypted, for sharing between a client's processes. Keep it in
+   * memory state only, and drop it when the lease lapses.
+   */
+  abstract leasedCipherEncrypted(userId: UserId, cipherId: string): Promise<SdkCipher | undefined>;
 }

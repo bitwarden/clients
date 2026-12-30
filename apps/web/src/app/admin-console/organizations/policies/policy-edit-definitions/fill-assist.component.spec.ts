@@ -48,8 +48,7 @@ describe("FillAssistPolicy", () => {
     expect(policy.description).toBe("fillAssistPolicyDesc");
     expect(policy.type).toBe(PolicyType.FillAssist);
     expect(policy.component).toBe(FillAssistPolicyComponent);
-    expect(policy.prerequisiteKey).toBe("requireSingleOrganizationPolicy");
-    expect(policy.prerequisiteKeyVfo1).toBe("requireSingleOrganizationPolicyVfo1");
+    expect(policy.prerequisiteKey).toBe("requireSingleOrganizationPolicyVfo1");
   });
 
   it("renders inside the drawer via the single component definition", () => {

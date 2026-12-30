@@ -58,7 +58,6 @@ import {
 } from "@bitwarden/components";
 import { OrganizationUserType, OrganizationUserStatusType } from "@bitwarden/sdk-internal";
 import { I18nPipe } from "@bitwarden/ui-common";
-import { Vfo1I18nPipe, Vfo1TerminologyService } from "@bitwarden/vault";
 import { BillingConstraintService } from "@bitwarden/web-vault/app/billing/members/billing-constraint/billing-constraint.service";
 
 import {
@@ -117,7 +116,6 @@ import { NestedCheckboxComponent } from "../member-dialog/nested-checkbox.compon
     TabsModule,
     AccessSelectorModule,
     NestedCheckboxComponent,
-    Vfo1I18nPipe,
   ],
 })
 export class EditMemberDialogComponent {
@@ -143,7 +141,6 @@ export class EditMemberDialogComponent {
   private readonly validationService = inject(ValidationService);
   private readonly problemDetailsService = inject(ProblemDetailsService);
   private readonly logService = inject(LogService);
-  private readonly vfo1TerminologyService = inject(Vfo1TerminologyService);
 
   protected readonly organizationUserType = OrganizationUserType;
   protected readonly PermissionMode = PermissionMode;
@@ -578,7 +575,7 @@ export class EditMemberDialogComponent {
 
     this.toastService.showToast({
       variant: "success",
-      message: this.i18nService.t("editedUserId", this.memberName),
+      message: await this.successMessage("memberEdited", "editedUserId"),
     });
 
     this.close(MemberDialogResult.Saved);
@@ -651,7 +648,7 @@ export class EditMemberDialogComponent {
 
     this.toastService.showToast({
       variant: "success",
-      message: this.i18nService.t("revokedUserId", this.memberName),
+      message: await this.successMessage("memberRevoked", "revokedUserId"),
     });
     this.isRevoked.set(true);
     this.close(MemberDialogResult.Revoked);
@@ -675,7 +672,7 @@ export class EditMemberDialogComponent {
 
     this.toastService.showToast({
       variant: "success",
-      message: this.i18nService.t("restoredUserId", this.memberName),
+      message: await this.successMessage("memberRestored", "restoredUserId"),
     });
     this.isRevoked.set(false);
     this.close(MemberDialogResult.Restored);
@@ -712,7 +709,7 @@ export class EditMemberDialogComponent {
 
     this.toastService.showToast({
       variant: "success",
-      message: this.i18nService.t("removedUserId", this.memberName),
+      message: await this.successMessage("memberRemovedFromOrg", "removedUserId"),
     });
     this.close(MemberDialogResult.Deleted);
   };
@@ -724,9 +721,7 @@ export class EditMemberDialogComponent {
     ]).pipe(
       map(
         ([organization, acknowledged]) =>
-          organization.canManageUsers &&
-          organization.productTierType === ProductTierType.Enterprise &&
-          !acknowledged,
+          organization.canManageUsers && organization.useOrganizationDomains && !acknowledged,
       ),
     );
 
@@ -743,9 +738,7 @@ export class EditMemberDialogComponent {
         placeholders: [this.memberName],
       },
       content: {
-        key: this.vfo1TerminologyService.enabled()
-          ? "deleteOrganizationUserWarningDescSharedFolders"
-          : "deleteOrganizationUserWarningDesc",
+        key: "deleteOrganizationUserWarningDescSharedFolders",
         placeholders: [this.memberName],
       },
       type: "warning",
@@ -765,13 +758,23 @@ export class EditMemberDialogComponent {
 
     this.toastService.showToast({
       variant: "success",
-      message: this.i18nService.t("organizationUserDeleted", this.memberName),
+      message: await this.successMessage("memberAccountDeleted", "organizationUserDeleted"),
     });
 
     await this.deleteManagedMemberWarningService.acknowledgeWarning(this.organizationId);
 
     this.close(MemberDialogResult.Deleted);
   };
+
+  /**
+   * The Members v2 page uses the "Member {actioned}" copy; the v1 page keeps its copy naming the
+   * member until it's removed.
+   */
+  private async successMessage(v2Key: string, v1Key: string): Promise<string> {
+    return (await this.configService.getFeatureFlag(FeatureFlag.MembersTableV2))
+      ? this.i18nService.t(v2Key)
+      : this.i18nService.t(v1Key, this.memberName);
+  }
 
   protected cancel() {
     this.close(MemberDialogResult.Canceled);

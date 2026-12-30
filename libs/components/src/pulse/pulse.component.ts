@@ -31,8 +31,9 @@ export type PulseColor = "accentPrimary" | "brand";
     }
   `,
   host: {
+    // The halo starts 2px out so it clears the premium berry's ring instead of hiding behind it.
     class:
-      "tw-relative tw-isolate tw-inline-flex tw-align-middle before:tw-absolute before:tw-inset-0 before:-tw-z-10 before:tw-rounded-full before:tw-opacity-0",
+      "tw-relative tw-isolate tw-inline-flex tw-align-middle before:tw-absolute before:-tw-inset-0.5 before:-tw-z-10 before:tw-rounded-full before:tw-opacity-0",
     "[class]": "colorClass()",
   },
 })

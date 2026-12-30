@@ -240,8 +240,10 @@ describe("VaultNavSectionComponent", () => {
       ],
     }).compileComponents();
 
-    // Nav items only render their text when the side nav is expanded.
-    TestBed.inject(SideNavService).open.set(true);
+    // Expanded so nav items render their text; push mode stops navigation closing it as an overlay.
+    const sideNavService = TestBed.inject(SideNavService);
+    sideNavService.open.set(true);
+    sideNavService.isPushMode.set(true);
 
     fixture = TestBed.createComponent(VaultNavSectionComponent);
     fixture.detectChanges();
@@ -528,6 +530,19 @@ describe("VaultNavSectionComponent", () => {
       const group = expandGroup("Acme corporation");
 
       expect(navItem(group, "myItemsV2")).toBeUndefined();
+    });
+
+    it("renders My vault under a Vaults header while personal items await migration", () => {
+      viewModel$.next({
+        ...orgDataOwnership,
+        vaults: [personalItem, ...orgDataOwnership.vaults],
+      });
+      fixture.detectChanges();
+      const text = navText();
+
+      expect(text).toContain("vaults");
+      expect(text.indexOf("vaults")).toBeLessThan(text.indexOf("My vault"));
+      expect(text.indexOf("My vault")).toBeLessThan(text.indexOf("Acme corporation"));
     });
   });
 

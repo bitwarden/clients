@@ -1,14 +1,12 @@
 <app-header>
-  @if (showBreadcrumbs()) {
-    <bit-breadcrumbs slot="breadcrumbs">
-      <bit-breadcrumb [route]="orgSettingsRoute()" icon="bwi-cog">{{
-        "settings" | i18n
-      }}</bit-breadcrumb>
-      <bit-breadcrumb [route]="[]" queryParamsHandling="preserve">{{
-        "organizationInfo" | i18n
-      }}</bit-breadcrumb>
-    </bit-breadcrumbs>
-  }
+  <bit-breadcrumbs slot="breadcrumbs">
+    <bit-breadcrumb [route]="orgSettingsRoute()" icon="bwi-cog">{{
+      "settings" | i18n
+    }}</bit-breadcrumb>
+    <bit-breadcrumb [route]="[]" queryParamsHandling="preserve">{{
+      "organizationInfo" | i18n
+    }}</bit-breadcrumb>
+  </bit-breadcrumbs>
 </app-header>
 <bit-container>
   <div *ngIf="loading">
@@ -68,53 +66,42 @@
     [formGroup]="collectionManagementFormGroup"
   >
     <h1 bitTypography="h1" class="tw-mt-16 tw-pb-2.5">
-      {{ "collectionManagement" | vfo1I18n: "sharedFolderManagement" }}
+      {{ "sharedFolderManagement" | i18n }}
     </h1>
     <p bitTypography="body1">
-      {{ "collectionManagementDescription" | vfo1I18n: "sharedFolderManagementDescription" }}
+      {{ "sharedFolderManagementDescription" | i18n }}
       <a
         bitLink
         href="https://bitwarden.com/help/collection-management/"
         target="_blank"
         rel="noreferrer"
       >
-        {{
-          "learnMoreAboutCollectionManagement" | vfo1I18n: "learnMoreAboutSharedFolderManagement"
-        }}
+        {{ "learnMoreAboutSharedFolderManagement" | i18n }}
         <bit-icon name="bwi-external-link"></bit-icon>
       </a>
     </p>
     <bit-form-control>
       <bit-label>
-        {{
-          "allowAdminAccessToAllCollectionItemsDescription"
-            | vfo1I18n: "allowAdminAccessToAllSharedFoldersDescription"
-        }}
+        {{ "allowAdminAccessToAllSharedFoldersDescription" | i18n }}
       </bit-label>
       <input type="checkbox" bitCheckbox formControlName="allowAdminAccessToAllCollectionItems" />
     </bit-form-control>
     <bit-form-control>
       <bit-label>
-        {{
-          "restrictCollectionCreationDescription"
-            | vfo1I18n: "restrictSharedFolderCreationDescription"
-        }}
+        {{ "restrictSharedFolderCreationDescription" | i18n }}
       </bit-label>
       <input type="checkbox" bitCheckbox formControlName="limitCollectionCreation" />
     </bit-form-control>
     <bit-form-control>
       <bit-label>
-        {{
-          "restrictCollectionDeletionDescription"
-            | vfo1I18n: "restrictSharedFolderDeletionDescription"
-        }}
+        {{ "restrictSharedFolderDeletionDescription" | i18n }}
       </bit-label>
       <input type="checkbox" bitCheckbox formControlName="limitCollectionDeletion" />
     </bit-form-control>
     <bit-form-control>
       <bit-label>
         {{ "restrictItemDeletionDescriptionStart" | i18n }}
-        <span class="tw-italic">{{ "manageCollection" | vfo1I18n: "manage" }}</span>
+        <span class="tw-italic">{{ "manage" | i18n }}</span>
         {{ "restrictItemDeletionDescriptionEnd" | i18n }}
       </bit-label>
       <input type="checkbox" bitCheckbox formControlName="limitItemDeletion" />

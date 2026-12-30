@@ -20,7 +20,7 @@ describe("DesktopAutotypeDefaultSettingPolicy", () => {
 
   it("should have correct attributes", () => {
     expect(policy.name).toBe("desktopAutotypePolicyTitleV2");
-    expect(policy.description).toBe("desktopAutotypePolicyDescV2");
+    expect(policy.description).toBe("desktopAutotypePolicyDescVfo1");
     expect(policy.type).toBe(PolicyType.AutotypeDefaultSetting);
     expect(policy.component).toBe(SimpleTogglePolicyComponent);
   });

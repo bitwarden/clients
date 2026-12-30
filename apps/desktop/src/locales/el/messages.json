@@ -253,21 +253,6 @@
   "addSharedFolder": {
     "message": "Προσθήκη κοινού φακέλου"
   },
-  "searchSharedFolder": {
-    "message": "Αναζήτηση κοινού φακέλου"
-  },
-  "searchMyFolder": {
-    "message": "Αναζήτηση στους φακέλους μου"
-  },
-  "viewSharedFolderWithName": {
-    "message": "Προβολή κοινού φακέλου - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Shared folder 1"
-      }
-    }
-  },
   "deleteSharedFolder": {
     "message": "Διαγραφή κοινού φακέλου"
   },
@@ -298,9 +283,6 @@
   "share": {
     "message": "Κοινοποίηση"
   },
-  "moveToOrganization": {
-    "message": "Μετακίνηση σε οργανισμό"
-  },
   "movedItemToOrg": {
     "message": "Το $ITEMNAME$ μετακινήθηκε στο $ORGNAME$",
     "placeholders": {
@@ -326,20 +308,23 @@
   "attachments": {
     "message": "Συνημμένα"
   },
-  "attachmentsNeedFix": {
-    "message": "Αυτό το στοιχείο έχει παλιά συνημμένα αρχεία που χρειάζονται επιδιόρθωση."
+  "attachmentsUpgradeTitle": {
+    "message": "Αποθηκεύστε με ασφάλεια ευαίσθητα έγγραφα"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Ανεβάστε και επισυνάψτε τα σημαντικά σας έγγραφα σε στοιχεία της κρύπτης σας."
+  },
+  "attachmentsUnlockIds": {
+    "message": "Διαβατήρια και άλλα έγγραφα ταυτότητας"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "Ψηφιακές αποδείξεις"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "Φορολογικά έντυπα"
   },
   "viewItem": {
     "message": "Προβολή στοιχείου"
-  },
-  "viewCollectionWithName": {
-    "message": "Προβολή συλλογής - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
   },
   "viewItemHeaderLogin": {
     "message": "Προβολή σύνδεσης",
@@ -967,6 +952,30 @@
   "authenticatorKey": {
     "message": "Κλειδί ελέγχου ταυτότητας"
   },
+  "authenticatorKeyDescription": {
+    "message": "Το Bitwarden αποθηκεύει τα κλειδιά ελέγχου ταυτότητας, ώστε να είναι ασφαλή ακόμη και αν η συσκευή σας χαθεί ή κλαπεί. Με το Premium, αποκτάτε ενσωματωμένη δημιουργία κωδικών TOTP."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Διαγραφή κλειδιού ελέγχου ταυτότητας"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "Το κλειδί ελέγχου ταυτότητας θα διαγραφεί οριστικά από το στοιχείο σύνδεσής σας. Μετά τη διαγραφή του, δεν θα δημιουργούνται πλέον κωδικοί TOTP."
+  },
+  "totpCode": {
+    "message": "Κωδικός TOTP"
+  },
+  "totpCodeInactive": {
+    "message": "Ο κωδικός TOTP είναι ανενεργός μέχρι να προσθέσετε ένα κλειδί ελέγχου ταυτότητας."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Αναβαθμίστε για να ξεκλειδώσετε τους ενσωματωμένους κωδικούς TOTP."
+  },
+  "totpUpgradeTitle": {
+    "message": "Συνδεθείτε πιο γρήγορα με ενσωματωμένους κωδικούς"
+  },
+  "totpUpgradeDescription": {
+    "message": "Το Premium προσθέτει κωδικούς επαλήθευσης TOTP στις συνδέσεις της κρύπτης σας. Δεν χρειάζεται ξεχωριστή εφαρμογή ελέγχου ταυτότητας."
+  },
   "autofillOptions": {
     "message": "Επιλογές αυτόματης συμπλήρωσης"
   },
@@ -1001,6 +1010,10 @@
     "message": "Invalid app pairing",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
   },
+  "unsupportedAppPairing": {
+    "message": "Μη υποστηριζόμενη σύζευξη εφαρμογής",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
+  },
   "websiteAdded": {
     "message": "Ο ιστότοπος προστέθηκε"
   },
@@ -1034,39 +1047,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Συλλογή $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Ο φάκελός μου $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Φάκελος $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Ιδιοκτήτης $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -1209,9 +1195,6 @@
   },
   "deleteSelection": {
     "message": "Διαγραφή επιλογής"
-  },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "Τα επιλεγμένα στοιχεία και συλλογές θα διαγραφούν οριστικά."
   },
   "deleteFolder": {
     "message": "Διαγραφή φακέλου"
@@ -1408,18 +1391,8 @@
     "message": "Οι απαιτήσεις της εταιρικής πολιτικής έχουν εφαρμοστεί στις επιλογές γεννήτριάς σας.",
     "description": "Indicates that a policy limits the credential generator screen."
   },
-  "searchCollection": {
-    "message": "Αναζήτηση στη συλλογή"
-  },
   "searchFolder": {
     "message": "Αναζήτηση στο φάκελο"
-  },
-  "searchFavorites": {
-    "message": "Αναζήτηση στα αγαπημένα"
-  },
-  "searchType": {
-    "message": "Αναζήτηση τύπου",
-    "description": "Search item type"
   },
   "newAttachment": {
     "message": "Προσθήκη νέου συνημμένου"
@@ -2449,9 +2422,6 @@
   "clearAll": {
     "message": "Εκκαθάριση όλων"
   },
-  "done": {
-    "message": "Εγινε"
-  },
   "filter": {
     "message": "Φίλτρο"
   },
@@ -2527,6 +2497,9 @@
   "selectedLowercase": {
     "message": "επιλεγμένα",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "Δεν υπάρχουν διαθέσιμες ενέργειες"
   },
   "bulkActionsBar": {
     "message": "Μαζικές ενέργειες"
@@ -2764,6 +2737,9 @@
   "filePasswordConfirmationMismatch": {
     "message": "Το \"Συνθηματικό αρχείου\" και το \"Επιβεβαίωση συνθηματικού αρχείου\" δεν ταιριάζουν."
   },
+  "done": {
+    "message": "Εγινε"
+  },
   "warning": {
     "message": "ΠΡΟΕΙΔΟΠΟΙΗΣΗ",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
@@ -2958,27 +2934,6 @@
     "message": "Κάδος Απορριμάτων",
     "description": "Noun: a special folder to hold deleted items"
   },
-  "searchTrash": {
-    "message": "Αναζήτηση κάδου απορριμμάτων"
-  },
-  "searchArchive": {
-    "message": "Αναζήτηση αρχειοθήκης"
-  },
-  "searchLogin": {
-    "message": "Αναζήτηση συνδέσεων"
-  },
-  "searchCard": {
-    "message": "Αναζήτηση καρτών"
-  },
-  "searchIdentity": {
-    "message": "Αναζήτηση ταυτότητας"
-  },
-  "searchSecureNote": {
-    "message": "Αναζήτηση ασφαλούς σημείωσης"
-  },
-  "searchSshKey": {
-    "message": "Αναζήτηση κλειδιού SSH"
-  },
   "permanentlyDeleteItem": {
     "message": "Μόνιμη διαγραφή αντικειμένου"
   },
@@ -3012,17 +2967,17 @@
   "deletedCollections": {
     "message": "Διαγραμμένες συλλογές"
   },
-  "collectionDeleted": {
-    "message": "Η συλλογή διαγράφηκε"
+  "itemAddedToFolder": {
+    "message": "Το στοιχείο προστέθηκε στον φάκελο"
   },
-  "collectionsDeleted": {
-    "message": "Οι συλλογές διαγράφηκαν"
+  "itemsAddedToFolder": {
+    "message": "Τα στοιχεία προστέθηκαν στον φάκελο"
   },
-  "movedItem": {
-    "message": "Το στοιχείο μετακινήθηκε"
+  "itemNowHasNoFolder": {
+    "message": "Το στοιχείο δεν έχει πλέον φάκελο"
   },
-  "movedItems": {
-    "message": "Μετακινήθηκαν στοιχεία"
+  "itemsNowHaveNoFolder": {
+    "message": "Τα στοιχεία δεν έχουν πλέον φάκελο"
   },
   "vaultTimeoutLogOutConfirmation": {
     "message": "Η αποσύνδεση θα καταργήσει όλη την πρόσβαση στο vault σας και απαιτεί online έλεγχο ταυτότητας μετά το χρονικό όριο λήξης. Είστε βέβαιοι ότι θέλετε να χρησιμοποιήσετε αυτήν τη ρύθμιση;"
@@ -3703,9 +3658,6 @@
   "options": {
     "message": "Ρυθμίσεις"
   },
-  "moreOptions": {
-    "message": "Περισσότερες επιλογές"
-  },
   "optionsForItem": {
     "message": "Επιλογές για $NAME$",
     "placeholders": {
@@ -3891,12 +3843,6 @@
   },
   "allVaults": {
     "message": "Όλα τα θησαυ/κια"
-  },
-  "searchOrganization": {
-    "message": "Αναζήτηση οργανισμού"
-  },
-  "searchMyVault": {
-    "message": "Αναζήτηση στο θησαυ/κιό μου"
   },
   "forwardedEmail": {
     "message": "Προωθημένο ψευδώνυμο διεύθυνσης ηλ. ταχυδρομείου"
@@ -5003,6 +4949,10 @@
   },
   "chooseFile": {
     "message": "Επιλογή Αρχείου"
+  },
+  "allFiles": {
+    "message": "All files",
+    "description": "Entry in a file picker's file type list that shows every file."
   },
   "chooseFileSentenceCase": {
     "message": "Επιλογή αρχείου"
@@ -6447,9 +6397,6 @@
   "folderName": {
     "message": "Όνομα φακέλου"
   },
-  "folderHintText": {
-    "message": "Τοποθετήστε έναν φάκελο σε ιεραρχία προσθέτοντας το όνομα του γονικού φακέλου ακολουθούμενο από \"/\". Παράδειγμα: Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -6590,14 +6537,8 @@
   "assignToTheseCollections": {
     "message": "Ανάθεση σε αυτές τις συλλογές"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Μόνο τα μέλη του οργανισμού με πρόσβαση σε αυτές τις συλλογές θα μπορούν να δουν το στοιχείο."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Μόνο τα μέλη του θησαυροφυλακίου με πρόσβαση σε αυτούς τους κοινούς φακέλους θα μπορούν να δουν το στοιχείο."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Μόνο τα μέλη του οργανισμού με πρόσβαση σε αυτές τις συλλογές θα μπορούν να δουν τα στοιχεία."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Μόνο τα μέλη του θησαυροφυλακίου με πρόσβαση σε αυτούς τους κοινούς φακέλους θα μπορούν να δουν τα στοιχεία."
@@ -6622,9 +6563,6 @@
         "content": "$2"
       }
     }
-  },
-  "selectCollectionsToAssign": {
-    "message": "Επιλέξτε συλλογές για ανάθεση"
   },
   "personalItemsTransferWarning": {
     "message": "$PERSONAL_ITEMS_COUNT$ θα μεταφερθούν μόνιμα στον επιλεγμένο οργανισμό. Δεν θα είστε πλέον ιδιοκτήτης αυτών των στοιχείων.",
@@ -6657,20 +6595,8 @@
       }
     }
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 στοιχείο θα μεταφερθεί οριστικά στον επιλεγμένο οργανισμό. Δεν θα είστε πλέον κάτοχος αυτού του στοιχείου."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 στοιχείο θα μεταφερθεί μόνιμα στο επιλεγμένο θησαυροφυλάκιο. Δεν θα είστε πλέον ιδιοκτήτης αυτού του στοιχείου."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ στοιχεία θα μεταφερθούν μόνιμα στον επιλεγμένο οργανισμό. Δεν θα είστε πλέον ιδιοκτήτης αυτών των στοιχείων.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ στοιχεία θα μεταφερθούν μόνιμα στο επιλεγμένο θησαυροφυλάκιο. Δεν θα είστε πλέον ιδιοκτήτης αυτών των στοιχείων.",
@@ -6700,26 +6626,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Οι κοινοί φάκελοι προστέθηκαν με επιτυχία"
   },
-  "itemMovedToCollection": {
-    "message": "Το στοιχείο μετακινήθηκε σε συλλογή"
-  },
   "itemAddedToSharedFolder": {
     "message": "Το στοιχείο προστέθηκε σε κοινό φάκελο"
-  },
-  "itemMovedToCollections": {
-    "message": "Το στοιχείο μετακινήθηκε σε συλλογές"
   },
   "itemAddedToSharedFolders": {
     "message": "Το στοιχείο προστέθηκε σε κοινούς φακέλους"
   },
-  "itemsMovedToCollection": {
-    "message": "Τα στοιχεία μετακινήθηκαν σε συλλογή"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Τα στοιχεία προστέθηκαν σε κοινό φάκελο"
-  },
-  "itemsMovedToCollections": {
-    "message": "Τα στοιχεία μετακινήθηκαν σε συλλογές"
   },
   "itemsAddedToSharedFolders": {
     "message": "Τα στοιχεία προστέθηκαν σε κοινούς φακέλους"
@@ -7147,9 +7061,6 @@
   "organizationIsSuspended": {
     "message": "Ο οργανισμός έχει ανασταλεί"
   },
-  "organizationIsSuspendedDesc": {
-    "message": "Δεν είναι δυνατή η πρόσβαση σε στοιχεία σε ανασταλμένους οργανισμούς. Επικοινωνήστε με τον ιδιοκτήτη του οργανισμού σας για βοήθεια."
-  },
   "percentageCompleted": {
     "message": "$PERCENT$% ολοκληρώθηκε",
     "placeholders": {
@@ -7162,14 +7073,8 @@
   "noItemsInTrash": {
     "message": "Δεν υπάρχουν στοιχεία στον κάδο απορριμμάτων"
   },
-  "noItemsInTrashDesc": {
-    "message": "Τα στοιχεία που διαγράφετε θα εμφανίζονται εδώ και θα διαγράφονται οριστικά μετά από 30 ημέρες"
-  },
   "noItemsInTrashDescription": {
     "message": "Items you delete will appear here and be permanently deleted after 30 days."
-  },
-  "noItemsInVault": {
-    "message": "Δεν υπάρχουν στοιχεία στο θησαυροφυλάκιο"
   },
   "noItemsInMyVault": {
     "message": "No items in My vault"
@@ -7224,9 +7129,6 @@
       }
     }
   },
-  "emptyVaultDescription": {
-    "message": "Το θησαυροφυλάκιο προστατεύει περισσότερα από τα συνθηματικά σας. Αποθηκεύστε με ασφάλεια συνδέσεις, ταυτότητες, κάρτες και σημειώσεις εδώ."
-  },
   "emptySharedFolderDescription": {
     "message": "Add items to this shared folder, then give access to other $VAULT_NAME$ members.",
     "placeholders": {
@@ -7253,12 +7155,6 @@
   },
   "emptyVaultsDescription": {
     "message": "Add logins, IDs, cards, and other items to get started."
-  },
-  "emptyFavorites": {
-    "message": "Δεν έχετε επισημάνει κανένα στοιχείο ως αγαπημένο"
-  },
-  "emptyFavoritesDesc": {
-    "message": "Προσθέστε στοιχεία που χρησιμοποιείτε συχνά στα αγαπημένα για γρήγορη πρόσβαση."
   },
   "noSearchResults": {
     "message": "Δεν βρέθηκαν αποτελέσματα αναζήτησης"
@@ -7436,12 +7332,6 @@
   },
   "bankContactPhone": {
     "message": "Τηλέφωνο επικοινωνίας τράπεζας"
-  },
-  "searchBankAccount": {
-    "message": "Αναζήτηση τραπεζικών λογαριασμών"
-  },
-  "searchPassport": {
-    "message": "Αναζήτηση διαβατηρίων"
   },
   "copyAccountNumber": {
     "message": "Αντιγραφή αριθμού λογαριασμού"
@@ -7643,21 +7533,6 @@
   },
   "deleteCollection": {
     "message": "Διαγραφή συλλογής"
-  },
-  "deleteCollectionsCount": {
-    "message": "Διαγραφή $COUNT$ συλλογών",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "Αυτή η συλλογή θα διαγραφεί οριστικά."
-  },
-  "deleteCollectionsDesc": {
-    "message": "Αυτές οι συλλογές θα διαγραφούν οριστικά."
   },
   "duplicateAttachmentNameError": {
     "message": "Τα στοιχεία δεν μπορούν να έχουν πολλαπλά συνημμένα με το ίδιο όνομα αρχείου"
@@ -7898,9 +7773,6 @@
   "coachmarkShareWithCollectionsTitle": {
     "message": "Safely share items with others"
   },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "By moving an item into a collection, you can securely share it with other people in your organization."
-  },
   "coachmarkShareWithSharedFoldersDescription": {
     "message": "By moving an item into a shared folder, you can securely share it with other vault members."
   },
@@ -7985,8 +7857,108 @@
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "secureCheckoutViaStripe": {
     "message": "Secure checkout via Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "sendCreatedDescriptionEmail": {
+    "message": "Copy and share this Send link. It can be viewed by the people you specified for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionPassword": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link and password you set for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionV2": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedSuccessfully": {
+    "message": "Send created successfully!",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "durationTimeHours": {
+    "message": "$HOURS$ hours",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "confirmingYourUpgrade": {
+    "message": "Επιβεβαίωση της αναβάθμισής σας",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "Επιβεβαιώνουμε την πληρωμή σας. Αν ολοκληρώθηκε, λειτουργίες Premium όπως $FEATURE$ θα είναι σύντομα διαθέσιμες.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Έγινε αναβάθμιση σε Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "κωδικοί επαλήθευσης TOTP",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Στείλτε ευαίσθητα αρχεία χωρίς κίνδυνο"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Στείλτε με ασφάλεια αρχεία όπως φορολογικές δηλώσεις, συμβόλαια και έγγραφα ταυτότητας — και αποφύγετε τα επικίνδυνα συνημμένα email."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "Κρυπτογράφηση από άκρο σε άκρο"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Σύνδεσμοι που λήγουν αυτόματα"
+  },
+  "fileSendUnlockSize": {
+    "message": "Αποστολή αρχείων έως 500 MB"
+  },
+  "fileSendFeatureName": {
+    "message": "Send αρχείων",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "συνημμένα",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "αρχειοθήκη",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

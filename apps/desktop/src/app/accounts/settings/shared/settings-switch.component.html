@@ -1,0 +1,9 @@
+<bit-form-control-card>
+  <bit-switch [formControl]="control()" />
+  <bit-label>{{ text.label() }}<ng-content select="[slot=label-end]" /></bit-label>
+  @if (hintText(); as hint) {
+    <bit-hint>{{ hint }}</bit-hint>
+  }
+  <ng-content select="bit-hint" ngProjectAs="bit-hint" />
+</bit-form-control-card>
+<ng-content />
