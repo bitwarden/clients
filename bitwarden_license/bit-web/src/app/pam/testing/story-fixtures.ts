@@ -8,10 +8,7 @@ import type {
 } from "@bitwarden/bit-pam";
 import { LogoutService } from "@bitwarden/common/auth/logout";
 import { VaultTimeoutSettingsService } from "@bitwarden/common/key-management/vault-timeout";
-import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
-import { Measurement } from "@bitwarden/logging";
 import { HOUR, MINUTE, fromNow } from "@bitwarden/storybook";
 import { LockService } from "@bitwarden/unlock";
 import { ProductSwitcherService } from "@bitwarden/web-vault/app/layouts/product-switcher/shared/product-switcher.service";
@@ -96,28 +93,6 @@ export function storyNames(): ResolvedNames {
 }
 
 /**
- * Storybook's root injector has no {@link LogService}, so a PAM story dies on NG0201 without this.
- * Silent, so a story whose logging is expected doesn't look broken.
- */
-export function provideStoryLogService() {
-  const noop = () => {};
-  return {
-    provide: LogService,
-    useValue: {
-      debug: noop,
-      info: noop,
-      warning: noop,
-      error: noop,
-      write: noop,
-      enableRecorder: noop,
-      measure: () => ({}) as PerformanceMeasure,
-      mark: () => ({}) as PerformanceMark,
-      startMeasurement: () => new Measurement(() => ({}) as PerformanceMeasure),
-    } satisfies LogService,
-  };
-}
-
-/**
  * Stubs the root `ProductSwitcherService` and its service graph. Must go in `applicationConfig`,
  * since a root service isn't resolved from the module injector.
  */
@@ -132,7 +107,6 @@ export function provideStoryProductSwitcher() {
 export function provideStoryWebHeader() {
   return [
     provideStoryProductSwitcher(),
-    { provide: PlatformUtilsService, useValue: { isSelfHost: () => false } },
     {
       provide: VaultTimeoutSettingsService,
       useValue: { availableVaultTimeoutActions$: () => of([]) },

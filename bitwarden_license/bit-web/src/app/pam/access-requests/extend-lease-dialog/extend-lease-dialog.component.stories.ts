@@ -1,10 +1,8 @@
-import { importProvidersFrom } from "@angular/core";
-import { Meta, StoryObj, applicationConfig, moduleMetadata } from "@storybook/angular";
+import { Meta, StoryObj, moduleMetadata } from "@storybook/angular";
 import { userEvent } from "storybook/test";
 
 import { ExtendLeaseDialogComponent } from "@bitwarden/bit-pam-components";
 import { DIALOG_DATA, DialogRef } from "@bitwarden/components";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 /** The dialog resolves through `DialogRef`; nothing here needs to observe the result. */
 const dialogRef = { close: () => {} };
@@ -21,9 +19,6 @@ export default {
         { provide: DialogRef, useValue: dialogRef },
         { provide: DIALOG_DATA, useValue: { maxDurationSeconds: 60 * 60 } },
       ],
-    }),
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
     }),
   ],
   render: () => ({ template: `<pam-extend-lease-dialog />` }),

@@ -3,16 +3,9 @@ import { RouterModule } from "@angular/router";
 import { Meta, StoryObj, applicationConfig, moduleMetadata } from "@storybook/angular";
 import { of } from "rxjs";
 
-import { ToastService } from "@bitwarden/components";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
-
 import { ApprovalPrivilegeService } from "../approvals/approval-privilege.service";
 import { ApproverInboxService } from "../approvals/approver-inbox.service";
-import {
-  provideStoryChangeDetection,
-  provideStoryLogService,
-  provideStoryWebHeader,
-} from "../testing/story-fixtures";
+import { provideStoryChangeDetection, provideStoryWebHeader } from "../testing/story-fixtures";
 
 import { AccessRequestsComponent } from "./access-requests.component";
 import { MyAccessService } from "./my-access.service";
@@ -53,7 +46,6 @@ function shell(options: ShellOptions = {}) {
             load: () => Promise.resolve(),
           },
         },
-        { provide: ToastService, useValue: { showToast: () => {} } },
       ],
     }),
     applicationConfig({
@@ -69,11 +61,9 @@ export default {
     applicationConfig({
       providers: [
         provideStoryChangeDetection(),
-        importProvidersFrom(PreloadedEnglishI18nModule),
         // A wildcard route, since the header resolves its links against the router and the bare
         // `iframe.html` URL matches nothing in an empty route table (NG04002).
         importProvidersFrom(RouterModule.forRoot([{ path: "**", children: [] }])),
-        provideStoryLogService(),
         ...provideStoryWebHeader(),
       ],
     }),

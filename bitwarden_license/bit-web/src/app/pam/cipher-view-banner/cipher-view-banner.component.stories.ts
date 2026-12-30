@@ -1,4 +1,3 @@
-import { importProvidersFrom } from "@angular/core";
 import { Meta, StoryObj, applicationConfig, moduleMetadata } from "@storybook/angular";
 import { EMPTY, of } from "rxjs";
 
@@ -19,19 +18,12 @@ import { OrganizationData } from "@bitwarden/common/admin-console/models/data/or
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { RevealedCipherService } from "@bitwarden/common/vault/abstractions/revealed-cipher.service";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
-import { DialogService, ToastService } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/components";
 import { HOUR, MINUTE, liveFromNow, startClockAtStoryNow } from "@bitwarden/storybook";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
-import {
-  accessLease,
-  accessRequest,
-  provideStoryChangeDetection,
-  provideStoryLogService,
-} from "../testing/story-fixtures";
+import { accessLease, accessRequest, provideStoryChangeDetection } from "../testing/story-fixtures";
 
 function buildTestOrganization(
   def: Partial<Omit<Organization, "permissions" | "id">> & {
@@ -152,7 +144,6 @@ function pam(
         useValue: { cancelOutstandingRequest: () => Promise.resolve() },
       },
       { provide: LeasingErrorService, useValue: { isLeasingError: () => false } },
-      { provide: PlatformUtilsService, useValue: { copyToClipboard: () => {} } },
       {
         provide: DialogService,
         useValue: {
@@ -160,7 +151,6 @@ function pam(
           open: () => ({ closed: of(undefined) }),
         },
       },
-      { provide: ToastService, useValue: { showToast: () => {} } },
     ],
   });
 }
@@ -170,11 +160,7 @@ export default {
   component: CipherViewBannerComponent,
   decorators: [
     applicationConfig({
-      providers: [
-        provideStoryChangeDetection(),
-        importProvidersFrom(PreloadedEnglishI18nModule),
-        provideStoryLogService(),
-      ],
+      providers: [provideStoryChangeDetection()],
     }),
   ],
   args: { cipher: gatedCipher() },
@@ -366,7 +352,6 @@ export const StateReadFails: Story = {
         { provide: AccessRequestCancelService, useValue: {} },
         { provide: LeasingErrorService, useValue: { isLeasingError: () => false } },
         { provide: DialogService, useValue: { openSimpleDialog: () => Promise.resolve(false) } },
-        { provide: ToastService, useValue: { showToast: () => {} } },
       ],
     }),
   ],

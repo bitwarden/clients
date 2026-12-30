@@ -1,10 +1,8 @@
-import { importProvidersFrom } from "@angular/core";
 import { Meta, StoryObj, applicationConfig, moduleMetadata } from "@storybook/angular";
 import { of } from "rxjs";
 
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { DIALOG_DATA, DialogRef } from "@bitwarden/components";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import {
   WithdrawApprovalDialogComponent,
@@ -35,7 +33,6 @@ export default {
   decorators: [
     applicationConfig({
       providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
         // The item card's shared-folder wording reads the VFO1 flag.
         { provide: ConfigService, useValue: { getFeatureFlag$: () => of(false) } },
       ],

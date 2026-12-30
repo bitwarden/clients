@@ -1,13 +1,11 @@
-import { importProvidersFrom } from "@angular/core";
 import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { provideRouter, RouterOutlet, Routes, withHashLocation } from "@angular/router";
 import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { NEVER, of } from "rxjs";
 import { userEvent } from "storybook/test";
 
-import { DialogService, ToastService } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/components";
 import { DAY, fromNow, startClockAtStoryNow } from "@bitwarden/storybook";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { AccessConnector, TargetSystemView } from "../rotation";
 import { TargetSystemsService } from "../target-systems/target-systems.service";
@@ -155,11 +153,9 @@ export default {
     atUrl(`/organizations/${ORGANIZATION_ID}/pam/rotation/access-connectors`),
     applicationConfig({
       providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
         provideRouter(routes, withHashLocation()),
         provideNoopAnimations(),
         { provide: DialogService, useValue: { openSimpleDialog: () => Promise.resolve(false) } },
-        { provide: ToastService, useValue: { showToast: () => {} } },
       ],
     }),
   ],

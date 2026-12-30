@@ -1,4 +1,3 @@
-import { importProvidersFrom } from "@angular/core";
 import { provideRouter, RouterOutlet, Routes, withHashLocation } from "@angular/router";
 import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
@@ -8,9 +7,8 @@ import { CollectionAdminView } from "@bitwarden/common/admin-console/models/coll
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { asUuid, uuidAsString } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
-import { DialogService, ToastService } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/components";
 import type { CipherId } from "@bitwarden/sdk-internal";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { AccessConnectorsService } from "../access-connectors/access-connectors.service";
 import { OrgCiphersService } from "../org-ciphers.service";
@@ -270,7 +268,6 @@ export default {
     atUrl(`/organizations/${ORGANIZATION_ID}/pam/rotation/managed-credentials`),
     applicationConfig({
       providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
         provideRouter(routes, withHashLocation()),
         { provide: AccountService, useValue: { activeAccount$: of({ id: "user-1" }) } },
         {
@@ -278,7 +275,6 @@ export default {
           useValue: { collectionAdminViews$: () => of(COLLECTIONS) },
         },
         { provide: DialogService, useValue: { openSimpleDialog: () => Promise.resolve(false) } },
-        { provide: ToastService, useValue: { showToast: () => {} } },
       ],
     }),
   ],
