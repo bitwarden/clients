@@ -29,6 +29,7 @@ export class EventResponse extends BaseResponse {
   sendId: string;
   accessRequestId: string;
   accessLeaseId: string;
+  details: string;
 
   constructor(response: any) {
     super(response);
@@ -57,5 +58,6 @@ export class EventResponse extends BaseResponse {
     this.sendId = this.getResponseProperty("SendId");
     this.accessRequestId = this.getResponseProperty("AccessRequestId");
     this.accessLeaseId = this.getResponseProperty("AccessLeaseId");
+    this.details = this.getResponseProperty("Details");
   }
 }
