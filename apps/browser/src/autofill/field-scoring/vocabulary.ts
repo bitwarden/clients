@@ -157,6 +157,10 @@ export const Vocabulary: Record<FieldRole, RoleVocabulary> = {
       "social security number",
       "driver license number",
       "license plate",
+      // Contacts of a company
+      "customer service",
+      "customer service phone",
+      "customer support",
       // Other
       "quantity",
       "amount",

@@ -256,6 +256,15 @@ describe("classifyFields", () => {
       expect(fillTypesOf(page)).toEqual(["Card", "Card", "none", "Identity", "Identity"]);
     });
 
+    it.each(["Card Customer Service Phone", "Customer support email"])(
+      "offers nothing on %j, but an identity on the user's own phone",
+      (label) => {
+        const page = pageWith([text("Card number"), text("CVV"), text(label), text("Phone")]);
+
+        expect(fillTypesOf(page)).toEqual(["Card", "Card", "none", "Identity"]);
+      },
+    );
+
     it("reads a name whose label also says that an answer is required", () => {
       const page = pageWith([
         text("Your Name Answer required"),

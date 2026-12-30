@@ -51,7 +51,7 @@ are in [field-scoring.allium](./field-scoring.allium).
    category and role. A fill type's probability is the sum over all pairs that lead to it.
 
 `none` is a role like any other. It starts highest, so other roles have to beat it, and it has words
-of its own, such as those of security questions.
+of its own, such as those of security questions or of a company's customer service.
 
 A few words are read with care, because they mean something else more often than not:
 

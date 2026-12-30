@@ -6,11 +6,11 @@
 
 - [x] 1.1 Test then leave out the words of list rows in `signals.ts`; verify the scenarios of "Rows of a list" and score it
 - [x] 1.2 Test then give a username in a card form the fill type none in `fill-type-table.ts`; verify the scenario of "Username in a card form" and score it
-- [ ] 1.3 Test then add customer service and support to the words of `none` in `vocabulary.ts`; verify the scenario of "Contacts of a company" and score it
-- [ ] 1.4 Describe each rule in `design.md` of the module
+- [x] 1.3 Test then add customer service and support to the words of `none` in `vocabulary.ts`; verify the scenario of "Contacts of a company" and score it
+- [x] 1.4 Describe each rule in `design.md` of the module
 
 ## 2. Checks
 
-- [ ] 2.1 Verify that both flags off still give the same answers and fills
-- [ ] 2.2 Run `pnpm run lint:fix`, `pnpm run prettier`, `pnpm run test:types` and the autofill tests
+- [x] 2.1 Verify that both flags off still give the same answers and fills
+- [x] 2.2 Run `pnpm run lint:fix`, `pnpm run prettier`, `pnpm run test:types` and the autofill tests
 - [ ] 2.3 In a built extension with both flags on, check a card form with a nickname, a list of guests, a split code, a read-only field in a login and a plain login
