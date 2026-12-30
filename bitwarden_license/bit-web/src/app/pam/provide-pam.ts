@@ -14,7 +14,9 @@ import {
   ApprovalsSdkService,
   DefaultAccessEventService,
   DefaultAccessRefreshService,
+  DefaultGovernanceSdkService,
   DefaultLeasingErrorService,
+  GovernanceSdkService,
   PamLeaseRefreshService,
 } from "@bitwarden/bit-pam";
 import {
@@ -126,6 +128,11 @@ export function providePam(): SafeProvider[] {
       provide: AuditApiService,
       useClass: DefaultAuditApiService,
       deps: [ApiService, AccountService],
+    }),
+    safeProvider({
+      provide: GovernanceSdkService,
+      useClass: DefaultGovernanceSdkService,
+      deps: [SdkService, AccountService, LogService],
     }),
     safeProvider({
       provide: RotationSdkService,

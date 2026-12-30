@@ -3,19 +3,46 @@
 </app-header>
 
 <div class="tw-sr-only" role="status" aria-live="polite" data-testid="coverage-loading-status">
-  {{ "pamCoverageLoading" | i18n }}
+  @if (loading()) {
+    {{ "pamCoverageLoading" | i18n }}
+  }
 </div>
 
 <div class="tw-flex tw-flex-col tw-gap-8">
   <!-- One section per insight, so more can be added alongside this one. -->
-  <section class="tw-flex tw-flex-col tw-gap-6" aria-busy="true" data-testid="coverage-section">
-    <app-pam-coverage-tiles-skeleton />
+  <section
+    class="tw-flex tw-flex-col tw-gap-6"
+    [attr.aria-busy]="loading()"
+    data-testid="coverage-section"
+  >
+    @if (loading()) {
+      <app-pam-coverage-tiles-skeleton />
 
-    <div class="tw-flex tw-flex-col tw-gap-2" aria-hidden="true">
-      <bit-skeleton class="tw-h-6 tw-w-48"></bit-skeleton>
-      <bit-skeleton-text class="tw-w-96 tw-max-w-full"></bit-skeleton-text>
-    </div>
+      <div class="tw-flex tw-flex-col tw-gap-2" aria-hidden="true">
+        <bit-skeleton class="tw-h-6 tw-w-48"></bit-skeleton>
+        <bit-skeleton-text class="tw-w-96 tw-max-w-full"></bit-skeleton-text>
+      </div>
 
-    <app-pam-coverage-table-skeleton />
+      <app-pam-coverage-table-skeleton />
+    } @else if (view(); as view) {
+      <!-- No enabled rule, like a failed read, renders nothing here: the table work owns both. -->
+      @if (view.kind === "ready") {
+        <!-- The tiles and the heading above the table show together, or not at all. -->
+        @if (view.tiles.length > 0) {
+          <app-pam-governance-coverage-summary [tiles]="view.tiles" />
+
+          <div class="tw-flex tw-flex-col tw-gap-1">
+            <h2 bitTypography="h4" class="tw-mb-0" data-testid="coverage-gaps-heading">
+              {{ "pamCoverageGaps" | i18n }}
+            </h2>
+            <p bitTypography="body2" class="tw-mb-0 tw-text-fg-body">
+              {{ "pamCoverageGapsDescription" | i18n }}
+            </p>
+          </div>
+        }
+
+        <app-pam-coverage-table-skeleton />
+      }
+    }
   </section>
 </div>

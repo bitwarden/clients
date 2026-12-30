@@ -82,6 +82,7 @@ export type { AccessRequestForApproval, UserForApproval } from "./helpers/can-ap
 export { elapsedLabel } from "./date/elapsed";
 export type { ElapsedLabel } from "./date/elapsed";
 export { ApprovalSdkService } from "./abstractions/approval-sdk.service";
+export { GovernanceSdkService } from "./abstractions/governance-sdk.service";
 export { durationText, exactWindow, reasonText, relativeStart } from "./helpers/approval-window";
 export type { LabelValue } from "./helpers/approval-window";
 export {
@@ -126,6 +127,8 @@ export {
   isRequestNoLongerPendingError,
 } from "./helpers/decide-access-error";
 export { selectedFilterStrings } from "./helpers/selected-filter-strings";
+export { buildCoverageView } from "./helpers/governance-coverage";
+export type { CoverageTile, CoverageView, GovernanceSummary } from "./helpers/governance-coverage";
 export {
   ACCESS_BADGE_LOOK,
   cipherAccessBadgeState,
@@ -144,6 +147,7 @@ export { AccessRulesSdkService } from "./services/access-rules-sdk.service";
 export { ApprovalsSdkService } from "./services/approvals-sdk.service";
 export { DefaultAccessEventService } from "./services/default-access-event.service";
 export { DefaultAccessRefreshService } from "./services/default-access-refresh.service";
+export { DefaultGovernanceSdkService } from "./services/default-governance-sdk.service";
 export { DefaultLeasingErrorService } from "./services/default-leasing-error.service";
 export { callerOrganizations$, unlicensedForPam } from "./services/pam-membership";
 export { requestLeaseRefresh } from "./leased-ciphers/lease-messages";
