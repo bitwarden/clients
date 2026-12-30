@@ -36,3 +36,24 @@ A field that names customer service or customer support SHALL most probably want
 
 - **WHEN** a card form has a field labelled "Card Customer Service Phone" and a field labelled "Phone"
 - **THEN** the most probable fill type is none for the first and Identity for the second
+
+### Requirement: Organization a login is for
+
+A field that asks which organization a login is for SHALL most probably be an organization, and SHALL NOT keep the form from being read as a login.
+
+#### Scenario: Login that asks for an organization
+
+- **WHEN** a form has the fields "Email", "Org Name" and a password
+- **THEN** the most probable role of "Org Name" is organization and its fill type is Identity
+- **AND** the most probable fill type of the email and the password is Login
+
+#### Scenario: Login that asks for a school or district
+
+- **WHEN** a form has the fields "Email", "School/District ID" and a password
+- **THEN** the most probable role of "School/District ID" is organization and its fill type is Identity
+- **AND** the most probable fill type of the email and the password is Login
+
+#### Scenario: District of an address
+
+- **WHEN** a form has the fields "Street address", "District" and "City"
+- **THEN** the most probable role of "District" is a part of the address

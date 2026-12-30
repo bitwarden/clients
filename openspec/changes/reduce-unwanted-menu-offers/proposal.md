@@ -9,11 +9,12 @@ With field scoring on, the inline menu makes more unwanted offers than today's h
 - **Rows of a list want nothing.** Fields that share a name such as "guests[]" ask about other people or things.
 - **A username in a card form gets no identity.** A "nickname" there is the name of the card.
 - **Contacts of a company want nothing.** "Customer service" and "customer support" are words of the role `none`.
+- **"Org name" and "school district" name an organization.** They were read as a person's name and a part of an address, so a login that asks for one was taken for another kind of form.
 
 Not in this change:
 
 - Weights, which are still to be fitted.
-- Debatable labels, which are decided in form-corpus.
+- Labels, which are decided in form-corpus.
 - The collector, which takes a bare `readonly` attribute for false. A fix would change the heuristics and the fill with the flags off.
 - Turning on either flag.
 
@@ -25,7 +26,7 @@ None.
 
 ### Modified Capabilities
 
-- `field-classification`: list rows, usernames in card forms and contacts of a company.
+- `field-classification`: list rows, usernames in card forms, contacts of a company and the organization a login is for.
 
 ## Impact
 

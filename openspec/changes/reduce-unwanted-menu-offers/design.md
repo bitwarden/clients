@@ -35,6 +35,10 @@ A form that asks for a login and a card at once is read as a card form. Its user
 
 Decision 8 of `improve-field-scoring-accuracy` held back rules that rest on one page until labels and weights were done. Each of these rests on one page too. They come first because each has a reason beyond its page, given above, and none loses a right answer. The gain on unseen sites will be smaller.
 
+### 5. The organization a login is for
+
+An identity holds it, so it gets one, and the other fields stay a login. "Org name" and "school district" are words of `organization`, because as longer matches they set aside "name" and "district", which mean something else. "School ID" on its own is left out: it may be a student's number.
+
 ## Results
 
 |                                     | Heuristics | Before  | List rows | Card username | Company contacts |
@@ -50,13 +54,20 @@ Login and account creation on T0 and T1, card values and automatic fills do not 
 
 The built content script ran on hand-written pages in Chromium, with the background's answers stubbed. With the menu flag on, the card's nickname, the customer service phone, the rows of the guest list and a read-only field get no menu. The other fields of those forms, a split code and a plain login do.
 
-One mistake showed that these rules neither cause nor fix. A login with an email, "Org Name" and a password, without any wording for a login, is read as a new account: the email gets an identity and the password a generated one. "Org Name" counts as a person's name there.
+It also showed a login with an email, "Org Name" and a password being read as a new account. Decision 5 fixes that. It is covered by a unit test and was not run in the browser.
+
+### After relabelling
+
+Labels that this change had left open were then decided in form-corpus: which organization a login is for is an organization, a phone beside an email on a contact form is a phone, and one unlabelled password is a new password. This moves both columns, so these figures cannot be compared with the table above.
+
+|                                     | Heuristics | Before Decision 5 | After   |
+| ----------------------------------- | ---------- | ----------------- | ------- |
+| Unwanted offers, T0 / T1 / T2 / T3  | 1/0/4/2    | 0/0/1/0           | 0/0/1/0 |
+| Right offers, T2 of 416 / T3 of 422 | 283/282    | 392/405           | 392/405 |
+| Values in unwanted fields, T2 / T3  | 5/5        | 0/1               | 0/1     |
+| Right values filled, T2 / T3        | 251/248    | 264/257           | 265/257 |
 
 ## Risks / Trade-offs
 
 - **A page names the user's own fields as a list**, such as "fields[]" on every input. → Accepted. They get no offer unless `autocomplete` or the name says what they hold.
 - **A form for a login and a card.** → See Decision 3.
-
-## Open Questions
-
-- Should a form that asks which organization a login is for get an identity on that field? The labels disagree, so no rule was added. Such a field can also turn the login into a new account, see Results.

@@ -57,6 +57,8 @@ A few words are read with care, because they mean something else more often than
 
 - **A word inside a longer phrase of another role** does not count for its own. "Expiration" in "card
   expiration month" speaks for the month only, and the "address" of "email address" for no address.
+- **"Org name" and "school district"** name an organization. On their own, "name" is a person's and
+  "district" a part of an address, and either makes a login look like a form for personal details.
 - **"Credit card" or "cc"** is no card number on a field that names another card value. In
   `payment[credit_card][cvv]` it says what the form is about.
 - **A label or placeholder that starts with "search" or "find"** speaks for a search box only.

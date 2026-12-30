@@ -265,6 +265,25 @@ describe("classifyFields", () => {
       },
     );
 
+    it.each(["Org Name", "School/District ID", "Company"])(
+      "takes %j on a login for an organization, and the form still for a login",
+      (label) => {
+        const page = pageWith([text("Email"), text(label), password()]);
+
+        expect(answers(page).map(({ role, fillType }) => [role, fillType])).toEqual([
+          ["email", "Login"],
+          ["organization", "Identity"],
+          ["password", "Login"],
+        ]);
+      },
+    );
+
+    it("takes a district without a school for a part of an address", () => {
+      const page = pageWith([text("Street address"), text("District"), text("City")]);
+
+      expect(answers(page)[1].role).toBe("addressLevel3");
+    });
+
     it("reads a name whose label also says that an answer is required", () => {
       const page = pageWith([
         text("Your Name Answer required"),

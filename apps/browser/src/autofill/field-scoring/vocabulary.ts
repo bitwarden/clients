@@ -322,6 +322,8 @@ export const Vocabulary: Record<FieldRole, RoleVocabulary> = {
       ...IdentityAutoFillConstants.CompanyFieldNames,
       "organisation",
       "organisation name",
+      "org name",
+      "school district",
       "business name",
       "employer",
       "firmenname",
