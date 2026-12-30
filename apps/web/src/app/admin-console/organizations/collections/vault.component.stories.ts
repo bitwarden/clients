@@ -398,12 +398,6 @@ const rootProviders = [
   { provide: ShareLinkService, useValue: mockShareLinkService },
   { provide: TotpService, useValue: {} },
   { provide: EventCollectionService, useValue: {} },
-  {
-    provide: PremiumUpgradeNudgeService,
-    useValue: {
-      hasPremiumOrShowUpgradeNudge: async () => true,
-    },
-  },
 ];
 
 export default {

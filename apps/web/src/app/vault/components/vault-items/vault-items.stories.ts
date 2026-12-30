@@ -229,12 +229,6 @@ export default {
             },
           },
         },
-        {
-          provide: PremiumUpgradeNudgeService,
-          useValue: {
-            hasPremiumOrShowUpgradeNudge: async () => true,
-          },
-        },
       ],
     }),
     applicationConfig({
