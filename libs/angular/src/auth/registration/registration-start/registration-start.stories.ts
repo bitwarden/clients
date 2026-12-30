@@ -21,7 +21,6 @@ import {
   Urls,
 } from "@bitwarden/common/platform/abstractions/environment.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import {
   AnonLayoutWrapperData,
   AnonLayoutWrapperDataService,
@@ -31,8 +30,6 @@ import {
   FormFieldModule,
   LinkModule,
   SelectModule,
-  ToastOptions,
-  ToastService,
   TypographyModule,
 } from "@bitwarden/components";
 
@@ -120,12 +117,6 @@ const decorators = (options: {
           } as Partial<AnonLayoutWrapperDataService>,
         },
         {
-          provide: ToastService,
-          useValue: {
-            showToast: (options: ToastOptions) => {},
-          } as Partial<ToastService>,
-        },
-        {
           provide: AccountApiService,
           useValue: {
             registerSendVerificationEmail: () => Promise.resolve(null),
@@ -145,12 +136,6 @@ const decorators = (options: {
           useValue: {
             getFeatureFlag: () => Promise.resolve(false),
           } as Partial<ConfigService>,
-        },
-        {
-          provide: ValidationService,
-          useValue: {
-            showError: () => [],
-          } as Partial<ValidationService>,
         },
       ],
     }),
