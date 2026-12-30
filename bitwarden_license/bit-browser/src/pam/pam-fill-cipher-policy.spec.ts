@@ -208,6 +208,47 @@ describe("PamFillCipherPolicy", () => {
     });
   });
 
+  describe("previousCipherForUrl", () => {
+    it("uses the CipherService rotation without revealed views", async () => {
+      const previous = view("previous");
+      cipherService.getPreviousCipherForUrl.mockResolvedValue(previous);
+
+      expect(await policy.previousCipherForUrl(url, userId)).toBe(previous);
+      expect(cipherService.getAllDecryptedForUrl).not.toHaveBeenCalled();
+    });
+
+    it("rotates backward through the stored ciphers and the revealed views", async () => {
+      reveal(view("revealed"), view("second"));
+      const picked: string[] = [];
+
+      for (let i = 0; i < 4; i++) {
+        picked.push((await policy.previousCipherForUrl(url, userId))!.id);
+        policy.reverseRotation(url);
+      }
+
+      expect(picked).toEqual(["second", "revealed", "stored", "second"]);
+      expect(cipherService.getPreviousCipherForUrl).not.toHaveBeenCalled();
+      expect(cipherService.updateLastUsedIndexToPreviousForUrl).toHaveBeenCalledWith(url);
+    });
+
+    it("steps back to the login the forward rotation filled before", async () => {
+      reveal(view("revealed"), view("second"));
+      await policy.nextCipherForUrl(url, userId);
+      policy.advanceRotation(url);
+      await policy.nextCipherForUrl(url, userId);
+      policy.advanceRotation(url);
+
+      expect((await policy.previousCipherForUrl(url, userId))?.id).toBe("stored");
+    });
+
+    it("returns undefined when nothing matches the URL", async () => {
+      cipherService.getAllDecryptedForUrl.mockResolvedValue([]);
+      reveal(view("other-site"));
+
+      expect(await policy.previousCipherForUrl(url, userId)).toBeUndefined();
+    });
+  });
+
   describe("nextCardCipher and nextIdentityCipher", () => {
     const typed = (id: string, type: CipherType, fields: Partial<CipherView> = {}) =>
       Object.assign(view(id), { type }, fields);

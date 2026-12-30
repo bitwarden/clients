@@ -140,6 +140,13 @@
       },
       "description": "__MSG_commandAutofillLoginDesc__"
     },
+    "autofill_login_previous": {
+      "suggested_key": {
+        "default": "Alt+Shift+L"
+      },
+      "__opera__suggested_key": null,
+      "description": "__MSG_commandAutofillLoginPreviousDesc__"
+    },
     "autofill_card": {
       "description": "__MSG_commandAutofillCardDesc__"
     },

@@ -175,7 +175,11 @@ export abstract class CipherService {
     autofillOnPageLoad: boolean,
   ): Promise<CipherView>;
   abstract getNextCipherForUrl(url: string, userId: UserId): Promise<CipherView>;
+  /** The cipher before the last used one in the URL's rotation: the reverse of `getNextCipherForUrl`. */
+  abstract getPreviousCipherForUrl(url: string, userId: UserId): Promise<CipherView>;
   abstract updateLastUsedIndexForUrl(url: string): void;
+  /** Moves the URL's rotation back one cipher: the reverse of `updateLastUsedIndexForUrl`. */
+  abstract updateLastUsedIndexToPreviousForUrl(url: string): void;
   abstract updateLastUsedDate(id: string, userId: UserId): Promise<void>;
   abstract updateLastLaunchedDate(id: string, userId: UserId): Promise<void>;
   abstract saveNeverDomain(domain: string): Promise<void>;

@@ -385,26 +385,29 @@ describe("NotificationBackground", () => {
     });
 
     describe("unlockCompleted subscription", () => {
-      it("sends a `closeNotificationBar` message if the retryCommand is for `autofill_login", async () => {
-        const retrySender = mock<chrome.runtime.MessageSender>({ tab: { id: 1 } });
-        const data = {
-          commandToRetry: {
-            message: { command: ExtensionCommand.AutofillLogin },
-            [RETRY_SENDER]: retrySender,
-          },
-        } as LockedVaultPendingNotificationsData;
-        jest.spyOn(BrowserApi, "tabSendMessageData").mockImplementation();
+      it.each([ExtensionCommand.AutofillLogin, ExtensionCommand.AutofillLoginPrevious])(
+        "sends a `closeNotificationBar` message if the retryCommand is for `%s`",
+        async (command) => {
+          const retrySender = mock<chrome.runtime.MessageSender>({ tab: { id: 1 } });
+          const data = {
+            commandToRetry: {
+              message: { command },
+              [RETRY_SENDER]: retrySender,
+            },
+          } as LockedVaultPendingNotificationsData;
+          jest.spyOn(BrowserApi, "tabSendMessageData").mockImplementation();
 
-        intraprocessMessageSender.send(RETRY_WHEN_UNLOCK_COMPLETED, { data });
-        await flushPromises();
+          intraprocessMessageSender.send(RETRY_WHEN_UNLOCK_COMPLETED, { data });
+          await flushPromises();
 
-        // The bar is closed in the tab the retry was queued for, which the background retained;
-        // there is no `chrome.runtime` sender on an intraprocess message to fall back to.
-        expect(BrowserApi.tabSendMessageData).toHaveBeenCalledWith(
-          retrySender.tab,
-          "closeNotificationBar",
-        );
-      });
+          // The bar is closed in the tab the retry was queued for, which the background retained;
+          // there is no `chrome.runtime` sender on an intraprocess message to fall back to.
+          expect(BrowserApi.tabSendMessageData).toHaveBeenCalledWith(
+            retrySender.tab,
+            "closeNotificationBar",
+          );
+        },
+      );
 
       it("triggers a retryHandler if the message target is `notification.background` and a handler exists", async () => {
         const retrySender = mock<chrome.runtime.MessageSender>({

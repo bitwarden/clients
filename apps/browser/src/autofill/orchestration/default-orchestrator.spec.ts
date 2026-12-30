@@ -33,6 +33,7 @@ import {
   LIVE_TAB_SEED_MAX_RETRIES,
   LIVE_TAB_SEED_RETRY_DELAY_MS,
 } from "./default-orchestrator";
+import { RotationDirection } from "./enums";
 import type { FillResult } from "./types";
 
 describe("DefaultAutofillOrchestrator", () => {
@@ -161,6 +162,7 @@ describe("DefaultAutofillOrchestrator", () => {
     cipherService.getLastLaunchedForUrl.mockResolvedValue(undefined as unknown as CipherView);
     cipherService.getLastUsedForUrl.mockResolvedValue(makeCipher(CipherType.Login));
     cipherService.getNextCipherForUrl.mockResolvedValue(makeCipher(CipherType.Login));
+    cipherService.getPreviousCipherForUrl.mockResolvedValue(makeCipher(CipherType.Login));
     cipherService.getNextCardCipher.mockResolvedValue(makeCipher(CipherType.Card));
     cipherService.getNextIdentityCipher.mockResolvedValue(makeCipher(CipherType.Identity));
 
@@ -621,6 +623,59 @@ describe("DefaultAutofillOrchestrator", () => {
       expect(accountService.setAccountActivity).not.toHaveBeenCalled();
     });
 
+    it("fills the previous login and moves the rotation back from the reverse keyboard command", async () => {
+      const pd = pageDetail(1, 0);
+      const cipher = makeCipher(CipherType.Login);
+      autofillService.collectPageDetailsFromTab$.mockReturnValue(of([pd]));
+      cipherService.getPreviousCipherForUrl.mockResolvedValue(cipher);
+      autofillService.doAutoFill.mockResolvedValue({ outcome: AutofillOutcome.Filled });
+
+      autofillOrchestrator.autofillActiveTabFromCommand(pd.tab, RotationDirection.Backward);
+      await flushPromises();
+
+      expect(cipherService.getPreviousCipherForUrl).toHaveBeenCalledWith(DEFAULT_URL, "user-1");
+      expect(cipherService.getNextCipherForUrl).not.toHaveBeenCalled();
+      // The reverse command fills with the same options as the forward one.
+      expect(autofillService.doAutoFill).toHaveBeenCalledWith(
+        expect.objectContaining({
+          tab: pd.tab,
+          cipher,
+          pageDetails: [pd],
+          fillNewPassword: true,
+          allowTotpAutofill: true,
+        }),
+      );
+      expect(cipherService.updateLastUsedIndexToPreviousForUrl).toHaveBeenCalledWith(DEFAULT_URL);
+      expect(cipherService.updateLastUsedIndexForUrl).not.toHaveBeenCalled();
+      expect(updateOverlayCiphers).toHaveBeenCalledTimes(1);
+    });
+
+    it("leaves the rotation alone when a reverse command fills nothing", async () => {
+      const pd = pageDetail(1, 0);
+      autofillService.collectPageDetailsFromTab$.mockReturnValue(of([pd]));
+      autofillService.doAutoFill.mockResolvedValue({ outcome: AutofillOutcome.Absent });
+
+      autofillOrchestrator.autofillActiveTabFromCommand(pd.tab, RotationDirection.Backward);
+      await flushPromises();
+
+      expect(autofillService.doAutoFill).toHaveBeenCalled();
+      expect(cipherService.updateLastUsedIndexToPreviousForUrl).not.toHaveBeenCalled();
+      expect(cipherService.updateLastUsedIndexForUrl).not.toHaveBeenCalled();
+    });
+
+    it("cycles back past the reprompt cipher when the reverse command surfaces a reprompt", async () => {
+      const pd = pageDetail(1, 0);
+      autofillService.collectPageDetailsFromTab$.mockReturnValue(of([pd]));
+      autofillService.isPasswordRepromptRequired.mockResolvedValue(true);
+
+      autofillOrchestrator.autofillActiveTabFromCommand(pd.tab, RotationDirection.Backward);
+      await flushPromises();
+
+      expect(cipherService.updateLastUsedIndexToPreviousForUrl).toHaveBeenCalledWith(DEFAULT_URL);
+      expect(cipherService.updateLastUsedIndexForUrl).not.toHaveBeenCalled();
+      expect(autofillService.doAutoFill).not.toHaveBeenCalled();
+    });
+
     it("security: refuses a command fill once its tab is no longer the foreground tab", async () => {
       // Security bound (foreground-only): a credential fills only the tab the user is working in.
       // Switching tabs after issuing a command must not fill the tab the user switched to. The
@@ -664,8 +719,9 @@ describe("DefaultAutofillOrchestrator", () => {
         expect(autofillService.doAutoFill).toHaveBeenCalledWith(
           expect.objectContaining({ tab: pd.tab, cipher, pageDetails: [pd] }),
         );
-        // A card/identity fill advances its own rotation key, not the tab url.
+        // A card/identity fill advances its own rotation key, not the tab url, and always forward.
         expect(cipherService.updateLastUsedIndexForUrl).toHaveBeenCalledWith(cacheKey);
+        expect(cipherService.updateLastUsedIndexToPreviousForUrl).not.toHaveBeenCalled();
         // A fill is account activity regardless of kind, so it is booked here too.
         expect(accountService.setAccountActivity).toHaveBeenCalledWith("user-1", expect.any(Date));
         // The login-only follow-ons (TOTP copy, overlay refresh) do not run for card/identity.

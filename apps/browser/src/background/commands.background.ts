@@ -25,6 +25,7 @@ import {
   RETRY_SENDER,
   RETRY_WHEN_UNLOCK_COMPLETED,
 } from "../autofill/background/abstractions/notification.background";
+import { RotationDirection } from "../autofill/orchestration";
 import { BrowserApi } from "../platform/browser/browser-api";
 
 import MainBackground from "./main.background";
@@ -97,6 +98,12 @@ export default class CommandsBackground {
           ExtensionCommand.AutofillCommand,
         );
         break;
+      case ExtensionCommand.AutofillLoginPrevious:
+        await this.triggerAutofillCommand(
+          sender ? sender.tab : null,
+          ExtensionCommand.AutofillLoginPrevious,
+        );
+        break;
       case ExtensionCommand.AutofillCard:
         await this.triggerAutofillCommand(
           sender ? sender.tab : null,
@@ -160,6 +167,12 @@ export default class CommandsBackground {
         break;
       case ExtensionCommand.AutofillIdentity:
         this.main.autofillOrchestrator.autofillActiveTabForCipherType(tab, CipherType.Identity);
+        break;
+      case ExtensionCommand.AutofillLoginPrevious:
+        this.main.autofillOrchestrator.autofillActiveTabFromCommand(
+          tab,
+          RotationDirection.Backward,
+        );
         break;
       default:
         this.main.autofillOrchestrator.autofillActiveTabFromCommand(tab);

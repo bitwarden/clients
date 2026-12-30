@@ -39,6 +39,7 @@ import { FillCipherPolicy } from "../services/abstractions/fill-cipher-policy";
 import { AutofillTriageResponse } from "../types/autofill-triage";
 
 import { AutofillOrchestrator } from "./abstractions";
+import { RotationDirection } from "./enums";
 import type { FillResult } from "./types";
 import { AUTOFILL_ABSENT, AUTOFILL_DENIED, shouldAutoCopyTotp } from "./utils";
 
@@ -61,6 +62,7 @@ type FillRequest =
       tab: chrome.tabs.Tab;
       tabId: number;
       frameId: number | undefined;
+      direction: RotationDirection;
     }
   | {
       kind: "cipherType";
@@ -105,12 +107,13 @@ type FillReason = (typeof FillReason)[keyof typeof FillReason];
 
 /**
  * A concrete fill boiled down from a request: the chosen cipher, the rotation key its fillable
- * cipher cycles under (the tab URL for logins, the cipher-type cache key for card/identity), and
- * the {@link AutoFillOptions} flags the service fill needs.
+ * cipher cycles under (the tab URL for logins, the cipher-type cache key for card/identity), the
+ * direction the rotation cycles in, and the {@link AutoFillOptions} flags the service fill needs.
  */
 interface PlannedFill {
   cipher: CipherView;
   cycleKey: string;
+  direction: RotationDirection;
   options: Partial<AutoFillOptions>;
 }
 
@@ -214,12 +217,15 @@ export class DefaultAutofillOrchestrator implements AutofillOrchestrator {
       });
   }
 
-  autofillActiveTabFromCommand(tab: chrome.tabs.Tab) {
-    this.enqueueUserInitiated("command", tab);
+  autofillActiveTabFromCommand(
+    tab: chrome.tabs.Tab,
+    direction: RotationDirection = RotationDirection.Forward,
+  ) {
+    this.enqueueUserInitiated(tab, { kind: "command", direction });
   }
 
   autofillActiveTabForCipherType(tab: chrome.tabs.Tab, cipherType: CipherType) {
-    this.enqueueUserInitiated("cipherType", tab, cipherType);
+    this.enqueueUserInitiated(tab, { kind: "cipherType", cipherType });
   }
 
   collectPageDetails(tab: chrome.tabs.Tab, frameId?: number): Promise<PageDetail[]> {
@@ -303,7 +309,10 @@ export class DefaultAutofillOrchestrator implements AutofillOrchestrator {
       return;
     }
     const cipher = await this.selectLogin(tab.url, activeUserId, FillReason.policyCommand);
-    if (cipher == null || (await this.resolveReprompt(cipher, tab, true, tab.url))) {
+    if (
+      cipher == null ||
+      (await this.resolveReprompt(cipher, tab, true, tab.url, RotationDirection.Forward))
+    ) {
       return;
     }
 
@@ -319,9 +328,10 @@ export class DefaultAutofillOrchestrator implements AutofillOrchestrator {
   }
 
   private enqueueUserInitiated(
-    kind: "command" | "cipherType",
     tab: chrome.tabs.Tab,
-    cipherType?: CipherType,
+    request:
+      | { kind: "command"; direction: RotationDirection }
+      | { kind: "cipherType"; cipherType: CipherType },
   ) {
     const tabId = tab?.id;
     if (tabId == null) {
@@ -331,11 +341,7 @@ export class DefaultAutofillOrchestrator implements AutofillOrchestrator {
     // A user-initiated fill is tab-scoped: it fills the active tab across all frames in one pass,
     // so it carries no frame id and serializes per tab (see `orchestration/design.md`, "Fills do not
     // race"). It deliberately does not share a per-frame lane with page-load fills.
-    this.fillRequest$.next(
-      kind === "command"
-        ? { kind, tab, tabId, frameId: undefined }
-        : { kind: "cipherType", tab, tabId, frameId: undefined, cipherType: cipherType! },
-    );
+    this.fillRequest$.next({ ...request, tab, tabId, frameId: undefined });
   }
 
   /**
@@ -365,7 +371,9 @@ export class DefaultAutofillOrchestrator implements AutofillOrchestrator {
         return;
       }
       const fromCommand = request.kind !== "pageLoad";
-      if (await this.resolveReprompt(plan.cipher, target, fromCommand, plan.cycleKey)) {
+      if (
+        await this.resolveReprompt(plan.cipher, target, fromCommand, plan.cycleKey, plan.direction)
+      ) {
         return;
       }
 
@@ -376,10 +384,11 @@ export class DefaultAutofillOrchestrator implements AutofillOrchestrator {
         ...plan.options,
       });
 
-      // A commanded fill cycles the rotation so its next invocation offers the next cipher;
-      // a page-load fill uses last-used/last-launched selection and leaves the rotation alone.
+      // A commanded fill cycles the rotation so its next invocation offers the next cipher (or,
+      // for the reverse shortcut, the previous one); a page-load fill uses last-used/last-launched
+      // selection and leaves the rotation alone.
       if (fromCommand && result.outcome === AutofillOutcome.Filled) {
-        this.cycleFillableCipher(plan.cycleKey);
+        this.cycleFillableCipher(plan.cycleKey, plan.direction);
       }
 
       // Login fills copy the TOTP and refresh the overlay ciphers once a credential is placed.
@@ -458,6 +467,7 @@ export class DefaultAutofillOrchestrator implements AutofillOrchestrator {
       return {
         cipher: selection.cipher,
         cycleKey: selection.cacheKey,
+        direction: RotationDirection.Forward,
         options: {
           skipLastUsed: false,
           skipUsernameOnlyFill: false,
@@ -470,13 +480,15 @@ export class DefaultAutofillOrchestrator implements AutofillOrchestrator {
     }
 
     const reason = request.kind === "pageLoad" ? FillReason.automatic : FillReason.userCommand;
-    const cipher = await this.selectLogin(target.url, activeUserId, reason);
+    const direction = request.kind === "command" ? request.direction : RotationDirection.Forward;
+    const cipher = await this.selectLogin(target.url, activeUserId, reason, direction);
     if (cipher == null) {
       return undefined;
     }
     return {
       cipher,
       cycleKey: target.url,
+      direction,
       options: {
         skipLastUsed: !fromCommand,
         skipUsernameOnlyFill: !fromCommand,
@@ -489,7 +501,8 @@ export class DefaultAutofillOrchestrator implements AutofillOrchestrator {
   }
 
   /**
-   * Selects the login cipher for a URL. `userCommand` takes the next cipher in the URL's rotation.
+   * Selects the login cipher for a URL. `userCommand` takes the next cipher in the URL's rotation,
+   * or the previous one when `direction` is `Backward`.
    * `policyCommand` and `automatic` prefer a cipher launched within the last
    * {@link LOGIN_LAST_LAUNCHED_WINDOW_MS}, else the last one used for the URL. Only `automatic`
    * applies the per-item autofill-on-page-load filter.
@@ -498,9 +511,12 @@ export class DefaultAutofillOrchestrator implements AutofillOrchestrator {
     tabUrl: string,
     activeUserId: UserId,
     reason: FillReason,
+    direction: RotationDirection = RotationDirection.Forward,
   ): Promise<CipherView | undefined> {
     if (reason === FillReason.userCommand) {
-      return this.fillCipherPolicy.nextCipherForUrl(tabUrl, activeUserId);
+      return direction === RotationDirection.Backward
+        ? this.fillCipherPolicy.previousCipherForUrl(tabUrl, activeUserId)
+        : this.fillCipherPolicy.nextCipherForUrl(tabUrl, activeUserId);
     }
     const isAutomatic = reason === FillReason.automatic;
     const lastLaunchedCipher = await this.fillCipherPolicy.lastLaunchedForUrl(
@@ -536,20 +552,22 @@ export class DefaultAutofillOrchestrator implements AutofillOrchestrator {
    * Resolves password reprompt for a selected cipher. Returns `true` to abandon the fill: a
    * page-load fill never surfaces a reprompt popout (a reprompt-protected cipher is simply not
    * filled); a command-strength fill surfaces the master-password popout and abandons this fill,
-   * cycling past the reprompt-protected cipher so the next command offers the next one.
+   * cycling past the reprompt-protected cipher in `direction` so the next command offers the one
+   * after it.
    */
   private async resolveReprompt(
     cipher: CipherView,
     target: chrome.tabs.Tab,
     fromCommand: boolean,
     cycleKey: string,
+    direction: RotationDirection,
   ): Promise<boolean> {
     if (cipher.reprompt === CipherRepromptType.Password && !fromCommand) {
       return true;
     }
     if (await this.autofillService.isPasswordRepromptRequired(cipher, target)) {
       if (fromCommand) {
-        this.cycleFillableCipher(cycleKey);
+        this.cycleFillableCipher(cycleKey, direction);
       }
       return true;
     }
@@ -610,9 +628,14 @@ export class DefaultAutofillOrchestrator implements AutofillOrchestrator {
    * Advances the rotation cursor for a URL (or card/identity cache key) so the *next* fill for it
    * offers the next matching cipher. `advanceRotation` is that cursor — a way to cycle
    * through the ciphers that fit a page across repeated fills — not a record that a cipher was used.
+   * `Backward` moves the cursor back instead, for the reverse shortcut.
    */
-  private cycleFillableCipher(key: string): void {
-    this.fillCipherPolicy.advanceRotation(key);
+  private cycleFillableCipher(key: string, direction: RotationDirection): void {
+    if (direction === RotationDirection.Backward) {
+      this.fillCipherPolicy.reverseRotation(key);
+    } else {
+      this.fillCipherPolicy.advanceRotation(key);
+    }
   }
 
   private activeUserId(): Promise<UserId | null> {

@@ -103,6 +103,20 @@ describe("DefaultFillCipherPolicy", () => {
     expect(await policy.nextCipherForUrl(url, userId)).toBeUndefined();
   });
 
+  it("returns the previous cipher of the stored rotation", async () => {
+    const previous = view("previous");
+    cipherService.getPreviousCipherForUrl.mockResolvedValue(previous);
+
+    expect(await policy.previousCipherForUrl(url, userId)).toBe(previous);
+    expect(cipherService.getPreviousCipherForUrl).toHaveBeenCalledWith(url, userId);
+  });
+
+  it("returns undefined when the stored rotation has no previous cipher", async () => {
+    cipherService.getPreviousCipherForUrl.mockResolvedValue(null);
+
+    expect(await policy.previousCipherForUrl(url, userId)).toBeUndefined();
+  });
+
   it.each([
     ["nextCardCipher", "getNextCardCipher"],
     ["nextIdentityCipher", "getNextIdentityCipher"],
@@ -130,6 +144,13 @@ describe("DefaultFillCipherPolicy", () => {
     policy.advanceRotation(url);
 
     expect(cipherService.updateLastUsedIndexForUrl).toHaveBeenCalledWith(url);
+  });
+
+  it("moves the stored rotation back", () => {
+    policy.reverseRotation(url);
+
+    expect(cipherService.updateLastUsedIndexToPreviousForUrl).toHaveBeenCalledWith(url);
+    expect(cipherService.updateLastUsedIndexForUrl).not.toHaveBeenCalled();
   });
 
   it("always offers to save", async () => {

@@ -20,7 +20,7 @@ import {
   RETRY_SENDER,
   RETRY_WHEN_UNLOCK_COMPLETED,
 } from "../autofill/background/abstractions/notification.background";
-import { AutofillOrchestrator } from "../autofill/orchestration";
+import { AutofillOrchestrator, RotationDirection } from "../autofill/orchestration";
 import { createChromeTabMock } from "../autofill/spec/autofill-mocks";
 import { crossContextBoundary, flushPromises } from "../autofill/spec/testing-utils";
 import { BrowserApi } from "../platform/browser/browser-api";
@@ -96,6 +96,20 @@ describe("CommandsBackground", () => {
     jest.clearAllMocks();
   });
 
+  describe("autofill_login_previous", () => {
+    it("fills the active tab backward through the login rotation", async () => {
+      const onCommand = (chrome.commands.onCommand.addListener as jest.Mock).mock.calls[0][0];
+      const activeTab = createChromeTabMock({ id: 99, windowId: 9 });
+
+      await onCommand(ExtensionCommand.AutofillLoginPrevious);
+
+      expect(autofillOrchestrator.autofillActiveTabFromCommand).toHaveBeenCalledWith(
+        activeTab,
+        RotationDirection.Backward,
+      );
+    });
+  });
+
   describe("unlockCompleted", () => {
     it("replays the retained command against the retained tab", async () => {
       intraprocessMessageSender.send(RETRY_WHEN_UNLOCK_COMPLETED, { data: retainedRetry() });
@@ -120,6 +134,19 @@ describe("CommandsBackground", () => {
         cipherType,
       );
       expect(autofillOrchestrator.autofillActiveTabFromCommand).not.toHaveBeenCalled();
+    });
+
+    it("replays a retained reverse autofill command as a backward login fill", async () => {
+      intraprocessMessageSender.send(RETRY_WHEN_UNLOCK_COMPLETED, {
+        data: retainedRetry({ command: ExtensionCommand.AutofillLoginPrevious }),
+      });
+      await flushPromises();
+
+      expect(autofillOrchestrator.autofillActiveTabFromCommand).toHaveBeenCalledWith(
+        senderTab,
+        RotationDirection.Backward,
+      );
+      expect(autofillOrchestrator.autofillActiveTabForCipherType).not.toHaveBeenCalled();
     });
 
     it("does nothing when another target owns the retry", async () => {
