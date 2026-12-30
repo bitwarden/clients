@@ -20,20 +20,28 @@ are in [field-scoring.allium](./field-scoring.allium).
 ## Principles
 
 - **No signal decides alone.** Pages declare wrong values, so `autocomplete` and a password input
-  count for a lot but can be outvoted. Checks that are not about meaning, such as visibility or
-  untrusted frames, do not belong here. They stay with the features that act on the answer.
-- **Only page details count.** The same page details always give the same answer. A field's value is
-  never read, and reasons never quote the page.
+  count for a lot but can be outvoted.
+- **Whether a field may be used is not decided here.** Checks for hidden fields or untrusted frames
+  stay with the features that act on the answer. The classifier reads visibility only as evidence of
+  what a form is for and which field is the username.
+- **Only page details count.** The same page details always give the same answer. They include the
+  address of the page, of which only the path is read. A field's value is never read, and reasons
+  never quote the page.
 - **A form is judged on its own.** A field's answer depends only on the fields of its own form, or on
   the other formless fields of its frame. Narrowing page details down to one form changes nothing.
+- **Visible fields decide once there is a password among them.** Pages keep a second form hidden
+  beside the one in use, such as a sign-up form beside a login. Without a visible password, hidden
+  fields count towards the category too, since the first of two login screens may hide its password.
 - **The module stands alone.** It runs in content scripts, in the background and in Node, so it uses
   no browser API, no service and no third-party package. A test follows its imports to keep it so.
 
 ## How a score comes about
 
-1. **Group.** Fields that share a form are one group. All formless fields of the frame are another.
+1. **Group.** Fields that share a form are one group. The formless fields of the frame are another,
+   except that each search box among them is a group of its own.
 2. **Read the signals** ([signals.ts](./signals.ts)). A _field signal_ speaks for one or more roles:
-   the label holds a word for "city", or the input type is `email`. A _form signal_ is present or
+   the label holds a word for "city", the input type is `email`, or a dropdown lists twelve months.
+   A _form signal_ is present or
    not: one password field, a heading that says "Log in". Words come from
    [vocabulary.ts](./vocabulary.ts).
 3. **Add up the weights** ([classifier.ts](./classifier.ts)). A role's score is its starting value
@@ -48,12 +56,52 @@ of its own, such as those of security questions.
 
 A few words are read with care, because they mean something else more often than not:
 
+- **A word inside a longer phrase of another role** does not count for its own. "Expiration" in "card
+  expiration month" speaks for the month only, and the "address" of "email address" for no address.
+- **"Credit card" or "cc"** is no card number on a field that names another card value. In
+  `payment[credit_card][cvv]` it says what the form is about.
+- **A label or placeholder that starts with "search" or "find"** speaks for a search box only.
+  "Search by name or email" names what to look for. The field's name and `autocomplete` still count,
+  so an address lookup in a checkout keeps its role.
+- **"Code" or "pin" on its own** is a one-time code only if every other word of the text is filler, as
+  in "enter your code". A class code or a customer code is something else. In a text of more than
+  twelve words it always counts, since the other words are no longer about the code alone.
+- **A password input that names a code**, and no password, wants nothing, except in a card form. No
+  saved password belongs there. "PIN" stands for the password
+  here, unless something else on the field names a code: many logins ask for a PIN in its place.
+- **`autocomplete="new-password"`** counts on password inputs only. On other fields, sites use it to
+  keep the browser from suggesting values.
 - **"Number" on its own** is a card number only if another field of the form names a card. Elsewhere
   it is part of an order number or a number of guests.
 - **A card number nearby** strengthens the card roles that a field's own words or `autocomplete`
   speak for. It says nothing about the other fields of a card form.
 - **A word of up to three letters**, such as "cc" or "zip", has to be one word in the text as well.
   Longer words and phrases match however the text splits them.
+
+**The only visible text field beside a single visible password** is the username, whatever it is
+called: a student or registration number, say. It needs a label or placeholder, and a captcha does not
+count as a text field here.
+
+**A code that is split over several fields** counts as one text field in the form signals for a single
+or for many text fields, so it does not make a login step look like a long form.
+
+**Wording that asks for a new account**, such as "Create a password" or "Create an account", on a text
+or password field is a form signal for account creation. "New password" is not among these words,
+because a form that resets a password asks for one too. A checkbox does not count: on a checkout form
+it only offers an account.
+
+**The page address** counts for formless fields if exactly one of them is a visible text field. Its
+path is then read like the action of a form, so a lone email field on "/login" is a login. With more
+text fields, the address says more about the page than about the fields.
+
+The options of a dropdown ([dropdown-options.ts](./dropdown-options.ts)) are read in two ways:
+
+- **A list of months or years** supports a month or year role, but only one that the field names.
+  Twelve numbers without a telling text may be anything.
+- **A list of other things than countries** takes the country role from the field's words, which a
+  picker for a language or a market often has. Countries are recognised by their names, in almost 40
+  languages, because such pickers use country codes too. `autocomplete` still counts, and a list of
+  fewer than five options is not judged.
 
 Because "the label matches" is worth the same for every role, a new word or role needs no new signal
 weight. Two roles may share a word: "name" fits a person and a cardholder. The longest match, a card
@@ -68,12 +116,17 @@ weights:
 | ------------------- | ------- |
 | Starting value      | 0       |
 | The label matches   | 2.6     |
+| Beside the password | 4.0     |
 | Longest match       | 2.0     |
-| **Total**           | **4.6** |
+| **Total**           | **8.6** |
 
 `none` stays at its starting value of 3, and every other role at 0 or less, so `username` wins. The
 form signals (one password, one text field, a username field) make `account-login` the most probable
 category. That pair leads to the fill type Login.
+
+A code goes with the login only where a returning user signs in, resets or changes a password. In a
+form for a new account, personal details, an address or a card, it is a captcha or confirms an email
+or phone, and its fill type is `none`.
 
 `explainField` returns this breakdown for any field. In a development build with the dev flag
 `fillAssistDevTools`, the triage page ("Triage Autofill Issues" in the context menu) shows the
@@ -93,8 +146,13 @@ report holds all of them.
   password and a split verification code. It does not read the flag. The focused field's data says
   which way its frame went, so both sides agree even if the flag changes while a page is open.
 
-Offers are kept per page details object. The collector edits its fields in place when an attribute
-changes, but builds new page details for each collection, so the next collection is classified again.
+Offers are kept with the page details they were decided for, until a new collection brings new page
+details or a hidden field becomes visible. A login dialog that opens is an example. The collector
+(`CollectAutofillContentService`) then names the shown fields, and `updateOffersBeside` decides again
+for every field of their forms: it adds, changes or removes the menu, and opens it again on a focused
+field whose offer changed. It also has the background collect the page again at the next focus, since
+the background works with a copy. Other changes to a field, such as a new label, wait for the next
+collection.
 
 ## How autofill uses it
 

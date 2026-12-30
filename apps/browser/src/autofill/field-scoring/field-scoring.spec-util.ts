@@ -23,6 +23,19 @@ export function fieldWith(properties: Partial<AutofillField> = {}): AutofillFiel
   };
 }
 
+/**
+ * What the collector keeps of a dropdown's options: the text without spaces and punctuation, and the
+ * value. The value is the text itself unless given.
+ */
+export function optionsOf(options: string[], values: string[] = options) {
+  return {
+    options: options.map((option, index) => [
+      option.toLowerCase().replace(/[\s~`!@$%^&#*()\-_+=:;'"[\]|\\,<.>?]/g, ""),
+      values[index],
+    ]),
+  };
+}
+
 /** A collected form with no telling attribute. */
 export function formWith(properties: Partial<AutofillForm> = {}): AutofillForm {
   return {

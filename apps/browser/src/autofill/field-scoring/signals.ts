@@ -1,19 +1,28 @@
 import type AutofillField from "../models/autofill-field";
 import type AutofillForm from "../models/autofill-form";
 import type AutofillPageDetails from "../models/autofill-page-details";
+import { CreditCardAutoFillConstants } from "../services/autofill-constants";
 
+import { listsOtherThanCountries, rolesOfOptions } from "./dropdown-options";
 import { FieldRole, FieldSignal, FieldSignals, FormSignal, FormSignals } from "./types";
 import {
   CurrentPasswordWords,
   FormTopic,
   FormVocabulary,
+  GeneralCardWords,
+  NewAccountWords,
   RoleVocabulary,
+  SearchVerbs,
   Vocabulary,
+  WordsBesideCode,
 } from "./vocabulary";
+import { toWords } from "./words";
 
-/** The fields that share a form, or all fields of a frame that are outside any form. */
+/** The fields that are judged together, see `groupFields`. */
 export type FieldGroup = {
   form?: AutofillForm;
+  /** The frame's address, for the fields outside any form. */
+  pageAddress?: string;
   fields: readonly AutofillField[];
 };
 
@@ -28,6 +37,8 @@ export type GroupSignals = {
 
 /** Labels can hold whole paragraphs. Words after this many are not read. */
 const MaxWords = 60;
+/** The longest text of which every word counts as being about the code it names. */
+const MostWordsAboutCode = 12;
 /** A word this short turns up by chance where a text falls apart into pieces, as an id does. */
 const ShortWord = 3;
 /** A group with more text fields than this has "many". */
@@ -62,6 +73,8 @@ const addressRoles: ReadonlySet<FieldRole> = new Set<FieldRole>([
 const passwordRoles: ReadonlySet<FieldRole> = new Set<FieldRole>(["password", "newPassword"]);
 const emailRoles: ReadonlySet<FieldRole> = new Set<FieldRole>(["email"]);
 const phoneRoles: ReadonlySet<FieldRole> = new Set<FieldRole>(["phone"]);
+const usernameRoles: ReadonlySet<FieldRole> = new Set<FieldRole>(["username"]);
+const nothingToFill: ReadonlySet<FieldRole> = new Set<FieldRole>(["none"]);
 const noRoles: ReadonlySet<FieldRole> = new Set<FieldRole>();
 
 /**
@@ -119,35 +132,23 @@ const roleOfAutocomplete: ReadonlyMap<string, FieldRole> = new Map<string, Field
 /** Input types that take a line of text. An input without a type is one as well. */
 const textInputTypes: ReadonlySet<string> = new Set(["text", "email", "tel", "number", "url"]);
 
-/**
- * Splits text into lowercase words. Punctuation, camel case and the step from letters to digits
- * separate words. Accents are dropped, so "ändern" and "andern" are the same.
- */
-export function toWords(text: string): string[] {
-  const spaced = text
-    .replace(/([\p{Ll}\d])(\p{Lu})/gu, "$1 $2")
-    .replace(/(\p{Lu})(\p{Lu}\p{Ll})/gu, "$1 $2")
-    .replace(/(\p{L})(\d)/gu, "$1 $2")
-    .replace(/(\d)(\p{L})/gu, "$1 $2");
-  return (
-    spaced
-      .toLowerCase()
-      .normalize("NFKD")
-      .replace(/\p{M}/gu, "")
-      .replace(/ß/g, "ss")
-      .match(/[\p{L}\d]+/gu) ?? []
-  );
-}
-
 /** The longest phrase found for each name, written without spaces. */
 type Matches<Name> = Map<Name, string>;
+
+/** A phrase found in a text, and the first and last of the text's words that it takes up. */
+type Found<Name> = { name: Name; phrase: string; first: number; last: number };
 
 /**
  * Prepares a vocabulary for searching. A phrase matches when it starts and ends where words of the
  * text do, however the text splits it: "first name", "firstName" and "firstname" are the same. Only a
  * short word has to be one word in the text too, so that "size__c-c41" does not hold "cc".
+ *
+ * @param keep - Chooses which of the phrases found in a text count.
  */
-function createFinder<Name extends string>(vocabulary: Record<Name, RoleVocabulary>) {
+function createFinder<Name extends string>(
+  vocabulary: Record<Name, RoleVocabulary>,
+  keep: (found: Found<Name>[], words: readonly string[]) => Found<Name>[] = (found) => found,
+) {
   const namesOfPhrase = new Map<string, Set<Name>>();
   const namesOfShortWord = new Map<string, Set<Name>>();
   const insideWords: [string, Name][] = [];
@@ -169,29 +170,32 @@ function createFinder<Name extends string>(vocabulary: Record<Name, RoleVocabula
 
   return (texts: readonly unknown[]): Matches<Name> => {
     const matches: Matches<Name> = new Map();
-    const add = (name: Name, phrase: string) => {
-      if (phrase.length > (matches.get(name)?.length ?? 0)) {
-        matches.set(name, phrase);
-      }
-    };
-
     for (const text of texts) {
       // Collected page details are not always what their type says.
       if (typeof text !== "string" || !text) {
         continue;
       }
       const words = toWords(text).slice(0, MaxWords);
-      for (let start = 0; start < words.length; start++) {
-        namesOfShortWord.get(words[start])?.forEach((name) => add(name, words[start]));
+      const found: Found<Name>[] = [];
+      for (let first = 0; first < words.length; first++) {
+        const add = (name: Name, phrase: string, last = first) =>
+          found.push({ name, phrase, first, last });
+
+        namesOfShortWord.get(words[first])?.forEach((name) => add(name, words[first]));
         let joined = "";
-        for (let end = start; end < words.length && joined.length < longestPhrase; end++) {
-          joined += words[end];
-          namesOfPhrase.get(joined)?.forEach((name) => add(name, joined));
+        for (let last = first; last < words.length && joined.length < longestPhrase; last++) {
+          joined += words[last];
+          namesOfPhrase.get(joined)?.forEach((name) => add(name, joined, last));
         }
         for (const [word, name] of insideWords) {
-          if (words[start].includes(word)) {
+          if (words[first].includes(word)) {
             add(name, word);
           }
+        }
+      }
+      for (const { name, phrase } of keep(found, words)) {
+        if (phrase.length > (matches.get(name)?.length ?? 0)) {
+          matches.set(name, phrase);
         }
       }
     }
@@ -199,13 +203,72 @@ function createFinder<Name extends string>(vocabulary: Record<Name, RoleVocabula
   };
 }
 
-const findRoles = createFinder(Vocabulary);
+/** Chooses the phrases of a field's text that say what the field holds. */
+function readInContext(found: Found<FieldRole>[], words: readonly string[]): Found<FieldRole>[] {
+  const kept = readAttribute(found, words);
+  return asksToSearch(words) ? kept.filter(({ name }) => rolesOfSearchText.has(name)) : kept;
+}
+
+/**
+ * Chooses the phrases of a name or an id. They are not sentences: "search_address1" is as likely an
+ * address as a search.
+ */
+function readAttribute(found: Found<FieldRole>[], words: readonly string[]): Found<FieldRole>[] {
+  const kept = outsideLongerPhrases(found);
+  return isCodeOfSomethingElse(words)
+    ? kept.filter(({ name, phrase }) => name !== "oneTimeCode" || !weakCodePhrases.has(phrase))
+    : kept;
+}
+
+/**
+ * Drops a phrase inside a longer one of another role: the "address" of "email address" is no
+ * address.
+ */
+function outsideLongerPhrases(found: Found<FieldRole>[]): Found<FieldRole>[] {
+  return found.filter(
+    (inner) =>
+      !found.some(
+        (outer) =>
+          outer.name !== inner.name &&
+          outer.first <= inner.first &&
+          outer.last >= inner.last &&
+          outer.last - outer.first > inner.last - inner.first,
+      ),
+  );
+}
+
+/**
+ * True if a "code" in the text is one for something else, as in "class code". In a long text the
+ * other words are no longer about the code alone.
+ */
+function isCodeOfSomethingElse(words: readonly string[]): boolean {
+  return (
+    words.length <= MostWordsAboutCode &&
+    !words.every((word) => wordsBesideCode.has(word) || /^\d+$/.test(word))
+  );
+}
+
+/** "Search by name or email" names what to search for, not what the field holds. */
+function asksToSearch([firstWord]: readonly string[]): boolean {
+  return searchVerbs.has(firstWord);
+}
+
+const wordsBesideCode: ReadonlySet<string> = new Set(WordsBesideCode.flatMap(toWords));
+const weakCodePhrases: ReadonlySet<string> = new Set(["code", "pin"]);
+const searchVerbs: ReadonlySet<string> = new Set(SearchVerbs.flatMap(toWords));
+const rolesOfSearchText: ReadonlySet<FieldRole> = new Set<FieldRole>(["searchTerm", "none"]);
+
+const findRoles = createFinder(Vocabulary, readInContext);
+const findRolesInAttributes = createFinder(Vocabulary, readAttribute);
 const findTopics = createFinder(FormVocabulary);
+const findNewAccount = createFinder({ newAccount: { words: [...NewAccountWords] } });
 
 /** Written without spaces, as the finder returns them. */
-const currentPasswordPhrases: ReadonlySet<string> = new Set(
-  CurrentPasswordWords.map((phrase) => toWords(phrase).join("")),
-);
+const phrasesOf = (words: readonly string[]): ReadonlySet<string> =>
+  new Set(words.map((phrase) => toWords(phrase).join("")));
+const currentPasswordPhrases = phrasesOf(CurrentPasswordWords);
+const generalCardPhrases = phrasesOf(GeneralCardWords);
+const ambiguousNames = phrasesOf(CreditCardAutoFillConstants.AmbiguousCardHolderFieldNames);
 
 /** The words found in each text of a field. */
 type FieldWords = {
@@ -230,13 +293,18 @@ function readField(field: AutofillField): FieldEvidence {
   const hasOwnLabel = !!(field["label-tag"] || field["label-aria"] || field["label-data"]);
   // Text around a field may belong to another one, so it counts only without a real label.
   const label = hasOwnLabel ? ownLabels : findRoles([field["label-left"], field["label-top"]]);
-  const nameOrId = findRoles([field.htmlName, field.htmlID, field["data-stripe"]]);
+  const nameOrId = findRolesInAttributes([field.htmlName, field.htmlID, field["data-stripe"]]);
   const placeholderOrTitle = findRoles([field.placeholder, field.title]);
 
-  return evidenceFrom(
-    { label, nameOrId, placeholderOrTitle },
-    rolesOfAutocomplete(field.autoCompleteType),
+  const evidence = withoutGeneralCardWords(
+    withPinAsPassword(
+      field,
+      evidenceFrom({ label, nameOrId, placeholderOrTitle }, rolesOfAutocomplete(field)),
+    ),
   );
+  const isCountryInWordsOnly =
+    wordsOf(evidence).some((matches) => matches.has("country")) && listsOtherThanCountries(field);
+  return isCountryInWordsOnly ? withoutWords(evidence, (role) => role === "country") : evidence;
 }
 
 function evidenceFrom(words: FieldWords, autocomplete: ReadonlySet<FieldRole>): FieldEvidence {
@@ -255,22 +323,89 @@ function evidenceFrom(words: FieldWords, autocomplete: ReadonlySet<FieldRole>): 
   };
 }
 
+/** The same evidence without some of the words found. */
+function withoutWords(
+  { label, nameOrId, placeholderOrTitle, autocomplete }: FieldEvidence,
+  isLeftOut: (role: FieldRole, phrase: string) => boolean,
+): FieldEvidence {
+  const strip = (matches: Matches<FieldRole>): Matches<FieldRole> =>
+    new Map([...matches].filter(([role, phrase]) => !isLeftOut(role, phrase)));
+
+  return evidenceFrom(
+    {
+      label: strip(label),
+      nameOrId: strip(nameOrId),
+      placeholderOrTitle: strip(placeholderOrTitle),
+    },
+    autocomplete,
+  );
+}
+
+/**
+ * Takes "PIN" for the password on a password input, unless something else there names a code. Many
+ * logins ask for a PIN in place of a password, and it is saved as one.
+ */
+function withPinAsPassword({ type }: AutofillField, evidence: FieldEvidence): FieldEvidence {
+  const codePhrases = wordsOf(evidence)
+    .map((matches) => matches.get("oneTimeCode"))
+    .filter((phrase) => phrase != null);
+  if (
+    type !== "password" ||
+    !codePhrases.length ||
+    codePhrases.some((phrase) => phrase !== "pin") ||
+    evidence.autocomplete.has("oneTimeCode")
+  ) {
+    return evidence;
+  }
+  const rename = (matches: Matches<FieldRole>): Matches<FieldRole> =>
+    new Map(
+      [...matches].map(([role, phrase]) => [role === "oneTimeCode" ? "password" : role, phrase]),
+    );
+  return evidenceFrom(
+    {
+      label: rename(evidence.label),
+      nameOrId: rename(evidence.nameOrId),
+      placeholderOrTitle: rename(evidence.placeholderOrTitle),
+    },
+    evidence.autocomplete,
+  );
+}
+
+/**
+ * Takes a general "credit card" for no card number on a field that names another card value. It
+ * then says what the form is about, as in "payment[credit_card][cvv]".
+ */
+function withoutGeneralCardWords(evidence: FieldEvidence): FieldEvidence {
+  const namesAnotherValue =
+    [...evidence.autocomplete].some(isOtherCardValue) ||
+    wordsOf(evidence).some((matches) =>
+      [...matches].some(
+        // A plain "name" may be anybody's.
+        ([role, phrase]) => isOtherCardValue(role) && !ambiguousNames.has(phrase),
+      ),
+    );
+  return namesAnotherValue
+    ? withoutWords(
+        evidence,
+        (role, phrase) => role === "cardNumber" && generalCardPhrases.has(phrase),
+      )
+    : evidence;
+}
+
+function isOtherCardValue(role: FieldRole): boolean {
+  return cardRoles.has(role) && role !== "cardNumber";
+}
+
 /**
  * Takes "number" on its own for no card number. It counts beside a card field only: elsewhere it is
  * part of an order number or a number of guests.
  */
 function withoutLoneNumber(evidence: FieldEvidence): FieldEvidence {
-  const strip = (matches: Matches<FieldRole>): Matches<FieldRole> =>
-    new Map([...matches].filter(([role, phrase]) => role !== "cardNumber" || phrase !== "number"));
+  return withoutWords(evidence, (role, phrase) => role === "cardNumber" && phrase === "number");
+}
 
-  return evidenceFrom(
-    {
-      label: strip(evidence.label),
-      nameOrId: strip(evidence.nameOrId),
-      placeholderOrTitle: strip(evidence.placeholderOrTitle),
-    },
-    evidence.autocomplete,
-  );
+function wordsOf({ label, nameOrId, placeholderOrTitle }: FieldWords): Matches<FieldRole>[] {
+  return [label, nameOrId, placeholderOrTitle];
 }
 
 function rolesWithLongestMatch(sources: Matches<FieldRole>[]): Set<FieldRole> {
@@ -290,12 +425,14 @@ function rolesWithLongestMatch(sources: Matches<FieldRole>[]): Set<FieldRole> {
   return roles;
 }
 
-function rolesOfAutocomplete(autocomplete: unknown): Set<FieldRole> {
+function rolesOfAutocomplete({ autoCompleteType, type }: AutofillField): Set<FieldRole> {
+  const autocomplete: unknown = autoCompleteType;
   const roles = new Set<FieldRole>();
   if (typeof autocomplete === "string") {
     for (const token of autocomplete.toLowerCase().split(/\s+/)) {
       const role = roleOfAutocomplete.get(token);
-      if (role) {
+      // On any other input, sites use "new-password" to keep the browser from suggesting values.
+      if (role && (role !== "newPassword" || type === "password")) {
         roles.add(role);
       }
     }
@@ -303,11 +440,19 @@ function rolesOfAutocomplete(autocomplete: unknown): Set<FieldRole> {
   return roles;
 }
 
-/** Splits a frame's fields into groups, in page order. */
-export function groupFields({ fields, forms }: AutofillPageDetails): FieldGroup[] {
-  const fieldsByForm = new Map<string | null, AutofillField[]>();
+/**
+ * Splits a frame's fields into groups, in page order. A search box outside any form says nothing
+ * about the other formless fields, so it is a group of its own.
+ */
+export function groupFields({
+  fields,
+  forms,
+  documentUrl,
+  url,
+}: AutofillPageDetails): FieldGroup[] {
+  const fieldsByForm = new Map<string | AutofillField | null, AutofillField[]>();
   for (const field of fields) {
-    const key = field.form || null;
+    const key = field.form || (isSearchBox(field) ? field : null);
     const group = fieldsByForm.get(key);
     if (group) {
       group.push(field);
@@ -316,13 +461,24 @@ export function groupFields({ fields, forms }: AutofillPageDetails): FieldGroup[
     }
   }
   return [...fieldsByForm].map(([key, grouped]) => ({
-    form: key == null ? undefined : forms?.[key],
+    form: typeof key === "string" ? forms?.[key] : undefined,
+    pageAddress: key === null ? documentUrl || url : undefined,
     fields: grouped,
   }));
 }
 
-/** Reads the evidence for every field of a group and for the group as a whole. */
-export function extractSignals({ form, fields }: FieldGroup): GroupSignals {
+function isSearchBox(field: AutofillField): boolean {
+  return isTextInput(field) && isOnly(readField(field).named, "searchTerm");
+}
+
+/**
+ * Reads the evidence for every field of a group and for the group as a whole.
+ *
+ * Once a password is visible, the group is judged by its visible fields: pages often keep a second
+ * form hidden beside the one in use. Without one, hidden fields count, because the first of two
+ * login screens may hide its password.
+ */
+export function extractSignals({ form, pageAddress, fields }: FieldGroup): GroupSignals {
   const read = fields.map((field) => [field, readField(field)] as const);
   const hasCardFields = read.some(([, found]) => plainlyNamesCard(found));
   const evidence = new Map(
@@ -331,16 +487,25 @@ export function extractSignals({ form, fields }: FieldGroup): GroupSignals {
   const cardNumberNearby =
     hasCardFields && read.some(([, { named }]) => isOnly(named, "cardNumber"));
 
+  const besidePassword = textFieldBesidePassword(evidence);
+  const visible = [...evidence].filter(([field]) => field.viewable);
+  const inUse = visible.some(([{ type }]) => type === "password") ? new Map(visible) : evidence;
+
   const rolesBySignal = new Map<AutofillField, RolesBySignal>();
   for (const [field, found] of evidence) {
     rolesBySignal.set(field, {
-      [FieldSignals.PasswordType]: field.type === "password" ? passwordRoles : noRoles,
+      [FieldSignals.PasswordType]: rolesOfPasswordType(field, found, hasCardFields),
       [FieldSignals.Autocomplete]: found.autocomplete,
-      [FieldSignals.CardNumberNearby]: cardNumberNearby ? cardRolesOf(found) : noRoles,
+      // A card form also asks for things that are not on the card. They gain nothing from it.
+      [FieldSignals.CardNumberNearby]: cardNumberNearby
+        ? only(cardRoles, rolesSaidBy(found))
+        : noRoles,
       [FieldSignals.Label]: new Set(found.label.keys()),
       [FieldSignals.NameOrId]: new Set(found.nameOrId.keys()),
       [FieldSignals.InputType]: rolesOfInputType(field.type),
       [FieldSignals.PlaceholderOrTitle]: new Set(found.placeholderOrTitle.keys()),
+      [FieldSignals.BesidePassword]: field === besidePassword ? usernameRoles : noRoles,
+      [FieldSignals.DropdownOptions]: only(rolesOfOptions(field), rolesSaidBy(found)),
       [FieldSignals.LongestMatch]: found.longestMatch,
     });
   }
@@ -348,55 +513,107 @@ export function extractSignals({ form, fields }: FieldGroup): GroupSignals {
   return {
     fields: rolesBySignal,
     form: new Set([
-      ...signalsFromFields(evidence, hasCardFields),
+      ...signalsFromFields(
+        inUse,
+        [...inUse.values()].some((found) => plainlyNamesCard(found)),
+      ),
       ...(form ? signalsFromWords(form) : []),
+      // With more text fields, the address says more about the page than about the group.
+      ...(visible.filter(([field]) => isTextInput(field)).length === 1
+        ? signalsFromFormTexts([pathOf(pageAddress)])
+        : []),
     ]),
   };
+}
+
+/**
+ * The only visible text field beside the only visible password. It is the username, whatever it is
+ * called, unless nothing says that it is there to be filled in.
+ */
+function textFieldBesidePassword(
+  evidence: ReadonlyMap<AutofillField, FieldEvidence>,
+): AutofillField | undefined {
+  const visible = [...evidence].filter(([field]) => field.viewable);
+  const passwords = visible.filter(([{ type }]) => type === "password");
+  const textFields = visible.filter(([field, found]) => isTextInput(field) && !wantsNothing(found));
+  if (passwords.length !== 1 || textFields.length !== 1) {
+    return undefined;
+  }
+  const [[field]] = textFields;
+  return hasLabelOrPlaceholder(field) ? field : undefined;
+}
+
+/** A captcha often calls itself a "security code" in its label and a captcha in its name only. */
+function wantsNothing(found: FieldEvidence): boolean {
+  return (
+    isOnly(found.named, "none") ||
+    wordsOf(found).some((matches) => matches.get("none")?.includes("captcha"))
+  );
+}
+
+function hasLabelOrPlaceholder(field: AutofillField): boolean {
+  return [
+    ...[field["label-tag"], field["label-aria"], field["label-data"]],
+    ...[field["label-left"], field["label-top"], field.placeholder],
+  ].some((text: unknown) => typeof text === "string" && toWords(text).length > 0);
+}
+
+/**
+ * A password input may also mask a code. No saved password belongs there, unless something on the
+ * field names a password as well. A masked code in a card form is the one of the card.
+ */
+function rolesOfPasswordType(
+  { type }: AutofillField,
+  found: FieldEvidence,
+  hasCardFields: boolean,
+): ReadonlySet<FieldRole> {
+  if (type !== "password") {
+    return noRoles;
+  }
+  const said = rolesSaidBy(found);
+  const asksForCode =
+    !hasCardFields &&
+    found.named.has("oneTimeCode") &&
+    ![...passwordRoles].some((role) => said.has(role));
+  return asksForCode ? nothingToFill : passwordRoles;
 }
 
 function rolesOfInputType(type: string | undefined): ReadonlySet<FieldRole> {
   return type === "email" ? emailRoles : type === "tel" ? phoneRoles : noRoles;
 }
 
-/**
- * The card roles that a field's own words or `autocomplete` speak for. A card form also asks for
- * things that are not on the card, so its other fields gain nothing from the card number.
- */
-function cardRolesOf(found: FieldEvidence): ReadonlySet<FieldRole> {
-  const roles = [
-    ...found.label.keys(),
-    ...found.nameOrId.keys(),
-    ...found.placeholderOrTitle.keys(),
+/** Every role that a field's own words or `autocomplete` speak for. */
+function rolesSaidBy(found: FieldEvidence): ReadonlySet<FieldRole> {
+  return new Set([
+    ...wordsOf(found).flatMap((matches) => [...matches.keys()]),
     ...found.autocomplete,
-  ];
-  return new Set(roles.filter((role) => cardRoles.has(role)));
+  ]);
+}
+
+function only(roles: ReadonlySet<FieldRole>, said: ReadonlySet<FieldRole>): ReadonlySet<FieldRole> {
+  return new Set([...roles].filter((role) => said.has(role)));
 }
 
 /**
  * True for a field that can only be a card field. "Number" on its own is not enough: it may as
  * well be a customer number.
  */
-function plainlyNamesCard({
-  named,
-  label,
-  nameOrId,
-  placeholderOrTitle,
-  autocomplete,
-}: FieldEvidence) {
+function plainlyNamesCard(evidence: FieldEvidence) {
+  const { named, autocomplete } = evidence;
   if (!named.size || ![...named].every((role) => cardRoles.has(role))) {
     return false;
   }
   if (!isOnly(named, "cardNumber") || autocomplete.has("cardNumber")) {
     return true;
   }
-  return [label, nameOrId, placeholderOrTitle].some((matches) => {
+  return wordsOf(evidence).some((matches) => {
     const phrase = matches.get("cardNumber");
     return phrase != null && phrase !== "number";
   });
 }
 
-function namesCurrentPassword({ label, nameOrId, placeholderOrTitle }: FieldEvidence): boolean {
-  return [label, nameOrId, placeholderOrTitle].some((matches) => {
+function namesCurrentPassword(evidence: FieldEvidence): boolean {
+  return wordsOf(evidence).some((matches) => {
     const phrase = matches.get("password");
     return phrase != null && currentPasswordPhrases.has(phrase);
   });
@@ -414,6 +631,9 @@ function signalsFromFields(
   const all = [...evidence.values()];
   const passwords = fields.filter(({ type }) => type === "password").length;
   const textFields = fields.filter(isTextInput);
+  // One code is often split over an input for each digit. That makes no long form.
+  const codeFields = textFields.filter((f) => isOnly(evidence.get(f)!.named, "oneTimeCode"));
+  const textFieldCount = textFields.length - Math.max(codeFields.length - 1, 0);
   const names = (roles: ReadonlySet<FieldRole>) =>
     all.some(({ named }) => [...named].some((role) => roles.has(role)));
   const declares = (role: FieldRole) => all.some(({ autocomplete }) => autocomplete.has(role));
@@ -424,8 +644,8 @@ function signalsFromFields(
     [FormSignals.NoPassword]: passwords === 0,
     [FormSignals.OnePassword]: passwords === 1,
     [FormSignals.SeveralPasswords]: passwords > 1,
-    [FormSignals.SingleTextField]: textFields.length === 1,
-    [FormSignals.ManyTextFields]: textFields.length > ManyTextFields,
+    [FormSignals.SingleTextField]: textFieldCount === 1,
+    [FormSignals.ManyTextFields]: textFieldCount > ManyTextFields,
     [FormSignals.HasUsernameField]: textFields.some((f) => evidence.get(f)?.named.has("username")),
     [FormSignals.HasCodeField]: !hasCardFields && all.some(({ named }) => named.has("oneTimeCode")),
     [FormSignals.HasLoneEmail]:
@@ -439,8 +659,20 @@ function signalsFromFields(
     ),
     [FormSignals.DeclaresNewPassword]: declares("newPassword"),
     [FormSignals.DeclaresCurrentPassword]: declares("password") || all.some(namesCurrentPassword),
+    [FormSignals.AsksForNewAccount]: fields.some(asksForNewAccount),
   };
   return Object.values(FormSignals).filter((signal) => present[signal]);
+}
+
+/** A checkbox does not count: "Create an account" is an option on many checkout forms. */
+function asksForNewAccount(field: AutofillField): boolean {
+  return (
+    (field.type === "password" || isTextInput(field)) &&
+    findNewAccount([
+      ...[field["label-tag"], field["label-aria"], field["label-data"], field.placeholder],
+      ...[field.htmlName, field.htmlID],
+    ]).size > 0
+  );
 }
 
 function isTextInput({ tagName, type }: AutofillField): boolean {
@@ -448,7 +680,6 @@ function isTextInput({ tagName, type }: AutofillField): boolean {
 }
 
 function signalsFromWords(form: AutofillForm): FormSignal[] {
-  const inForm = findTopics([form.htmlID, form.htmlName, form.htmlClass, pathOf(form.htmlAction)]);
   // Headings are ordered closest first. A nearer one says more than one further away.
   const inHeading =
     form.htmlAncestorHeadings
@@ -456,12 +687,16 @@ function signalsFromWords(form: AutofillForm): FormSignal[] {
       .find((topics) => topics.size > 0) ?? new Map<FormTopic, string>();
 
   return [
-    ...[...inForm.keys()].map((topic) => `${topic}WordsInForm` as const),
+    ...signalsFromFormTexts([form.htmlID, form.htmlName, form.htmlClass, pathOf(form.htmlAction)]),
     ...[...inHeading.keys()].map((topic) => `${topic}WordsInHeading` as const),
   ];
 }
 
-/** The path of a form's action. The site's name and the query say nothing about the form. */
+function signalsFromFormTexts(texts: readonly unknown[]): FormSignal[] {
+  return [...findTopics(texts).keys()].map((topic) => `${topic}WordsInForm` as const);
+}
+
+/** The path of an address. The site's name and the query say nothing about the form. */
 function pathOf(action: string | null | undefined): string | undefined {
   return action?.replace(/^[a-z][a-z\d+.-]*:\/\/[^/?#]*/i, "").replace(/[?#].*$/, "");
 }

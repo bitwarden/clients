@@ -109,7 +109,8 @@ external entity Frame {
     has_login_group: groups.any(g => g.wants_login)
 }
 
--- The fields that share a form, or all formless fields of a frame together.
+-- The fields that share a form, or the formless fields of a frame together. A search box outside
+-- any form is a group of its own.
 external entity FieldGroup {
     frame: Frame
     -- The most probable category.
@@ -329,8 +330,9 @@ contract FieldClassifier {
 -- Rules: inline menu
 ------------------------------------------------------------
 
--- FieldEvaluated is raised when a field is collected, and again when a field that was
--- hidden is shown. The three rules below cannot overlap: a Fill Assist rule wins over
+-- FieldEvaluated is raised when a field is collected, and again when a field of its group that
+-- was hidden is shown. The field's earlier MenuOffer is removed then, because the group is judged
+-- by the fields that are visible now. The three rules below cannot overlap: a Fill Assist rule wins over
 -- the SSH key check, which wins over the classification.
 
 rule OfferFromFillAssist {

@@ -24,6 +24,26 @@ export type RoleVocabulary = {
 };
 
 /**
+ * Words that ask for a new account. A form that resets a password asks for a "new password", so that
+ * is not among them.
+ */
+export const NewAccountWords: readonly string[] = [
+  "create password",
+  "create a password",
+  "create your password",
+  "create account password",
+  "create user password",
+  "choose a password",
+  "choose your password",
+  "create an account",
+  "create your account",
+  "create a new account",
+  "new account",
+  "passwort erstellen",
+  "konto erstellen",
+];
+
+/**
  * Words for the password that is valid now. They tell a form that changes a password from one that
  * asks for a new account's password twice.
  */
@@ -34,6 +54,31 @@ export const CurrentPasswordWords: readonly string[] = [
   "aktuelles passwort",
   "altes passwort",
 ];
+
+/**
+ * Words that name a card as a whole. They mean its number only on a field that names no other value
+ * of a card.
+ */
+export const GeneralCardWords: readonly string[] = ["credit card", "cc", "carte"];
+
+/**
+ * Words that say nothing about what a "code" or "pin" is for. Beside any other word it is a code of
+ * something else: a class code, a customer code.
+ */
+export const WordsBesideCode: readonly string[] = [
+  ...["enter", "type", "input", "insert", "provide", "confirm", "confirmation", "please", "here"],
+  ...["your", "the", "a", "an", "this", "is", "and", "to", "from", "in", "on", "by", "we", "you"],
+  ...["sent", "received", "receive", "get", "generated", "digit", "digits", "number", "below"],
+  ...["sms", "text", "message", "email", "phone", "mobile", "device", "app", "authenticator"],
+  ...["login", "log", "sign", "code", "pin", "required", "optional"],
+  // Parts of a name or id
+  ...["txt", "tb", "inp", "field", "frm", "form", "box", "id", "name"],
+  // German
+  ...["geben", "sie", "ihr", "ihren", "den", "der", "bitte", "ein", "eingeben", "stellig"],
+];
+
+/** A label or placeholder that starts with one of these asks what to search for. */
+export const SearchVerbs: readonly string[] = ["search", "find", "suche", "suchen"];
 
 /** The words that name each role: those of the existing heuristics, plus additions. */
 export const Vocabulary: Record<FieldRole, RoleVocabulary> = {
@@ -416,6 +461,7 @@ export const Vocabulary: Record<FieldRole, RoleVocabulary> = {
       "keywords",
       "search term",
       "suche",
+      "suchen",
       "suchbegriff",
     ],
   },

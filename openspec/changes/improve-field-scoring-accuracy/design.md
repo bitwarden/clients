@@ -55,14 +55,16 @@ _Alternative: resolve this in `fill-targets.ts` or the expiry code._ Rejected: t
 
 Together with Decision 1 this brings all four lost card values back.
 
-Country names are known in English only. A translated list must not lose its country role, so a list whose names are not recognised but whose values are country codes needs its own case. Accepting codes everywhere undid the gain in the tests, because market pickers use them too.
+The words list country names in English only, and a translated list must not lose its country role. Accepting country codes undid the gain in the tests, because market pickers use them, and the codes of many languages are those of countries. `Intl.DisplayNames`, which is part of JavaScript, gives the names of countries in any language. The names in almost 40 languages tell all these lists apart. Putting them together takes 12 ms, once, and only on a page with a dropdown that no earlier language fits.
+
+A dropdown with fewer than five options is not judged. It may be filled only once the page is in use, and two or three options say little.
 
 ### 3. Weak words need context
 
 - **"Code" and "pin"** name a one-time code only if every other word of the text is filler, such as "enter" or "your". "Class code" is then no code.
 - **A label that starts with "search" or "find"** speaks for a search box only. The field's name can still outvote it, which address lookups in a checkout rely on.
 - **`autocomplete="new-password"`** counts on password inputs only. Elsewhere sites use it to suppress browser autofill.
-- **A password input that names a code**, and no password, wants nothing. A saved password does not belong there.
+- **A password input that names a code**, and no password, wants nothing. A saved password does not belong there. "PIN" is an exception, because many logins ask for a PIN in place of a password. Today's heuristics offer a login there too.
 
 The first rule must ship with Decision 5. Alone, it loses a login field labelled "Customer code".
 
@@ -101,7 +103,7 @@ Most of the time goes into adding up every category and role pair for each field
 | 200, the most that is collected | 7.2 ms | 1.6 ms |
 | 1,000                           | 35 ms  | 7 ms   |
 
-`explainFields` keeps the detailed path, and a test compares the two. The effect in a browser is still to be measured.
+`explainFields` keeps the detailed path, and a test compares the two. The effect in a browser is under Results.
 
 ### 8. Rules that rest on one page wait
 
@@ -128,10 +130,82 @@ Each step is scored on its own. A rule that gains nothing, or loses fields elsew
 
 Every rule gets a hand-written test for what it fixes and one for what it could break, such as split codes, "Customer code", a translated country list and an address lookup. No captured page content or site name goes into this repository.
 
+## Results
+
+Scored on `train` and `dev` after each group of tasks, uncommitted changes included.
+
+|                                     | Before   | Words    | Dropdowns | Codes   | Context | Sign-up |
+| ----------------------------------- | -------- | -------- | --------- | ------- | ------- | ------- |
+| Unwanted offers, T0 / T1 / T2 / T3  | 3/0/9/10 | 3/0/6/10 | 3/0/6/8   | 2/0/4/6 | 2/0/4/6 | 2/0/4/6 |
+| Login on T0, of 70                  | 67       | 67       | 67        | 67      | 67      | 69      |
+| Account creation on T0, of 19       | 17       | 17       | 17        | 17      | 17      | 19      |
+| Login on T1, of 56                  | 56       | 56       | 56        | 56      | 56      | 56      |
+| Right offers, T2 of 416 / T3 of 422 | 384/392  | 387/392  | 387/394   | 390/397 | 391/401 | 392/401 |
+| Right values filled, T2 / T3        | 259/250  | 261/254  | 261/255   | 262/256 | 262/256 | 262/256 |
+| Card values filled, of 48           | 42       | 45       | 46        | 46      | 46      | 46      |
+| Login filled automatically, of 165  | 116      | 116      | 116       | 116     | 121     | 121     |
+
+Speed (Decision 7), in Node on one form of 200 fields: 7.5 ms before, 1.9 ms after, of which 1.3 ms
+is reading the signals. No answer or fill changed.
+
+In headless Chromium, with a build that has temporary timing calls (`performance.ts` has none in the collector yet), median of 10 page loads, flags off → on:
+
+|                               | Login with 2 fields | One form of 200 fields |
+| ----------------------------- | ------------------- | ---------------------- |
+| Choosing the menus, all       | 0.3 → 0.9 ms        | 64.9 → 7.8 ms          |
+| Choosing the menus, longest   | 0.2 → 0.9 ms        | 2.5 → 6.9 ms           |
+| Collecting the page before it | 1.9 → 1.9 ms        | 9.4 → 7.6 ms           |
+
+### Against the bars
+
+| Bar                                       | Limit        | Result    | Met |
+| ----------------------------------------- | ------------ | --------- | --- |
+| Unwanted offers, T0 / T2 / T3             | 1 / 7 / 3    | 2 / 4 / 6 | T2  |
+| Login on T0, of 70                        | 69           | 69        | yes |
+| Account creation on T0, of 19             | 18           | 19        | yes |
+| Right offers, T2 of 416 / T3 of 422       | over 357/355 | 392 / 401 | yes |
+| Login fields filled automatically, of 165 | 121          | 121       | yes |
+
+The results equal the "General rules" column above, which already missed the limits for T0 and T3. So the menu flag stays off. No login field filled automatically is an unwanted one.
+
+The unwanted offers that are left, 12 fields on 10 pages:
+
+| Tier | Offer            | Field                                                    | Cause                                                                                          |
+| ---- | ---------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| T0   | Account creation | `p` in `create-account-ambiguous`                        | The page is ambiguous on purpose                                                               |
+| T0   | Identity         | Organization in `input-constraints-login`                | Named like a company. It says which account to log in to                                       |
+| T2   | Identity         | "All Vehicle Types", named `vehicleTypeName`             | The word "name"                                                                                |
+| T2   | Identity         | Phone number on a contact form                           | A plain phone field. The label may be wrong, see Open Questions                                |
+| T2   | Identity         | Optional phone on a contact form                         | The same                                                                                       |
+| T2   | Identity         | "School/District ID" on a login form                     | Its words name a part of an address. It says which account to log in to                        |
+| T3   | Identity         | "Unit/Company Name" on a registration form               | A plain company field. The label may be wrong, see Open Questions                              |
+| T3   | Identity         | "Address, Row 1" and "Email, Row 1" on the same form (2) | A list of other people. Only the "Row 1" says so                                               |
+| T3   | Identity         | "Card Customer Service Phone"                            | The word "phone". It is the bank's                                                             |
+| T3   | Identity         | "Nickname" of a card                                     | A nickname is a name                                                                           |
+| T3   | Login            | Customer number, alone in a login form                   | The form is a login, and the label holds page code. The label may be wrong, see Open Questions |
+
+### In a built extension
+
+Checked in headless Chromium with an invented account, both flags off and both on. With the flags on:
+
+| Page                                  | Menu                                                                  | Filled from the menu                                             |
+| ------------------------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Login                                 | The login on both fields                                              | Both                                                             |
+| Two-step login                        | The login, then the verification code                                 | Both steps                                                       |
+| Login dialog that opens later         | On the focused email, the identity changes to the login when it opens | Email and password, no hidden field                              |
+| Sign-up                               | Identity or login on the email, a generated password on the others    | Both passwords (flags off: only the second)                      |
+| Payment with month and year dropdowns | The card                                                              | All five values                                                  |
+| Contact form with a captcha           | The identity, nothing on message and captcha                          | Name and email (flags off: the captcha gets a verification code) |
+
+The check found one page that worked with the flags off and not with them on: a login that asks for a PIN. "PIN" named a code, so the password input got nothing. It now stands for the password there, and both fields are offered the login and filled. This changes no answer on `train` and `dev`.
+
+Both flags off give the same answers and fills as `main` on `train` and `dev`: no difference.
+
 ## Risks / Trade-offs
 
 - **Overfitting.** → General rules first, rules resting on one page last, and one final score on `test`.
 - **A login form read as something else loses its code offer.** → The higher weight of Decision 6, and tests of the second screen of a two-step login with and without a form. More such pages in form-corpus would help.
+- **A masked one-time or device PIN gets a login offer.** → Accepted. A PIN in place of a password is more common, and the heuristics offer one too.
 - **Masked inputs for one-time codes get no offer.** → Accepted. Today's heuristics offer nothing there either.
 - **An offer changes while a page is open**, when fields appear. → Intended, and tested with a login dialog that opens.
 - **Starting weights for new signals are guesses.** → The generator replaces them.

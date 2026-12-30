@@ -302,6 +302,127 @@ describe("AutofillOverlayContentService with field scoring", () => {
     });
   });
 
+  describe("when a hidden field becomes visible", () => {
+    /** A login beside a part for new users. While the password is hidden, that part decides. */
+    const dialogFields: Partial<AutofillField>[] = [
+      { "label-tag": "Email", type: "email" },
+      { ...password, viewable: false },
+      { "label-tag": "First name", viewable: false },
+      { "label-tag": "Last name", viewable: false },
+      { "label-tag": "Street address", viewable: false },
+    ];
+    const visiblePassword = dialogFields.map((field) =>
+      field.type === "password" ? { ...field, viewable: true } : field,
+    );
+    const offersOn = (page: AutofillPageDetails) =>
+      page.fields.map(({ inlineMenuFillType, accountCreationFieldType, fieldQualifier }) => ({
+        inlineMenuFillType,
+        accountCreationFieldType,
+        fieldQualifier,
+      }));
+
+    it("offers what it would have offered had the field been visible from the start", async () => {
+      const page = pageWith(dialogFields);
+      const fromTheStart = pageWith(visiblePassword);
+      await collect(fromTheStart);
+      const elements = await collect(page);
+      expect(page.fields[0].inlineMenuFillType).toBe(CipherType.Identity);
+
+      page.fields[1].viewable = true;
+      await service.updateOffersBeside([page.fields[1]]);
+
+      expect(offersOn(page)).toEqual(offersOn(fromTheStart));
+      expect(page.fields[0].inlineMenuFillType).toBe(CipherType.Login);
+      expect(elements.slice(0, 2).every(hasMenu)).toBe(true);
+    });
+
+    it("does so as well when the user focuses the field first", async () => {
+      const page = pageWith(dialogFields);
+      const elements = await collect(page);
+
+      elements[1].dispatchEvent(new Event("focus"));
+      await flushPromises();
+
+      expect(page.fields[0].inlineMenuFillType).toBe(CipherType.Login);
+    });
+
+    it("removes the menu from a field that now wants nothing", async () => {
+      const page = pageWith([{ "label-tag": "Verification code" }, ...dialogFields.slice(0, 1)]);
+      const [element] = await collect(page);
+      expect(hasMenu(element)).toBe(true);
+      page.fields[0]["label-tag"] = "Class code";
+
+      await service.updateOffersBeside([page.fields[1]]);
+      element.dispatchEvent(new Event("focus"));
+      await flushPromises();
+
+      expect(hasMenu(element)).toBe(false);
+      expect(timesAsked("openAutofillInlineMenu")).toBe(0);
+    });
+
+    it("adds a menu to a field that wanted nothing before", async () => {
+      const page = pageWith([{ "label-tag": "Search" }, { ...password, viewable: false }]);
+      const [element] = await collect(page);
+      expect(hasMenu(element)).toBe(false);
+
+      Object.assign(page.fields[0], { "label-tag": "Username" });
+      page.fields[1].viewable = true;
+      await service.updateOffersBeside([page.fields[1]]);
+
+      expect(hasMenu(element)).toBe(true);
+    });
+
+    it("opens the menu again on the focused field if its offer changed", async () => {
+      const page = pageWith(dialogFields);
+      const [email] = await collect(page);
+      jest.spyOn(document, "hasFocus").mockReturnValue(true);
+      email.focus();
+      await flushPromises();
+      const opened = timesAsked("openAutofillInlineMenu");
+
+      page.fields[1].viewable = true;
+      await service.updateOffersBeside([page.fields[1]]);
+      await service.updateOffersBeside([page.fields[1]]);
+
+      expect(timesAsked("openAutofillInlineMenu")).toBe(opened + 1);
+    });
+
+    it("leaves other forms alone", async () => {
+      const page = pageWith([
+        ...dialogFields,
+        { ...username, form: "other" },
+        { ...password, form: "other" },
+      ]);
+      await collect(page);
+      const evaluate = jest.spyOn(service as any, "isIgnoredField");
+
+      await service.updateOffersBeside([page.fields[1]]);
+
+      expect(evaluate).toHaveBeenCalledTimes(dialogFields.length);
+    });
+
+    it("has the background collect the page again, which keeps its own copy", async () => {
+      const page = pageWith(dialogFields);
+      await collect(page);
+
+      await service.updateOffersBeside([page.fields[1]]);
+
+      expect(service.pageDetailsUpdateRequired).toBe(true);
+    });
+
+    it("changes nothing while the flag is off", async () => {
+      answers[FlagCommand] = { result: false };
+      const page = pageWith(dialogFields);
+      await collect(page);
+      const evaluate = jest.spyOn(service as any, "isIgnoredField");
+
+      await service.updateOffersBeside([page.fields[1]]);
+
+      expect(evaluate).not.toHaveBeenCalled();
+      expect(service.pageDetailsUpdateRequired).toBe(false);
+    });
+  });
+
   describe("protections", () => {
     it("lets a Fill Assist rule decide", async () => {
       const page = pageWith([{ ...username, targeted: true, fieldQualifier: "cardNumber" }]);

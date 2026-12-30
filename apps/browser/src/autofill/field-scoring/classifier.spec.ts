@@ -1,9 +1,10 @@
 import type AutofillField from "../models/autofill-field";
 import type AutofillPageDetails from "../models/autofill-page-details";
 
-import { classifyFields, explainField, mostProbable } from "./classifier";
-import { formWith, pageWith } from "./field-scoring.spec-util";
-import { FieldRole, FillType, FormCategories, FormCategory } from "./types";
+import { classifyFields, explainField, explainFields, mostProbable } from "./classifier";
+import { formWith, optionsOf, pageWith } from "./field-scoring.spec-util";
+import { fillTypeFor } from "./fill-type-table";
+import { FieldRole, FillType, FillTypes, FormCategories, FormCategory } from "./types";
 import { WeightTable } from "./weight-table";
 import { FittedWeights } from "./weights";
 
@@ -28,6 +29,13 @@ const text = (label: string, more: Partial<AutofillField> = {}): Partial<Autofil
 });
 const password = (label = "Password", more: Partial<AutofillField> = {}) =>
   text(label, { type: "password", ...more });
+const list = (label: string, options: string[], more: Partial<AutofillField> = {}) =>
+  text(label, {
+    type: "select-one",
+    tagName: "select",
+    selectInfo: optionsOf(options),
+    ...more,
+  });
 const sum = (values: Iterable<number>) => [...values].reduce((total, value) => total + value, 0);
 
 const loginPage = pageWith([text("Username"), password()]);
@@ -155,6 +163,37 @@ describe("classifyFields", () => {
       ]);
     });
 
+    it("judges a form with a visible password by the fields that can be seen", () => {
+      const page = pageWith([
+        text("Email", { type: "email" }),
+        password(),
+        password("New password", { viewable: false }),
+        password("Confirm password", { viewable: false }),
+      ]);
+
+      expect(fillTypesOf(page).slice(0, 2)).toEqual(["Login", "Login"]);
+      expect(answers(page)[0].category).toBe("account-login");
+    });
+
+    it("counts a hidden password on the first of two screens", () => {
+      const page = pageWith([
+        text("Email", { type: "email" }),
+        password("Password", { viewable: false }),
+      ]);
+
+      expect(fillTypesOf(page)[0]).toBe("Login");
+    });
+
+    it("judges a search box outside any form on its own", () => {
+      const newsletter = text("Email", { type: "email", form: null });
+      const page = pageWith([text("Search", { form: null }), newsletter]);
+
+      const [search, email] = [...classifyFields(page).values()];
+
+      expect(mostProbable(search.fillTypes)).toBe("none");
+      expect(email).toEqual(classifyFields(pageWith([newsletter])).get("field-0"));
+    });
+
     it.each([null, "form"])("offers a login on the first of two screens (form: %s)", (form) => {
       expect(fillTypesOf(pageWith([text("Username", { form })]))).toEqual(["Login"]);
     });
@@ -213,6 +252,233 @@ describe("classifyFields", () => {
       ]);
 
       expect(fillTypesOf(page).slice(0, 2)).toEqual(["Identity", "Identity"]);
+    });
+  });
+
+  describe("words read in context", () => {
+    const rolesOn = (page: AutofillPageDetails) => answers(page).map(({ role }) => role);
+
+    it("takes the month from the longer of two phrases", () => {
+      const month = list("Expiration date", [], { htmlName: "cardExpirationMonth" });
+
+      expect(rolesOn(pageWith([text("Card number"), month, text("CVV")]))[1]).toBe(
+        "cardExpirationMonth",
+      );
+    });
+
+    it("takes an email address for an email, whatever its name says", () => {
+      const email = text("Email address", { htmlName: "copyAddress" });
+
+      expect(rolesOn(pageWith([text("First name"), email]))[1]).toBe("email");
+    });
+
+    it("tells the security code from the card it belongs to", () => {
+      const code = text("CVV", { htmlName: "payment[credit_card][cvv]" });
+
+      expect(rolesOn(pageWith([text("Card number"), code]))[1]).toBe("cardCvv");
+    });
+
+    it("takes a plain credit card field for the number", () => {
+      expect(rolesOn(pageWith([text("Credit card"), text("CVV")]))[0]).toBe("cardNumber");
+    });
+
+    it("offers nothing on a field that asks to search for an address", () => {
+      expect(fillTypesOf(pageWith([text("Search address or ID")]))).toEqual(["none"]);
+    });
+
+    it("still fills an address lookup in a checkout", () => {
+      const lookup = text("Search for your address", {
+        htmlName: "address1",
+        autoCompleteType: "address-line1",
+      });
+
+      expect(rolesOn(pageWith([text("First name"), lookup, text("City")]))[1]).toBe("addressLine1");
+    });
+
+    it("offers nothing on a text field that uses new-password to keep suggestions away", () => {
+      const language = text("Language", { autoCompleteType: "new-password" });
+
+      expect(fillTypesOf(pageWith([language]))).toEqual(["none"]);
+    });
+  });
+
+  describe("codes", () => {
+    const signUp = [
+      text("Email", { type: "email" }),
+      password("Password", { autoCompleteType: "new-password" }),
+      password("Confirm password", { autoCompleteType: "new-password" }),
+    ];
+    const createAccount = formWith({ htmlAncestorHeadings: ["Create account"] });
+
+    describe.each([null, "form"])("on a second login step (form: %s)", (form) => {
+      it.each(["Verification code", "Security code", "One-time code", "Enter your code"])(
+        "offers a login on %j",
+        (label) => {
+          expect(answers(pageWith([text(label, { form })]))[0]).toMatchObject({
+            role: "oneTimeCode",
+            fillType: "Login",
+          });
+        },
+      );
+    });
+
+    it("offers a login on a code that is split over six fields", () => {
+      const digits = Array.from({ length: 6 }, (_, i) =>
+        text(`Digit ${i + 1}`, { htmlName: "code", maxLength: 1 }),
+      );
+
+      expect(new Set(fillTypesOf(pageWith(digits)))).toEqual(new Set(["Login"]));
+    });
+
+    it("offers nothing on a code of something else", () => {
+      expect(fillTypesOf(pageWith([text("Class code")]))).toEqual(["none"]);
+    });
+
+    it.each<[string, AutofillPageDetails]>([
+      [
+        "contact form",
+        pageWith([
+          text("Your name"),
+          text("Your email", { type: "email" }),
+          { type: "textarea", tagName: "textarea", "label-tag": "Message" },
+          text("Verification code"),
+        ]),
+      ],
+      [
+        "address form",
+        pageWith([
+          text("First name"),
+          text("Last name"),
+          text("Street address"),
+          text("City"),
+          text("Verification code"),
+        ]),
+      ],
+      ["sign-up form", pageWith([...signUp, text("Verification code")], [createAccount])],
+    ])("offers nothing on the code of a %s", (_, page) => {
+      expect(fillTypesOf(page).at(-1)).toBe("none");
+    });
+
+    it("offers nothing on a password input for a code", () => {
+      expect(fillTypesOf(pageWith([password("Verification code")]))).toEqual(["none"]);
+    });
+
+    it("offers a login on a password input for a PIN", () => {
+      const page = pageWith([text("Customer number"), password("PIN")]);
+
+      expect(fillTypesOf(page)).toEqual(["Login", "Login"]);
+      expect(answers(page)[1].role).toBe("password");
+    });
+
+    it("offers a card on a password input for the code of a card", () => {
+      const page = pageWith([text("Card number"), text("Expiry date"), password("Security code")]);
+
+      expect(fillTypesOf(page)).toEqual(["Card", "Card", "Card"]);
+    });
+
+    it("keeps a password whose name only holds the word code", () => {
+      const page = pageWith([text("Username"), password("Password", { htmlName: "code" })]);
+
+      expect(answers(page)[1]).toMatchObject({ role: "password", fillType: "Login" });
+    });
+  });
+
+  describe("the only text field beside a password", () => {
+    it.each(["Student ID", "Registration number", "Customer code"])(
+      "is a username when it is labelled %j",
+      (label) => {
+        expect(fillTypesOf(pageWith([text(label), password()]))).toEqual(["Login", "Login"]);
+      },
+    );
+
+    it("is found beside a captcha", () => {
+      const page = pageWith([text("Registration number"), password(), text("Enter the captcha")]);
+
+      expect(fillTypesOf(page)).toEqual(["Login", "Login", "none"]);
+    });
+  });
+
+  describe("wording of a new account", () => {
+    it.each(["Create a password", "Create password", "Choose a password"])(
+      "takes a form that asks to %j for a sign-up",
+      (label) => {
+        const page = pageWith([text("Email", { type: "email" }), password(label)]);
+
+        expect(fillTypesOf(page)).toEqual(["AccountCreation", "AccountCreation"]);
+      },
+    );
+
+    it("leaves a checkout that also offers an account a checkout", () => {
+      const checkout = [text("First name"), text("Street address"), text("City"), text("Zip code")];
+      const offersAccount = text("Create an account", { type: "checkbox" });
+
+      expect(fillTypesOf(pageWith([...checkout, offersAccount])).slice(0, 4)).toEqual(
+        fillTypesOf(pageWith(checkout)),
+      );
+    });
+  });
+
+  describe("the page address", () => {
+    const at = (path: string, fields: Partial<AutofillField>[]): AutofillPageDetails => ({
+      ...pageWith(fields.map((field): Partial<AutofillField> => ({ form: null, ...field }))),
+      documentUrl: `https://example.com${path}`,
+    });
+
+    it("tells a formless login step", () => {
+      expect(fillTypesOf(at("/login", [text("Email", { type: "email" })]))).toEqual(["Login"]);
+    });
+
+    it("does not count with several formless text fields", () => {
+      const fields = [text("Email", { type: "email" }), text("First name")];
+
+      expect(classifyFields(at("/login", fields))).toEqual(classifyFields(at("/", fields)));
+    });
+  });
+
+  describe("dropdowns", () => {
+    const numbersTo = (last: number) => Array.from({ length: last }, (_, i) => String(i + 1));
+
+    it("takes a list of months for the month, although the label names the whole date", () => {
+      const month = list("Card expiration date", numbersTo(12), { htmlName: "cc_exp_mm" });
+      const page = pageWith([text("Card number"), month, text("CVV")]);
+
+      expect(answers(page)[1]).toMatchObject({ role: "cardExpirationMonth", fillType: "Card" });
+    });
+
+    it.each<[string, Partial<AutofillField>]>([
+      ["months without any text", list("", numbersTo(12))],
+      ["days", list("Day", numbersTo(31))],
+      ["repeat intervals", list("Repeat every", numbersTo(12))],
+    ])("offers nothing on %s", (_, field) => {
+      expect(fillTypesOf(pageWith([field]))).toEqual(["none"]);
+    });
+
+    it("offers nothing on a language picker that is named after countries", () => {
+      const languages = ["English", "Deutsch", "Dansk", "Polski", "Svenska", "Suomi"];
+      const picker = list("Select your language", languages, { htmlName: "countrySelect" });
+
+      expect(fillTypesOf(pageWith([picker]))).toEqual(["none"]);
+    });
+
+    it("takes a list of countries in another language for the country", () => {
+      const countries = [
+        "Deutschland",
+        "Österreich",
+        "Schweiz",
+        "Frankreich",
+        "Italien",
+        "Spanien",
+      ];
+      const page = pageWith([text("Straße"), text("Ort"), list("Land", countries)]);
+
+      expect(answers(page)[2]).toMatchObject({ role: "country", fillType: "Identity" });
+    });
+
+    it("believes autocomplete about a list it does not know", () => {
+      const countries = ["Tir A", "Tir B", "Tir C", "Tir D", "Tir E"];
+      const field = list("Country", countries, { autoCompleteType: "country" });
+
+      expect(answers(pageWith([text("City"), field]))[1].role).toBe("country");
     });
   });
 
@@ -321,6 +587,8 @@ describe("classifyFields", () => {
         password("Password", { form: "a" }),
         text("Card number", { form: "b" }),
         text("City", { form: null }),
+        text("Search", { form: null }),
+        password("New password", { form: "a", viewable: false }),
       ],
       [formWith({ opid: "a", htmlID: "login" }), formWith({ opid: "b", htmlID: "checkout" })],
     );
@@ -342,6 +610,80 @@ describe("classifyFields", () => {
         }
       }
     });
+  });
+
+  // classifyFields takes a shorter way than explainFields. Both have to arrive at the same answer.
+  describe("agrees with explainFields", () => {
+    const signUpFields = [
+      text("Email", { type: "email" }),
+      password(),
+      password("Confirm password"),
+    ];
+    const cardFields = [text("Card number"), text("Expiry date"), text("Security code")];
+
+    it.each<[string, AutofillPageDetails]>([
+      ["login", loginPage],
+      ["sign-up", pageWith(signUpFields, [formWith({ htmlAncestorHeadings: ["Create account"] })])],
+      ["card", pageWith(cardFields)],
+      ["contact", contactPage],
+      [
+        "mixed",
+        pageWith(
+          [
+            text("Search", { form: null }),
+            ...signUpFields.map((field) => ({ ...field, form: "signUp" })),
+            ...cardFields.map((field) => ({ ...field, form: "card" })),
+            { form: "card" },
+          ],
+          [formWith({ opid: "signUp" }), formWith({ opid: "card", htmlID: "checkout" })],
+        ),
+      ],
+    ])("on a %s page", (_, page) => {
+      const classifications = classifyFields(page);
+      const explanations = explainFields(page);
+
+      expect([...classifications.keys()]).toEqual([...explanations.keys()]);
+      for (const [opid, explanation] of explanations) {
+        const roles = softmaxOf(explanation.roles);
+        const categories = softmaxOf(explanation.categories);
+        const classification = classifications.get(opid)!;
+
+        expectClose(classification.roles, roles);
+        expectClose(classification.categories, categories);
+        expectClose(
+          classification.fillTypes,
+          Object.fromEntries(
+            Object.values(FillTypes).map((fillType) => [
+              fillType,
+              sum(
+                Object.entries(categories).flatMap(([category, ofCategory]) =>
+                  Object.entries(roles)
+                    .filter(
+                      ([role]) =>
+                        fillTypeFor(category as FormCategory, role as FieldRole) === fillType,
+                    )
+                    .map(([, ofRole]) => ofCategory * ofRole),
+                ),
+              ),
+            ]),
+          ),
+        );
+      }
+    });
+
+    function softmaxOf(scores: Record<string, { score: number }>): Record<string, number> {
+      const total = sum(Object.values(scores).map(({ score }) => Math.exp(score)));
+      return Object.fromEntries(
+        Object.entries(scores).map(([name, { score }]) => [name, Math.exp(score) / total]),
+      );
+    }
+
+    function expectClose(actual: Record<string, number>, expected: Record<string, number>) {
+      expect(Object.keys(actual).sort()).toEqual(Object.keys(expected).sort());
+      for (const [name, value] of Object.entries(expected)) {
+        expect(actual[name]).toBeCloseTo(value, 10);
+      }
+    }
   });
 
   it("does not overflow on very large scores", () => {

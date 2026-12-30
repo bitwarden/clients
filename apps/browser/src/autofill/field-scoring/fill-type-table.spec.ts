@@ -70,26 +70,26 @@ const expected: Record<FormCategory, Partial<Record<FillType, FieldRole[]>>> = {
     [Identity]: ["email", ...personalRoles],
     [Card]: cardRoles,
   },
+  // A code there confirms an email or a phone, or is a captcha. No saved login holds it.
   "account-creation": {
-    [Login]: ["oneTimeCode"],
     [AccountCreation]: ["username", "email", "password", "newPassword"],
     [Identity]: [...phoneRoles, ...personalRoles],
     [Card]: cardRoles,
   },
   "payment-card": {
-    [Login]: ["password", "oneTimeCode"],
+    [Login]: ["password"],
     [AccountCreation]: ["newPassword"],
     [Identity]: ["username", "email", ...phoneRoles, ...personalRoles],
     [Card]: cardRoles,
   },
   address: {
-    [Login]: ["password", "oneTimeCode"],
+    [Login]: ["password"],
     [AccountCreation]: ["newPassword"],
     [Identity]: ["username", "email", ...phoneRoles, ...personalRoles],
     [Card]: cardRoles,
   },
   identity: {
-    [Login]: ["password", "oneTimeCode"],
+    [Login]: ["password"],
     [AccountCreation]: ["newPassword"],
     [Identity]: ["username", "email", ...phoneRoles, ...personalRoles],
     [Card]: cardRoles,

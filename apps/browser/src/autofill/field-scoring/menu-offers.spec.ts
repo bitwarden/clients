@@ -2,7 +2,7 @@ import type AutofillField from "../models/autofill-field";
 
 import { classifyFields } from "./classifier";
 import { classificationOf, ClassificationSummary, pageWith } from "./field-scoring.spec-util";
-import { MenuOffer, MenuOffers, menuOffersFor } from "./menu-offers";
+import { forgetMenuOffers, MenuOffer, MenuOffers, menuOffersFor } from "./menu-offers";
 import { FieldRole, FillType, FormCategory } from "./types";
 
 jest.mock("./classifier", () => {
@@ -185,6 +185,23 @@ describe("menuOffersFor", () => {
       menuOffersFor(page);
 
       expect(classifyFieldsMock).toHaveBeenCalledTimes(1);
+    });
+
+    it("decides again once the answer is forgotten, as a field may have become visible", () => {
+      const page = pageWith([
+        { type: "email", "label-tag": "Email" },
+        { type: "password", "label-tag": "Password", viewable: false },
+        { "label-tag": "First name", viewable: false },
+        { "label-tag": "Last name", viewable: false },
+        { "label-tag": "Street address", viewable: false },
+      ]);
+      const [email, password] = page.fields;
+      expect(menuOffersFor(page).get(email)?.offer).not.toBe(MenuOffers.Login);
+
+      password.viewable = true;
+      forgetMenuOffers(page);
+
+      expect(menuOffersFor(page).get(email)?.offer).toBe(MenuOffers.Login);
     });
 
     // The collector edits a cached field in place and hands it out again in new page details.

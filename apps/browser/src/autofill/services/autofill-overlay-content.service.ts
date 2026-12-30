@@ -29,7 +29,8 @@ import {
   MAX_SUB_FRAME_DEPTH,
   RedirectFocusDirection,
 } from "../enums/autofill-overlay.enum";
-import { MenuOffers, menuOffersFor } from "../field-scoring/menu-offers";
+import { forgetMenuOffers, MenuOffers, menuOffersFor } from "../field-scoring/menu-offers";
+import { groupFields } from "../field-scoring/signals";
 import { FieldRole } from "../field-scoring/types";
 import AutofillField from "../models/autofill-field";
 import AutofillPageDetails from "../models/autofill-page-details";
@@ -115,6 +116,10 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
   private readonly sendExtensionMessage = sendExtensionMessage;
   private formFieldElements: Map<ElementWithOpId<FormFieldElement>, AutofillField> = new Map();
   private hiddenFormFieldElements: WeakMap<ElementWithOpId<FormFieldElement>, AutofillField> =
+    new WeakMap();
+  /** The page details used last, and the element of each field, to decide again on a form. */
+  private latestPageDetails: AutofillPageDetails | null = null;
+  private elementsByField: WeakMap<AutofillField, ElementWithOpId<FormFieldElement>> =
     new WeakMap();
   private formElements: Set<HTMLFormElement> = new Set();
   private submitElements: Set<HTMLElement> = new Set();
@@ -261,17 +266,16 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
     this.removeOverlayRepositionEventListeners();
     this.removeRebuildSubFrameOffsetsListeners();
     this.removeSubFrameFocusOutListeners();
-    this.formFieldElements.forEach((_autofillField, formFieldElement) => {
-      this.removeCachedFormFieldEventListeners(formFieldElement);
-      formFieldElement.removeEventListener(EVENTS.BLUR, this.handleFormFieldBlurEvent);
-      formFieldElement.removeEventListener(EVENTS.KEYUP, this.handleFormFieldKeyupEventAsListener);
-    });
+    this.formFieldElements.forEach((_autofillField, formFieldElement) =>
+      this.removeFormFieldElementEventListeners(formFieldElement),
+    );
     this.clearFocusInlineMenuListTimeout();
     this.clearCloseInlineMenuOnRedirectTimeout();
 
     // Clear caches so that message handlers that arrive while monitoring is stopped
     // short-circuit on empty state instead of walking stale data.
     this.formFieldElements.clear();
+    this.latestPageDetails = null;
     this.formElements.clear();
     this.submitElements.clear();
     this.focusableElements = [];
@@ -312,6 +316,9 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
       return;
     }
 
+    this.latestPageDetails = pageDetails;
+    this.elementsByField.set(autofillFieldData, formFieldElement);
+
     // Checked after the wait, so that of two collections waiting for the answer only one goes on.
     if (this.formFieldElements.has(formFieldElement)) {
       return;
@@ -334,6 +341,64 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
     }
 
     await this.setupOverlayListenersOnQualifiedField(formFieldElement, autofillFieldData);
+  }
+
+  async updateOffersBeside(shownFields: AutofillField[]) {
+    const monitoringStops = this.monitoringStops;
+    await this.loadFieldScoring();
+    const pageDetails = this.latestPageDetails;
+    if (monitoringStops !== this.monitoringStops || !this.fieldScoring || !pageDetails) {
+      return;
+    }
+
+    forgetMenuOffers(pageDetails);
+    // The background decides what to fill with a copy of its own.
+    this.pageDetailsUpdateRequired = true;
+
+    const besideShown = groupFields(pageDetails)
+      .map(({ fields }) => fields)
+      .filter((fields) => fields.some((field) => shownFields.includes(field)))
+      .flat();
+    await Promise.all(besideShown.map((field) => this.updateOffer(field, pageDetails)));
+  }
+
+  /** Decides again what the inline menu offers on a field, and adds or removes the menu for it. */
+  private async updateOffer(autofillFieldData: AutofillField, pageDetails: AutofillPageDetails) {
+    const formFieldElement = this.elementsByField.get(autofillFieldData);
+    if (!formFieldElement) {
+      return;
+    }
+    if (!this.formFieldElements.has(formFieldElement)) {
+      await this.setupOverlayListeners(formFieldElement, autofillFieldData, pageDetails);
+      return;
+    }
+
+    const { inlineMenuFillType, accountCreationFieldType } = autofillFieldData;
+    const ignored = this.isIgnoredField(autofillFieldData, pageDetails);
+    if (ignored) {
+      this.removeFormFieldElementEventListeners(formFieldElement);
+      this.formFieldElements.delete(formFieldElement);
+    }
+
+    const changed =
+      ignored ||
+      inlineMenuFillType !== autofillFieldData.inlineMenuFillType ||
+      accountCreationFieldType !== autofillFieldData.accountCreationFieldType;
+    if (!changed || !this.isFocused(formFieldElement)) {
+      return;
+    }
+    if (ignored) {
+      await this.sendExtensionMessage("closeAutofillInlineMenu", { forceCloseInlineMenu: true });
+    } else {
+      await this.triggerFormFieldFocusedAction(formFieldElement);
+    }
+  }
+
+  private isFocused(formFieldElement: ElementWithOpId<FormFieldElement>): boolean {
+    return (
+      globalThis.document.hasFocus() &&
+      this.getRootNodeActiveElement(formFieldElement) === formFieldElement
+    );
   }
 
   /**
@@ -522,6 +587,15 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
       EVENTS.CLICK,
       this.handleFormFieldClickEvent(formFieldElement),
     );
+  }
+
+  /** Removes every listener that `setupFormFieldElementEventListeners` adds. */
+  private removeFormFieldElementEventListeners(
+    formFieldElement: ElementWithOpId<FormFieldElement>,
+  ) {
+    this.removeCachedFormFieldEventListeners(formFieldElement);
+    formFieldElement.removeEventListener(EVENTS.BLUR, this.handleFormFieldBlurEvent);
+    formFieldElement.removeEventListener(EVENTS.KEYUP, this.handleFormFieldKeyupEventAsListener);
   }
 
   /**
@@ -1635,7 +1709,9 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
       autofillFieldData.disabled = getAttributeBoolean(formFieldElement, "disabled");
       autofillFieldData.viewable = true;
 
-      void this.setupOverlayListenersOnQualifiedField(formFieldElement, autofillFieldData);
+      void this.setupOverlayListenersOnQualifiedField(formFieldElement, autofillFieldData).then(
+        () => this.updateOffersBeside([autofillFieldData]),
+      );
     }
 
     this.removeHiddenFieldFallbackListener(formFieldElement);
@@ -1660,10 +1736,7 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
     this.setupFormFieldElementEventListeners(formFieldElement);
     await this.setupFormSubmissionEventListeners(formFieldElement, autofillFieldData);
 
-    if (
-      globalThis.document.hasFocus() &&
-      this.getRootNodeActiveElement(formFieldElement) === formFieldElement
-    ) {
+    if (this.isFocused(formFieldElement)) {
       await this.triggerFormFieldFocusedAction(formFieldElement);
     }
   }

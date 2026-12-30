@@ -12,7 +12,7 @@ export type ClassifiedField = {
   role: FieldRole;
 };
 
-/** The fields that share a form, or all formless fields of a frame, with what they are for. */
+/** The fields that were judged together, see `groupFields`, with what they are for. */
 export type ClassifiedGroup = {
   /** The most probable category. */
   category: FormCategory;

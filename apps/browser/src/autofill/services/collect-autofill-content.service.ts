@@ -106,6 +106,8 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
   private updateAfterMutationIdleCallback: number | NodeJS.Timeout | null = null;
   private pendingOverlaySetup: Map<Element, NodeJS.Timeout | number> = new Map();
   private readonly overlaySetupDelayMs = 100;
+  /** The fields that became visible and that the inline menu has not been told about. */
+  private shownFields: AutofillField[] = [];
   // Constructed in the constructor body, not here: it closes over a field declared further down.
   private readonly shadowTracker: ShadowHostHydrationTracker;
   private readonly updateAfterMutationTimeout = 1000;
@@ -385,6 +387,7 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
     this.domRecentlyMutated = false;
     const pageDetails = this.getFormattedPageDetails(autofillFormsData, autofillFieldsData);
     this.setupOverlayListeners(pageDetails);
+    this.updateOffersBesideShownFields();
     this.resolvedFields = true;
 
     return pageDetails;
@@ -827,13 +830,38 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
     await Promise.all(
       Array.from(this.autofillFieldElements, async ([element, autofillField]) => {
         const previouslyViewable = autofillField.viewable;
-        autofillField.viewable = await this.domElementVisibilityService.isElementViewable(element);
+        this.updateViewable(
+          autofillField,
+          await this.domElementVisibilityService.isElementViewable(element),
+        );
 
         if (!previouslyViewable && autofillField.viewable) {
           this.setupOverlayOnField(element, autofillField);
         }
       }),
     );
+    this.updateOffersBesideShownFields();
+  }
+
+  /** Every change to the visibility of a cached field goes through here. */
+  private updateViewable(autofillField: AutofillField, viewable: boolean) {
+    if (viewable && !autofillField.viewable) {
+      this.shownFields.push(autofillField);
+    }
+    autofillField.viewable = viewable;
+  }
+
+  /**
+   * Has the inline menu decide again on the forms of the fields that became visible since the last
+   * call. Call it once these fields are set up, so that it decides on the current page.
+   */
+  private updateOffersBesideShownFields() {
+    if (!this.shownFields.length) {
+      return;
+    }
+    const shownFields = this.shownFields;
+    this.shownFields = [];
+    void this.autofillOverlayContentService?.updateOffersBeside(shownFields);
   }
 
   /**
@@ -1048,8 +1076,10 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
       existingAutofillField.opid = element.opid;
       existingAutofillField.elementNumber = index;
       // A cached field may have been shown or hidden since it was first collected.
-      existingAutofillField.viewable =
-        await this.domElementVisibilityService.isElementViewable(element);
+      this.updateViewable(
+        existingAutofillField,
+        await this.domElementVisibilityService.isElementViewable(element),
+      );
       this.autofillFieldElements.set(element, existingAutofillField);
 
       return existingAutofillField;
@@ -2177,11 +2207,12 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
         continue;
       }
 
-      cachedAutofillFieldElement.viewable = true;
+      this.updateViewable(cachedAutofillFieldElement, true);
       this.setupOverlayOnField(formFieldElement, cachedAutofillFieldElement);
 
       this.intersectionObserver.unobserve(entry.target);
     }
+    this.updateOffersBesideShownFields();
   };
 
   /**
@@ -2206,11 +2237,12 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
         continue;
       }
 
-      autofillField.viewable = true;
+      this.updateViewable(autofillField, true);
       this.setupOverlayOnField(formFieldElement, autofillField);
 
       this.intersectionObserver.unobserve(formFieldElement);
     }
+    this.updateOffersBesideShownFields();
   };
 
   /**

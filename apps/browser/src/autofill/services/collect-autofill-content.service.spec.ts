@@ -4047,6 +4047,80 @@ describe("CollectAutofillContentService", () => {
     });
   });
 
+  describe("telling the inline menu about fields that became visible", () => {
+    let viewable: boolean;
+    let updateOffersBeside: jest.SpyInstance;
+    let element: ElementWithOpId<FormFieldElement>;
+    let field: AutofillField;
+
+    beforeEach(() => {
+      viewable = true;
+      collectAutofillContentService["pageTargetingRules"] = null;
+      jest
+        .spyOn(collectAutofillContentService["domElementVisibilityService"], "isElementViewable")
+        .mockImplementation(async () => viewable);
+      updateOffersBeside = jest
+        .spyOn(
+          collectAutofillContentService["autofillOverlayContentService"]!,
+          "updateOffersBeside",
+        )
+        .mockResolvedValue();
+      document.body.innerHTML = `<form><input type="password" /></form>`;
+      element = document.querySelector("input") as unknown as ElementWithOpId<FormFieldElement>;
+      field = createAutofillFieldMock({ opid: "__0", viewable: false });
+      collectAutofillContentService["autofillFieldElements"].set(element, field);
+    });
+
+    const intersect = () =>
+      collectAutofillContentService["handleFormElementIntersection"]([
+        { target: element, isIntersecting: true },
+      ] as unknown as IntersectionObserverEntry[]);
+    const endTransition = () =>
+      collectAutofillContentService["handleOpacityTransitionEnd"]({
+        propertyName: "opacity",
+        target: document.body,
+      } as unknown as TransitionEvent);
+    const collectAgain = () => {
+      collectAutofillContentService["domRecentlyMutated"] = false;
+      return collectAutofillContentService.getPageDetails();
+    };
+    const collectAfterMutation = () => {
+      collectAutofillContentService["domRecentlyMutated"] = true;
+      return collectAutofillContentService.getPageDetails();
+    };
+
+    describe.each<[string, () => Promise<unknown>]>([
+      ["it enters the viewport", intersect],
+      ["it has faded in", endTransition],
+      ["the page is collected again", collectAgain],
+      ["the page is collected after a change", collectAfterMutation],
+    ])("when %s", (_, trigger) => {
+      it("names the field that became visible", async () => {
+        await trigger();
+
+        expect(field.viewable).toBe(true);
+        expect(updateOffersBeside).toHaveBeenCalledTimes(1);
+        expect(updateOffersBeside).toHaveBeenCalledWith([field]);
+      });
+
+      it("says nothing while the field stays hidden", async () => {
+        viewable = false;
+
+        await trigger();
+
+        expect(updateOffersBeside).not.toHaveBeenCalled();
+      });
+
+      it("says nothing about a field that was visible before", async () => {
+        field.viewable = true;
+
+        await trigger();
+
+        expect(updateOffersBeside).not.toHaveBeenCalled();
+      });
+    });
+  });
+
   describe("handleOpacityTransitionEnd", () => {
     let isElementViewableSpy: jest.SpyInstance;
     let setupAutofillOverlayListenerOnFieldSpy: jest.SpyInstance;

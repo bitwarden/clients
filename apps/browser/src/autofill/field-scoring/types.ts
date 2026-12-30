@@ -37,7 +37,7 @@ export type FillType = (typeof FillTypes)[keyof typeof FillTypes];
 
 /** Evidence about a single field. Each has one weight, shared by all roles. */
 export const FieldSignals = Object.freeze({
-  /** The input type is `password`. */
+  /** The input type is `password`. Speaks for `none` where the field asks for a code. */
   PasswordType: "passwordType",
   /** `autocomplete` names the role. */
   Autocomplete: "autocomplete",
@@ -51,6 +51,10 @@ export const FieldSignals = Object.freeze({
   InputType: "inputType",
   /** The placeholder or title holds one of the role's words. */
   PlaceholderOrTitle: "placeholderOrTitle",
+  /** The only visible text field beside the only visible password. Speaks for the username. */
+  BesidePassword: "besidePassword",
+  /** A dropdown lists the months or years of the role, which the field itself names as well. */
+  DropdownOptions: "dropdownOptions",
   /** The role has the longest matching words of any role. */
   LongestMatch: "longestMatch",
 } as const);
@@ -79,12 +83,14 @@ export const FormSignals = Object.freeze({
   HasCardFields: "hasCardFields",
   HasSearchField: "hasSearchField",
   HasTextArea: "hasTextArea",
-  /** A field declares `autocomplete="new-password"`. */
+  /** A password input declares `autocomplete="new-password"`. */
   DeclaresNewPassword: "declaresNewPassword",
   /** A field asks for the password that is valid now, in `autocomplete` or in words. */
   DeclaresCurrentPassword: "declaresCurrentPassword",
+  /** A field asks to create a password or an account. */
+  AsksForNewAccount: "asksForNewAccount",
 
-  // Words in the form's own attributes
+  // Words in the form's own attributes, or in the page address for a single text field without a form
   LoginWordsInForm: "loginWordsInForm",
   SignUpWordsInForm: "signUpWordsInForm",
   NewsletterWordsInForm: "newsletterWordsInForm",

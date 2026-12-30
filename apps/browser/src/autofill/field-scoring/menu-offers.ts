@@ -38,8 +38,8 @@ const offersByPage = new WeakMap<AutofillPageDetails, ReadonlyMap<AutofillField,
  * Decides what the inline menu offers on each field of a frame. A field that wants nothing is left
  * out. The rules are in `field-scoring.allium`, see `classified_offer`.
  *
- * The answer is kept for as long as the page details are. Collected fields are edited in place when
- * the page changes, so ask again only with the page details of a new collection.
+ * The answer is kept with the page details until `forgetMenuOffers` is called. Collected fields are
+ * edited in place when the page changes, and an answer must not change halfway through a frame.
  */
 export function menuOffersFor(
   pageDetails: AutofillPageDetails,
@@ -61,6 +61,11 @@ export function menuOffersFor(
 
   offersByPage.set(pageDetails, offers);
   return offers;
+}
+
+/** Has the next question about these page details decided anew, because a field became visible. */
+export function forgetMenuOffers(pageDetails: AutofillPageDetails): void {
+  offersByPage.delete(pageDetails);
 }
 
 function offerFor(

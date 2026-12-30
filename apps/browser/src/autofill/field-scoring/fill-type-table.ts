@@ -81,12 +81,16 @@ const signInRow: Record<RoleGroup, FillType> = {
   neverFilled: None,
 };
 
-/** A form that asks for personal details. An email there is a contact detail, not a login. */
+/**
+ * A form that asks for personal details. An email there is a contact detail, not a login, and a
+ * code is a captcha or confirms the email or phone. No saved login holds it.
+ */
 const personalDetailsRow: Record<RoleGroup, FillType> = {
   ...signInRow,
   username: Identity,
   email: Identity,
   phone: Identity,
+  oneTimeCode: None,
 };
 
 /** A form that wants nothing we hold. Only a new password still gets an offer to generate one. */
@@ -113,6 +117,7 @@ const fillTypeTable: Record<FormCategory, Record<RoleGroup, FillType>> = {
     email: AccountCreation,
     phone: Identity,
     password: AccountCreation,
+    oneTimeCode: None,
   },
   "payment-card": personalDetailsRow,
   address: personalDetailsRow,

@@ -1,9 +1,11 @@
 import type AutofillField from "../models/autofill-field";
 import type AutofillForm from "../models/autofill-form";
+import type AutofillPageDetails from "../models/autofill-page-details";
 
-import { fieldWith, formWith, pageWith } from "./field-scoring.spec-util";
-import { extractSignals, groupFields, toWords } from "./signals";
+import { fieldWith, formWith, optionsOf, pageWith } from "./field-scoring.spec-util";
+import { extractSignals, groupFields } from "./signals";
 import { FieldRole, FieldSignal, FormSignal } from "./types";
+import { toWords } from "./words";
 
 /** The roles one signal speaks for, on the first of the given fields. */
 function rolesOf(signal: FieldSignal, ...fields: Partial<AutofillField>[]): FieldRole[] {
@@ -151,6 +153,78 @@ describe("extractSignals", () => {
     });
   });
 
+  describe("words inside a longer match", () => {
+    it.each<[string, FieldRole[]]>([
+      ["cardExpirationMonth", ["cardExpirationMonth"]],
+      ["emailAddress", ["email"]],
+      ["company name", ["organization"]],
+    ])("counts only the longer match in %j", (htmlName, roles) => {
+      expect(rolesOf("nameOrId", { htmlName }, { "label-tag": "Card number" })).toEqual(roles);
+    });
+
+    it("still counts a word that also stands on its own", () => {
+      const field = { "label-tag": "Email address or your address" };
+
+      expect(rolesOf("label", field)).toEqual(["addressLine1", "email"]);
+    });
+
+    it("keeps every role that shares the longest words", () => {
+      expect(rolesOf("label", { "label-tag": "Name" })).toEqual(["cardholderName", "fullName"]);
+    });
+  });
+
+  describe("general card words", () => {
+    const cardNumber = { "label-tag": "Card number" };
+
+    it.each<[string, Partial<AutofillField>]>([
+      ["in the same text", { htmlName: "payment[credit_card][cvv]" }],
+      ["in another text", { htmlName: "credit_card", "label-tag": "CVV" }],
+      ["in autocomplete", { htmlName: "credit_card", autoCompleteType: "cc-csc" }],
+    ])("say nothing about the card number beside another card value %s", (_, field) => {
+      expect(rolesOf("nameOrId", field, cardNumber)).not.toContain("cardNumber");
+    });
+
+    it.each(["Credit card", "CC"])("name the card number when %j stands alone", (label) => {
+      expect(rolesOf("label", { "label-tag": label }, cardNumber)).toEqual(["cardNumber"]);
+    });
+
+    it("name the card number beside a word that only may be a cardholder", () => {
+      const field = { "label-tag": "Credit card", htmlName: "name" };
+
+      expect(rolesOf("label", field, cardNumber)).toEqual(["cardNumber"]);
+    });
+  });
+
+  describe("a label that asks to search", () => {
+    it.each<[FieldSignal, Partial<AutofillField>]>([
+      ["label", { "label-tag": "Search address or ID" }],
+      ["label", { "label-tag": "Find a city" }],
+      ["placeholderOrTitle", { placeholder: "Search by name or email" }],
+      ["placeholderOrTitle", { placeholder: "Stadt suchen, Name", title: "Suche nach Stadt" }],
+    ])("speaks for a search box (%s, %j)", (signal, field) => {
+      expect(rolesOf(signal, field)).toContain("searchTerm");
+    });
+
+    it.each(["Search address or ID", "Find a city", "Suche nach Stadt"])(
+      "speaks for nothing else in %j",
+      (label) => {
+        expect(rolesOf("label", { "label-tag": label })).toEqual(["searchTerm"]);
+      },
+    );
+
+    it("needs the word to come first", () => {
+      const field = { "label-tag": "Email (used to search for you)" };
+
+      expect(rolesOf("label", field)).toContain("email");
+    });
+
+    it("leaves the name of the field alone", () => {
+      const field = { "label-tag": "Search for your address", htmlName: "search_address1" };
+
+      expect(rolesOf("nameOrId", field)).toContain("addressLine1");
+    });
+  });
+
   describe("longest match", () => {
     it.each<[string, FieldRole[]]>([
       ["Company name", ["organization"]],
@@ -180,7 +254,6 @@ describe("extractSignals", () => {
       ["username", "username"],
       ["email", "email"],
       ["current-password", "password"],
-      ["new-password", "newPassword"],
       ["one-time-code", "oneTimeCode"],
       ["name", "fullName"],
       ["given-name", "firstName"],
@@ -211,6 +284,15 @@ describe("extractSignals", () => {
       expect(rolesOf("autocomplete", { autoCompleteType })).toEqual([role]);
     });
 
+    it("reads new-password on a password input only", () => {
+      const autoCompleteType = "new-password";
+
+      expect(rolesOf("autocomplete", { autoCompleteType, type: "password" })).toEqual([
+        "newPassword",
+      ]);
+      expect(rolesOf("autocomplete", { autoCompleteType, type: "text" })).toEqual([]);
+    });
+
     it.each(["off", "on", "", "section-email", "billing", "toString", null])(
       "takes nothing from %j",
       (autoCompleteType) => {
@@ -225,6 +307,44 @@ describe("extractSignals", () => {
       expect(rolesOf("passwordType", { type: "text" })).toEqual([]);
     });
 
+    it.each<[string, Partial<AutofillField>]>([
+      ["a code", { "label-tag": "Verification code" }],
+      ["a one-time password", { "label-tag": "One-time password" }],
+      ["a code in its name", { "label-tag": "PIN", htmlName: "verification_code" }],
+      ["a code in autocomplete", { "label-tag": "PIN", autoCompleteType: "one-time-code" }],
+    ])("reads a password input that names %s as wanting nothing", (_, field) => {
+      expect(rolesOf("passwordType", { type: "password", ...field })).toEqual(["none"]);
+    });
+
+    it.each<[string, Partial<AutofillField>]>([
+      ["its label", { "label-tag": "Password", htmlName: "security_code" }],
+      ["its name", { "label-tag": "PIN", htmlName: "password" }],
+      ["a longer phrase", { "label-tag": "New password", htmlName: "code" }],
+      ["autocomplete", { "label-tag": "PIN", autoCompleteType: "current-password" }],
+    ])("keeps a password that %s names, whatever else names a code", (_, field) => {
+      expect(rolesOf("passwordType", { type: "password", ...field })).toEqual([
+        "newPassword",
+        "password",
+      ]);
+    });
+
+    it.each(["PIN", "Enter your PIN"])(
+      "reads a password input labelled %j as a password",
+      (label) => {
+        const field = { type: "password", "label-tag": label };
+
+        expect(rolesOf("passwordType", field)).toEqual(["newPassword", "password"]);
+        expect(rolesOf("label", field)).toEqual(["password"]);
+        expect(formSignals([field])).not.toContain("hasCodeField");
+      },
+    );
+
+    it("keeps a password input for the security code of a card", () => {
+      const code = { type: "password", "label-tag": "Security code" };
+
+      expect(rolesOf("passwordType", code, { "label-tag": "Card number" })).not.toContain("none");
+    });
+
     it.each<[string, FieldRole[]]>([
       ["email", ["email"]],
       ["tel", ["phone"]],
@@ -232,6 +352,103 @@ describe("extractSignals", () => {
       ["password", []],
     ])("reads the type %s", (type, roles) => {
       expect(rolesOf("inputType", { type })).toEqual(roles);
+    });
+  });
+
+  describe("a code of something else", () => {
+    it.each(["Class code", "Customer code", "Code of conduct", "Zip or pin"])(
+      "is no one-time code in %j",
+      (label) => {
+        expect(rolesOf("label", { "label-tag": label })).not.toContain("oneTimeCode");
+      },
+    );
+
+    it.each(["Code", "Enter your code", "Enter the 6-digit code we sent to your phone", "PIN"])(
+      "is not meant by %j",
+      (label) => {
+        expect(rolesOf("label", { "label-tag": label })).toContain("oneTimeCode");
+      },
+    );
+
+    it.each(["code", "txtCode", "code_1", "pin-input"])(
+      "is not meant by the name %j",
+      (htmlName) => {
+        expect(rolesOf("nameOrId", { htmlName })).toContain("oneTimeCode");
+      },
+    );
+
+    it("is judged by each text on its own", () => {
+      const field = { "label-tag": "Class code", htmlName: "code" };
+
+      expect(rolesOf("label", field)).toEqual([]);
+      expect(rolesOf("nameOrId", field)).toEqual(["oneTimeCode"]);
+    });
+  });
+
+  describe("a text field beside a password", () => {
+    const password = { type: "password", "label-tag": "Password" };
+
+    it.each<[string, Partial<AutofillField>]>([
+      ["a label", { "label-tag": "Student ID" }],
+      ["a placeholder", { placeholder: "Student ID" }],
+      ["a text beside it", { "label-left": "Student ID" }],
+    ])("speaks for a username with %s", (_, field) => {
+      expect(rolesOf("besidePassword", field, password)).toEqual(["username"]);
+    });
+
+    it("says nothing without a label or placeholder", () => {
+      expect(rolesOf("besidePassword", { htmlName: "student_id" }, password)).toEqual([]);
+    });
+
+    it("overlooks a hidden text field, a captcha and a checkbox", () => {
+      const others = [
+        { "label-tag": "Region", viewable: false },
+        { "label-tag": "Enter the captcha" },
+        { "label-tag": "Enter the security code shown above", htmlName: "txtCaptcha" },
+        { type: "checkbox", "label-tag": "Remember me" },
+      ];
+
+      expect(rolesOf("besidePassword", { "label-tag": "Student ID" }, password, ...others)).toEqual(
+        ["username"],
+      );
+    });
+
+    it.each<[string, Partial<AutofillField>[]]>([
+      ["another text field", [password, { "label-tag": "Region" }]],
+      ["two passwords", [password, password]],
+      ["no password", []],
+      ["a hidden password", [{ ...password, viewable: false }]],
+      ["a password in another form", [{ ...password, form: "other" }]],
+    ])("says nothing beside %s", (_, others) => {
+      expect(rolesOf("besidePassword", { "label-tag": "Student ID" }, ...others)).toEqual([]);
+    });
+
+    it("says nothing about the captcha, the password or a hidden field", () => {
+      const field = { "label-tag": "Student ID" };
+
+      expect(rolesOf("besidePassword", { "label-tag": "Captcha" }, password)).toEqual([]);
+      expect(rolesOf("besidePassword", password, field)).toEqual([]);
+      expect(rolesOf("besidePassword", { ...field, viewable: false }, password)).toEqual([]);
+    });
+  });
+
+  describe("dropdown options", () => {
+    const months = Array.from({ length: 12 }, (_, index) => String(index + 1));
+    const dropdown = { type: "select-one", tagName: "select", selectInfo: optionsOf(months) };
+
+    it.each<[string, Partial<AutofillField>]>([
+      ["its label", { "label-tag": "Expiry month" }],
+      ["its name", { htmlName: "exp_month" }],
+      ["autocomplete", { autoCompleteType: "cc-exp-month" }],
+    ])("speak for a role that the field names in %s", (_, field) => {
+      expect(rolesOf("dropdownOptions", { ...dropdown, ...field })).toEqual([
+        "cardExpirationMonth",
+      ]);
+    });
+
+    it("say nothing about a role that the field does not name", () => {
+      expect(rolesOf("dropdownOptions", dropdown)).toEqual([]);
+      expect(rolesOf("dropdownOptions", { ...dropdown, "label-tag": "Guests" })).toEqual([]);
     });
   });
 
@@ -301,6 +518,44 @@ describe("extractSignals", () => {
       expect(formSignals([{}, {}, {}, {}, {}])).toContain("manyTextFields");
     });
 
+    it("counts a code that is split over several fields once", () => {
+      const digits = Array.from({ length: 6 }, () => ({ htmlName: "code" }));
+
+      expect(formSignals(digits)).toContain("singleTextField");
+      expect(formSignals(digits)).not.toContain("manyTextFields");
+      expect(formSignals([...digits, {}])).not.toContain("singleTextField");
+    });
+
+    describe("with hidden fields", () => {
+      const hidden = { viewable: false };
+
+      it("counts only visible fields when a password is visible", () => {
+        const fields = [
+          { "label-tag": "Email" },
+          password,
+          { ...password, ...hidden },
+          { "label-tag": "Last name", ...hidden },
+          { "label-tag": "Card number", ...hidden },
+        ];
+        const signals = formSignals(fields);
+
+        expect(signals).toEqual(expect.arrayContaining(["onePassword", "singleTextField"]));
+        expect(signals).not.toContain("hasNameFields");
+        expect(signals).not.toContain("hasCardFields");
+      });
+
+      it("counts all fields when no password is visible", () => {
+        const signals = formSignals([
+          { "label-tag": "Email" },
+          { ...password, ...hidden },
+          { "label-tag": "Last name", ...hidden },
+        ]);
+
+        expect(signals).toEqual(expect.arrayContaining(["onePassword", "hasNameFields"]));
+        expect(signals).not.toContain("singleTextField");
+      });
+    });
+
     it("does not count checkboxes, lists and text areas as text fields", () => {
       const others = [
         { type: "checkbox" },
@@ -324,6 +579,12 @@ describe("extractSignals", () => {
     ])("sees %s", (signal, field) => {
       expect(formSignals([field])).toContain(signal);
       expect(formSignals([{ "label-tag": "Xyzzy" }])).not.toContain(signal);
+    });
+
+    it("does not see declaresNewPassword on a text field", () => {
+      const field = { "label-tag": "Email", autoCompleteType: "new-password" };
+
+      expect(formSignals([field, password])).not.toContain("declaresNewPassword");
     });
 
     it.each([
@@ -363,6 +624,65 @@ describe("extractSignals", () => {
       expect(formSignals([{ type: "email" }])).toContain("hasLoneEmail");
       expect(formSignals([email, {}])).not.toContain("hasLoneEmail");
       expect(formSignals([email, password])).not.toContain("hasLoneEmail");
+    });
+  });
+
+  describe("wording of a new account", () => {
+    it.each<Partial<AutofillField>>([
+      { type: "password", "label-tag": "Create a password" },
+      { type: "password", placeholder: "Choose a password" },
+      { type: "password", htmlName: "createPassword" },
+      { type: "email", "label-aria": "Email for your new account" },
+      { "label-tag": "Create your account with an email address" },
+    ])("is seen in the words of %j", (field) => {
+      expect(formSignals([field])).toContain("asksForNewAccount");
+    });
+
+    it.each<Partial<AutofillField>>([
+      { type: "password", "label-tag": "Password" },
+      // Also asked for when a password is changed or reset.
+      { type: "password", "label-tag": "New password" },
+      { type: "password", "label-tag": "Confirm password" },
+      { type: "password", "label-tag": "Create a new password" },
+      // An option on a checkout form.
+      { type: "checkbox", "label-tag": "Create an account" },
+    ])("is not seen in the words of %j", (field) => {
+      expect(formSignals([field])).not.toContain("asksForNewAccount");
+    });
+  });
+
+  describe("the page address", () => {
+    const signalsAt = (address: Partial<AutofillPageDetails>, fields: Partial<AutofillField>[]) =>
+      groupFields({ ...pageWith(fields), ...address }).map((group) => [
+        ...extractSignals(group).form,
+      ]);
+    const login = { url: "https://example.com/login", documentUrl: "https://example.com/login" };
+    const formless: Partial<AutofillField> = { "label-tag": "Email", form: null };
+
+    it("counts for a formless group with one visible text field", () => {
+      const fields = [formless, { ...formless, viewable: false }, { type: "checkbox", form: null }];
+
+      expect(signalsAt(login, fields)[0]).toContain("loginWordsInForm");
+    });
+
+    it("is the one of the frame", () => {
+      const frame = { ...login, url: "https://example.com/checkout" };
+
+      expect(signalsAt(frame, [formless])[0]).toContain("loginWordsInForm");
+    });
+
+    it("counts by its path only", () => {
+      const address = { url: "", documentUrl: "https://login.example.com/account?next=/login" };
+
+      expect(signalsAt(address, [formless])[0]).not.toContain("loginWordsInForm");
+    });
+
+    it.each<[string, Partial<AutofillField>[]]>([
+      ["with several visible text fields", [formless, formless]],
+      ["without a visible text field", [{ ...formless, viewable: false }]],
+      ["in a form", [{ "label-tag": "Email" }]],
+    ])("does not count for fields %s", (_, fields) => {
+      expect(signalsAt(login, fields)[0]).not.toContain("loginWordsInForm");
     });
   });
 
@@ -420,6 +740,19 @@ describe("groupFields", () => {
     const page = pageWith([{ form: null }, { form: "a" }, { form: undefined }, { form: "" }]);
 
     expect(opids(page)).toEqual([["field-0", "field-2", "field-3"], ["field-1"]]);
+  });
+
+  it("gives each search box outside a form a group of its own", () => {
+    const search: Partial<AutofillField> = { "label-tag": "Search", form: null };
+    const page = pageWith([
+      search,
+      { form: null },
+      search,
+      { "label-tag": "Search", form: "a" },
+      { form: "a" },
+    ]);
+
+    expect(opids(page)).toEqual([["field-0"], ["field-1"], ["field-2"], ["field-3", "field-4"]]);
   });
 
   it("reads the signals of formless fields and of fields whose form is unknown", () => {

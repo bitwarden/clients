@@ -54,6 +54,11 @@ export interface AutofillOverlayContentService extends AutofillMonitor {
     autofillFieldData: AutofillField,
     pageDetails: AutofillPageDetails,
   ): Promise<void>;
+  /**
+   * Decides again what the inline menu offers on the fields that share a form with a field that has
+   * become visible. Does nothing unless field scoring chooses the menus.
+   */
+  updateOffersBeside(shownFields: AutofillField[]): Promise<void>;
   blurMostRecentlyFocusedField(isClosingInlineMenu?: boolean): void;
   isElementInlineMenu(element: Element): boolean;
   getUnownedTopLayerItems(includeCandidates?: boolean): Element[] | undefined;

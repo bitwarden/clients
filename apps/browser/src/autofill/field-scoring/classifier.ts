@@ -48,6 +48,10 @@ export type FieldExplanation = {
 const allRoles = Object.values(FieldRoles);
 const allCategories = Object.values(FormCategories);
 const allFieldSignals = Object.values(FieldSignals);
+const allFillTypes = Object.values(FillTypes);
+const positionOfRole: ReadonlyMap<FieldRole, number> = new Map(
+  allRoles.map((role, position) => [role, position]),
+);
 
 const Weights: WeightTable = applyWeightOverrides(FittedWeights, WeightOverrides);
 
@@ -64,13 +68,16 @@ export function classifyFields(
   const classifications = new Map<string, FieldClassification>();
   for (const group of groupFields(pageDetails)) {
     const { form, fields } = extractSignals(group);
-    const categories = toProbabilities(explainCategories(form, weights));
+    const explained = explainCategories(form, weights);
+    const ofCategories = softmax(allCategories.map((category) => explained[category].score));
+    const categories = recordOf(allCategories, ofCategories);
+    const shares = fillTypeShares(categories);
     for (const [{ opid }, rolesBySignal] of fields) {
-      const roles = toProbabilities(explainRoles(rolesBySignal, weights));
+      const ofRoles = softmax(scoreRoles(rolesBySignal, weights));
       classifications.set(opid, {
-        roles,
+        roles: recordOf(allRoles, ofRoles),
         categories,
-        fillTypes: combine(categories, roles),
+        fillTypes: recordOf(allFillTypes, combine(shares, ofRoles)),
       });
     }
   }
@@ -111,11 +118,25 @@ export function mostProbable<Name extends string>(probabilities: Record<Name, nu
   return names.reduce((best, name) => (probabilities[name] > probabilities[best] ? name : best));
 }
 
+/**
+ * The scores of {@link explainRoles} without the contributions, in the order of `allRoles`. Every
+ * field of every page goes through here, so it visits only the roles that a signal speaks for.
+ */
+function scoreRoles(rolesBySignal: RolesBySignal, { sources, roleStart }: WeightTable): number[] {
+  const scores = allRoles.map((role) => roleStart[role]);
+  for (const signal of allFieldSignals) {
+    for (const role of rolesBySignal[signal]) {
+      scores[positionOfRole.get(role)!] += sources[signal];
+    }
+  }
+  return scores;
+}
+
 function explainRoles(
   rolesBySignal: RolesBySignal,
   { sources, roleStart }: WeightTable,
 ): FieldExplanation["roles"] {
-  return recordOf(allRoles, (role) =>
+  return mapToRecord(allRoles, (role) =>
     addUp<FieldSignal>([
       { signal: "start", contribution: roleStart[role] },
       ...allFieldSignals
@@ -129,7 +150,7 @@ function explainCategories(
   present: ReadonlySet<FormSignal>,
   { forms }: WeightTable,
 ): FieldExplanation["categories"] {
-  return recordOf(allCategories, (category) =>
+  return mapToRecord(allCategories, (category) =>
     addUp<FormSignal>(
       [...present].map((signal) => ({ signal, contribution: forms[category][signal] })),
     ),
@@ -145,33 +166,49 @@ function addUp<Signal extends string>(
   };
 }
 
-/** Turns scores into probabilities (softmax). */
-function toProbabilities<Name extends string>(
-  scores: Record<Name, ScoreExplanation<string>>,
-): Record<Name, number> {
-  const names = Object.keys(scores) as Name[];
+/** Turns scores into probabilities. */
+function softmax(scores: readonly number[]): number[] {
   // Measured from the highest score, so that no exponential overflows.
-  const highest = Math.max(...names.map((name) => scores[name].score));
-  const odds = recordOf(names, (name) => Math.exp(scores[name].score - highest));
-  const total = names.reduce((sum, name) => sum + odds[name], 0);
-  return recordOf(names, (name) => odds[name] / total);
+  const highest = Math.max(...scores);
+  const odds = scores.map((score) => Math.exp(score - highest));
+  const total = odds.reduce((sum, value) => sum + value, 0);
+  return odds.map((value) => value / total);
+}
+
+/**
+ * How probable each fill type is for a field that is certain to have a given role: a list for each
+ * of `allFillTypes`, in the order of `allRoles`. The categories are the same for a whole group, so
+ * this has to be worked out only once for it.
+ */
+function fillTypeShares(categories: FieldClassification["categories"]): number[][] {
+  return allFillTypes.map((fillType) =>
+    allRoles.map((role) =>
+      allCategories.reduce(
+        (share, category) =>
+          fillTypeFor(category, role) === fillType ? share + categories[category] : share,
+        0,
+      ),
+    ),
+  );
 }
 
 /** Adds up every pair of category and role that leads to the same fill type. */
-function combine(
-  categories: FieldClassification["categories"],
-  roles: FieldClassification["roles"],
-): FieldClassification["fillTypes"] {
-  const fillTypes = recordOf(Object.values(FillTypes), () => 0);
-  for (const category of allCategories) {
-    for (const role of allRoles) {
-      fillTypes[fillTypeFor(category, role)] += categories[category] * roles[role];
-    }
-  }
-  return fillTypes;
+function combine(shares: readonly number[][], ofRoles: readonly number[]): number[] {
+  return shares.map((share) => share.reduce((sum, value, role) => sum + value * ofRoles[role], 0));
 }
 
-function recordOf<Name extends string, Value>(
+function recordOf<Name extends string>(
+  names: readonly Name[],
+  values: readonly number[],
+): Record<Name, number> {
+  const record = {} as Record<Name, number>;
+  names.forEach((name, position) => {
+    record[name] = values[position];
+  });
+  return record;
+}
+
+function mapToRecord<Name extends string, Value>(
   names: readonly Name[],
   valueOf: (name: Name) => Value,
 ): Record<Name, Value> {

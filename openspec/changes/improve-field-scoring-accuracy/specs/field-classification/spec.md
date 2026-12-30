@@ -110,7 +110,7 @@ A label or placeholder that starts with a word for searching SHALL speak for a s
 
 ### Requirement: Dropdown contents
 
-The options of a dropdown SHALL count as evidence. A list of months or years SHALL support the month or year roles that the field itself names. A dropdown whose options are not countries SHALL NOT be taken for a country because of its words.
+The options of a dropdown SHALL count as evidence. A list of months or years SHALL support the month or year roles that the field itself names. A dropdown with five or more options that are not countries SHALL NOT be taken for a country because of its words.
 
 #### Scenario: Month list with a label for the whole date
 
@@ -171,12 +171,17 @@ A field whose own words ask to create an account or a password SHALL count as ev
 
 ### Requirement: Password input for a code
 
-A password input whose words name a code and no password SHALL count as a field that wants nothing, unless its form asks for a card.
+A password input whose words name a code and no password SHALL count as a field that wants nothing, unless its form asks for a card. On a password input, "PIN" SHALL count as the name of the password, unless something else on the field names a code.
 
 #### Scenario: Masked device code
 
 - **WHEN** a login step has a single password input labelled "Verification code"
 - **THEN** the most probable fill type is none
+
+#### Scenario: Login with a PIN
+
+- **WHEN** a login form has a text field labelled "Customer number" and a password input labelled "PIN"
+- **THEN** the most probable fill type of both is Login
 
 #### Scenario: Masked card security code
 
