@@ -1822,4 +1822,114 @@ describe("InlineMenuFieldQualificationService", () => {
       expect(inlineMenuFieldQualificationService.hasCurrentPasswordAutocomplete(field)).toBe(false);
     });
   });
+
+  describe("per-pageDetails field count caching", () => {
+    it("scans pageDetails.fields once per pageDetails.fields array instead of O(N^2) across username fields", () => {
+      const fields = Array.from({ length: 20 }, (_, i) =>
+        mock<AutofillField>({
+          opid: `field-${i}`,
+          type: "text",
+          htmlID: `user-email-${i}`,
+          htmlName: `user-email-${i}`,
+          placeholder: `Email ${i}`,
+          autoCompleteType: "",
+          form: "",
+          viewable: true,
+        }),
+      );
+      pageDetails.forms = {};
+      pageDetails.fields = fields;
+
+      const isCurrentPasswordSpy = jest.spyOn(
+        inlineMenuFieldQualificationService,
+        "isCurrentPasswordField",
+      );
+
+      for (const field of fields) {
+        expect(inlineMenuFieldQualificationService.isFieldForLoginForm(field, pageDetails)).toBe(
+          true,
+        );
+      }
+
+      // 20 outer calls from isFieldForLoginForm + 20 inner calls from the single cached pass = 40 (not 20 + 400).
+      expect(isCurrentPasswordSpy).toHaveBeenCalledTimes(fields.length * 2);
+    });
+
+    it("scans pageDetails.fields once per pageDetails.fields array across credit card qualification checks", () => {
+      const fields = Array.from({ length: 20 }, (_, i) =>
+        mock<AutofillField>({
+          opid: `field-${i}`,
+          type: "text",
+          htmlID: `item-${i}`,
+          htmlName: `item-${i}`,
+          placeholder: `Item ${i}`,
+          autoCompleteType: "",
+          form: "",
+          viewable: true,
+        }),
+      );
+      pageDetails.forms = {};
+      pageDetails.fields = fields;
+
+      const isCardNumberSpy = jest.spyOn(
+        inlineMenuFieldQualificationService,
+        "isFieldForCardNumber",
+      );
+
+      for (const field of fields) {
+        expect(
+          inlineMenuFieldQualificationService.isFieldForCreditCardForm(field, pageDetails),
+        ).toBe(false);
+      }
+
+      // Card number count is computed once across the 20 fields and reused for the remaining 19 calls.
+      expect(isCardNumberSpy).toHaveBeenCalledTimes(fields.length);
+    });
+
+    it("invalidates cached counts when pageDetails.fields is mutated in place", () => {
+      const usernameField = mock<AutofillField>({
+        opid: "user",
+        type: "text",
+        htmlID: "username",
+        htmlName: "username",
+        placeholder: "username",
+        autoCompleteType: "",
+        form: "",
+        viewable: true,
+      });
+      const firstPassword = mock<AutofillField>({
+        opid: "pw1",
+        type: "password",
+        htmlID: "password",
+        htmlName: "password",
+        placeholder: "",
+        autoCompleteType: "",
+        form: "",
+        viewable: true,
+      });
+      const secondPassword = mock<AutofillField>({
+        opid: "pw2",
+        type: "password",
+        htmlID: "password-2",
+        htmlName: "password-2",
+        placeholder: "",
+        autoCompleteType: "",
+        form: "",
+        viewable: true,
+      });
+      pageDetails.forms = {};
+      pageDetails.fields = [usernameField, firstPassword];
+
+      expect(
+        inlineMenuFieldQualificationService.isFieldForLoginForm(usernameField, pageDetails),
+      ).toBe(true);
+
+      // Adding a second visible password field turns the formless page into account creation, not login.
+      pageDetails.fields.push(secondPassword);
+
+      expect(
+        inlineMenuFieldQualificationService.isFieldForLoginForm(usernameField, pageDetails),
+      ).toBe(false);
+    });
+  });
 });

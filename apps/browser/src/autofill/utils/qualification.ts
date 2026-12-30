@@ -20,6 +20,14 @@ const autofillFormKeywordsCache: WeakMap<
   { keywordsSet: Set<string>; stringValue: string }
 > = new WeakMap();
 
+type FormKeywordMatchesCache = {
+  fieldsLength: number;
+  fieldsByForm: Map<string, AutofillField[]>;
+  matchesByKeywords: WeakMap<readonly string[], Map<string, boolean>>;
+};
+
+const formKeywordMatchesCache: WeakMap<AutofillField[], FormKeywordMatchesCache> = new WeakMap();
+
 /**
  * Normalizes and tokenizes a single attribute value string into a set of keyword tokens.
  * Produces the full lowercased value, tokens split on non-alphanumeric characters (after
@@ -227,6 +235,32 @@ function isNonLoginFormContext(field: AutofillField, pageDetails: AutofillPageDe
   return formContainsKeyword(parentForm, AutoFillConstants.StrongNonLoginKeywords);
 }
 
+function getFormKeywordMatchesCache(fields: AutofillField[]): FormKeywordMatchesCache {
+  let cache = formKeywordMatchesCache.get(fields);
+  if (!cache || cache.fieldsLength !== fields.length) {
+    const fieldsByForm = new Map<string, AutofillField[]>();
+    for (let i = 0; i < fields.length; i++) {
+      const currentField = fields[i];
+      if (!currentField.form) {
+        continue;
+      }
+      let formFields = fieldsByForm.get(currentField.form);
+      if (!formFields) {
+        formFields = [];
+        fieldsByForm.set(currentField.form, formFields);
+      }
+      formFields.push(currentField);
+    }
+    cache = {
+      fieldsLength: fields.length,
+      fieldsByForm,
+      matchesByKeywords: new WeakMap(),
+    };
+    formKeywordMatchesCache.set(fields, cache);
+  }
+  return cache;
+}
+
 /**
  * True if the field or any same-form sibling matches a keyword.
  * Returns false when the field has no form to scope siblings against.
@@ -244,10 +278,24 @@ function anyFieldInFormMatches(
     return false;
   }
 
-  return pageDetails.fields.some(
-    (sibling) =>
-      sibling !== field && sibling.form === field.form && fieldContainsKeyword(sibling, keywords),
-  );
+  const cache = getFormKeywordMatchesCache(pageDetails.fields);
+  let matchesByForm = cache.matchesByKeywords.get(keywords);
+  if (!matchesByForm) {
+    matchesByForm = new Map();
+    cache.matchesByKeywords.set(keywords, matchesByForm);
+  }
+
+  const cachedMatch = matchesByForm.get(field.form);
+  if (cachedMatch !== undefined) {
+    return cachedMatch;
+  }
+
+  const formFields = cache.fieldsByForm.get(field.form);
+  const hasMatch =
+    formFields?.some((sibling) => sibling !== field && fieldContainsKeyword(sibling, keywords)) ??
+    false;
+  matchesByForm.set(field.form, hasMatch);
+  return hasMatch;
 }
 
 /**

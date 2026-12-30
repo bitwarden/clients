@@ -23,7 +23,34 @@ import {
 } from "./autofill-constants";
 import AutofillService from "./autofill.service";
 
+type FieldCounts = {
+  totalCount: number;
+  visibleCount: number;
+  totalCountByForm: Map<string, number>;
+  visibleCountByForm: Map<string, number>;
+};
+
+type CreditCardScopeSummary = {
+  cardNumberCount: number;
+  cardCvvCount?: number;
+  ambiguousNameCount?: number;
+};
+
+type PageDetailsFieldsCache = {
+  fieldsLength: number;
+  fieldsByForm?: Map<string, AutofillField[]>;
+  currentPasswordCounts?: FieldCounts;
+  usernameCounts?: FieldCounts;
+  newPasswordCounts?: FieldCounts;
+  loginEligibleCounts?: FieldCounts;
+  hasSshPublicKeyOnPage?: boolean;
+  hasSshPublicKeyByForm?: Map<string, boolean>;
+  pageCreditCardSummary?: CreditCardScopeSummary;
+  formCreditCardSummaries?: Map<string, CreditCardScopeSummary>;
+};
+
 export class InlineMenuFieldQualificationService implements InlineMenuFieldQualificationServiceInterface {
+  private pageDetailsFieldsCache = new WeakMap<AutofillField[], PageDetailsFieldsCache>();
   private searchFieldNamesSet = new Set(AutoFillConstants.SearchFieldNames);
   private excludedAutofillFieldTypesSet = new Set(AutoFillConstants.ExcludedAutofillLoginTypes);
   private usernameFieldTypes = new Set(["text", "email", "number", "tel"]);
@@ -200,6 +227,199 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
     return this.isUsernameFieldForLoginForm(field, pageDetails);
   }
 
+  private getPageDetailsCache(pageDetails: AutofillPageDetails): PageDetailsFieldsCache {
+    const fields = pageDetails.fields;
+    let cache = this.pageDetailsFieldsCache.get(fields);
+    if (!cache || cache.fieldsLength !== fields.length) {
+      cache = { fieldsLength: fields.length };
+      this.pageDetailsFieldsCache.set(fields, cache);
+    }
+    return cache;
+  }
+
+  private getFieldsInForm(pageDetails: AutofillPageDetails, formId: string): AutofillField[] {
+    const cache = this.getPageDetailsCache(pageDetails);
+    if (!cache.fieldsByForm) {
+      const fieldsByForm = new Map<string, AutofillField[]>();
+      for (let i = 0; i < pageDetails.fields.length; i++) {
+        const currentField = pageDetails.fields[i];
+        if (!currentField.form) {
+          continue;
+        }
+        let formFields = fieldsByForm.get(currentField.form);
+        if (!formFields) {
+          formFields = [];
+          fieldsByForm.set(currentField.form, formFields);
+        }
+        formFields.push(currentField);
+      }
+      cache.fieldsByForm = fieldsByForm;
+    }
+    return cache.fieldsByForm.get(formId) ?? [];
+  }
+
+  private countMatchingFields(
+    fields: AutofillField[],
+    predicate: (field: AutofillField) => boolean,
+  ): FieldCounts {
+    let totalCount = 0;
+    let visibleCount = 0;
+    const totalCountByForm = new Map<string, number>();
+    const visibleCountByForm = new Map<string, number>();
+
+    for (let i = 0; i < fields.length; i++) {
+      const currentField = fields[i];
+      if (!predicate(currentField)) {
+        continue;
+      }
+
+      totalCount++;
+      if (currentField.viewable) {
+        visibleCount++;
+      }
+
+      if (currentField.form) {
+        totalCountByForm.set(currentField.form, (totalCountByForm.get(currentField.form) ?? 0) + 1);
+        if (currentField.viewable) {
+          visibleCountByForm.set(
+            currentField.form,
+            (visibleCountByForm.get(currentField.form) ?? 0) + 1,
+          );
+        }
+      }
+    }
+
+    return { totalCount, visibleCount, totalCountByForm, visibleCountByForm };
+  }
+
+  private getCurrentPasswordFieldCounts(pageDetails: AutofillPageDetails): FieldCounts {
+    const cache = this.getPageDetailsCache(pageDetails);
+    if (!cache.currentPasswordCounts) {
+      cache.currentPasswordCounts = this.countMatchingFields(
+        pageDetails.fields,
+        this.isCurrentPasswordField,
+      );
+    }
+    return cache.currentPasswordCounts;
+  }
+
+  private getUsernameFieldCounts(pageDetails: AutofillPageDetails): FieldCounts {
+    const cache = this.getPageDetailsCache(pageDetails);
+    if (!cache.usernameCounts) {
+      cache.usernameCounts = this.countMatchingFields(pageDetails.fields, this.isUsernameField);
+    }
+    return cache.usernameCounts;
+  }
+
+  private getNewPasswordFieldCounts(pageDetails: AutofillPageDetails): FieldCounts {
+    const cache = this.getPageDetailsCache(pageDetails);
+    if (!cache.newPasswordCounts) {
+      cache.newPasswordCounts = this.countMatchingFields(
+        pageDetails.fields,
+        this.isNewPasswordField,
+      );
+    }
+    return cache.newPasswordCounts;
+  }
+
+  private getLoginEligibleFieldCounts(pageDetails: AutofillPageDetails): FieldCounts {
+    const cache = this.getPageDetailsCache(pageDetails);
+    if (!cache.loginEligibleCounts) {
+      cache.loginEligibleCounts = this.countMatchingFields(
+        pageDetails.fields,
+        (pageDetailsField) =>
+          pageDetailsField.type != null && this.usernameFieldTypes.has(pageDetailsField.type),
+      );
+    }
+    return cache.loginEligibleCounts;
+  }
+
+  private countCardNumberFields(fields: AutofillField[]): number {
+    // Cardholder name fields are excluded from the count because their structural attributes
+    // (e.g. htmlName="nameOnCard") can produce tokens that match card-number keywords.
+    let count = 0;
+    for (let i = 0; i < fields.length; i++) {
+      const currentField = fields[i];
+      if (
+        this.isFieldForCardNumber(currentField) &&
+        !this.isCardholderNameByStructuralAttributes(currentField)
+      ) {
+        count++;
+      }
+    }
+    return count;
+  }
+
+  private getCreditCardScopeSummary(
+    pageDetails: AutofillPageDetails,
+    scopeFields: AutofillField[],
+    formId?: string,
+  ): CreditCardScopeSummary {
+    const cache = this.getPageDetailsCache(pageDetails);
+    if (!formId) {
+      if (!cache.pageCreditCardSummary) {
+        cache.pageCreditCardSummary = {
+          cardNumberCount: this.countCardNumberFields(scopeFields),
+        };
+      }
+      return cache.pageCreditCardSummary;
+    }
+
+    if (!cache.formCreditCardSummaries) {
+      cache.formCreditCardSummaries = new Map();
+    }
+    let summary = cache.formCreditCardSummaries.get(formId);
+    if (!summary) {
+      summary = {
+        cardNumberCount: this.countCardNumberFields(scopeFields),
+      };
+      cache.formCreditCardSummaries.set(formId, summary);
+    }
+    return summary;
+  }
+
+  private getCreditCardCvvCount(
+    scopeFields: AutofillField[],
+    summary: CreditCardScopeSummary,
+  ): number {
+    if (summary.cardCvvCount === undefined) {
+      // Card-number fields are excluded from the count because their autocomplete or keyword
+      // tokens can overlap with CVV keywords (e.g. a "cc-number" field matching "csc" via label).
+      let count = 0;
+      for (let i = 0; i < scopeFields.length; i++) {
+        const currentField = scopeFields[i];
+        if (this.isFieldForCardCvv(currentField) && !this.isFieldForCardNumber(currentField)) {
+          count++;
+        }
+      }
+      summary.cardCvvCount = count;
+    }
+    return summary.cardCvvCount;
+  }
+
+  private hasSshPublicKeyField(pageDetails: AutofillPageDetails, formId?: string): boolean {
+    const cache = this.getPageDetailsCache(pageDetails);
+    if (!formId) {
+      if (cache.hasSshPublicKeyOnPage === undefined) {
+        cache.hasSshPublicKeyOnPage = pageDetails.fields.some((pageField) =>
+          this.isFieldForSshPublicKey(pageField),
+        );
+      }
+      return cache.hasSshPublicKeyOnPage;
+    }
+
+    if (!cache.hasSshPublicKeyByForm) {
+      cache.hasSshPublicKeyByForm = new Map();
+    }
+    let hasKey = cache.hasSshPublicKeyByForm.get(formId);
+    if (hasKey === undefined) {
+      const formFields = this.getFieldsInForm(pageDetails, formId);
+      hasKey = formFields.some((pageField) => this.isFieldForSshPublicKey(pageField));
+      cache.hasSshPublicKeyByForm.set(formId, hasKey);
+    }
+    return hasKey;
+  }
+
   /**
    * Validates the provided field as a field for a credit card form.
    *
@@ -213,73 +433,29 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
       return true;
     }
 
-    let parentForm;
-
     const fieldForm = field.form;
+    const parentForm = fieldForm ? pageDetails.forms[fieldForm] : undefined;
+    const scopeFormId = parentForm && fieldForm ? fieldForm : undefined;
+    const fieldsInScope = scopeFormId
+      ? this.getFieldsInForm(pageDetails, scopeFormId)
+      : pageDetails.fields;
+    const summary = this.getCreditCardScopeSummary(pageDetails, fieldsInScope, scopeFormId);
 
-    if (fieldForm) {
-      parentForm = pageDetails.forms[fieldForm];
-    }
-
-    // If the field does not have a parent form
-    if (!parentForm) {
-      // If a credit card number field is not present on the page or there are multiple credit
-      // card number fields, this field is not part of a credit card form.
-      // Cardholder name fields are excluded from the count because their structural attributes
-      // (e.g. htmlName="nameOnCard") can produce tokens that match card-number keywords.
-      const numberFieldsInPageDetails = pageDetails.fields
-        .filter(this.isFieldForCardNumber)
-        .filter((f) => !this.isCardholderNameByStructuralAttributes(f));
-      if (numberFieldsInPageDetails.length !== 1) {
-        return false;
-      }
-
-      // If a credit card CVV field is not present on the page or there are multiple credit card
-      // CVV fields, this field is not part of a credit card form.
-      // Card-number fields are excluded from the count because their autocomplete or keyword
-      // tokens can overlap with CVV keywords (e.g. a "cc-number" field matching "csc" via label).
-      const cvvFieldsInPageDetails = pageDetails.fields
-        .filter(this.isFieldForCardCvv)
-        .filter((f) => !this.isFieldForCardNumber(f));
-      if (cvvFieldsInPageDetails.length !== 1) {
-        return false;
-      }
-
-      return (
-        this.isCardholderNameByStructuralAttributes(field) ||
-        this.isLikelyCardholderByNameCount(field, pageDetails.fields) ||
-        fieldContainsKeyword(field, this.creditCardFormFieldKeywords)
-      );
-    }
-
-    // If the field has a parent form, check the fields from that form exclusively
-    const fieldsFromSameForm = pageDetails.fields.filter((f) => f.form === field.form);
-
-    // If a credit card number field is not present on the page or there are multiple credit
+    // If a credit card number field is not present in scope or there are multiple credit
     // card number fields, this field is not part of a credit card form.
-    // Cardholder name fields are excluded from the count because their structural attributes
-    // (e.g. htmlName="nameOnCard") can produce tokens that match card-number keywords.
-    const numberFieldsInPageDetails = fieldsFromSameForm
-      .filter(this.isFieldForCardNumber)
-      .filter((f) => !this.isCardholderNameByStructuralAttributes(f));
-    if (numberFieldsInPageDetails.length !== 1) {
+    if (summary.cardNumberCount !== 1) {
       return false;
     }
 
-    // If a credit card CVV field is not present on the page or there are multiple credit card
+    // If a credit card CVV field is not present in scope or there are multiple credit card
     // CVV fields, this field is not part of a credit card form.
-    // Card-number fields are excluded from the count because their autocomplete or keyword
-    // tokens can overlap with CVV keywords (e.g. a "cc-number" field matching "csc" via label).
-    const cvvFieldsInPageDetails = fieldsFromSameForm
-      .filter(this.isFieldForCardCvv)
-      .filter((f) => !this.isFieldForCardNumber(f));
-    if (cvvFieldsInPageDetails.length !== 1) {
+    if (this.getCreditCardCvvCount(fieldsInScope, summary) !== 1) {
       return false;
     }
 
     return (
       this.isCardholderNameByStructuralAttributes(field) ||
-      this.isLikelyCardholderByNameCount(field, fieldsFromSameForm) ||
+      this.isLikelyCardholderByNameCount(field, fieldsInScope, summary) ||
       fieldContainsKeyword(field, this.creditCardFormFieldKeywords)
     );
   }
@@ -301,19 +477,14 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
       return false;
     }
 
-    let parentForm;
-
     const fieldForm = field.form;
-
-    if (fieldForm) {
-      parentForm = pageDetails.forms[fieldForm];
-    }
+    const parentForm = fieldForm ? pageDetails.forms[fieldForm] : undefined;
+    const newPasswordCounts = this.getNewPasswordFieldCounts(pageDetails);
 
     if (!parentForm) {
       // If the field does not have a parent form, but we can identify that the page contains at least
       // one new password field, we should assume that the field is part of an account creation form.
-      const newPasswordFields = pageDetails.fields.filter(this.isNewPasswordField);
-      if (newPasswordFields.length >= 1) {
+      if (newPasswordCounts.totalCount >= 1) {
         return true;
       }
 
@@ -323,9 +494,7 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
     }
 
     // If the field has a parent form, check the fields from that form exclusively
-    const fieldsFromSameForm = pageDetails.fields.filter((f) => f.form === field.form);
-    const newPasswordFields = fieldsFromSameForm.filter(this.isNewPasswordField);
-    if (newPasswordFields.length >= 1) {
+    if ((newPasswordCounts.totalCountByForm.get(fieldForm!) ?? 0) >= 1) {
       return true;
     }
 
@@ -365,11 +534,7 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
     }
 
     if (this.isFieldForSshKeyTitle(field)) {
-      const fieldsToCheck = field.form
-        ? pageDetails.fields.filter((pageField) => pageField.form === field.form)
-        : pageDetails.fields;
-
-      return fieldsToCheck.some((pageField) => this.isFieldForSshPublicKey(pageField));
+      return this.hasSshPublicKeyField(pageDetails, field.form ?? undefined);
     }
 
     return false;
@@ -426,36 +591,26 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
     field: AutofillField,
     pageDetails: AutofillPageDetails,
   ): boolean {
-    let parentForm;
-
     const fieldForm = field.form;
-
-    if (fieldForm) {
-      parentForm = pageDetails.forms[fieldForm];
-    }
+    const parentForm = fieldForm ? pageDetails.forms[fieldForm] : undefined;
 
     // If the provided field is set with an autocomplete value of "current-password", we should assume that
     // the page developer intends for this field to be interpreted as a password field for a login form.
     if (this.fieldContainsAutocompleteValues(field, this.currentPasswordAutocompleteValue)) {
+      const newPasswordCounts = this.getNewPasswordFieldCounts(pageDetails);
       if (!parentForm) {
-        return (
-          pageDetails.fields.filter(this.isNewPasswordField).filter((f) => f.viewable).length === 0
-        );
+        return newPasswordCounts.visibleCount === 0;
       }
 
-      return (
-        pageDetails.fields
-          .filter(this.isNewPasswordField)
-          .filter((f) => f.viewable && f.form === field.form).length === 0
-      );
+      return (newPasswordCounts.visibleCountByForm.get(fieldForm!) ?? 0) === 0;
     }
 
-    const usernameFieldsInPageDetails = pageDetails.fields.filter(this.isUsernameField);
-    const passwordFieldsInPageDetails = pageDetails.fields.filter(this.isCurrentPasswordField);
+    const usernameCounts = this.getUsernameFieldCounts(pageDetails);
+    const passwordCounts = this.getCurrentPasswordFieldCounts(pageDetails);
 
     // If a single username and a single password field exists on the page, we
     // should assume that this field is part of a login form.
-    if (usernameFieldsInPageDetails.length === 1 && passwordFieldsInPageDetails.length === 1) {
+    if (usernameCounts.totalCount === 1 && passwordCounts.totalCount === 1) {
       return true;
     }
 
@@ -464,14 +619,13 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
     if (!parentForm) {
       // If no parent form is found, and multiple password fields are present, we should assume that
       // the passed field belongs to a user account creation form.
-      if (passwordFieldsInPageDetails.length > 1) {
+      if (passwordCounts.totalCount > 1) {
         return false;
       }
 
       // If multiple username fields exist on the page, we should assume that
       // the provided field is part of an account creation form.
-      const visibleUsernameFields = usernameFieldsInPageDetails.filter((f) => f.viewable);
-      if (visibleUsernameFields.length > 1) {
+      if (usernameCounts.visibleCount > 1) {
         return false;
       }
 
@@ -482,18 +636,12 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
 
     // If the field has a form parent and there are multiple visible password fields
     // in the form, this is not a login form field
-    const visiblePasswordFieldsInPageDetails = passwordFieldsInPageDetails.filter(
-      (f) => f.form === field.form && f.viewable,
-    );
-    if (visiblePasswordFieldsInPageDetails.length > 1) {
+    if ((passwordCounts.visibleCountByForm.get(fieldForm!) ?? 0) > 1) {
       return false;
     }
 
     // If the form has any visible username fields, we should treat the field as part of a login form
-    const visibleUsernameFields = usernameFieldsInPageDetails.filter(
-      (f) => f.form === field.form && f.viewable,
-    );
-    if (visibleUsernameFields.length > 0) {
+    if ((usernameCounts.visibleCountByForm.get(fieldForm!) ?? 0) > 0) {
       return true;
     }
 
@@ -520,10 +668,7 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
     }
 
     if (this.fieldContainsAutocompleteValues(field, this.loginUsernameAutocompleteValues)) {
-      const newPasswordFieldsInPageDetails = pageDetails.fields.filter(
-        (field) => field.viewable && this.isNewPasswordField(field),
-      );
-      return newPasswordFieldsInPageDetails.length === 0;
+      return this.getNewPasswordFieldCounts(pageDetails).visibleCount === 0;
     }
 
     // If any keywords in the field's data indicates that this is a field for a "new" or "changed"
@@ -534,14 +679,9 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
 
     // If the field is not explicitly set as a username field, we need to qualify
     // the field based on the other fields that are present on the page.
-    let parentForm;
-
     const fieldForm = field.form;
-
-    if (fieldForm) {
-      parentForm = pageDetails.forms[fieldForm];
-    }
-    const passwordFieldsInPageDetails = pageDetails.fields.filter(this.isCurrentPasswordField);
+    const parentForm = fieldForm ? pageDetails.forms[fieldForm] : undefined;
+    const passwordCounts = this.getCurrentPasswordFieldCounts(pageDetails);
 
     if (isNonLoginUsernameField(field, pageDetails)) {
       return false;
@@ -552,22 +692,19 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
     if (!parentForm) {
       // If a formless field is present in a webpage with a single password field, we
       // should assume that it is part of a login workflow.
-      const visiblePasswordFieldsInPageDetails = passwordFieldsInPageDetails.filter(
-        (passwordField) => passwordField.viewable,
-      );
-      if (visiblePasswordFieldsInPageDetails.length === 1) {
+      if (passwordCounts.visibleCount === 1) {
         return true;
       }
 
       // If more than a single password field exists on the page, we should assume that the field
       // is part of an account creation form.
-      if (visiblePasswordFieldsInPageDetails.length > 1) {
+      if (passwordCounts.visibleCount > 1) {
         return false;
       }
 
       // If no visible fields are found on the page, but we have a single password
       // field we should assume that the field is part of a login form.
-      if (passwordFieldsInPageDetails.length === 1) {
+      if (passwordCounts.totalCount === 1) {
         return true;
       }
       // If the page does not contain any password fields, it might be part of a multistep login form.
@@ -580,16 +717,12 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
 
     // If the field is structured within a form, but no password fields are present in the form,
     // we need to consider whether the field is part of a multistep login form.
-    if (passwordFieldsInPageDetails.length === 0) {
+    if (passwordCounts.totalCount === 0) {
       // If the form contains a single login-eligible field (excluding non-login types like
       // checkboxes and textareas), we should assume it is part of a multistep login form.
-      const loginEligibleFieldsWithinForm = pageDetails.fields.filter(
-        (pageDetailsField) =>
-          pageDetailsField.form === field.form &&
-          pageDetailsField.type != null &&
-          this.usernameFieldTypes.has(pageDetailsField.type),
-      );
-      if (loginEligibleFieldsWithinForm.length === 1) {
+      const loginEligibleCounts = this.getLoginEligibleFieldCounts(pageDetails);
+      const formKey = fieldForm!;
+      if ((loginEligibleCounts.totalCountByForm.get(formKey) ?? 0) === 1) {
         // Before defaulting to login, consult the tie-breaker.
         if (isAmbiguousFieldNonLogin(field, pageDetails)) {
           return false;
@@ -599,26 +732,24 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
 
       // If multiple login-eligible fields exist within the form, we should check if a
       // single visible field exists. If so, we should assume that the field is part of a login form.
-      return loginEligibleFieldsWithinForm.filter((field) => field.viewable).length === 1;
+      return (loginEligibleCounts.visibleCountByForm.get(formKey) ?? 0) === 1;
     }
 
     // If a single password field exists within the page details, and that password field is part of
     // the same form as the provided field, we should assume that the field is part of a login form.
-    const visiblePasswordFieldsInPageDetails = passwordFieldsInPageDetails.filter(
-      (passwordField) => passwordField.form === field.form && passwordField.viewable,
-    );
-    if (visiblePasswordFieldsInPageDetails.length === 1) {
+    const visiblePasswordFieldsInForm = passwordCounts.visibleCountByForm.get(fieldForm!) ?? 0;
+    if (visiblePasswordFieldsInForm === 1) {
       return true;
     }
 
     // If multiple visible password fields exist within the page details, we need to assume that the
     // provided field is part of an account creation form.
-    if (visiblePasswordFieldsInPageDetails.length > 1) {
+    if (visiblePasswordFieldsInForm > 1) {
       return false;
     }
 
     // If we have a single password field we should assume that the field is part of a login form.
-    if (passwordFieldsInPageDetails.length === 1) {
+    if (passwordCounts.totalCount === 1) {
       return true;
     }
 
@@ -678,6 +809,7 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
   private isLikelyCardholderByNameCount(
     field: AutofillField,
     fieldsInScope: AutofillField[],
+    summary?: CreditCardScopeSummary,
   ): boolean {
     const ambiguousNameKeywords = CreditCardAutoFillConstants.AmbiguousCardHolderFieldNames;
     if (!fieldContainsKeyword(field, ambiguousNameKeywords)) {
@@ -690,6 +822,18 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
       this.isFieldForIdentityLastName(field)
     ) {
       return false;
+    }
+    if (summary) {
+      if (summary.ambiguousNameCount === undefined) {
+        let count = 0;
+        for (let i = 0; i < fieldsInScope.length; i++) {
+          if (fieldContainsKeyword(fieldsInScope[i], ambiguousNameKeywords)) {
+            count++;
+          }
+        }
+        summary.ambiguousNameCount = count;
+      }
+      return summary.ambiguousNameCount === 1;
     }
     const nameMatchingFields = fieldsInScope.filter((f) =>
       fieldContainsKeyword(f, ambiguousNameKeywords),

@@ -485,4 +485,28 @@ describe("isAmbiguousFieldNonLogin", () => {
 
     expect(isAmbiguousFieldNonLogin(field, pageDetails)).toBe(false);
   });
+
+  it("caches per-form sibling results across fields and invalidates when pageDetails.fields grows", () => {
+    const field1 = neutralField({ opid: "f1", form: "form-1" });
+    const field2 = neutralField({ opid: "f2", form: "form-1", htmlID: "f2", htmlName: "f2" });
+    const pageDetails = createAutofillPageDetailsMock({
+      forms: { "form-1": neutralForm() },
+      fields: [field1, field2],
+    });
+
+    expect(isAmbiguousFieldNonLogin(field1, pageDetails)).toBe(false);
+    expect(isAmbiguousFieldNonLogin(field2, pageDetails)).toBe(false);
+
+    // Mutating pageDetails.fields in place invalidates the cached per-form sibling match.
+    const subscribeSibling = neutralField({
+      opid: "f3",
+      form: "form-1",
+      htmlID: "subscribe",
+      htmlName: "subscribe",
+    });
+    pageDetails.fields.push(subscribeSibling);
+
+    expect(isAmbiguousFieldNonLogin(field1, pageDetails)).toBe(true);
+    expect(isAmbiguousFieldNonLogin(field2, pageDetails)).toBe(true);
+  });
 });
