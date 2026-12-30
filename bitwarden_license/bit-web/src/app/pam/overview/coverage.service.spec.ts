@@ -161,6 +161,53 @@ describe("CoverageService", () => {
     expect(rows.every((row) => row.cipherName == null)).toBe(true);
   });
 
+  describe("canEdit", () => {
+    const syncedWith = (edit: boolean, partial: boolean) => {
+      const view = cipher("c-synced", "Synced item");
+      view.edit = edit;
+      view.partial = partial;
+      resolver.resolveNames.mockResolvedValue({
+        ...synced(),
+        cipherById: new Map([["c-synced", view]]),
+      });
+    };
+
+    it("is true for every named item when the viewer can edit all items", async () => {
+      syncedWith(false, false);
+
+      const rows = await service().loadGaps(ORG_ID);
+
+      expect(rows.map((row) => row.canEdit)).toEqual([true, true]);
+    });
+
+    it("follows the viewer's own copy when they cannot edit all items", async () => {
+      organization.canEditAllCiphers = false;
+      syncedWith(true, false);
+
+      const rows = await service().loadGaps(ORG_ID);
+
+      expect(rows.map((row) => row.canEdit)).toEqual([true, false]);
+    });
+
+    it("is false for a gated item's restricted copy", async () => {
+      organization.canEditAllCiphers = false;
+      syncedWith(true, true);
+
+      const rows = await service().loadGaps(ORG_ID);
+
+      expect(rows[0].canEdit).toBe(false);
+    });
+
+    it("is false for an item the viewer cannot name", async () => {
+      organization.canEditAllCiphers = false;
+      organization.canViewAllCollections = false;
+
+      const rows = await service().loadGaps(ORG_ID);
+
+      expect(rows[1]).toMatchObject({ cipherName: null, canEdit: false });
+    });
+  });
+
   describe("hasAccessRules", () => {
     it("is true when the organization has any rule", async () => {
       accessRules.listAccessRules.mockResolvedValue([{}] as never);

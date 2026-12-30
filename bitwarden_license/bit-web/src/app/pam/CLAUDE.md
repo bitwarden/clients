@@ -73,16 +73,32 @@ requester's leasing flow, and the approver's inbox. Gated behind `FeatureFlag.Pa
   whose route provides the page's services so stories and specs can stand in their own. It lists
   the coverage gaps (items an enabled rule governs in one shared folder that stay reachable,
   ungoverned, through another) in a `bit-table-v2` with search, a shared folder filter and an
-  alphabetical sort; it never reloads on its own. Each row shows the item's icon and subtitle (the
-  username, for a login) the way the vault table does, and each folder column shows its first
-  shared folder as an action chip with the rest behind a "+N" popover (`coverage-folder-chips`);
-  activating a folder filters the table to it. Controlled folders use the chip's `accent-tertiary`
-  (purple) variant, added to the component library for this page. The server sends ids only
-  (`GovernanceSdkService.listGatingGaps`, over the SDK's `commercial().pam().governance()`), so
-  `CoverageService` names them from local state: the synced vault
-  through `AccessNameResolverService` first, then, for a viewer allowed to read the whole
-  organization, `getAllFromApiForOrganization` and `collectionAdminViews$`. An unresolved name
-  falls back to "Unknown item (…)" / "Unknown shared folder (…)" and the row still loads. The summary tiles come with their own story; `coverage-tiles-skeleton` waits
+  alphabetical sort; it re-reads after an edit saves, never on its own, and does so behind the
+  table so search and filter survive. An item the viewer can edit (`CoverageGapRow.canEdit`:
+  `canEditAllCiphers`, or their own copy allows it and is not a gated item's restricted copy) has
+  a linked name and an Edit button that open the Admin Console's edit dialog through
+  `CoverageItemEditService`, the way the organization reports do. That service,
+  `AdminConsoleCipherFormConfigService` and `RoutedVaultFilterService` are provided on the page
+  COMPONENT, not the route, because the form config reads the organization off this route's
+  params. The dialog opens with Delete hidden (`hideDelete`), the item's vault shown read-only
+  (`showVaultInAdminConsole`) and the form's own "Item saved" toast off (`hideSaveToast`). Each
+  save re-reads the gaps behind the open dialog, and the page shows ONE toast titled "Item saved"
+  whose detail says where the item stands: `pamCoverageGapNotClosed` (still listed),
+  `pamCoverageGapClosed` (gone, still in a controlled folder) or the warning
+  `pamCoverageGapClosedUngated` (gone because it left every controlled folder, judged from the
+  gap's controlled folders plus each folder's `hasEnabledAccessRule`). Export writes the rows on
+  screen (`BitTableV2Component.sorted()`, so after search and filter, in display order) through
+  `toSafeCsv`, which escapes formula characters. The item form's Controlled access shared folder
+  field belongs to PAM-758. Each row shows the item's icon and subtitle (the username, for a login) the way the vault table does, and each
+  folder column shows its first shared folder as an action chip with the rest behind a "+N"
+  popover (`coverage-folder-chips`); activating a folder filters the table to it. Controlled
+  folders use the chip's `accent-tertiary` (purple) variant, added to the component library for
+  this page. The server sends ids only (`GovernanceSdkService.listGatingGaps`, over the SDK's
+  `commercial().pam().governance()`), so `CoverageService` names them from local state: the
+  synced vault through `AccessNameResolverService` first, then, for a viewer allowed to read the
+  whole organization, `getAllFromApiForOrganization` and `collectionAdminViews$`. An unresolved
+  name falls back to "Unknown item (…)" / "Unknown shared folder (…)" and the row still loads.
+  The summary tiles come with their own story; `coverage-tiles-skeleton` waits
   for them.
 - `cipher-view-banner/`, the requester's entry point on an open gated cipher (it lives in
   `bit-pam-components`, with each state's card under `cards/`, the form in `request-access-form/`,

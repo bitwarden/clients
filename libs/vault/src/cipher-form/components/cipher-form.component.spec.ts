@@ -98,6 +98,28 @@ describe("CipherFormComponent", () => {
       expect(mockCipherArchiveService.userCanArchive$).toHaveBeenCalledWith("user-id");
     });
 
+    it("shows the Item saved toast after a save", async () => {
+      mockAddEditFormService.saveCipher = jest.fn().mockResolvedValue(new CipherView());
+      const showToast = jest.spyOn(TestBed.inject(ToastService), "showToast");
+
+      await component.submit();
+
+      expect(showToast).toHaveBeenCalledWith(expect.objectContaining({ variant: "success" }));
+    });
+
+    it("skips the Item saved toast when the config asks", async () => {
+      component.config = { ...component.config, hideSaveToast: true };
+      mockAddEditFormService.saveCipher = jest.fn().mockResolvedValue(new CipherView());
+      const showToast = jest.spyOn(TestBed.inject(ToastService), "showToast");
+      const saved = jest.fn();
+      component.cipherSaved.subscribe(saved);
+
+      await component.submit();
+
+      expect(showToast).not.toHaveBeenCalled();
+      expect(saved).toHaveBeenCalledTimes(1);
+    });
+
     it("shows an error toast and aborts when the policy applies but there are no eligible orgs", async () => {
       component.config = {
         mode: "add",

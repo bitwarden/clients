@@ -20,6 +20,8 @@ export type CoverageGapRow = {
   ungatedFolders: CoverageFolder[];
   /** Shared folders an enabled rule governs. */
   gatedFolders: CoverageFolder[];
+  /** Whether the viewer may open the item's edit dialog. */
+  canEdit: boolean;
 };
 
 /** Turns an item or a shared folder into the text the viewer sees, fallbacks included. */

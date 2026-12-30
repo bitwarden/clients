@@ -313,6 +313,18 @@ describe("ItemDetailsSectionComponent", () => {
       expect(component.showOwnership).toBe(true);
     });
 
+    it("hides ownership when editing in the Admin Console, unless the config asks for it", () => {
+      jest.spyOn(component, "allowOwnershipChange", "get").mockReturnValue(false);
+      component.config.mode = "edit";
+      component.config.organizations = [{ id: "org1" } as Organization];
+      component.config.isAdminConsole = true;
+      fixture.detectChanges();
+      expect(component.showOwnership).toBe(false);
+
+      component.config.showVaultInAdminConsole = true;
+      expect(component.showOwnership).toBe(true);
+    });
+
     it("should hide the ownership control if showOwnership is false", async () => {
       component.config.organizationDataOwnershipDisabled = true;
       jest.spyOn(component, "showOwnership", "get").mockReturnValue(false);

@@ -33,6 +33,8 @@ const toCoverageGap = (gap: GatingGapView): CoverageGap => ({
 type Names = {
   ciphers: Map<string, CipherView>;
   folders: Map<string, string>;
+  /** Whether the viewer can edit every item, as the Admin Console's organization read allows. */
+  editAll: boolean;
 };
 
 /**
@@ -45,6 +47,17 @@ type Names = {
  * the gaps themselves fails the page. Errors are dropped without logging, since they may carry
  * vault data.
  */
+/**
+ * An item the viewer can name is editable when they can edit every item, or when their own copy
+ * allows it. A gated item's restricted copy carries only its name, so it never opens for editing.
+ */
+function canEdit(cipher: CipherView | null, editAll: boolean): boolean {
+  if (cipher == null) {
+    return false;
+  }
+  return editAll || (cipher.edit && !cipher.partial);
+}
+
 @Injectable()
 export class CoverageService {
   private readonly governance = inject(GovernanceSdkService);
@@ -70,6 +83,7 @@ export class CoverageService {
         cipher,
         ungatedFolders: gap.ungatedCollectionIds.map(folder),
         gatedFolders: gap.gatedCollectionIds.map(folder),
+        canEdit: canEdit(cipher, names.editAll),
       };
     });
   }
@@ -83,7 +97,7 @@ export class CoverageService {
   }
 
   private async resolveNames(organizationId: OrganizationId, gaps: CoverageGap[]): Promise<Names> {
-    const names: Names = { ciphers: new Map(), folders: new Map() };
+    const names: Names = { ciphers: new Map(), folders: new Map(), editAll: false };
     try {
       const synced = await this.resolver.resolveNames(
         gaps.map((gap) => ({ cipherId: gap.cipherId, collectionId: "" })),
@@ -94,14 +108,6 @@ export class CoverageService {
       // Falls through to the organization-wide reads, then to the fallback labels.
     }
 
-    const missingCiphers = gaps.some((gap) => !names.ciphers.has(gap.cipherId));
-    const missingFolders = gaps.some((gap) =>
-      [...gap.gatedCollectionIds, ...gap.ungatedCollectionIds].some((id) => !names.folders.has(id)),
-    );
-    if (!missingCiphers && !missingFolders) {
-      return names;
-    }
-
     const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
     const organization = await firstValueFrom(
       this.organizationService.organizations$(userId).pipe(getById(organizationId)),
@@ -109,6 +115,12 @@ export class CoverageService {
     if (organization == null) {
       return names;
     }
+    names.editAll = organization.canEditAllCiphers;
+
+    const missingCiphers = gaps.some((gap) => !names.ciphers.has(gap.cipherId));
+    const missingFolders = gaps.some((gap) =>
+      [...gap.gatedCollectionIds, ...gap.ungatedCollectionIds].some((id) => !names.folders.has(id)),
+    );
     await Promise.all([
       missingCiphers ? this.addOrganizationCiphers(organization, names) : undefined,
       missingFolders ? this.addAdminFolders(organization, userId, names) : undefined,

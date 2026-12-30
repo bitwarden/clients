@@ -5,15 +5,19 @@ import { ActivatedRoute, provideRouter } from "@angular/router";
 import { of } from "rxjs";
 
 import { IconComponent } from "@bitwarden/angular/vault/components/icon.component";
+import { FileDownloadService } from "@bitwarden/common/platform/abstractions/file-download/file-download.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { LoginView } from "@bitwarden/common/vault/models/view/login.view";
 import { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
-import { BitTableV2Component, DialogService } from "@bitwarden/components";
+import { BitTableV2Component, DialogService, ToastService } from "@bitwarden/components";
+import { RoutedVaultFilterService } from "@bitwarden/vault";
 import { HeaderModule } from "@bitwarden/web-vault/app/layouts/header/header.module";
+import { AdminConsoleCipherFormConfigService } from "@bitwarden/web-vault/app/vault/org-vault/services/admin-console-cipher-form-config.service";
 
 import { CoverageGapRow } from "./coverage-gaps";
+import { CoverageItemEditService } from "./coverage-item-edit.service";
 import { CoveragePageComponent } from "./coverage-page.component";
 import { CoverageService } from "./coverage.service";
 
@@ -33,6 +37,7 @@ const row = (overrides: Partial<CoverageGapRow>): CoverageGapRow => ({
   cipher: null,
   ungatedFolders: [],
   gatedFolders: [],
+  canEdit: false,
   ...overrides,
 });
 
@@ -52,6 +57,7 @@ const ROWS: CoverageGapRow[] = [
     cipher: loginView("Prod DB", "dba@prod"),
     ungatedFolders: [{ id: "f-shared", name: "Shared logins" }],
     gatedFolders: [{ id: "f-prod", name: "Production" }],
+    canEdit: true,
   }),
   row({
     cipherId: "7a2e9a4b-5c3d-4e1f-a8b7-9c0d1e2f3a44",
@@ -74,6 +80,9 @@ describe("CoveragePageComponent", () => {
   let fixture: ComponentFixture<CoveragePageComponent>;
   let loadGaps: jest.Mock;
   let hasAccessRules: jest.Mock;
+  let edit: jest.Mock;
+  let download: jest.Mock;
+  let showToast: jest.Mock;
 
   const settle = async () => {
     for (let i = 0; i < 3; i++) {
@@ -89,6 +98,8 @@ describe("CoveragePageComponent", () => {
         provideRouter([]),
         { provide: ActivatedRoute, useValue: { params: of({ organizationId: "org-1" }) } },
         { provide: CoverageService, useValue: { loadGaps, hasAccessRules } },
+        { provide: FileDownloadService, useValue: { download } },
+        { provide: ToastService, useValue: { showToast } },
         {
           provide: I18nService,
           useValue: {
@@ -100,8 +111,19 @@ describe("CoveragePageComponent", () => {
     })
       .overrideComponent(CoveragePageComponent, {
         // Stub the web header, whose account menu and product switcher pull in half the app.
-        remove: { imports: [HeaderModule, IconComponent] },
-        add: { imports: [StubIconComponent], schemas: [NO_ERRORS_SCHEMA] },
+        remove: {
+          imports: [HeaderModule, IconComponent],
+          providers: [
+            CoverageItemEditService,
+            AdminConsoleCipherFormConfigService,
+            RoutedVaultFilterService,
+          ],
+        },
+        add: {
+          imports: [StubIconComponent],
+          schemas: [NO_ERRORS_SCHEMA],
+          providers: [{ provide: CoverageItemEditService, useValue: { edit } }],
+        },
       })
       .compileComponents();
     // Overridden rather than provided, since the table toolbar injects its own `DialogService`.
@@ -113,6 +135,9 @@ describe("CoveragePageComponent", () => {
   beforeEach(() => {
     loadGaps = jest.fn().mockResolvedValue(ROWS);
     hasAccessRules = jest.fn().mockResolvedValue(true);
+    edit = jest.fn().mockResolvedValue(undefined);
+    download = jest.fn();
+    showToast = jest.fn();
   });
 
   const root = () => fixture.nativeElement as HTMLElement;
@@ -361,6 +386,168 @@ describe("CoveragePageComponent", () => {
       expect(loadGaps).toHaveBeenCalledTimes(2);
       expect(itemNames()).toHaveLength(3);
       expect(query("coverage-error")).toBeNull();
+    });
+  });
+  describe("edit action", () => {
+    const editButtons = () =>
+      Array.from(root().querySelectorAll<HTMLButtonElement>('[data-testid="coverage-edit"]'));
+    const nameOf = (name: string) =>
+      Array.from(root().querySelectorAll<HTMLElement>('[data-testid="coverage-item-name"]')).find(
+        (el) => el.textContent?.trim() === name,
+      );
+
+    it("offers Edit, and a linked name, only on items the viewer can edit", async () => {
+      await create();
+
+      expect(editButtons()).toHaveLength(1);
+      expect(editButtons()[0].id).toBe("coverage_button_edit-c-prod");
+      expect(editButtons()[0].getAttribute("aria-label")).toBe("editItemWithName Prod DB");
+      expect(nameOf("Prod DB")?.tagName).toBe("BUTTON");
+      expect(nameOf("AWS root")?.tagName).toBe("SPAN");
+    });
+
+    /** The dialog saves once, reporting whether the item is still in a controlled folder. */
+    const saveWith = (controlled: boolean) =>
+      edit.mockImplementation(
+        async (_cipher: unknown, _ids: string[], saved: (controlled: boolean) => void) =>
+          saved(controlled),
+      );
+
+    it("opens the item from the Edit button or its name", async () => {
+      await create();
+
+      editButtons()[0].click();
+      nameOf("Prod DB")?.click();
+      await settle();
+
+      expect(edit).toHaveBeenCalledTimes(2);
+      expect(edit).toHaveBeenCalledWith(
+        ROWS[0].cipher,
+        ROWS[0].gatedFolders.map((folder) => folder.id),
+        expect.any(Function),
+      );
+    });
+
+    it("re-reads the gaps after a save, keeping the search on screen", async () => {
+      saveWith(true);
+      await create();
+      await setFilter("search", "Shared logins");
+
+      editButtons()[0].click();
+      await settle();
+
+      expect(loadGaps).toHaveBeenCalledTimes(2);
+      expect(query("coverage-table")).not.toBeNull();
+      expect(table().filterValues().search).toBe("Shared logins");
+      expect(itemNames()).toEqual(["Prod DB"]);
+    });
+
+    it("neither re-reads nor toasts when the dialog closes without a save", async () => {
+      await create();
+
+      editButtons()[0].click();
+      await settle();
+
+      expect(loadGaps).toHaveBeenCalledTimes(1);
+      expect(showToast).not.toHaveBeenCalled();
+    });
+
+    it("says the gap closed when the item drops off the list", async () => {
+      saveWith(true);
+      await create();
+      loadGaps.mockResolvedValue(ROWS.slice(1));
+
+      editButtons()[0].click();
+      await settle();
+
+      expect(itemNames()).not.toContain("Prod DB");
+      expect(showToast).toHaveBeenCalledTimes(1);
+      expect(showToast).toHaveBeenCalledWith({
+        variant: "success",
+        title: "editedItem",
+        message: "pamCoverageGapClosed Prod DB",
+      });
+    });
+
+    it("warns the gap closed but left the item ungated when it left every controlled folder", async () => {
+      saveWith(false);
+      await create();
+      loadGaps.mockResolvedValue(ROWS.slice(1));
+
+      editButtons()[0].click();
+      await settle();
+
+      expect(showToast).toHaveBeenCalledTimes(1);
+      expect(showToast).toHaveBeenCalledWith({
+        variant: "warning",
+        title: "editedItem",
+        message: "pamCoverageGapClosedUngated Prod DB",
+      });
+    });
+
+    it("says the gap is not closed when the item stays on the list", async () => {
+      saveWith(true);
+      await create();
+
+      editButtons()[0].click();
+      await settle();
+
+      expect(showToast).toHaveBeenCalledTimes(1);
+      expect(showToast).toHaveBeenCalledWith({
+        variant: "info",
+        title: "editedItem",
+        message: "pamCoverageGapNotClosed Prod DB",
+      });
+    });
+
+    it("says only that the item saved when the re-read fails", async () => {
+      saveWith(true);
+      await create();
+      loadGaps.mockRejectedValue(new Error("boom"));
+
+      editButtons()[0].click();
+      await settle();
+
+      expect(showToast).toHaveBeenCalledTimes(1);
+      expect(showToast).toHaveBeenCalledWith({ variant: "success", message: "editedItem" });
+    });
+  });
+
+  describe("export", () => {
+    const exportButton = () => query("coverage-export") as HTMLButtonElement;
+
+    it("reads Export CSV", async () => {
+      await create();
+
+      expect(exportButton().textContent?.trim()).toBe("pamCoverageExportCsv");
+    });
+
+    it("downloads the rows on screen, in the table's order, as CSV", async () => {
+      await create();
+      await setFilter("folders", ["f-prod"]);
+
+      exportButton().click();
+      await settle();
+
+      expect(download).toHaveBeenCalledTimes(1);
+      const [{ fileName, blobData, blobOptions }] = download.mock.calls[0];
+      expect(fileName).toMatch(/pam_coverage_gaps.*\.csv$/);
+      expect(blobOptions).toEqual({ type: "text/csv" });
+      expect(blobData.split("\r\n")).toEqual([
+        '"item","accessibleIn","controlledIn"',
+        '"pamCoverageUnknownItem 7a2e9a4b","pamCoverageUnknownSharedFolder 0b6f8f0e","Production"',
+        '"Prod DB","Shared logins","Production"',
+      ]);
+    });
+
+    it("is disabled while no rows are on screen", async () => {
+      await create();
+      // `bitButton` disables through aria-disabled, so it stays focusable.
+      expect(exportButton().getAttribute("aria-disabled")).not.toBe("true");
+
+      await setFilter("search", "nothing matches this");
+
+      expect(exportButton().getAttribute("aria-disabled")).toBe("true");
     });
   });
 });

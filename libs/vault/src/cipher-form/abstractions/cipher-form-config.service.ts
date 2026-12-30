@@ -110,6 +110,17 @@ type BaseCipherFormConfig = {
 
   /** True when the config is built within the context of the Admin Console */
   isAdminConsole?: true;
+
+  /**
+   * Shows the Vault field when editing in the Admin Console, where it is otherwise hidden. The
+   * field stays read-only: an organization item cannot change owner on edit.
+   */
+  showVaultInAdminConsole?: true;
+
+  /**
+   * Skips the form's own "Item saved" toast, for a caller that reports the save in its own message.
+   */
+  hideSaveToast?: true;
 };
 
 /**

@@ -42,6 +42,19 @@
             <bit-filter-option [value]="option.id">{{ option.label }}</bit-filter-option>
           }
         </bit-filter-menu>
+        <button
+          slot="end"
+          type="button"
+          bitButton
+          buttonType="secondary"
+          startIcon="bwi-download"
+          id="coverage_button_export"
+          data-testid="coverage-export"
+          [bitAction]="exportCsv"
+          [disabled]="exportDisabled()"
+        >
+          {{ "pamCoverageExportCsv" | i18n }}
+        </button>
       </bit-table-toolbar>
 
       <div slot="empty" data-testid="coverage-empty">
@@ -132,7 +145,19 @@
               <bit-icon name="bwi-globe" class="tw-text-lg tw-text-fg-body-subtle" />
             </span>
           }
-          <span data-testid="coverage-item-name">{{ labels.item(row) }}</span>
+          @if (row.canEdit) {
+            <button
+              type="button"
+              bitLink
+              linkType="primary"
+              data-testid="coverage-item-name"
+              (click)="editItem(row)"
+            >
+              {{ labels.item(row) }}
+            </button>
+          } @else {
+            <span data-testid="coverage-item-name">{{ labels.item(row) }}</span>
+          }
           @if (subtitle(row); as itemSubtitle) {
             <span slot="secondary" data-testid="coverage-item-subtitle">{{ itemSubtitle }}</span>
           }
@@ -162,6 +187,26 @@
             [rowId]="row.cipherId"
             (folderSelect)="filterByFolder($event)"
           />
+        </bit-cell>
+      </bit-column>
+
+      <bit-column width="112px">
+        <bit-header-cell
+          ><span class="tw-sr-only">{{ "options" | i18n }}</span></bit-header-cell
+        >
+        <bit-cell *bitCellDef="table.columns.actions; let row">
+          @if (row.canEdit) {
+            <div class="tw-flex tw-w-full tw-justify-end">
+              <button
+                type="button"
+                bitIconButton="bwi-pencil-square"
+                [id]="'coverage_button_edit-' + row.cipherId"
+                data-testid="coverage-edit"
+                [label]="'editItemWithName' | i18n: labels.item(row)"
+                (click)="editItem(row)"
+              ></button>
+            </div>
+          }
         </bit-cell>
       </bit-column>
     </bit-table-v2>

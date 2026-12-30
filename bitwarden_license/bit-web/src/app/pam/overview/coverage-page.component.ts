@@ -13,10 +13,12 @@ import { map } from "rxjs";
 
 import { IconComponent } from "@bitwarden/angular/vault/components/icon.component";
 import { NoResults, Party, ReportBreach } from "@bitwarden/assets/svg";
+import { FileDownloadService } from "@bitwarden/common/platform/abstractions/file-download/file-download.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { CipherViewLikeUtils } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import {
+  AsyncActionsModule,
   BitCellComponent,
   BitCellDefDirective,
   BitColumnComponent,
@@ -25,18 +27,24 @@ import {
   BitTableV2Component,
   ButtonModule,
   FilterMenuModule,
+  IconButtonModule,
   IconModule,
+  LinkModule,
   SearchModule,
   SectionHeaderComponent,
   SortFn,
   StatusLockupComponent,
   SvgModule,
+  ToastService,
   TypographyModule,
   defineTable,
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
+import { RoutedVaultFilterService } from "@bitwarden/vault";
 import { HeaderModule } from "@bitwarden/web-vault/app/layouts/header/header.module";
+import { AdminConsoleCipherFormConfigService } from "@bitwarden/web-vault/app/vault/org-vault/services/admin-console-cipher-form-config.service";
 
+import { CoverageExportService } from "./coverage-export.service";
 import { CoverageFolderChipsComponent } from "./coverage-folder-chips.component";
 import {
   CoverageFilters,
@@ -48,6 +56,7 @@ import {
   matchesCoverageFilters,
   shortId,
 } from "./coverage-gaps";
+import { CoverageItemEditService } from "./coverage-item-edit.service";
 import { CoverageTableSkeletonComponent } from "./coverage-table-skeleton.component";
 import { CoverageService } from "./coverage.service";
 
@@ -59,7 +68,7 @@ const FOLDERS_KEY = "folders";
 type LoadState = "loading" | "loaded" | "error";
 
 /** Columns with no field of their own on the row. */
-type CoverageColumn = "ungatedFolders" | "gatedFolders";
+type CoverageColumn = "ungatedFolders" | "gatedFolders" | "actions";
 
 /** Which message the table shows when no rows render. */
 export type CoverageEmptyState = "error" | "no-rules" | "no-gaps" | "no-search" | "no-filter";
@@ -67,14 +76,22 @@ export type CoverageEmptyState = "error" | "no-rules" | "no-gaps" | "no-search" 
 /**
  * The Admin Console's Coverage page, labelled "Overview", at `overview`: every item an enabled
  * access rule governs in one shared folder that members can still open, without a request, through
- * another. Search, a shared folder filter and an alphabetical sort narrow the list. The page reads
- * once when it opens and never on its own after that.
+ * another. Search, a shared folder filter and an alphabetical sort narrow the list. An editable
+ * item opens in the Admin Console's edit dialog, and the rows on screen export to CSV. The page
+ * reads when it opens and after an edit, never on its own.
  */
 @Component({
   selector: "app-pam-coverage-page",
   templateUrl: "./coverage-page.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // On the component, not the route: the form config reads the organization off this route.
+  providers: [
+    CoverageItemEditService,
+    AdminConsoleCipherFormConfigService,
+    RoutedVaultFilterService,
+  ],
   imports: [
+    AsyncActionsModule,
     BitCellComponent,
     BitCellDefDirective,
     BitColumnComponent,
@@ -87,8 +104,10 @@ export type CoverageEmptyState = "error" | "no-rules" | "no-gaps" | "no-search" 
     FilterMenuModule,
     HeaderModule,
     I18nPipe,
+    IconButtonModule,
     IconComponent,
     IconModule,
+    LinkModule,
     SearchModule,
     SectionHeaderComponent,
     StatusLockupComponent,
@@ -98,7 +117,11 @@ export type CoverageEmptyState = "error" | "no-rules" | "no-gaps" | "no-search" 
 })
 export class CoveragePageComponent implements OnInit {
   private readonly coverage = inject(CoverageService);
+  private readonly itemEdit = inject(CoverageItemEditService);
+  private readonly exportService = inject(CoverageExportService);
+  private readonly fileDownloadService = inject(FileDownloadService);
   private readonly i18nService = inject(I18nService);
+  private readonly toastService = inject(ToastService);
   private readonly route = inject(ActivatedRoute);
 
   /** `requireSync` holds, since `params` emits its current value on subscribe. */
@@ -166,6 +189,14 @@ export class CoveragePageComponent implements OnInit {
 
   protected readonly load = async (): Promise<void> => {
     this.state.set("loading");
+    await this.read();
+  };
+
+  /**
+   * Re-reads behind the table rather than swapping it for the skeleton, so the search, the folder
+   * filter and the sort the admin set survive an edit.
+   */
+  private async read(): Promise<void> {
     try {
       const rows = await this.coverage.loadGaps(this.organizationId());
       this.noRules.set(rows.length === 0 && !(await this.hasAccessRules()));
@@ -176,7 +207,7 @@ export class CoveragePageComponent implements OnInit {
       this.rows.set([]);
       this.state.set("error");
     }
-  };
+  }
 
   /**
    * No gaps can mean no rules at all. A failed check reads as "has rules", so the page falls back to
@@ -190,6 +221,72 @@ export class CoveragePageComponent implements OnInit {
       return true;
     }
   }
+
+  /**
+   * Opens the edit dialog. Each save may close the gap, so the list is read again right away, behind
+   * the open dialog, and one toast says where the item stands: still a gap, no longer a gap, or no
+   * longer a gap only because it left every controlled folder. The form's own "Item saved" toast is
+   * off, so this is the only one.
+   */
+  protected readonly editItem = async (row: CoverageGapRow): Promise<void> => {
+    if (!row.canEdit || row.cipher == null) {
+      return;
+    }
+    // Named up front: once the gap closes, the row is gone.
+    const name = this.labels.item(row);
+    await this.itemEdit.edit(
+      row.cipher,
+      row.gatedFolders.map((folder) => folder.id),
+      (controlled) => void this.reportSave(row.cipherId, name, controlled),
+    );
+  };
+
+  private async reportSave(cipherId: string, name: string, controlled: boolean): Promise<void> {
+    await this.read();
+    if (this.state() !== "loaded") {
+      // The re-read failed, so where the item stands is unknown; say only that it saved.
+      this.toastService.showToast({
+        variant: "success",
+        message: this.i18nService.t("editedItem"),
+      });
+      return;
+    }
+    const title = this.i18nService.t("editedItem");
+    if (this.rows().some((r) => r.cipherId === cipherId)) {
+      this.toastService.showToast({
+        variant: "info",
+        title,
+        message: this.i18nService.t("pamCoverageGapNotClosed", name),
+      });
+    } else if (controlled) {
+      this.toastService.showToast({
+        variant: "success",
+        title,
+        message: this.i18nService.t("pamCoverageGapClosed", name),
+      });
+    } else {
+      this.toastService.showToast({
+        variant: "warning",
+        title,
+        message: this.i18nService.t("pamCoverageGapClosedUngated", name),
+      });
+    }
+  }
+
+  /** The rows on screen, after search and the folder filter, in the order the table shows them. */
+  protected readonly exportCsv = async (): Promise<void> => {
+    const rows = this.tableRef()?.sorted() ?? [];
+    this.fileDownloadService.download({
+      fileName: this.exportService.getFileName(),
+      blobData: this.exportService.getCsv(rows, this.labels),
+      blobOptions: { type: "text/csv" },
+    });
+  };
+
+  /** Disabled while there is nothing on screen to export. */
+  protected readonly exportDisabled = computed(
+    () => this.state() !== "loaded" || (this.tableRef()?.sorted().length ?? 0) === 0,
+  );
 
   /** A stable function, so the folder chips' input does not change on every pass. */
   protected readonly folderLabel = (folder: CoverageFolder): string =>

@@ -6,6 +6,7 @@ import { of } from "rxjs";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
+import { FileDownloadService } from "@bitwarden/common/platform/abstractions/file-download/file-download.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { LoginView } from "@bitwarden/common/vault/models/view/login.view";
@@ -44,6 +45,8 @@ const row = (
   cipher: cipherName != null && username != null ? login(cipherName, username) : null,
   ungatedFolders: ungated.map(([id, name]) => ({ id, name })),
   gatedFolders: gated.map(([id, name]) => ({ id, name })),
+  // Every item the viewer can name opens for editing here; the unnamed one stays plain text.
+  canEdit: cipherName != null,
 });
 
 /** Invented rows, including an item and a shared folder the viewer cannot name. */
@@ -112,6 +115,8 @@ export default {
           useValue: { environment$: of({ getIconsUrl: () => "https://icons.example" }) },
         },
         { provide: DomainSettingsService, useValue: { showFavicons$: of(false) } },
+        // Export hands the CSV to this; the story only needs the button, not a download.
+        { provide: FileDownloadService, useValue: { download: () => {} } },
       ],
     }),
   ],
@@ -128,7 +133,10 @@ export default {
 
 type Story = StoryObj<CoveragePageComponent>;
 
-/** The gap table, sorted by item: usernames, "+N" for extra folders, and a row the viewer cannot name. */
+/**
+ * The gap table, sorted by item: usernames, "+N" for extra folders, Edit on the items the viewer
+ * can edit, Export, and a row the viewer cannot name (plain text, no Edit).
+ */
 export const Gaps: Story = {
   decorators: [withGaps(async () => ROWS)],
 };

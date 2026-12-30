@@ -293,6 +293,13 @@ describe("VaultItemDialogComponent", () => {
       expect(component["showDeleteButton"]).toBe(true);
     });
 
+    it("hides Delete when the caller asks", () => {
+      component.setTestParams({ hideDelete: true });
+      component.setTestCipher({ id: "c1", type: CipherType.Login } as any);
+
+      expect(component["showDeleteButton"]).toBe(false);
+    });
+
     it("falls back to view mode when opened in form mode", async () => {
       jest
         .spyOn(component as any, "getDecryptedCipherView")

@@ -123,6 +123,11 @@ export interface VaultItemDialogParams {
    * Called each time a cipher is saved while the dialog stays open, e.g. after adding a new item.
    */
   cipherSaved?: (cipher: CipherView) => void;
+
+  /**
+   * Hides the footer's Delete button, for a caller that only offers editing.
+   */
+  hideDelete?: boolean;
 }
 
 export const VaultItemDialogResult = {
@@ -280,9 +285,13 @@ export class VaultItemDialogComponent implements OnInit, OnDestroy {
     return this.cipher !== null && this.formConfig.mode !== "clone";
   }
 
-  /** The footer's Delete icon button, withheld for a restricted cipher until it is revealed. */
+  /**
+   * The footer's Delete icon button, withheld for a restricted cipher until it is revealed, and when
+   * the caller hides it.
+   */
   protected get showDeleteButton() {
     return (
+      !this.params.hideDelete &&
       this.cipher != null &&
       RestrictedCipherPolicy.allows(this.cipher, RestrictedCipherAction.Delete, this.revealedView)
     );

@@ -19655,6 +19655,16 @@
     "message": "Controlled in",
     "description": "Column header: the shared folders an access rule governs."
   },
+  "pamCoverageGapClosed": {
+    "message": "Gap closed. $NAME$ can now only be opened through its access rule.",
+    "description": "Toast detail, under the title 'Item saved', after an item edited from the Coverage insights page left the coverage gaps list and is still in a shared folder with an access rule.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "AWS root rotator"
+      }
+    }
+  },
   "pamCoverageUnknownItem": {
     "message": "Unknown item ($ID$)",
     "description": "Shown when the viewer cannot read an item's name. The placeholder is the start of the item's id.",
@@ -19680,6 +19690,30 @@
   },
   "pamCoverageLoadFailedDescription": {
     "message": "An error occurred. Please try again."
+  },
+  "pamCoverageGapNotClosed": {
+    "message": "Gap not closed. $NAME$ can still be opened without a request, outside its access rule.",
+    "description": "Toast detail, under the title 'Item saved', after an item edited from the Coverage insights page still appears in the coverage gaps list.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "AWS root rotator"
+      }
+    }
+  },
+  "pamCoverageGapClosedUngated": {
+    "message": "Gap closed, but $NAME$ is now completely ungated.",
+    "description": "Warning toast detail, under the title 'Item saved', after an item edited from the Coverage insights page left the coverage gaps list because it was removed from every shared folder with an access rule, so no access rule protects it any more.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "AWS root rotator"
+      }
+    }
+  },
+  "pamCoverageExportCsv": {
+    "message": "Export CSV",
+    "description": "Button on the Coverage insights page that downloads the coverage gaps on screen as a CSV file."
   },
   "pamCoverageNoRulesTitle": {
     "message": "No access rules yet"

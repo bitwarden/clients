@@ -18,6 +18,7 @@ const row = (overrides: Partial<CoverageGapRow>): CoverageGapRow => ({
   cipher: null,
   ungatedFolders: [],
   gatedFolders: [],
+  canEdit: false,
   ...overrides,
 });
 

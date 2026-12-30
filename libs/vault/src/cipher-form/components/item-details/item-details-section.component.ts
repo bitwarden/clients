@@ -233,8 +233,11 @@ export class ItemDetailsSectionComponent implements OnInit {
     // Show ownership field when editing with available orgs
     const isEditingWithOrgs = this.organizations.length > 0 && this.config.mode === "edit";
 
-    // When in admin console, ownership should not be shown unless cloning
-    const isAdminConsoleEdit = this.config.isAdminConsole && this.config.mode !== "clone";
+    // When in admin console, ownership should not be shown unless cloning, or the config asks for it
+    const isAdminConsoleEdit =
+      this.config.isAdminConsole &&
+      this.config.mode !== "clone" &&
+      !this.config.showVaultInAdminConsole;
 
     return this.allowOwnershipChange || (isEditingWithOrgs && !isAdminConsoleEdit);
   }

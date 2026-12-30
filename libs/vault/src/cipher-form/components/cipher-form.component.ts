@@ -464,15 +464,17 @@ export class CipherFormComponent implements AfterViewInit, OnInit, OnChanges, Ci
     // Clear the cache after successful save
     this.cipherFormCacheService.clearCache();
 
-    this.toastService.showToast({
-      variant: "success",
-      title: null,
-      message: this.i18nService.t(
-        this.config.mode === "edit" || this.config.mode === "partial-edit"
-          ? successToast
-          : "addedItem",
-      ),
-    });
+    if (!this.config.hideSaveToast) {
+      this.toastService.showToast({
+        variant: "success",
+        title: null,
+        message: this.i18nService.t(
+          this.config.mode === "edit" || this.config.mode === "partial-edit"
+            ? successToast
+            : "addedItem",
+        ),
+      });
+    }
 
     this.cipherSaved.emit(savedCipher);
   };
