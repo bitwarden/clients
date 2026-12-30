@@ -37,6 +37,7 @@ import {
   scopedSharedFolderId,
   scopeKey,
   SHARED_FOLDERS_ROUTE,
+  showsVaultsSection,
   sharedFolderNameForScope,
   TRASH_ROUTE,
   VaultScope,
@@ -203,6 +204,46 @@ describe("isPersonalOnly", () => {
     const nav = buildNav([buildNavItem(organizationId, VaultNavItemType.Organization)], true);
 
     expect(isPersonalOnly(nav)).toBe(false);
+  });
+});
+
+describe("showsVaultsSection", () => {
+  it("is false for a lone personal vault", () => {
+    expect(showsVaultsSection(personalNav)).toBe(false);
+  });
+
+  it("is true once the personal vault sits beside an organization", () => {
+    const nav = buildNav([
+      buildNavItem("user-1", VaultNavItemType.Personal),
+      buildNavItem(organizationId, VaultNavItemType.Organization),
+    ]);
+
+    expect(showsVaultsSection(nav)).toBe(true);
+  });
+
+  it("is false when data ownership lists only organizations", () => {
+    const nav = buildNav(
+      [
+        buildNavItem(organizationId, VaultNavItemType.Organization),
+        buildNavItem(otherOrganizationId, VaultNavItemType.Organization),
+      ],
+      true,
+    );
+
+    expect(showsVaultsSection(nav)).toBe(false);
+  });
+
+  // Personal items awaiting migration keep My vault listed, and the header with it.
+  it("is true under data ownership while the personal vault is still listed", () => {
+    const nav = buildNav(
+      [
+        buildNavItem("user-1", VaultNavItemType.Personal),
+        buildNavItem(organizationId, VaultNavItemType.Organization),
+      ],
+      true,
+    );
+
+    expect(showsVaultsSection(nav)).toBe(true);
   });
 });
 

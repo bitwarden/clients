@@ -98,11 +98,31 @@
     </bit-cell>
   </bit-column>
 
-  @if (hasNoGroups()) {
+  <!-- Empty states -->
+  @if (noMatches()) {
+    <!-- Empty state for filtering: a currently applied filter hides every group. -->
+    <bit-status-lockup slot="empty">
+      <bit-svg slot="graphic" [content]="noMatchesIcon"></bit-svg>
+      <span slot="title">{{ "noItemsMatchTheSelectedFilters" | i18n }}</span>
+      <button
+        id="groups-v2_button_clear-filters"
+        slot="button"
+        bitButton
+        type="button"
+        buttonType="secondary"
+        startIcon="bwi-clear"
+        (click)="clearAllFilters()"
+      >
+        {{ "clearAll" | i18n }}
+      </button>
+    </bit-status-lockup>
+  } @else {
+    <!-- Empty state for no filter: the organization has no groups yet. -->
     <bit-status-lockup slot="empty">
       <span slot="title">{{ "noGroupsYet" | i18n }}</span>
       <span slot="description">{{ "noGroupsYetDesc" | i18n: organizationName() }}</span>
       <button
+        id="groups-v2_button_add-group-empty"
         slot="button"
         bitButton
         type="button"

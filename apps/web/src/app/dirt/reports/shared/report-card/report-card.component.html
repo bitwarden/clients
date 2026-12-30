@@ -20,17 +20,31 @@
       </h3>
       <p class="tw-mb-0 tw-text-fg-body">{{ description }}</p>
     </div>
-    <!-- after:tw-inset-0 stretches the link over the card so a click anywhere still opens the report -->
+    <!-- preventDefault on mousedown stops a pointer click from focusing this aria-hidden link -->
     <a
-      bitButton
-      buttonType="primary"
-      [block]="true"
       [routerLink]="route"
-      class="after:tw-absolute after:tw-inset-0"
-    >
-      {{ (disabled ? "upgradeNow" : "reportsRunReport") | i18n }}
-      <span class="tw-sr-only">{{ title }}</span>
-    </a>
+      tabindex="-1"
+      aria-hidden="true"
+      class="tw-absolute tw-inset-0"
+      (mousedown)="$event.preventDefault()"
+    ></a>
+    @if (disabled) {
+      <button
+        type="button"
+        bitButton
+        buttonType="primary"
+        [block]="true"
+        (click)="webPremiumUpgradeNudgeService.openPremiumCheckout()"
+      >
+        {{ "upgradeNow" | i18n }}
+        <span class="tw-sr-only">{{ title }}</span>
+      </button>
+    } @else {
+      <a bitButton buttonType="primary" [block]="true" [routerLink]="route">
+        {{ "reportsRunReport" | i18n }}
+        <span class="tw-sr-only">{{ title }}</span>
+      </a>
+    }
   </bit-base-card>
 } @else {
   <a

@@ -253,21 +253,6 @@
   "addSharedFolder": {
     "message": "Добавяне на споделена папка"
   },
-  "searchSharedFolder": {
-    "message": "Търсене в споделената папка"
-  },
-  "searchMyFolder": {
-    "message": "Търсене в моите папки"
-  },
-  "viewSharedFolderWithName": {
-    "message": "Преглед на споделена папка — $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Shared folder 1"
-      }
-    }
-  },
   "deleteSharedFolder": {
     "message": "Изтриване на споделената папка"
   },
@@ -298,9 +283,6 @@
   "share": {
     "message": "Споделяне"
   },
-  "moveToOrganization": {
-    "message": "Преместване в организация"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ се премести в $ORGNAME$",
     "placeholders": {
@@ -326,9 +308,6 @@
   "attachments": {
     "message": "Прикачени файлове"
   },
-  "attachmentsNeedFix": {
-    "message": "Този запис съдържа стар, прикачен файл, който трябва да бъде поправен. Натиснете, за да научите повече."
-  },
   "attachmentsUpgradeTitle": {
     "message": "Запазвайте важните си документи сигурно"
   },
@@ -346,15 +325,6 @@
   },
   "viewItem": {
     "message": "Преглед на елемента"
-  },
-  "viewCollectionWithName": {
-    "message": "Преглед на колекция – $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
   },
   "viewItemHeaderLogin": {
     "message": "Преглед на елемента за вписване",
@@ -1077,39 +1047,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Колекция $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Моята папка $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Папка $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Собственик $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -1252,9 +1195,6 @@
   },
   "deleteSelection": {
     "message": "Изтриване на избраното"
-  },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "Избраните елементи и колекции ще бъдат изтрити завинаги."
   },
   "deleteFolder": {
     "message": "Изтриване на папка"
@@ -1451,18 +1391,8 @@
     "message": "Изискванията на политиката за големи компании бяха приложени към настройките на генератора.",
     "description": "Indicates that a policy limits the credential generator screen."
   },
-  "searchCollection": {
-    "message": "Търсене в колекцията"
-  },
   "searchFolder": {
     "message": "Търсене в папката"
-  },
-  "searchFavorites": {
-    "message": "Търсене в любими"
-  },
-  "searchType": {
-    "message": "Търсене по вид",
-    "description": "Search item type"
   },
   "newAttachment": {
     "message": "Прикачване на файл"
@@ -3004,27 +2934,6 @@
     "message": "Кошче",
     "description": "Noun: a special folder to hold deleted items"
   },
-  "searchTrash": {
-    "message": "Търсене в кошчето"
-  },
-  "searchArchive": {
-    "message": "Търсене в архива"
-  },
-  "searchLogin": {
-    "message": "Търсене на запис"
-  },
-  "searchCard": {
-    "message": "Търсене на карта"
-  },
-  "searchIdentity": {
-    "message": "Търсене на идентификатор"
-  },
-  "searchSecureNote": {
-    "message": "Търсене на защитена бележка"
-  },
-  "searchSshKey": {
-    "message": "Търсене на SSH ключ"
-  },
   "permanentlyDeleteItem": {
     "message": "Окончателно изтриване на запис"
   },
@@ -3057,12 +2966,6 @@
   },
   "deletedCollections": {
     "message": "Изтрити колекции"
-  },
-  "collectionDeleted": {
-    "message": "Колекцията е изтрита"
-  },
-  "collectionsDeleted": {
-    "message": "Колекциите са изтрити"
   },
   "itemAddedToFolder": {
     "message": "Елементът е добавен към папката"
@@ -3755,9 +3658,6 @@
   "options": {
     "message": "Настройки"
   },
-  "moreOptions": {
-    "message": "Още настройки"
-  },
   "optionsForItem": {
     "message": "Опции за $NAME$",
     "placeholders": {
@@ -3943,12 +3843,6 @@
   },
   "allVaults": {
     "message": "Всички трезори"
-  },
-  "searchOrganization": {
-    "message": "Търсене в организацията"
-  },
-  "searchMyVault": {
-    "message": "Търсене в моя трезор"
   },
   "forwardedEmail": {
     "message": "Псевдоним на препратена е-поща"
@@ -5055,6 +4949,10 @@
   },
   "chooseFile": {
     "message": "Изберете файл"
+  },
+  "allFiles": {
+    "message": "Всички файлове",
+    "description": "Entry in a file picker's file type list that shows every file."
   },
   "chooseFileSentenceCase": {
     "message": "Изберете файл"
@@ -6499,9 +6397,6 @@
   "folderName": {
     "message": "Име на папката"
   },
-  "folderHintText": {
-    "message": "Можете да вложите една папка в друга като въведете името на горната папка, а след това „/“. Пример: Социални/Форуми"
-  },
   "nestFolderUnder": {
     "message": "Влагане на папката под"
   },
@@ -6642,14 +6537,8 @@
   "assignToTheseCollections": {
     "message": "Свързване с тези колекции"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Само членовете на организацията, които имат достъп до тези колекции, ще могат да виждат елемента."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Само членовете на трезора, които имат достъп до тези споделени папки, ще могат да виждат елемента."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Само членовете на организацията, които имат достъп до тези колекции, ще могат да виждат елементите."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Само членовете на трезора, които имат достъп до тези споделени папки, ще могат да виждат елементите."
@@ -6674,9 +6563,6 @@
         "content": "$2"
       }
     }
-  },
-  "selectCollectionsToAssign": {
-    "message": "Изберете колекции за свързване"
   },
   "personalItemsTransferWarning": {
     "message": "$PERSONAL_ITEMS_COUNT$ ще бъдат преместени завинаги в избраната организация. Вече няма да притежавате тези елементи.",
@@ -6709,20 +6595,8 @@
       }
     }
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 елемент ще бъде преместен завинаги в избраната организация. Вече няма да притежавате този елемент."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 елемент ще бъде преместен завинаги в избрания трезор. Вече няма да притежавате този елемент."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ елемента ще бъдат преместени завинаги в избраната организация. Вече няма да притежавате тези елементи.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ елемента ще бъдат преместени завинаги в избрания трезор. Вече няма да притежавате тези елементи.",
@@ -6752,26 +6626,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Споделените папки са добавени успешно"
   },
-  "itemMovedToCollection": {
-    "message": "Елементът е преместен в колекция"
-  },
   "itemAddedToSharedFolder": {
     "message": "Елементът е добавен към споделена папка"
-  },
-  "itemMovedToCollections": {
-    "message": "Елементът е преместен в колекции"
   },
   "itemAddedToSharedFolders": {
     "message": "Елементът е добавен към споделени папки"
   },
-  "itemsMovedToCollection": {
-    "message": "Елементите са преместени в колекция"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Елементите са добавени към споделена папка"
-  },
-  "itemsMovedToCollections": {
-    "message": "Елементите са преместени в колекции"
   },
   "itemsAddedToSharedFolders": {
     "message": "Елементите са добавени към споделени папки"
@@ -7199,9 +7061,6 @@
   "organizationIsSuspended": {
     "message": "Организацията е с преустановен достъп"
   },
-  "organizationIsSuspendedDesc": {
-    "message": "Записите в организации с преустановен достъп не са достъпни. Свържете се със собственика на организацията си за помощ."
-  },
   "percentageCompleted": {
     "message": "$PERCENT$% завършено",
     "placeholders": {
@@ -7214,14 +7073,8 @@
   "noItemsInTrash": {
     "message": "Няма елементи в кошчето"
   },
-  "noItemsInTrashDesc": {
-    "message": "Елементите, които изтривате, ще бъдат премествани тук и изтривани окончателно след 30 дни"
-  },
   "noItemsInTrashDescription": {
     "message": "Елементите, които изтривате, ще бъдат премествани тук и изтривани окончателно след 30 дни."
-  },
-  "noItemsInVault": {
-    "message": "Няма елементи в трезора"
   },
   "noItemsInMyVault": {
     "message": "Няма елементи в Моя трезор"
@@ -7276,9 +7129,6 @@
       }
     }
   },
-  "emptyVaultDescription": {
-    "message": "Трезорът може да пази не само паролите Ви. Тум можете да съхранявате сигурно данни за вписване, идентификационни данни, карти и бележки."
-  },
   "emptySharedFolderDescription": {
     "message": "Добавете елементи в тази споделена папка, а след това дайте достъп на други членове на $VAULT_NAME$.",
     "placeholders": {
@@ -7305,12 +7155,6 @@
   },
   "emptyVaultsDescription": {
     "message": "За да започнете, добавете данни за вписване, идентичности, карти и други елементи."
-  },
-  "emptyFavorites": {
-    "message": "Все още нямате любими неща"
-  },
-  "emptyFavoritesDesc": {
-    "message": "Добавете често ползваните неща в любимите си, за бърз достъп."
   },
   "noSearchResults": {
     "message": "Няма резултати от търсенето"
@@ -7488,12 +7332,6 @@
   },
   "bankContactPhone": {
     "message": "Телефон за връзка с банката"
-  },
-  "searchBankAccount": {
-    "message": "Търсене на банкова сметка"
-  },
-  "searchPassport": {
-    "message": "Търсене в паспортите"
   },
   "copyAccountNumber": {
     "message": "Копиране на номера на сметката"
@@ -7695,21 +7533,6 @@
   },
   "deleteCollection": {
     "message": "Изтриване на колекцията"
-  },
-  "deleteCollectionsCount": {
-    "message": "Изтриване на $COUNT$ колекции",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "Тази колекция ще бъде изтрита завинаги."
-  },
-  "deleteCollectionsDesc": {
-    "message": "Тези колекции ще бъдат изтрити завинаги."
   },
   "duplicateAttachmentNameError": {
     "message": "Елементите не могат да имат прикачени файлове с едно и също име"
@@ -7950,9 +7773,6 @@
   "coachmarkShareWithCollectionsTitle": {
     "message": "Споделяйте данни с други хора, защитено"
   },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "Ако преместите елемент в колекция, можете да го споделите по сигурен начин с други хора в организацията си."
-  },
   "coachmarkShareWithSharedFoldersDescription": {
     "message": "Премествайки елемент в споделена папка, ще можете да го споделите сигурно с други членове свързани с този трезор."
   },
@@ -8037,9 +7857,60 @@
     "message": "Можете да се откажете по всяко време",
     "description": "Reassurance under the Premium upgrade button"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Споделеният елемент е изтрит",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "Елементът в това Изпращане е бил изтрит, така че връзката за споделяне вече не работи. Това Изпращане ще бъде премахнато автоматично след няколко минути.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "secureCheckoutViaStripe": {
     "message": "Сигурно обработване на плащането чрез Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "sendCreatedDescriptionEmail": {
+    "message": "Копирайте и споделете връзка към това Изпращане. То ще може да бъде видяно само от хората, които сте посочили, в рамките на следващите $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionPassword": {
+    "message": "Копирайте и споделете връзката към Изпращането. То ще бъде достъпно за всеки с връзката и паролата, която зададете, в рамките на следващите $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionV2": {
+    "message": "Копирайте и споделете връзката към Изпращането. То ще бъде достъпно за всеки с връзката в рамките на следващите $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedSuccessfully": {
+    "message": "Изпращането е създадено успешно!",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "durationTimeHours": {
+    "message": "$HOURS$ часа",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
   },
   "confirmingYourUpgrade": {
     "message": "Потвърждаване на надграждането Ви",

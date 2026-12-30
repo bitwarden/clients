@@ -1,0 +1,7 @@
+<app-settings-select-card>
+  <bit-label>{{ text.label() }}</bit-label>
+  @if (text.description(); as description) {
+    <bit-hint>{{ description }}</bit-hint>
+  }
+  <bit-select [formControl]="control()" [items]="items()" />
+</app-settings-select-card>

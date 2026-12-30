@@ -1,4 +1,3 @@
-import { LiveAnnouncer } from "@angular/cdk/a11y";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { mock, MockProxy } from "jest-mock-extended";
@@ -141,7 +140,6 @@ describe("ImportDestinationComponent", () => {
   let toastService: MockProxy<ToastService>;
   let syncService: MockProxy<SyncService>;
   let logService: MockProxy<LogService>;
-  let liveAnnouncer: MockProxy<LiveAnnouncer>;
 
   const component = () => fixture.componentInstance as any;
   const byId = (id: string) => fixture.debugElement.query(By.css(`#${id}`));
@@ -180,7 +178,6 @@ describe("ImportDestinationComponent", () => {
         { provide: ToastService, useValue: toastService },
         { provide: SyncService, useValue: syncService },
         { provide: LogService, useValue: logService },
-        { provide: LiveAnnouncer, useValue: liveAnnouncer },
         { provide: AbstractThemingService, useValue: { theme$: of(ThemeTypes.Light) } },
         {
           provide: I18nService,
@@ -216,7 +213,6 @@ describe("ImportDestinationComponent", () => {
     syncService = mock<SyncService>();
     syncService.fullSync.mockResolvedValue(true);
     logService = mock<LogService>();
-    liveAnnouncer = mock<LiveAnnouncer>();
   });
 
   describe("in the admin console", () => {
@@ -1195,7 +1191,6 @@ describe("ImportDestinationComponent", () => {
     describe("shared folder errors", () => {
       const checkboxId = "import-destination_input_move-to-shared-folder";
       const selectId = "import-destination_select_shared-folder";
-      const requiredError = { sharedFolderRequired: { message: "importSharedFolderRequired" } };
       const withSharedFolder = () =>
         destinations$.next({
           options: [
@@ -1214,7 +1209,7 @@ describe("ImportDestinationComponent", () => {
 
       beforeEach(() => withSharedFolder());
 
-      it("shows an inline error under the unchecked checkbox when items would be unassigned", async () => {
+      it("shows an error toast when items would be unassigned, leaving the checkbox untouched", async () => {
         stageParsed();
         await setup();
         destinationService.hasUnassignedItems.mockResolvedValue(true);
@@ -1223,30 +1218,20 @@ describe("ImportDestinationComponent", () => {
         await submit();
         fixture.detectChanges();
 
-        expect(component().moveToSharedFolderControl.errors).toEqual(requiredError);
-        expect(component().moveToSharedFolderControl.touched).toBe(true);
-        expect(inlineErrorText()).toBe(true);
-        expect(toastService.showToast).not.toHaveBeenCalled();
+        expect(toastService.showToast).toHaveBeenCalledWith({
+          variant: "error",
+          title: undefined,
+          message: "importUnassignedItemsRequireSharedFolder",
+        });
+        expect(component().moveToSharedFolderControl.errors).toBeNull();
+        expect(component().moveToSharedFolderControl.touched).toBe(false);
+        expect(inlineErrorText()).toBe(false);
         expect(dialogService.openSimpleDialog).not.toHaveBeenCalled();
         expect(importService.importImportResult).not.toHaveBeenCalled();
         expect(stagingService.current()).toBeDefined();
       });
 
-      it("announces the checkbox error, which has no live region of its own", async () => {
-        stageParsed();
-        await setup();
-        destinationService.hasUnassignedItems.mockResolvedValue(true);
-        selectOrganization();
-
-        await submit();
-
-        expect(liveAnnouncer.announce).toHaveBeenCalledWith(
-          "importSharedFolderRequired",
-          "assertive",
-        );
-      });
-
-      it("keeps the dropdown hidden and moves focus to the checkbox", async () => {
+      it("keeps the dropdown hidden and does not move focus to the checkbox", async () => {
         stageParsed();
         await setup();
         destinationService.hasUnassignedItems.mockResolvedValue(true);
@@ -1256,10 +1241,10 @@ describe("ImportDestinationComponent", () => {
         fixture.detectChanges();
 
         expect(byId(selectId)).toBeNull();
-        expect(document.activeElement).toBe(byId(checkboxId).nativeElement);
+        expect(document.activeElement).not.toBe(byId(checkboxId).nativeElement);
       });
 
-      it("shows the same inline error for a file the SDK imports, which can't go to an org without a folder", async () => {
+      it("shows the same toast for a file the SDK imports, which can't go to an org without a folder", async () => {
         stagingService.stage({
           kind: "sdk",
           format: "keepasskdbx",
@@ -1272,8 +1257,12 @@ describe("ImportDestinationComponent", () => {
         await submit();
         fixture.detectChanges();
 
-        expect(component().moveToSharedFolderControl.errors).toEqual(requiredError);
-        expect(toastService.showToast).not.toHaveBeenCalled();
+        expect(toastService.showToast).toHaveBeenCalledWith({
+          variant: "error",
+          title: undefined,
+          message: "importUnassignedItemsRequireSharedFolder",
+        });
+        expect(component().moveToSharedFolderControl.errors).toBeNull();
         expect(importService.importWithSdk).not.toHaveBeenCalled();
       });
 
@@ -1290,39 +1279,8 @@ describe("ImportDestinationComponent", () => {
         expect(component().sharedFolderControl.touched).toBe(true);
         expect(inlineErrorText()).toBe(true);
         expect(byId(selectId).nativeElement.contains(document.activeElement)).toBe(true);
-        // The dropdown's own error is already a live region.
-        expect(liveAnnouncer.announce).not.toHaveBeenCalled();
         expect(toastService.showToast).not.toHaveBeenCalled();
         expect(importService.importImportResult).not.toHaveBeenCalled();
-      });
-
-      it("clears the error when the box is checked", async () => {
-        stageParsed();
-        await setup();
-        destinationService.hasUnassignedItems.mockResolvedValue(true);
-        selectOrganization();
-        await submit();
-
-        component().moveToSharedFolderControl.setValue(true);
-        fixture.detectChanges();
-
-        expect(component().moveToSharedFolderControl.errors).toBeNull();
-        expect(byId(selectId)).not.toBeNull();
-      });
-
-      it("clears the error when the destination changes, even back to the same org", async () => {
-        stageParsed();
-        await setup();
-        destinationService.hasUnassignedItems.mockResolvedValue(true);
-        selectOrganization();
-        await submit();
-
-        selectOrganization("organization:b");
-        selectOrganization("organization:a");
-
-        expect(component().moveToSharedFolderControl.errors).toBeNull();
-        expect(component().moveToSharedFolderControl.touched).toBe(false);
-        expect(inlineErrorText()).toBe(false);
       });
 
       it("imports into the org without a folder when every item already has a collection", async () => {
@@ -1339,10 +1297,11 @@ describe("ImportDestinationComponent", () => {
     });
 
     describe("an org where the user manages no shared folder", () => {
-      const calloutShown = () =>
-        (fixture.nativeElement as HTMLElement).textContent?.includes(
-          "importNoSharedFoldersForOrg:No Folders Co",
-        );
+      const unassignedItemsToast: { variant: string; title: undefined; message: string } = {
+        variant: "error",
+        title: undefined,
+        message: "importUnassignedItemsNoSharedFolder",
+      };
       const selectOrg = () => {
         component().destinationControl.setValue("organization:n");
         fixture.detectChanges();
@@ -1365,7 +1324,7 @@ describe("ImportDestinationComponent", () => {
         expect(byId("import-destination_input_move-to-shared-folder")).toBeNull();
       });
 
-      it("shows a callout, announces it, and imports nothing when items would be unassigned", async () => {
+      it("shows the error toast and imports nothing when items would be unassigned", async () => {
         offerOrg();
         stageParsed();
         await setup();
@@ -1375,17 +1334,13 @@ describe("ImportDestinationComponent", () => {
         await submit();
         fixture.detectChanges();
 
-        expect(calloutShown()).toBe(true);
-        expect(liveAnnouncer.announce).toHaveBeenCalledWith(
-          "importNoSharedFoldersForOrg:No Folders Co",
-          "assertive",
-        );
+        expect(toastService.showToast).toHaveBeenCalledWith(unassignedItemsToast);
         expect(importService.importImportResult).not.toHaveBeenCalled();
         expect(dialogService.openSimpleDialog).not.toHaveBeenCalled();
         expect(stagingService.current()).toBeDefined();
       });
 
-      it("shows the callout for a file the SDK imports, which can't go to an org without a folder", async () => {
+      it("shows the error toast for a file the SDK imports, which can't go to an org without a folder", async () => {
         offerOrg();
         stagingService.stage({
           kind: "sdk",
@@ -1399,22 +1354,8 @@ describe("ImportDestinationComponent", () => {
         await submit();
         fixture.detectChanges();
 
-        expect(calloutShown()).toBe(true);
+        expect(toastService.showToast).toHaveBeenCalledWith(unassignedItemsToast);
         expect(importService.importWithSdk).not.toHaveBeenCalled();
-      });
-
-      it("clears the callout when the destination changes", async () => {
-        offerOrg();
-        stageParsed();
-        await setup();
-        destinationService.hasUnassignedItems.mockResolvedValue(true);
-        selectOrg();
-        await submit();
-
-        component().destinationControl.setValue("myVault");
-        fixture.detectChanges();
-
-        expect(calloutShown()).toBe(false);
       });
 
       it("imports without a folder when every item already has a collection, without the admin allowance", async () => {
@@ -1427,7 +1368,7 @@ describe("ImportDestinationComponent", () => {
         await submit();
         fixture.detectChanges();
 
-        expect(calloutShown()).toBe(false);
+        expect(toastService.showToast).not.toHaveBeenCalled();
         expect(importService.importImportResult).toHaveBeenCalledWith(
           expect.anything(),
           "n",
@@ -1446,7 +1387,7 @@ describe("ImportDestinationComponent", () => {
         await submit();
 
         expect(destinationService.hasUnassignedItems).not.toHaveBeenCalled();
-        expect(calloutShown()).toBe(false);
+        expect(toastService.showToast).not.toHaveBeenCalled();
         expect(importService.importImportResult).toHaveBeenCalledWith(
           expect.anything(),
           "n",
@@ -1696,10 +1637,12 @@ describe("ImportDestinationComponent", () => {
 
         await submit();
 
-        expect(component().moveToSharedFolderControl.errors).toEqual({
-          sharedFolderRequired: { message: "importSharedFolderRequired" },
+        expect(component().moveToSharedFolderControl.errors).toBeNull();
+        expect(toastService.showToast).toHaveBeenCalledWith({
+          variant: "error",
+          title: undefined,
+          message: "importUnassignedItemsRequireSharedFolder",
         });
-        expect(toastService.showToast).not.toHaveBeenCalled();
         expect(dialogService.openSimpleDialog).not.toHaveBeenCalled();
         expect(importService.importWithSdk).not.toHaveBeenCalled();
         expect(stagingService.current()).toBeDefined();
@@ -2106,8 +2049,11 @@ describe("ImportDestinationComponent", () => {
 
         await submit();
 
-        expect(component().moveToSharedFolderControl.errors).toEqual({
-          sharedFolderRequired: { message: "importSharedFolderRequired" },
+        expect(component().moveToSharedFolderControl.errors).toBeNull();
+        expect(toastService.showToast).toHaveBeenCalledWith({
+          variant: "error",
+          title: undefined,
+          message: "importUnassignedItemsRequireSharedFolder",
         });
         expect(importService.submitOnePassword).not.toHaveBeenCalled();
         expect(handle.free).not.toHaveBeenCalled();

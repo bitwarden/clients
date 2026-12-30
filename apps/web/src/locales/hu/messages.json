@@ -973,9 +973,6 @@
   "folderName": {
     "message": "Mappanév"
   },
-  "folderHintText": {
-    "message": "Mappa beágyazása a szülőmappa nevének hozzáadásával, majd egy “/” karakterrel. Példa: Közösségi/Fórumok"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -1738,9 +1735,6 @@
   "share": {
     "message": "Megosztás"
   },
-  "moveToOrganization": {
-    "message": "Áthelyezés szervezetbe"
-  },
   "valueCopied": {
     "message": "$VALUE$ másolásra került.",
     "description": "Value has been copied to the clipboard.",
@@ -1917,6 +1911,12 @@
   },
   "selectRow": {
     "message": "Sor kiválasztása"
+  },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
   },
   "showingItemRange": {
     "message": "$START$ - $END$ / $TOTAL$ megjelenítése",
@@ -2180,9 +2180,6 @@
   },
   "deleteSelection": {
     "message": "Kijelöltek törlése"
-  },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "A kiválasztott elemek és gyűjtemények végleges törlésre kerülnek."
   },
   "deleteFolder": {
     "message": "Mappa törlése"
@@ -2846,9 +2843,6 @@
   "newOrganization": {
     "message": "Új szervezet"
   },
-  "newVault": {
-    "message": "Új széf"
-  },
   "addPlan": {
     "message": "Add plan"
   },
@@ -3012,35 +3006,8 @@
       }
     }
   },
-  "deleteSelectedCollectionsDesc": {
-    "message": "$COUNT$ gyűjtemény véglegesen törlésre kerül.",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "150"
-      }
-    }
-  },
   "deleteSelectedConfirmation": {
     "message": "Biztos folytatni szeretnénk?"
-  },
-  "deleteCollection": {
-    "message": "Gyűjtemény törlése"
-  },
-  "deleteCollectionsCount": {
-    "message": "$COUNT$ gyűjtemény törlése",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "A gyűjtemény véglegesen törlésre kerül."
-  },
-  "deleteCollectionsDesc": {
-    "message": "Ezek a gyűjtemények végleges törlésre kerülnek."
   },
   "moveSelectedItemsDesc": {
     "message": "Válassz ki egy mappát, amihez ezt a(z) $COUNT$ kiválasztott elemet hozzá szeretnéd adni.",
@@ -3083,6 +3050,10 @@
   },
   "warning": {
     "message": "Figyelmeztetés"
+  },
+  "info": {
+    "message": "Info",
+    "description": "Screen reader label for an informational toast notification"
   },
   "confirmVaultExport": {
     "message": "Széf export megerősítése"
@@ -3921,6 +3892,9 @@
   "importSharedFolderRequired": {
     "message": "A shared folder is required."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+  },
   "importIntoOrganization": {
     "message": "Items will be imported into $ORGANIZATION$.",
     "placeholders": {
@@ -3932,15 +3906,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Move all items into a shared folder"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Items can't be imported into $ORGANIZATION$ without a shared folder, and you don't manage any in it. Choose another location.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Import $COUNT$ items",
@@ -4891,6 +4856,24 @@
     "message": "Az alábbi jelentésekre kattintva azonosítsuk és zárjuk le a webes kiókjaink biztonsági hiányosságait.",
     "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
   },
+  "reportsUpgradeTitle": {
+    "message": "Find and fix security risks with reports"
+  },
+  "reportsUpgradeDescription": {
+    "message": "Health reports scan every item in your vault and flag what to fix."
+  },
+  "reportsUnlockWeakReusedExposed": {
+    "message": "Weak, reused, and exposed passwords"
+  },
+  "reportsUnlockUnsecureWebsites": {
+    "message": "Unsecure websites"
+  },
+  "reportsUnlockInactive2fa": {
+    "message": "Inactive two-step login"
+  },
+  "reportsRunReport": {
+    "message": "Run report"
+  },
   "orgsReportsDescV2": {
     "message": "Identify and close security gaps in your organization vault by clicking the reports below.",
     "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
@@ -5712,6 +5695,9 @@
   "contactSupportShort": {
     "message": "Kapcsolat támogatás"
   },
+  "contactSupportSentenceCase": {
+    "message": "Contact support"
+  },
   "updatedPaymentMethod": {
     "message": "A fizetési mód frissítésre került."
   },
@@ -5753,9 +5739,6 @@
   },
   "businessName": {
     "message": "Vállalkozás neve"
-  },
-  "chooseYourPlan": {
-    "message": "Díjcsomag választás"
   },
   "choosePlan": {
     "message": "Csomag kiválasztása"
@@ -5855,15 +5838,6 @@
       }
     }
   },
-  "limitedCollections": {
-    "message": "$COUNT$ gyűjteményre korlátozva",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
   "limitedSharedFolders": {
     "message": "$COUNT$ megosztott mappára korlátozva",
     "placeholders": {
@@ -5884,9 +5858,6 @@
   },
   "addShareUnlimitedUsers": {
     "message": "Hozzáadás és megosztás legfeljebb korlátlan felhasználóval"
-  },
-  "createUnlimitedCollections": {
-    "message": "Korlátlan gyűjtemény létrehozása"
   },
   "createUnlimitedSharedFolders": {
     "message": "Korlátlan számú megosztott mappa létrehozása"
@@ -6247,15 +6218,6 @@
   },
   "owner": {
     "message": "Tulajdonos"
-  },
-  "ownerAriaLabel": {
-    "message": "Tulajdonos $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
-      }
-    }
   },
   "vaultAriaLabel": {
     "message": "Széf $NAME$",
@@ -6717,15 +6679,6 @@
       }
     }
   },
-  "viewCollectionWithName": {
-    "message": "Gyűjtemény megtekintése - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
-  },
   "editItemWithName": {
     "message": "Elem szerkesztése - $NAME$",
     "placeholders": {
@@ -6952,15 +6905,6 @@
       }
     },
     "description": "VFO1 terminology feature flag variant of editedCollectionId"
-  },
-  "deletedCollections": {
-    "message": "Törölt gyűjtemények"
-  },
-  "collectionDeleted": {
-    "message": "A gyűjtemény törlésre került."
-  },
-  "collectionsDeleted": {
-    "message": "A gyűjtemények törlésre kerültek."
   },
   "deletedCollectionId": {
     "message": "$ID$ azonosítójú gyűjtemény törlésre került.",
@@ -7350,8 +7294,8 @@
       }
     }
   },
-  "removedOrganizationId": {
-    "message": "Eltávolított szervezet: $ID$.",
+  "unlinkedOrganizationId": {
+    "message": "Unlinked organization $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7359,8 +7303,8 @@
       }
     }
   },
-  "removedOrganizationIdWithName": {
-    "message": "$ORGNAME$ $ID$ széf eltávolításra került.",
+  "unlinkedOrganizationIdWithName": {
+    "message": "Unlinked $ORGNAME$ vault $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7387,6 +7331,59 @@
       "id": {
         "content": "$1",
         "example": "Google"
+      },
+      "orgname": {
+        "content": "$2",
+        "example": "Acme Inc"
+      }
+    }
+  },
+  "acceptedInvitationUserId": {
+    "message": "User $ID$ accepted invitation.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "editedOrganizationIdName": {
+    "message": "Edited organization $ID$ name.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "editedOrganizationIdNameWithName": {
+    "message": "Edited organization $ORGNAME$ ($ID$) name.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      },
+      "orgname": {
+        "content": "$2",
+        "example": "Acme Inc"
+      }
+    }
+  },
+  "changedSeatsForOrganizationId": {
+    "message": "Changed seats for organization $ID$.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "changedSeatsForOrganizationIdWithName": {
+    "message": "Changed seats for organization $ORGNAME$ ($ID$).",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
       },
       "orgname": {
         "content": "$2",
@@ -7801,17 +7798,11 @@
   "openOrgInviteAcceptResetPasswordKeyRequired": {
     "message": "Valamilyen hiba történt. Töltsük be újra az oldalt és próbáljuk újra."
   },
-  "openOrgInviteAcceptSingleOrgOtherOrg": {
-    "message": "Egy szervezet, amelynek már tagja vagyunk, csak egy szervezethez engedi tartozni a tagjait."
-  },
   "openOrgInviteAcceptSingleOrgErrorOtherOrg": {
     "message": "Egy szervezet, amelynek már tagja vagyunk, csak egy megosztott széfhez engedi tartozni a tagjait."
   },
   "openOrgInviteAcceptSingleOrgErrorTargetOrg": {
     "message": "Az a szervezet, amelyhez csatlakozni próbálunk, csak egy megosztott széfhez engedi tartozni a tagjait."
-  },
-  "openOrgInviteAcceptSingleOrgTargetOrg": {
-    "message": "Az a szervezet, amelyhez csatlakozni próbálunk, csak egy szervezethez engedi tartozni a tagjait."
   },
   "openOrgInviteAcceptTwoFactorRequired": {
     "message": "A szervezethez csatlakozáshoz kétlépcsős bejelentkezést kell beállítani."
@@ -7875,6 +7866,15 @@
   },
   "updateEncryptionSettingsTitle": {
     "message": "A titkosítási beállítások frissítése"
+  },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "runDiagnosticsAction": {
+    "message": "Run diagnostics"
   },
   "updateEncryptionSettingsDesc": {
     "message": "Az új ajánlott titkosítási beállítások javítják a fiók biztonságát. Adjuk meg a mesterjelszót a frissítéshez most."
@@ -10985,26 +10985,14 @@
   "sponsoredFamilies": {
     "message": "Díjmentes Bitwarden családi csomag"
   },
-  "sponsoredBitwardenFamilies": {
-    "message": "Szponzorált családok"
-  },
   "sponsoredBitwardenFamiliesV2": {
     "message": "Nem-tagi beváltások"
-  },
-  "noSponsoredFamiliesMessage": {
-    "message": "Nincsenek szponzorált családok."
   },
   "noSponsoredFamiliesMessageV2": {
     "message": "Még nincsenek beváltások."
   },
-  "noSponsoredFamiliesDetails": {
-    "message": "A szponzorált, nem-tag családok csomagjai itt jelennek meg."
-  },
   "noSponsoredFamiliesDetailsV2": {
     "message": "Még egyetlen nem-tag sem váltotta be a Sszponzorált Családi csomagot."
-  },
-  "sponsorshipFreeBitwardenFamilies": {
-    "message": "A szervezet tagjai jogosultak a Free Bitwarden Families programra. Ingyenes Bitwarden Családokat szponzorálhatunk olyan alkalmazottak számára, akik nem tagjai Bitwarden szervezetének. A nem-tag szponzorálásához a szervezeten belül rendelkezésre álló hely szükséges."
   },
   "sponsorshipFreeBitwardenFamiliesV2": {
     "message": "A tagok jogosultak a Szponzorált családok csomag beváltására. Szponzorálhatunk egy Családok csomagot olyan alkalmazottak számára, akik nem tagjai a Bitwarden szervezetnek, de ehhez szabad helyekre van szükség a szervezetünkön belül."
@@ -11012,26 +11000,17 @@
   "sponsoredFamiliesRemoveActiveSponsorship": {
     "message": "Amikor eltávolítunk egy aktív szponzorációt, a szponzorált szervezet megújítási dátuma után elérhető lesz egy hely a szervezeten belül."
   },
-  "sponsoredFamiliesEligible": {
-    "message": "A felhasználó és családja jogosult az ingyenes Bitwarden családok programra. Váltsuk ezt be személyes email címmel, hogy az adatok biztonságban legyenek még akkor is, amikor éppen nem dolgozunk."
-  },
   "sponsoredFamiliesEligibleV2": {
     "message": "Mi és családunk jogosult a Szponzorált Családok csomagra, további költségek nélkül. Váltsuk be ezt a csomagot személyes emailünkkel, hogy adataink biztonságban legyenek és elkülönüljenek a Bitwarden munkahelyi fiókjától."
   },
   "sponsoredFamiliesEligibleCard": {
     "message": "Váltsuk be ingyenes Bitwarden családoknak előfizetést még ma, hogy az adatok biztonságban legyenek, még akkor is, amikor éppen nem dolgozunk."
   },
-  "sponsoredFamiliesIncludeMessage": {
-    "message": "A Bitwarden családoknak csomag tartalmazza:"
-  },
   "sponsoredFamiliesIncludeMessageV2": {
     "message": "A Bitwarden Családok csomag tartalmazza:"
   },
   "sponsoredFamiliesPremiumAccess": {
     "message": "Prémium hozzáférés legfeljebb 6 felhasználónak"
-  },
-  "sponsoredFamiliesSharedCollectionsForFamilyMembers": {
-    "message": "Megosztott gyűjtemények a családi tagoknak"
   },
   "sponsoredFamiliesSharedFoldersForFamilyMembers": {
     "message": "Megosztott mappák a családi tagoknak"
@@ -11278,12 +11257,8 @@
   "migratedKeyConnector": {
     "message": "Áttérve kulcskapcsolóra"
   },
-  "paymentSponsored": {
-    "message": "Adjunk meg egy, a szervezethez társítandó fizetési módot. Nem kell aggódni, nem kerül semmi felszámításra, hacsak nem választunk további funkciókat vagy ha szponzorálás lejár. "
-  },
   "paymentSponsoredFamilyVault": {
-    "message": "Adjunk meg egy fizetési módot a családi széfhez társításhoz. Ne aggódjunk, nem lesz felszámítva semmi, hacsak nem választunk kiegészítő funkciókat vagy ha a szponzoráció lejár.",
-    "description": "VFO1 variant of paymentSponsored: 'the organization' becomes 'your family vault'."
+    "message": "Adjunk meg egy fizetési módot a családi széfhez társításhoz. Ne aggódjunk, nem lesz felszámítva semmi, hacsak nem választunk kiegészítő funkciókat vagy ha a szponzoráció lejár."
   },
   "orgCreatedSponsorshipInvalid": {
     "message": "A szponzorálási ajánlat lejárt, törölhető a létrehozott szervezet a 7 napos próbaidőszak végén jelentkező díj elkerüléséért. Ellenkező esetben bezárhatjuk ezt az üzenetet a szervezet megtartásához és a számlázási felelősség vállalásához."
@@ -12120,6 +12095,15 @@
   },
   "tooManyEmailsForRemainingSeats": {
     "message": "Csak $COUNT$ hely maradt. Távolítsunk el egy email címet vagy frissítsük a csomagot.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "tooManyEmailsForRemainingSeatsWhileBlocked": {
+    "message": "Only $COUNT$ seats left. Remove some email addresses, or contact support to add seats.",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -13777,10 +13761,6 @@
     "message": "A tagoknak nincs szükségük mesterjelszóra az egyszeri bejelentkezéskor. A mesterjelszót az eszközön tárolt titkosítási kulccsal helyettesítjük, így az eszköz megbízható. Az az első eszköz, amelyen a tag létrehozza a fiókját és bejelentkezik, megbízható lesz. Az új eszközöket egy meglévő megbízható eszköznek vagy egy rendszergazdának kell jóváhagynia. Az",
     "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
   },
-  "memberDecryptionOptionTdeDescLink1": {
-    "message": "önálló szervezet",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
   "memberDecryptionOptionTdeDescVfo1Link1": {
     "message": "önálló szervezeti széf",
     "description": "VFO1 flag-on hint text for the SSO Trusted Devices option. Part of the sentence: 'The [single organization vault], [SSO required], and [Account recovery administration] policies will turn on automatically.'"
@@ -13804,26 +13784,6 @@
   "memberDecryptionOptionTdeDescVfo1Part4": {
     "message": "a házirendek automatikusan bekapcsolásra kerülnek.",
     "description": "VFO1 flag-on hint text for the SSO Trusted Devices option. Closing text after the final policy link."
-  },
-  "memberDecryptionOptionTdeDescPart2": {
-    "message": "rendszabály,",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescLink2": {
-    "message": "az SSO szükséges",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescPart3": {
-    "message": "rendszabály és",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescLink3": {
-    "message": "a fiók helyreállítási adminisztráció",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescPart4": {
-    "message": "rendszabály bekapcsolásra kerül, ha ezt a lehetőséget használjuk.",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
   },
   "orgPermissionsUpdatedMustSetPassword": {
     "message": "A szervezeti engedélyek frissítésre kerültek, ezért be kell állítani egy mesterjelszót.",
@@ -14631,20 +14591,11 @@
   "assignToTheseCollections": {
     "message": "Hozzárendelés ezen gyűjteményekhez"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Csak az ezekhez a gyűjteményekhez hozzáféréssel rendelkező szervezeti tagok láthatják az elemet."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Csak az ezekhez a megosztott mappákhoz hozzáféréssel rendelkező széf tagok láthatják az elemet."
   },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Csak az ezekhez a gyűjteményekhez hozzáféréssel rendelkező szervezeti tagok láthatják az elemeket."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Csak az ezekhez a megosztott mappákhoz hozzáféréssel rendelkező széf tagok láthatják az elemeket."
-  },
-  "selectCollectionsToAssign": {
-    "message": "Hozzárendelendő gyűjtemények kiválasztása"
   },
   "noCollectionsAssigned": {
     "message": "Nem lettek gyűjtemények hozzárendelve."
@@ -14655,26 +14606,14 @@
   "successfullyAddedSharedFolders": {
     "message": "A megosztott mappák sikeresen hozzáadásra kerültek."
   },
-  "itemMovedToCollection": {
-    "message": "Az elem átkerült a gyűjteményhez:"
-  },
   "itemAddedToSharedFolder": {
     "message": "Az elem hozzáadásra került a megosztott mappához."
-  },
-  "itemMovedToCollections": {
-    "message": "Az elem átkerült a gyűjteményekhez:"
   },
   "itemAddedToSharedFolders": {
     "message": "Az elem hozzáadásra került a megosztott mappákhoz."
   },
-  "itemsMovedToCollection": {
-    "message": "Az elemek átkerültek a gyűjteményhez:"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Az elemek hozzáadásra kerültek a megosztott mappához."
-  },
-  "itemsMovedToCollections": {
-    "message": "Az elemek átkerültek a gyűjteményekhez:"
   },
   "itemsAddedToSharedFolders": {
     "message": "Az elemek hozzáadásra kerültek a megosztott mappákhoz."
@@ -15185,30 +15124,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Gyűjtemény $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Saját mappa $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Mappa $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
       }
     }
   },
@@ -15260,20 +15181,11 @@
   "noAccess": {
     "message": "Nincs hozzáférés."
   },
-  "collectionAdminConsoleManaged": {
-    "message": "Ez a gyűjtemény csak az adminisztrátori konzolról érhető el."
-  },
-  "organizationOptionsMenu": {
-    "message": "Szervezeti menü váltás"
-  },
   "vaultOptions": {
     "message": "Vault options"
   },
   "vaultItemSelect": {
     "message": "Széf elem választás"
-  },
-  "collectionItemSelect": {
-    "message": "Gyűjtemény elem választás"
   },
   "manageBillingFromProviderPortalMessage": {
     "message": "A számlázás kezelése a szolgáltatói portálon keresztül"
@@ -15384,9 +15296,6 @@
   },
   "secureYourInfrastructure": {
     "message": "Infrastruktúra biztosítása"
-  },
-  "protectYourFamilyOrBusiness": {
-    "message": "Család vagy üzlet megvédése"
   },
   "upgradeOrganizationCloseSecurityGaps": {
     "message": "Close security gaps with monitoring reports"
@@ -15604,20 +15513,8 @@
   "selectFolder": {
     "message": "Mappa kiválasztása"
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 elem véglegesen átkerül a kiválasztott szervezethez. A továbbiakban nem leszünk az elem tulajdonosa."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 elem véglegesen áthelyezésre kerül a kiválasztott széfbe. Többé nem tulajdonoljuk ezt az elemet."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ véglegesen átkerül a kiválasztott szervezethez. A továbbiakban nem leszünk az elemek tulajdonosa.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ véglegesen átkerül a kiválasztott széfhez. A továbbiakban nem leszünk az elemek tulajdonosa.",
@@ -15743,15 +15640,6 @@
   "optionalOnPremHosting": {
     "message": "Választható helyszín tárhely"
   },
-  "upgradeFreeOrganization": {
-    "message": "$NAME$ szervezet áttérés ",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Teams"
-      }
-    }
-  },
   "includeSsoAuthenticationMessage": {
     "message": "SSO hitelesítés"
   },
@@ -15844,9 +15732,6 @@
   },
   "unlimitedSharing": {
     "message": "Korlátlan megosztás"
-  },
-  "unlimitedCollections": {
-    "message": "Korlátlan gyűjtemény"
   },
   "unlimitedSharedFolders": {
     "message": "Korlátlan megosztott mappa"
@@ -16652,13 +16537,6 @@
   "archiveItemsPluralDescription": {
     "message": "Az archiválás után ezek az elemek kizárásra kerülnek a keresési eredményekből és az automatikus kitöltési javaslatokból."
   },
-  "archiveBulkItems": {
-    "message": "Elemek archiválása",
-    "description": "Verb"
-  },
-  "archiveBulkItemsConfirmDesc": {
-    "message": "Az archivált elemek ki vannak zárva az általános keresési eredményekből és az automatikus kitöltési javaslatokból. Biztosan archiválni szeretnénk ezeket az elemeket?"
-  },
   "businessUnit": {
     "message": "Üzleti egység"
   },
@@ -17107,6 +16985,24 @@
   "familiesUnlimitedSharing": {
     "message": "Korlátlan megosztás - válasszuk ki, ki mit láthat"
   },
+  "builtInVerificationCodes": {
+    "message": "Built-in verification codes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Reports on risky passwords"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Secure file storage and sharing"
+  },
+  "prioritySupport247": {
+    "message": "24/7 priority support"
+  },
+  "premiumAccountsV2": {
+    "message": "6 Premium accounts"
+  },
+  "familiesUnlimitedSharingWithMembers": {
+    "message": "Unlimited sharing with family members"
+  },
   "familiesUnlimitedCollections": {
     "message": "Korlátlan családi gyűjtemény"
   },
@@ -17199,6 +17095,9 @@
   },
   "individualUpgradeDescriptionMessage": {
     "message": "Szabadítsunk fel meg több biztonsági funkciót a Prémium segítségével vagy kezdjük el megosztani az elemeket a Családok csomaggal."
+  },
+  "individualUpgradeDescriptionMessageV2": {
+    "message": "Unlock more security features with Premium, or start sharing items with Families."
   },
   "individualUpgradeTaxInformationMessage": {
     "message": "Az árak nem tartalmazzák az adót és évente kerülnek számlázásra."
@@ -17550,9 +17449,6 @@
   "alreadyHaveSubscriptionQuestion": {
     "message": "Már van előfizetés?"
   },
-  "alreadyHaveSubscriptionSelfHostedMessage": {
-    "message": "Nyissuk meg az előfizetési oldalt Bitwarden felhőfiókjában és töltsük le licensz fájlt. Ezután térjünk vissza erre a képernyőre és töltsük fel lentebb."
-  },
   "alreadyHaveSubscriptionSelfHostedMessageV2": {
     "message": "Nyissuk meg az előfizetési oldalt Bitwarden fiókban és töltsük le a licensz fájlt. Ezután térjünk vissza erre a képernyőre és töltsük fel lentebb."
   },
@@ -17899,9 +17795,6 @@
   },
   "coachmarkShareWithCollectionsTitle": {
     "message": "Az elemek biztonságos megosztása másokkal"
-  },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "Ha egy elemet áthelyezünk egy gyűjteménybe, biztonságosan megoszthatjuk azt a szervezet többi tagjával."
   },
   "coachmarkMonitorSecurityTitle": {
     "message": "A jelszó biztonság monitorozása"
@@ -19565,11 +19458,11 @@
       }
     }
   },
-  "pamInboxEmptyDescription": {
-    "message": "Nincsenek kérések, amelyek döntésre várnak."
+  "pamApprovalsEmptyDescription": {
+    "message": "You have no access requests to review and approve at the moment."
   },
-  "pamInboxEmptyTitle": {
-    "message": "Nincs új beérkezett üzenet."
+  "pamApprovalsEmptyTitle": {
+    "message": "No requests need approval"
   },
   "pamInboxLoadFailed": {
     "message": "Nem sikerült betölteni a beérkező levelek mappát."
@@ -21657,6 +21550,16 @@
   "pamAuditAccessConnector": {
     "message": "Access connector"
   },
+  "pamAuditRestricted": {
+    "message": "Restricted",
+    "description": "Shown in an audit log cell when the event names an item or shared folder that is not in the viewer's vault, so its name cannot be read."
+  },
+  "pamAuditRestrictedItemTooltip": {
+    "message": "You don't have access to this item."
+  },
+  "pamAuditRestrictedSharedFolderTooltip": {
+    "message": "You don't have access to this shared folder."
+  },
   "pamAccessConnectorTargetSystemCountSingular": {
     "message": "$COUNT$ target system",
     "description": "Count of target systems assigned to an access connector, in the access connectors table.",
@@ -22023,9 +21926,20 @@
       }
     }
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
+  },
+  "subscriptionChangesBlocked": {
+    "message": "You cannot manage your subscription because an update has already been scheduled. To make further changes, contact support."
   },
   "resendInvite": {
     "message": "Resend invite",
@@ -22249,6 +22163,21 @@
       }
     }
   },
+  "revokeThisMembersAccessTitle": {
+    "message": "Revoke this member's access"
+  },
+  "revokeThisMemberNoMasterPasswordWarning": {
+    "message": "This member doesn't have a master password. Once revoked, they'll be locked out of their Bitwarden account unless a master password is set first."
+  },
+  "removeThisMemberNoMasterPasswordWarning": {
+    "message": "This member doesn't have a master password. After removal, they'll be locked out of their Bitwarden account unless a master password is set first."
+  },
+  "deleteMemberAccountTitle": {
+    "message": "Delete member account"
+  },
+  "viewEventLogs": {
+    "message": "View event logs"
+  },
   "excludedCantRevokeSelf": {
     "message": "You are excluded because you can't revoke yourself."
   },
@@ -22317,6 +22246,38 @@
         "example": "12"
       }
     }
+  },
+  "inviteSent": {
+    "message": "Invite sent",
+    "description": "Toast after an invite is sent to one member from their row on the Members page"
+  },
+  "memberConfirmed": {
+    "message": "Member confirmed",
+    "description": "Toast after one member is confirmed from their row on the Members page"
+  },
+  "memberRevoked": {
+    "message": "Member revoked",
+    "description": "Toast after one member's access is revoked on the Members page"
+  },
+  "memberRestored": {
+    "message": "Member restored",
+    "description": "Toast after one member's access is restored on the Members page"
+  },
+  "memberRemovedFromOrg": {
+    "message": "Member removed from org",
+    "description": "Toast after one member is removed from the organization on the Members page"
+  },
+  "memberAccountDeleted": {
+    "message": "Member account deleted",
+    "description": "Toast after one member's account is deleted on the Members page"
+  },
+  "memberEdited": {
+    "message": "Member edited",
+    "description": "Toast after a member's details are saved on the Members page"
+  },
+  "memberAccountRecovered": {
+    "message": "Member account recovered",
+    "description": "Toast after an admin recovers a member's account on the Members page"
   },
   "memberNotDeletedTitle": {
     "message": "1 member wasn't deleted"

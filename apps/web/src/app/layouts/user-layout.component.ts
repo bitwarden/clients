@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { Component, computed, inject, OnInit, Signal } from "@angular/core";
+import { Component, computed, inject, OnInit } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { RouterModule } from "@angular/router";
 import { map, Observable, switchMap } from "rxjs";
@@ -12,10 +12,8 @@ import {
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
-import { PopoverModule, SideNavService, SvgModule } from "@bitwarden/components";
+import { PopoverModule, SvgModule } from "@bitwarden/components";
 import { SendPolicyService } from "@bitwarden/send-ui";
 import { I18nPipe } from "@bitwarden/ui-common";
 import {
@@ -79,19 +77,6 @@ export class UserLayoutComponent implements OnInit {
     this.premiumSubscriptionRoutingService.getSubscriptionRoute$();
 
   protected readonly coachmarkService = inject(CoachmarkService);
-  protected readonly sideNavService = inject(SideNavService);
-  private readonly configService = inject(ConfigService);
-
-  protected readonly exportRoute = computed(() => {
-    const vfo1Enabled = this.vfo1Enabled();
-    return vfo1Enabled ? "/settings/export" : "/tools/export";
-  });
-
-  protected readonly vfo1Enabled: Signal<boolean> = toSignal(
-    inject(ConfigService).getFeatureFlag$(FeatureFlag.VFO1Foundation),
-    { initialValue: false },
-  );
-
   protected readonly singleOrgPolicyApplies = toSignal(
     this.accountService.activeAccount$.pipe(
       getUserId,
@@ -100,17 +85,8 @@ export class UserLayoutComponent implements OnInit {
     { initialValue: true },
   );
 
-  protected readonly importCoachmarkOpen = computed(
-    () => this.coachmarkService.activeStepId() === "importData",
-  );
-
   protected readonly reportsCoachmarkOpen = computed(
     () => this.coachmarkService.activeStepId() === "monitorSecurity",
-  );
-
-  /** Expand tools nav group when import coachmark is active */
-  protected readonly toolsNavGroupOpen = computed(
-    () => this.coachmarkService.activeStepId() === "importData",
   );
 
   async ngOnInit() {

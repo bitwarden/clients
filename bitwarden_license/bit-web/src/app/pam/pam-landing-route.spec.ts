@@ -42,6 +42,18 @@ describe("pamLandingRoute", () => {
     );
   });
 
+  it("lands a provider user nowhere, since the audit log refuses providers", () => {
+    const provider = buildTestOrganization({
+      id: "org-id",
+      enabled: true,
+      usePam: true,
+      useEvents: true,
+      type: OrganizationUserType.Owner,
+      isProviderUser: true,
+    });
+    expect(pamLandingRoute(provider)).toBeUndefined();
+  });
+
   it("lands a member holding none of the three nowhere", () => {
     expect(pamLandingRoute(member({}))).toBeUndefined();
   });

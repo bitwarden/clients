@@ -41,6 +41,7 @@ finish-args:
   - --filesystem=~/.var/app/org.chromium.Chromium/config/chromium/NativeMessagingHosts/
   - --filesystem=~/.var/app/com.google.Chrome/config/google-chrome/NativeMessagingHosts/
   - --filesystem=~/.var/app/com.microsoft.Edge/config/microsoft-edge/NativeMessagingHosts/
+  - --filesystem=~/.var/app/com.vivaldi.Vivaldi/config/vivaldi/NativeMessagingHosts/
   # Firefox does not create NMHS directory by default
   - --filesystem=~/.var/app/org.mozilla.firefox/.mozilla/
 modules:

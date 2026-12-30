@@ -204,6 +204,26 @@ describe("ConfigService", () => {
                 );
               });
 
+              it("pushes the local overrides with the fetched flags", async () => {
+                stateProvider.global
+                  .getFake(GLOBAL_FEATURE_FLAG_OVERRIDES)
+                  .stateSubject.next({ boolFlag: false, overriddenFlag: true } as unknown as Record<
+                    FeatureFlag,
+                    AllowedFeatureFlagTypes
+                  >);
+
+                await firstValueFrom(sut.serverConfig$);
+
+                expect(sdkService.setFlags).toHaveBeenCalledWith(
+                  activeUserId,
+                  new Map([
+                    ["boolFlag", false],
+                    ["otherBoolFlag", false],
+                    ["overriddenFlag", true],
+                  ]),
+                );
+              });
+
               it("awaits the push before writing the user config", async () => {
                 const events: string[] = [];
                 sdkService.setFlags.mockImplementation(async () => {
@@ -573,6 +593,26 @@ describe("ConfigService", () => {
       expect(result).toBe(99);
     });
 
+    it("applies the overrides to the SDK feature flags", async () => {
+      globalState.stateSubject.next({
+        [activeApiUrl]: new ServerConfig(
+          new ServerConfigData({
+            featureStates: { serverFlag: true, overriddenFlag: true },
+          }),
+        ),
+      });
+      overrideState.stateSubject.next({ overriddenFlag: false });
+
+      const result = await firstValueFrom(sut.sdkFeatureFlags$);
+
+      expect(result).toEqual(
+        new Map([
+          ["serverFlag", true],
+          ["overriddenFlag", false],
+        ]),
+      );
+    });
+
     it("falls through to the server config when the flag is not in the override map", async () => {
       overrideState.stateSubject.next({});
       const serverConfig = new ServerConfig(
@@ -829,6 +869,33 @@ describe("toSdkFeatureFlags", () => {
 
   it("returns an empty map for an absent config", () => {
     expect(toSdkFeatureFlags(null)).toEqual(new Map());
+  });
+
+  it("applies the boolean overrides over the server flags", () => {
+    const config = new ServerConfig(
+      new ServerConfigData({ featureStates: { serverFlag: true, overriddenFlag: true } }),
+    );
+
+    expect(
+      toSdkFeatureFlags(config, { overriddenFlag: false, localFlag: true } as Record<
+        string,
+        boolean
+      >),
+    ).toEqual(
+      new Map([
+        ["serverFlag", true],
+        ["overriddenFlag", false],
+        ["localFlag", true],
+      ]),
+    );
+  });
+
+  it("keeps the server flag when its override is not a boolean", () => {
+    const config = new ServerConfig(new ServerConfigData({ featureStates: { serverFlag: true } }));
+
+    expect(toSdkFeatureFlags(config, { serverFlag: "on" } as Record<string, string>)).toEqual(
+      new Map([["serverFlag", true]]),
+    );
   });
 });
 

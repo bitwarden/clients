@@ -13,14 +13,15 @@
         {{ "claimDomain" | i18n }}
       </span>
     }
-
+  </span>
+  <ng-container bitDialogHeaderEnd>
     @if (data?.orgDomain && !data.orgDomain?.verifiedDate) {
       <span bitBadge variant="warning"> {{ "domainStatusPending" | i18n }} </span>
     }
     @if (data?.orgDomain && data?.orgDomain?.verifiedDate) {
       <span bitBadge variant="success"> {{ "domainStatusClaimed" | i18n }} </span>
     }
-  </span>
+  </ng-container>
   <div bitDialogContent>
     @if (data?.orgDomain && !data?.orgDomain?.verifiedDate) {
       <div class="tw-space-y-2 tw-pb-4">

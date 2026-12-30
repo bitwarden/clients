@@ -369,9 +369,15 @@ const mockAvatarService = {
   avatarColor$: of("#FF0000"),
 };
 
-/** Only the Pam flag is on, so Privileged controls shows in the Products filter. */
+/**
+ * The Pam flag is on, so Privileged controls shows in the Products filter, and MembersTableV2 is on,
+ * so the dialogs opened from this page toast the Members v2 copy.
+ */
 const mockConfigService = {
-  getFeatureFlag$: (flag: FeatureFlag) => of(flag === FeatureFlag.Pam),
+  getFeatureFlag$: (flag: FeatureFlag) =>
+    of(flag === FeatureFlag.Pam || flag === FeatureFlag.MembersTableV2),
+  getFeatureFlag: (flag: FeatureFlag) =>
+    Promise.resolve(flag === FeatureFlag.Pam || flag === FeatureFlag.MembersTableV2),
 };
 
 const mockPolicyApiService = {
@@ -447,7 +453,7 @@ function makeOrganizationMembersService(
 }
 
 // Mirrors `members.routes.ts` (minus its guards and flag) so the page reads `organizationId`
-// from a real route param, per the storybook-routing rule.
+// from a real route param.
 const routes: Routes = [
   {
     path: "organizations/:organizationId/members",

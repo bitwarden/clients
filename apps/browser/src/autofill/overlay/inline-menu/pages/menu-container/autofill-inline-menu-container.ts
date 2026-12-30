@@ -66,6 +66,10 @@ export class AutofillInlineMenuContainer {
     credentialless: "",
     allowtransparency: "true",
     tabIndex: "-1",
+    // Chromium 158+ blocks focus() in the sandboxed iframe without this policy, which breaks
+    // arrow keys. Browsers that do not support the policy ignore it; Firefox and Chromium
+    // before 158 log a console warning, which is safe to ignore.
+    allow: "focus-without-user-activation",
   };
   private readonly windowMessageHandlers: AutofillInlineMenuContainerWindowMessageHandlers = {
     initAutofillInlineMenuButton: (message: InitAutofillInlineMenuElementMessage) =>

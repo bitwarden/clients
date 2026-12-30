@@ -14,7 +14,7 @@
     "description": "Extension name for the beta channel, MUST be less than 40 characters (Safari restriction)"
   },
   "extDescV2": {
-    "message": "Emmagatzemeu, compartiu i empleneu automàticament contrasenyes i claus d'accés de manera segura, des de qualsevol lloc.",
+    "message": "Securely store, share, and autofill passwords and passkeys anywhere.",
     "description": "Extension description, MUST be less than 112 characters (Safari restriction)"
   },
   "loginOrCreateNewAccount": {
@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Nom de la carpeta"
   },
-  "folderHintText": {
-    "message": "Imbriqueu una carpeta afegint el nom de la carpeta principal seguit d'una \"/\". Exemple: Social/Fòrums"
-  },
   "nestFolderUnder": {
     "message": "Niua la carpeta dins de"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "No s'ha afegit cap carpeta"
-  },
-  "createFoldersToOrganize": {
-    "message": "Crea carpetes per organitzar els elements de la caixa forta"
   },
   "deleteFolderPermanently": {
     "message": "Esteu segur que voleu suprimir permanentment aquesta carpeta?"
@@ -727,6 +718,12 @@
   "archiveVerb": {
     "message": "Arxiva",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "Declutter your vault with Archive"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
   },
   "unArchive": {
     "message": "Desarxiva"
@@ -1378,12 +1375,12 @@
   },
   "notificationViewAria": {
     "message": "Mostra $ITEMNAME$, s’obri en una finestra nova",
+    "description": "Aria label for the view button in notification bar confirmation message",
     "placeholders": {
       "itemName": {
         "content": "$1"
       }
-    },
-    "description": "Aria label for the view button in notification bar confirmation message"
+    }
   },
   "notificationNewItemAria": {
     "message": "Element nou, s'obre en una finestra nova",
@@ -1456,15 +1453,16 @@
   },
   "loginUpdateTaskSuccess": {
     "message": "Bona feina! Has pres mesures per fer-te a tu i a $ORGANIZATION$ més segurs.",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "loginUpdateTaskSuccessAdditional": {
     "message": "Gràcies per fer $ORGANIZATION$ més segur. Tens $TASK_COUNT$ contrasenyes més per actualitzar.",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
@@ -1472,8 +1470,7 @@
       "task_count": {
         "content": "$2"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "nextSecurityTaskAction": {
     "message": "Canvia la següent contrasenya",
@@ -1534,6 +1531,15 @@
   },
   "aboutFillAssistLabelV2": {
     "message": "Sobre l'assistent d'emplenament"
+  },
+  "fillAssistDefaultOnDialogTitle": {
+    "message": "Autofill now works on more sites"
+  },
+  "fillAssistDefaultOnDialogBody": {
+    "message": "Fill assist is now on. It uses rules built for popular sites' login pages to help Bitwarden autofill more reliably. You can turn it off anytime in Settings."
+  },
+  "goToSettings": {
+    "message": "Go to Settings"
   },
   "honorDataBitwardenIgnoreAttributeLabel": {
     "message": "Permet que els llocs web excloguin camps per a l'emplenament automàtic"
@@ -1704,6 +1710,9 @@
   "importSharedFolderRequired": {
     "message": "Cal una carpeta compartida."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+  },
   "importIntoOrganization": {
     "message": "Els elements s'importaran a $ORGANIZATION$.",
     "placeholders": {
@@ -1715,15 +1724,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Mou tots els elements a una carpeta compartida"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "No es poden importar elements a $ORGANIZATION$ sense una carpeta compartida, i no en gestioneu cap. Trieu una altra ubicació.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Importa $COUNT$ elements",
@@ -1831,6 +1831,10 @@
     "message": "AVÍS",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "Info",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "warningCapitalized": {
     "message": "Advertència",
     "description": "Warning (should maintain locale-relevant capitalization)"
@@ -1871,9 +1875,6 @@
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden per empreses us permet compartir els elements de la vostra caixa forta amb altres usuaris mitjançant una organització. Més informació al lloc web bitwarden.com."
   },
-  "moveToOrganization": {
-    "message": "Desplaça a l'organització"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ desplaçat a $ORGNAME$",
     "placeholders": {
@@ -1898,6 +1899,15 @@
   },
   "updateEncryptionSettingsTitle": {
     "message": "Actualitza la configuració de xifratge"
+  },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "openWebApp": {
+    "message": "Open web app"
   },
   "updateEncryptionSettingsDesc": {
     "message": "La nova configuració de xifratge recomanada millorarà la seguretat del teu compte. Introdueix la contrasenya mestra per actualitzar-la ara."
@@ -2956,6 +2966,18 @@
   "selectRow": {
     "message": "Selecciona la fila"
   },
+  "deselectAll": {
+    "message": "Deselect all"
+  },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
+  "selectAll": {
+    "message": "Select all"
+  },
   "showingItemRange": {
     "message": "Mostrant $START$ - $END$ de $TOTAL$",
     "placeholders": {
@@ -3051,23 +3073,23 @@
   },
   "filterResults": {
     "message": "$COUNT$ resultats",
+    "description": "Shown above a filter menu's option list when a search matches more than one option.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "5"
       }
-    },
-    "description": "Shown above a filter menu's option list when a search matches more than one option."
+    }
   },
   "noFiltersMatchTerm": {
     "message": "Cap filtre coincideix amb “$SEARCH$”",
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes.",
     "placeholders": {
       "search": {
         "content": "$1",
         "example": "eng"
       }
-    },
-    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
+    }
   },
   "clearSearch": {
     "message": "Esborra la cerca"
@@ -3722,23 +3744,23 @@
   },
   "atRiskChangePrompt": {
     "message": "La teva contrasenya per a aquest lloc està en risc. $ORGANIZATION$ ha sol·licitat que la canviïs.",
+    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known."
+    }
   },
   "atRiskNavigatePromptV2": {
     "message": "La teva contrasenya per a aquest lloc està en risc. $ORGANIZATION$ ha sol·licitat que vagis a la configuració del teu compte i la canviïs.",
+    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided."
+    }
   },
   "reviewAndChangeAtRiskPassword": {
     "message": "Revisa i canvia una contrasenya en risc"
@@ -3869,6 +3891,14 @@
   },
   "sendTypeFile": {
     "message": "Fitxer"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Send files without the risk",
+    "description": "Title of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated."
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments.",
+    "description": "Body of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated. 'IDs' means identity documents."
   },
   "item": {
     "message": "Element"
@@ -6900,9 +6930,6 @@
   "autofillSuggestionsTip": {
     "message": "Guarda un inici de sessió d'aquest lloc web per omplir-lo automàticament"
   },
-  "yourVaultIsEmpty": {
-    "message": "La caixa forta està buida"
-  },
   "noItemsMatchSearch": {
     "message": "No s'ha trobat cap element que coincidisca amb la cerca"
   },
@@ -7154,39 +7181,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Col·lecció $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "La meva carpeta $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Carpeta $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Propietari $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7295,21 +7295,6 @@
   },
   "filters": {
     "message": "Filtres"
-  },
-  "filterVault": {
-    "message": "Filtra dades"
-  },
-  "filterApplied": {
-    "message": "S'ha aplicat un filtre"
-  },
-  "filterAppliedPlural": {
-    "message": "S'han aplicat $COUNT$ filtres",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "Detalls personals"
@@ -7496,14 +7481,8 @@
   "assign": {
     "message": "Assigna"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Només els membres de l'organització amb accés a aquestes col·leccions podran veure l'element."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Només els membres de la cavitat amb accés a aquestes carpetes compartides podran veure l'element."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Només els membres de l'organització amb accés a aquestes col·leccions podran veure els elements."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Només els membres de la cavitat amb accés a aquestes carpetes compartides podran veure els elements."
@@ -7606,23 +7585,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Seleccioneu les col·leccions per assignar"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 element es transferirà permanentment a l'organització seleccionada. Ja no seràs el propietari d'aquest element."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 element es transferirà permanentment a la cavitat seleccionada. Ja no seràs el propietari d'aquest element."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ elements es transferiran permanentment a l'organització seleccionada. Ja no seràs el propietari d'aquests elements.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ elements es transferiran permanentment a la cavitat seleccionada. Ja no seràs el propietari d'aquests elements.",
@@ -7661,26 +7625,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Carpetes compartides afegides correctament"
   },
-  "itemMovedToCollection": {
-    "message": "Element mogut a la col·lecció"
-  },
   "itemAddedToSharedFolder": {
     "message": "Element afegit a la carpeta compartida"
-  },
-  "itemMovedToCollections": {
-    "message": "Element mogut a les col·leccions"
   },
   "itemAddedToSharedFolders": {
     "message": "Element afegit a les carpetes compartides"
   },
-  "itemsMovedToCollection": {
-    "message": "Elements moguts a la col·lecció"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Elements afegits a la carpeta compartida"
-  },
-  "itemsMovedToCollections": {
-    "message": "Elements moguts a les col·leccions"
   },
   "itemsAddedToSharedFolders": {
     "message": "Elements afegits a les carpetes compartides"
@@ -7815,9 +7767,6 @@
   },
   "noItemsInTrash": {
     "message": "No hi ha cap element a la paperera"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Els elements que suprimiu apareixeran ací i s'eliminaran permanentment al cap de 30 dies"
   },
   "noItemsInTrashDescription": {
     "message": "Els elements que eliminis apareixeran aquí i s'eliminaran permanentment després de 30 dies."
@@ -8092,9 +8041,6 @@
   "settingsVaultOptions": {
     "message": "Opcions de la caixa forta"
   },
-  "emptyVaultDescription": {
-    "message": "La cavitat protegeix més que les teves contrasenyes. Emmagatzema de manera segura inicis de sessió, identificacions, targetes i notes aquí."
-  },
   "emptyVaultsDescription": {
     "message": "Afegeix inicis de sessió, identificacions, targetes i altres elements per començar."
   },
@@ -8210,18 +8156,15 @@
   },
   "newLoginNudgeBodyOne": {
     "message": "Inclou un",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyBold": {
     "message": "Lloc web",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyTwo": {
     "message": "perquè aquest inici de sessió aparegui com a suggeriment d'emplenament automàtic.",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newCardNudgeTitle": {
     "message": "Pagament en línia sense interrupcions"
@@ -8246,26 +8189,22 @@
   },
   "newSshNudgeBodyOne": {
     "message": "Emmagatzema les teves claus i connecta't amb l'agent SSH per a una autenticació ràpida i xifrada.",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "newSshNudgeBodyTwo": {
     "message": "Més informació sobre l'agent SSH",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "generatorNudgeTitle": {
     "message": "Creeu contrasenyes ràpidament"
   },
   "generatorNudgeBodyOne": {
     "message": "Creeu fàcilment contrasenyes fortes i úniques fent clic a",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyTwo": {
     "message": "per ajudar-vos a mantenir segurs els vostres inicis de sessió.",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyAria": {
     "message": "Creeu fàcilment contrasenyes fortes i úniques fent clic al botó Genera contrasenya per ajudar-vos a mantenir segurs els vostres inicis de sessió.",
@@ -8336,6 +8275,21 @@
   },
   "andMoreFeatures": {
     "message": "I més!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Built-in verification codes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Reports on risky passwords"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Secure file storage and sharing"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Trusted emergency contacts"
+  },
+  "prioritySupport247": {
+    "message": "24/7 priority support"
   },
   "advancedOnlineSecurity": {
     "message": "Seguretat en línia avançada"
@@ -9632,6 +9586,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "S'ha sol·licitat l'accés"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel·leu quan vulgueu",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9612,20 @@
   "excludedFromList": {
     "message": "Excluded from list",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
+  },
+  "attachmentsUpgradeTitle": {
+    "message": "Store sensitive documents safely"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Store passports, IDs, digital receipts, and more in your vault with encryption."
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",
