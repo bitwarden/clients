@@ -111,8 +111,6 @@ describe("access-audit event vocabulary", () => {
       [
         "requestExpiredUnanswered",
         "requestExpiredUnactivated",
-        "credentialAccessed",
-        "credentialAccessDenied",
         "leasingKillSwitchTriggered",
         "leasingFreezeEnabled",
         "leasingFreezeLifted",

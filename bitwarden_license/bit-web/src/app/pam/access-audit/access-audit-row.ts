@@ -124,15 +124,13 @@ export function auditKindLabelKey(kind: AccessAuditEventKind): string {
 }
 
 /**
- * Kinds no action emits: the seven the server marks "not emitted yet", `AccessConnectorRevoked`,
+ * Kinds no action emits: the five the server marks "not emitted yet", `AccessConnectorRevoked`,
  * and the four update kinds that `RotationConfigUpdated` and `TargetSystemUpdated` replaced. Stored
  * rows still get a label, but the Event filter leaves these out, since new events never match them.
  */
 export const UNEMITTED_AUDIT_KINDS: ReadonlySet<AccessAuditEventKind> = new Set([
   AccessAuditEventKind.RequestExpiredUnanswered,
   AccessAuditEventKind.RequestExpiredUnactivated,
-  AccessAuditEventKind.CredentialAccessed,
-  AccessAuditEventKind.CredentialAccessDenied,
   AccessAuditEventKind.LeasingKillSwitchTriggered,
   AccessAuditEventKind.LeasingFreezeEnabled,
   AccessAuditEventKind.LeasingFreezeLifted,
