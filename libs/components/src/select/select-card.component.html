@@ -1,0 +1,27 @@
+<div class="tw-flex tw-h-full tw-flex-col">
+  <bit-control-card
+    [icon]="icon()"
+    [disabled]="select().disabled()"
+    [labelFor]="field().labelForId()"
+  >
+    <ng-content select="[slot=start]" ngProjectAs="[slot=start]"></ng-content>
+    <ng-container ngProjectAs="bit-label">
+      <ng-content select="bit-label"></ng-content>
+      @if (field().required()) {
+        <sup aria-hidden class="tw-text-sm tw-text-fg-danger tw-relative tw-top-[-1px]">*</sup>
+        <span class="tw-sr-only"> ({{ "required" | i18n }})</span>
+      }
+    </ng-container>
+    <ng-content select="bit-hint" ngProjectAs="bit-hint"></ng-content>
+    <div class="tw-w-48 tw-shrink-0">
+      <div bitFieldContainer [hasError]="field().hasError()">
+        <div class="tw-size-full tw-min-w-0 tw-relative">
+          <ng-content></ng-content>
+        </div>
+      </div>
+    </div>
+  </bit-control-card>
+  @if (field().hasError()) {
+    <bit-error class="tw-ms-0.5" [error]="field().error()"></bit-error>
+  }
+</div>
