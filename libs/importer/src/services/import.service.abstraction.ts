@@ -12,6 +12,7 @@ import {
   OnePasswordSignInAddress,
   OnePasswordSignInMethods,
   OnePasswordSsoImportRequest,
+  OpenedOnePasswordAccount,
   SdkImportCredentials,
   SdkImportSummary,
 } from "../sdk";
@@ -65,6 +66,26 @@ export abstract class ImportServiceAbstraction {
     selectedImportTarget?: FolderView | CollectionView,
     canAccessImportExport?: boolean,
   ) => Promise<OnePasswordImportSummary>;
+
+  /**
+   * Signs in to 1Password through the SDK and downloads the account without choosing where it goes.
+   * Pass the result to `submitOnePassword`, or release it.
+   */
+  openOnePassword: (request: OnePasswordImportRequest) => Promise<OpenedOnePasswordAccount>;
+
+  /** Like `openOnePassword`, signing in through the identity provider. */
+  openOnePasswordSso: (request: OnePasswordSsoImportRequest) => Promise<OpenedOnePasswordAccount>;
+
+  /**
+   * Submits an opened 1Password account. The SDK consumes it whether or not this succeeds, so a
+   * failure means opening a new one.
+   */
+  submitOnePassword: (
+    opened: OpenedOnePasswordAccount,
+    organizationId?: string,
+    selectedImportTarget?: FolderView | CollectionView,
+    canAccessImportExport?: boolean,
+  ) => Promise<SdkImportSummary>;
 
   /** Asks 1Password how the account signs in, before anything but its email is asked for. */
   onePasswordSignInMethods: (
