@@ -508,6 +508,7 @@ export class WindowMain {
       title: app.name,
       icon: this.windowIcon(),
       titleBarStyle: isMac() ? "hiddenInset" : undefined,
+      titleBarOverlay: !isMac(),
       show: false,
       backgroundColor: await this.getBackgroundColor(),
       alwaysOnTop: this.enableAlwaysOnTop,
