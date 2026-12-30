@@ -223,6 +223,7 @@ jobs:
               path.startsWith("bitwarden_license/bit-web/src/app/") ||
               (path.startsWith("libs/") && !path.startsWith("libs/eslint/")) ||
               path === "package.json" ||
+              path === "tailwind.config.js" ||
               path.startsWith(".storybook/") ||
               path === ".github/workflows/chromatic.yml";
 
@@ -445,11 +446,21 @@ jobs:
           storybookBuildDir: ./storybook-static
           exitOnceUploaded: true
           onlyChanged: true
-          # Keep externals and untraced in sync with chromatic.yml
+          # Keep externals and untraced in sync with chromatic.yml, which explains what belongs in
+          # externals
           externals: |
-            libs/components/**/*.scss
-            libs/components/**/*.css
-            libs/components/tailwind.config*.js
+            libs/components/src/styles.css
+            libs/components/src/styles.scss
+            libs/components/src/variables.scss
+            libs/components/src/tw-theme-preflight.css
+            libs/components/src/tw-theme.css
+            libs/components/src/theme.css
+            libs/components/src/reset.css
+            libs/components/src/webfonts/**
+            libs/components/src/toast/toast.tokens.css
+            libs/components/tailwind.config.base.js
+            tailwind.config.js
+            libs/angular/src/scss/**
           untraced: |
             apps/web/src/locales/en/messages.json
             apps/browser/src/_locales/en/messages.json
