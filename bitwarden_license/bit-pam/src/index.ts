@@ -14,6 +14,8 @@ export {
   isKnownAccessCondition,
 } from "./abstractions/access-rule";
 export { AccessRuleSdkService } from "./abstractions/access-rule-sdk.service";
+export type { GatingGapView, GovernanceError } from "./abstractions/governance";
+export { GovernanceSdkService } from "./abstractions/governance-sdk.service";
 export { apiErrorBodyMessage } from "./abstractions/api-error";
 export type {
   AccessApprovalMode,
@@ -141,6 +143,7 @@ export { isUnlicensedError } from "./helpers/pam-license-error";
 export { AccessLeasesSdkService } from "./services/access-leases-sdk.service";
 export { AccessRequestsSdkService } from "./services/access-requests-sdk.service";
 export { AccessRulesSdkService } from "./services/access-rules-sdk.service";
+export { DefaultGovernanceSdkService } from "./services/governance-sdk.service";
 export { ApprovalsSdkService } from "./services/approvals-sdk.service";
 export { DefaultAccessEventService } from "./services/default-access-event.service";
 export { DefaultAccessRefreshService } from "./services/default-access-refresh.service";

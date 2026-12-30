@@ -78,13 +78,11 @@ requester's leasing flow, and the approver's inbox. Gated behind `FeatureFlag.Pa
   shared folder as an action chip with the rest behind a "+N" popover (`coverage-folder-chips`);
   activating a folder filters the table to it. Controlled folders use the chip's `accent-tertiary`
   (purple) variant, added to the component library for this page. The server sends ids only
-  (`CoverageDataService`), so `CoverageService` names them from local state: the synced vault
+  (`GovernanceSdkService.listGatingGaps`, over the SDK's `commercial().pam().governance()`), so
+  `CoverageService` names them from local state: the synced vault
   through `AccessNameResolverService` first, then, for a viewer allowed to read the whole
   organization, `getAllFromApiForOrganization` and `collectionAdminViews$`. An unresolved name
-  falls back to "Unknown item (…)" / "Unknown shared folder (…)" and the row still loads. Until
-  the server endpoint ships, the route binds `MockCoverageDataService` (real ids from a local dev
-  organization; `?coverageMock=empty|error` shows those states); swap it for an SDK-backed
-  implementation. The summary tiles come with their own story; `coverage-tiles-skeleton` waits
+  falls back to "Unknown item (…)" / "Unknown shared folder (…)" and the row still loads. The summary tiles come with their own story; `coverage-tiles-skeleton` waits
   for them.
 - `cipher-view-banner/`, the requester's entry point on an open gated cipher (it lives in
   `bit-pam-components`, with each state's card under `cards/`, the form in `request-access-form/`,
@@ -196,8 +194,9 @@ requester's leasing flow, and the approver's inbox. Gated behind `FeatureFlag.Pa
 Every PAM call goes through the Rust SDK (`client.commercial().pam()`), never HTTP. The one
 exception left is `access-audit/`: `AuditApiService` reads the audit trail over HTTP because the
 SDK has no audit client yet (see `access-audit/README.md`).
-`AccessRuleSdkService`, `AccessRequestSdkService`, `AccessLeaseSdkService`, and
-`ApprovalSdkService` are the abstract contracts; `bit-pam/src/services/*-sdk.service.ts` compose the
+`AccessRuleSdkService`, `AccessRequestSdkService`, `AccessLeaseSdkService`,
+`ApprovalSdkService` and `GovernanceSdkService` (the Coverage page's gating gaps) are the abstract
+contracts; `bit-pam/src/services/*-sdk.service.ts` compose the
 SDK client. `ApprovalSdkService` (`bit-pam/src/services/approvals-sdk.service.ts`) covers the
 approver-facing surface (the pending inbox, the approved requests that can still give access, the
 ended history a page at a time, recording a decision, and withdrawing an approval) via

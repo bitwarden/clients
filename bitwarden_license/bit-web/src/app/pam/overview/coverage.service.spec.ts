@@ -3,6 +3,7 @@ import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, of, throwError } from "rxjs";
 
 import { CollectionAdminService } from "@bitwarden/admin-console/common";
+import { GatingGapView, GovernanceSdkService } from "@bitwarden/bit-pam";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { OrganizationUserType } from "@bitwarden/common/admin-console/enums";
 import { PermissionsApi } from "@bitwarden/common/admin-console/models/api/permissions.api";
@@ -19,7 +20,6 @@ import {
   emptyResolvedNames,
 } from "../access-requests/access-name-resolver.service";
 
-import { CoverageDataService, CoverageGapResponse } from "./coverage-data.service";
 import { CoverageService } from "./coverage.service";
 
 const ORG_ID = "org-1" as OrganizationId;
@@ -31,7 +31,7 @@ const cipher = (id: string, name: string): CipherView => {
   return view;
 };
 
-const GAPS: CoverageGapResponse[] = [
+const GAPS = [
   {
     cipherId: "c-synced",
     gatedCollectionIds: ["f-member"],
@@ -44,10 +44,10 @@ const GAPS: CoverageGapResponse[] = [
     ungatedCollectionIds: ["f-nowhere"],
     gatingRuleIds: ["r-1"],
   },
-];
+] as unknown as GatingGapView[];
 
 describe("CoverageService", () => {
-  let data: MockProxy<CoverageDataService>;
+  let data: MockProxy<GovernanceSdkService>;
   let resolver: MockProxy<AccessNameResolverService>;
   let cipherService: MockProxy<CipherService>;
   let collectionAdminService: MockProxy<CollectionAdminService>;
@@ -63,7 +63,7 @@ describe("CoverageService", () => {
     TestBed.configureTestingModule({
       providers: [
         CoverageService,
-        { provide: CoverageDataService, useValue: data },
+        { provide: GovernanceSdkService, useValue: data },
         { provide: AccessNameResolverService, useValue: resolver },
         {
           provide: AccountService,
@@ -81,8 +81,8 @@ describe("CoverageService", () => {
   };
 
   beforeEach(() => {
-    data = mock<CoverageDataService>();
-    data.getCoverageGaps.mockResolvedValue(GAPS);
+    data = mock<GovernanceSdkService>();
+    data.listGatingGaps.mockResolvedValue(GAPS);
     resolver = mock<AccessNameResolverService>();
     resolver.resolveNames.mockResolvedValue(synced());
     cipherService = mock<CipherService>();
@@ -100,7 +100,7 @@ describe("CoverageService", () => {
   });
 
   it("returns no rows, and resolves nothing, when there are no gaps", async () => {
-    data.getCoverageGaps.mockResolvedValue([]);
+    data.listGatingGaps.mockResolvedValue([]);
 
     await expect(service().loadGaps(ORG_ID)).resolves.toEqual([]);
     expect(resolver.resolveNames).not.toHaveBeenCalled();
@@ -109,7 +109,7 @@ describe("CoverageService", () => {
   it("names rows from sync first, then from the organization-wide reads for an admin", async () => {
     const rows = await service().loadGaps(ORG_ID);
 
-    expect(data.getCoverageGaps).toHaveBeenCalledWith(ORG_ID);
+    expect(data.listGatingGaps).toHaveBeenCalledWith(ORG_ID);
     expect(rows.map((row) => row.cipherName)).toEqual(["Synced item", "Admin-only item"]);
     expect(rows[0].cipher?.id).toBe("c-synced");
     expect(rows[0].gatedFolders).toEqual([{ id: "f-member", name: "Member folder" }]);
@@ -130,7 +130,7 @@ describe("CoverageService", () => {
   });
 
   it("skips the organization-wide reads when sync names everything", async () => {
-    data.getCoverageGaps.mockResolvedValue([GAPS[0]]);
+    data.listGatingGaps.mockResolvedValue([GAPS[0]]);
     resolver.resolveNames.mockResolvedValue({
       ...synced(),
       collectionNameById: new Map([
@@ -159,7 +159,7 @@ describe("CoverageService", () => {
   });
 
   it("fails when the gaps themselves cannot be read", async () => {
-    data.getCoverageGaps.mockRejectedValue(new Error("server down"));
+    data.listGatingGaps.mockRejectedValue(new Error("server down"));
 
     await expect(service().loadGaps(ORG_ID)).rejects.toThrow("server down");
   });
@@ -170,7 +170,7 @@ describe("CoverageService", () => {
  * reads come from each role, as they do in production.
  */
 describe("CoverageService names by role and access", () => {
-  const MATRIX_GAPS: CoverageGapResponse[] = [
+  const MATRIX_GAPS = [
     {
       cipherId: "c-member",
       gatedCollectionIds: ["f-member"],
@@ -189,7 +189,7 @@ describe("CoverageService names by role and access", () => {
       ungatedCollectionIds: ["f-member"],
       gatingRuleIds: ["r-1"],
     },
-  ];
+  ] as unknown as GatingGapView[];
 
   type Viewer = {
     type: OrganizationUserType;
@@ -214,8 +214,8 @@ describe("CoverageService names by role and access", () => {
 
   const loadAs = async (viewer: Viewer) => {
     const organization = organizationFor(viewer);
-    const data = mock<CoverageDataService>();
-    data.getCoverageGaps.mockResolvedValue(MATRIX_GAPS);
+    const data = mock<GovernanceSdkService>();
+    data.listGatingGaps.mockResolvedValue(MATRIX_GAPS);
     const resolver = mock<AccessNameResolverService>();
     // Sync holds only what the viewer is a member of.
     resolver.resolveNames.mockResolvedValue({
@@ -240,7 +240,7 @@ describe("CoverageService names by role and access", () => {
     TestBed.configureTestingModule({
       providers: [
         CoverageService,
-        { provide: CoverageDataService, useValue: data },
+        { provide: GovernanceSdkService, useValue: data },
         { provide: AccessNameResolverService, useValue: resolver },
         {
           provide: AccountService,

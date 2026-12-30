@@ -7,10 +7,12 @@ import {
   AccessRefreshService,
   AccessRequestSdkService,
   AccessRuleSdkService,
+  GovernanceSdkService,
   LeasingErrorService,
   AccessLeasesSdkService,
   AccessRequestsSdkService,
   AccessRulesSdkService,
+  DefaultGovernanceSdkService,
   ApprovalsSdkService,
   DefaultAccessEventService,
   DefaultAccessRefreshService,
@@ -99,6 +101,11 @@ export function providePam(): SafeProvider[] {
     safeProvider({
       provide: AccessRuleSdkService,
       useClass: AccessRulesSdkService,
+      deps: [SdkService, AccountService, LogService],
+    }),
+    safeProvider({
+      provide: GovernanceSdkService,
+      useClass: DefaultGovernanceSdkService,
       deps: [SdkService, AccountService, LogService],
     }),
     safeProvider({

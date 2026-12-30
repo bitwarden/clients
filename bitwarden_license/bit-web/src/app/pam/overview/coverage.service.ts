@@ -2,10 +2,12 @@ import { Injectable, inject } from "@angular/core";
 import { firstValueFrom } from "rxjs";
 
 import { CollectionAdminService } from "@bitwarden/admin-console/common";
+import { GatingGapView, GovernanceSdkService } from "@bitwarden/bit-pam";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
+import { uuidAsString } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { getById } from "@bitwarden/common/platform/misc/rxjs-operators";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
@@ -13,8 +15,20 @@ import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 
 import { AccessNameResolverService } from "../access-requests/access-name-resolver.service";
 
-import { CoverageDataService, CoverageGapResponse } from "./coverage-data.service";
 import { CoverageGapRow } from "./coverage-gaps";
+
+/** A gap with its ids as plain strings, the way local vault state keys them. */
+type CoverageGap = {
+  cipherId: string;
+  gatedCollectionIds: string[];
+  ungatedCollectionIds: string[];
+};
+
+const toCoverageGap = (gap: GatingGapView): CoverageGap => ({
+  cipherId: uuidAsString(gap.cipherId),
+  gatedCollectionIds: gap.gatedCollectionIds.map(uuidAsString),
+  ungatedCollectionIds: gap.ungatedCollectionIds.map(uuidAsString),
+});
 
 type Names = {
   ciphers: Map<string, CipherView>;
@@ -33,7 +47,7 @@ type Names = {
  */
 @Injectable()
 export class CoverageService {
-  private readonly data = inject(CoverageDataService);
+  private readonly governance = inject(GovernanceSdkService);
   private readonly resolver = inject(AccessNameResolverService);
   private readonly accountService = inject(AccountService);
   private readonly organizationService = inject(OrganizationService);
@@ -41,7 +55,7 @@ export class CoverageService {
   private readonly collectionAdminService = inject(CollectionAdminService);
 
   async loadGaps(organizationId: OrganizationId): Promise<CoverageGapRow[]> {
-    const gaps = await this.data.getCoverageGaps(organizationId);
+    const gaps = (await this.governance.listGatingGaps(organizationId)).map(toCoverageGap);
     if (gaps.length === 0) {
       return [];
     }
@@ -59,10 +73,7 @@ export class CoverageService {
     });
   }
 
-  private async resolveNames(
-    organizationId: OrganizationId,
-    gaps: CoverageGapResponse[],
-  ): Promise<Names> {
+  private async resolveNames(organizationId: OrganizationId, gaps: CoverageGap[]): Promise<Names> {
     const names: Names = { ciphers: new Map(), folders: new Map() };
     try {
       const synced = await this.resolver.resolveNames(
