@@ -58,14 +58,16 @@ It also showed a login with an email, "Org Name" and a password being read as a 
 
 ### After relabelling
 
-Labels that this change had left open were then decided in form-corpus: which organization a login is for is an organization, a phone beside an email on a contact form is a phone, and one unlabelled password is a new password. This moves both columns, so these figures cannot be compared with the table above.
+Labels that this change had left open were then decided in form-corpus: which organization a login is for is an organization, and a phone beside an email on a contact form is a phone. This moves both columns, so these figures cannot be compared with the table above.
 
 |                                     | Heuristics | Before Decision 5 | After   |
 | ----------------------------------- | ---------- | ----------------- | ------- |
-| Unwanted offers, T0 / T1 / T2 / T3  | 1/0/4/2    | 0/0/1/0           | 0/0/1/0 |
+| Unwanted offers, T0 / T1 / T2 / T3  | 1/0/4/2    | 1/0/1/0           | 1/0/1/0 |
 | Right offers, T2 of 416 / T3 of 422 | 283/282    | 392/405           | 392/405 |
 | Values in unwanted fields, T2 / T3  | 5/5        | 0/1               | 0/1     |
 | Right values filled, T2 / T3        | 251/248    | 264/257           | 265/257 |
+
+The unwanted offer left on T0 is a generated password on a password input without any wording, on a page that does not say what it is for. It stays labelled as wanting nothing, because the user could not tell why the menu is there.
 
 ## Risks / Trade-offs
 
