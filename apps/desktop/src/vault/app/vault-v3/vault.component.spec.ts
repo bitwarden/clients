@@ -178,3 +178,60 @@ describe("VaultComponent openDeepLinkedCipher", () => {
     expect(viewCipher).not.toHaveBeenCalled();
   });
 });
+
+// The Edit menu's copy shortcuts read their item from `cipherToCopyFrom`, which uses only the list
+// table, the open item and the cipher service, so it is run on the component's prototype with those.
+describe("VaultComponent cipherToCopyFrom", () => {
+  const cipherService = mock<CipherService>();
+  const viewOf = (id: string) => Object.assign(new CipherView(), { id });
+
+  const cipherToCopyFrom = (options: {
+    focusedItem: CipherView | undefined;
+    openCipher: CipherView | null;
+    tableRendered?: boolean;
+  }) => {
+    const component = Object.assign(Object.create(VaultComponent.prototype), {
+      cipherService,
+      cipher: () => options.openCipher,
+      vaultListTable: () =>
+        options.tableRendered === false ? undefined : { focusedItem: () => options.focusedItem },
+    }) as unknown as { cipherToCopyFrom(): Promise<CipherView | null> };
+    return component.cipherToCopyFrom();
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it("uses the full view of the item whose row has focus", async () => {
+    const focused = viewOf("focused");
+    const full = viewOf("focused-full");
+    cipherService.getFullCipherView.mockResolvedValue(full);
+
+    const result = await cipherToCopyFrom({ focusedItem: focused, openCipher: viewOf("open") });
+
+    expect(cipherService.getFullCipherView).toHaveBeenCalledWith(focused);
+    expect(result).toBe(full);
+  });
+
+  it("falls back to the open item when no row has focus", async () => {
+    const open = viewOf("open");
+
+    const result = await cipherToCopyFrom({ focusedItem: undefined, openCipher: open });
+
+    expect(result).toBe(open);
+    expect(cipherService.getFullCipherView).not.toHaveBeenCalled();
+  });
+
+  it("falls back to the open item when the list table is not shown", async () => {
+    const open = viewOf("open");
+
+    const result = await cipherToCopyFrom({
+      focusedItem: undefined,
+      openCipher: open,
+      tableRendered: false,
+    });
+
+    expect(result).toBe(open);
+  });
+});
