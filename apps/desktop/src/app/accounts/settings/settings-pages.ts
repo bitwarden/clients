@@ -1,9 +1,11 @@
+import { ADVANCED_SETTINGS_SECTIONS } from "./advanced/advanced-settings.sections";
 import { SettingsSection } from "./definitions/setting-definition";
 import { GENERAL_SETTINGS_SECTIONS } from "./general/general-settings.sections";
+import { INTEGRATIONS_SETTINGS_SECTIONS } from "./integrations/integrations-settings.sections";
 import { SECURITY_SETTINGS_SECTIONS } from "./security/security-settings.sections";
 import { VAULT_SETTINGS_SECTIONS } from "./vault/vault-settings.sections";
 
-export type SettingsPageId = "security" | "vault" | "general";
+export type SettingsPageId = "security" | "vault" | "general" | "integrations" | "advanced";
 
 export interface SettingsPage {
   readonly id: SettingsPageId;
@@ -34,6 +36,18 @@ export const SETTINGS_PAGES: readonly SettingsPage[] = [
     labelKey: "general",
     descriptionKey: "settingsScopeDeviceDesc",
     sections: GENERAL_SETTINGS_SECTIONS,
+  },
+  {
+    id: "integrations",
+    labelKey: "integrationsHeader",
+    descriptionKey: "settingsScopeDeviceDesc",
+    sections: INTEGRATIONS_SETTINGS_SECTIONS,
+  },
+  {
+    id: "advanced",
+    labelKey: "advancedHeader",
+    descriptionKey: "settingsScopeDeviceDesc",
+    sections: ADVANCED_SETTINGS_SECTIONS,
   },
 ];
 

@@ -1,0 +1,27 @@
+<app-settings-action #action [setting]="settings.passkeyProvider">
+  <span
+    slot="label-end"
+    bitBadge
+    size="small"
+    class="tw-ms-2"
+    [variant]="passkeyProviderState()?.enabled ? 'success' : 'subtle'"
+    data-testid="settings-passkey-provider-state"
+  >
+    {{ (passkeyProviderState()?.enabled ? "turnedOn" : "turnedOff") | i18n }}
+  </span>
+  <span id="passkey-provider-link-hint" class="tw-sr-only">{{
+    "mayOpenSystemSettings" | i18n
+  }}</span>
+  <button
+    type="button"
+    id="settings_button_manage-passkey-provider"
+    bitButton
+    buttonType="secondary"
+    size="small"
+    class="tw-shrink-0 tw-whitespace-nowrap"
+    [attr.aria-describedby]="action.describedBy() + ' passkey-provider-link-hint'"
+    (click)="managePasskeyProvider()"
+  >
+    {{ "manageInSystemSettings" | i18n }}
+  </button>
+</app-settings-action>
