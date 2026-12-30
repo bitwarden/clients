@@ -242,6 +242,89 @@ describe("AutofillInlineMenuIframeService", () => {
         });
       });
 
+      describe("focusing the inline menu list", () => {
+        const sendListReady = () => sendPortMessage(portSpy, { command: "inlineMenuListReady" });
+
+        it("does not focus the iframe until the background relays that the list is ready", () => {
+          const iframe = autofillInlineMenuIframeService["iframe"];
+          const focusSpy = jest.spyOn(iframe, "focus");
+
+          sendPortMessage(portSpy, { command: "focusAutofillInlineMenuList" });
+          expect(focusSpy).not.toHaveBeenCalled();
+
+          sendListReady();
+          sendPortMessage(portSpy, { command: "focusAutofillInlineMenuList" });
+          expect(focusSpy).toHaveBeenCalledTimes(1);
+        });
+
+        it("waits for the list to report ready again after the iframe reloads", () => {
+          const iframe = autofillInlineMenuIframeService["iframe"];
+          const focusSpy = jest.spyOn(iframe, "focus");
+          sendListReady();
+
+          iframe.dispatchEvent(new Event(EVENTS.LOAD));
+          sendPortMessage(autofillInlineMenuIframeService["port"], {
+            command: "focusAutofillInlineMenuList",
+          });
+
+          expect(focusSpy).not.toHaveBeenCalled();
+        });
+
+        it("does not focus a re-inserted iframe on a ready message from before it was removed", () => {
+          const iframe = autofillInlineMenuIframeService["iframe"];
+          const focusSpy = jest.spyOn(iframe, "focus");
+          sendListReady();
+
+          // Re-inserting the iframe gives it a new window before its load event fires.
+          Object.defineProperty(iframe, "contentWindow", { value: { postMessage: jest.fn() } });
+          sendPortMessage(portSpy, { command: "focusAutofillInlineMenuList" });
+
+          expect(focusSpy).not.toHaveBeenCalled();
+        });
+
+        it("does not forward the ready message into the iframe", () => {
+          sendListReady();
+
+          expect(
+            autofillInlineMenuIframeService["iframe"].contentWindow.postMessage,
+          ).not.toHaveBeenCalled();
+        });
+
+        it("ignores ready messages posted to the page window", () => {
+          const iframe = autofillInlineMenuIframeService["iframe"];
+          const focusSpy = jest.spyOn(iframe, "focus");
+
+          globalThis.dispatchEvent(
+            new MessageEvent("message", {
+              data: { command: "inlineMenuListReady" },
+              origin: autofillInlineMenuIframeService["extensionOrigin"],
+              source: iframe.contentWindow,
+            }),
+          );
+          sendPortMessage(portSpy, { command: "focusAutofillInlineMenuList" });
+
+          expect(focusSpy).not.toHaveBeenCalled();
+        });
+
+        it("focuses the iframe before posting the focus message to it", () => {
+          const iframe = autofillInlineMenuIframeService["iframe"];
+          const focusSpy = jest.spyOn(iframe, "focus");
+          const message = { command: "focusAutofillInlineMenuList" };
+          sendListReady();
+
+          sendPortMessage(portSpy, message);
+
+          const postMessageMock = iframe.contentWindow.postMessage as jest.Mock;
+          expect(postMessageMock).toHaveBeenCalledWith(
+            expect.objectContaining(message),
+            autofillInlineMenuIframeService["extensionOrigin"],
+          );
+          expect(focusSpy.mock.invocationCallOrder[0]).toBeLessThan(
+            postMessageMock.mock.invocationCallOrder[0],
+          );
+        });
+      });
+
       describe("initializing the inline menu list", () => {
         let updateElementStylesSpy: jest.SpyInstance;
 

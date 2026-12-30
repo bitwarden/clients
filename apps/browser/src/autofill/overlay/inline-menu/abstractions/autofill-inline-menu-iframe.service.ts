@@ -29,6 +29,8 @@ export type BackgroundPortMessageHandlers = {
   updateAutofillInlineMenuGeneratedPassword: ({
     message,
   }: AutofillInlineMenuIframeExtensionMessageParam) => void;
+  focusAutofillInlineMenuList: ({ message }: AutofillInlineMenuIframeExtensionMessageParam) => void;
+  inlineMenuListReady: () => void;
 };
 
 export interface AutofillInlineMenuIframeService {
