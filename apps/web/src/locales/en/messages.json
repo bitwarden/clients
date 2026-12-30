@@ -7347,6 +7347,23 @@
       }
     }
   },
+  "changedSeatsForOrganizationIdFromTo": {
+    "message": "Changed seats for organization $ID$ from $FROM$ to $TO$.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "Google"
+      },
+      "from": {
+        "content": "$2",
+        "example": "10"
+      },
+      "to": {
+        "content": "$3",
+        "example": "20"
+      }
+    }
+  },
   "reinvitedUserId": {
     "message": "Re-invited user $ID$.",
     "placeholders": {

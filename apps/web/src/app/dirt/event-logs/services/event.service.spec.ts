@@ -645,3 +645,45 @@ describe("EventService provider member events", () => {
     expect(info.humanReadableMessage).toBe("reinvitedUserIdbbbb1111");
   });
 });
+
+describe("EventService events with before and after details", () => {
+  let sut: EventService;
+
+  const i18n = mock<I18nService>();
+  i18n.t.mockImplementation(
+    (id: string, p1?: string, p2?: string, p3?: string) =>
+      `${id}|${p1 ?? ""}|${p2 ?? ""}|${p3 ?? ""}`,
+  );
+
+  beforeEach(() => {
+    const policyService = mock<PolicyService>();
+    policyService.policies$.mockReturnValue(of([]));
+    const accountService = mock<AccountService>();
+    (accountService as any).activeAccount$ = of({ id: "user-id" });
+
+    sut = new EventService(i18n, policyService, accountService);
+  });
+
+  const seatsChanged = (details?: string) =>
+    ({
+      type: EventType.ProviderOrganization_SeatsChanged,
+      providerOrganizationId: "po-1111-2222",
+      providerId: "provider-1",
+      details,
+    }) as EventResponse;
+
+  it("renders the old and new seats when the details hold them", async () => {
+    const info = await sut.getEventInfo(seatsChanged('{"from":10,"to":20}'));
+
+    expect(info.humanReadableMessage).toBe("changedSeatsForOrganizationIdFromTo|po-1111-|10|20");
+    expect(info.message).toContain("changedSeatsForOrganizationIdFromTo");
+  });
+
+  it("escapes the values in the message but not in the export text", async () => {
+    const info = await sut.getEventInfo(seatsChanged('{"from":"<b>","to":"2"}'));
+
+    expect(info.message).toContain("&lt;b&gt;");
+    expect(info.message).not.toContain("<b>");
+    expect(info.humanReadableMessage).toBe("changedSeatsForOrganizationIdFromTo|po-1111-|<b>|2");
+  });
+});

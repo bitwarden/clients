@@ -988,6 +988,22 @@ export class EventService {
           this.getShortId(ev.providerOrganizationId),
         );
         break;
+      case EventType.ProviderOrganization_SeatsChanged: {
+        const change = this.parseChange(ev.details);
+        msg = this.i18nService.t(
+          "changedSeatsForOrganizationIdFromTo",
+          this.formatProviderOrganizationId(ev),
+          this.escapeHtml(change?.from),
+          this.escapeHtml(change?.to),
+        );
+        humanReadableMsg = this.i18nService.t(
+          "changedSeatsForOrganizationIdFromTo",
+          this.getShortId(ev.providerOrganizationId),
+          change?.from,
+          change?.to,
+        );
+        break;
+      }
       // Org Domain claiming events
       case EventType.OrganizationDomain_Added:
         msg = humanReadableMsg = this.i18nService.t("addedDomain", this.escapeHtml(ev.domainName));
@@ -1727,6 +1743,24 @@ export class EventService {
 
   private getShortId(id: string) {
     return id?.substring(0, 8);
+  }
+
+  // Reads the before and after values the server stores in Event.Details as {"from":..,"to":..}.
+  // Returns undefined when the details are missing or unreadable.
+  private parseChange(details: string | undefined): { from: string; to: string } | undefined {
+    if (!details) {
+      return undefined;
+    }
+
+    try {
+      const parsed: { from?: unknown; to?: unknown } | null = JSON.parse(details);
+      if (parsed?.from == null || parsed.to == null) {
+        return undefined;
+      }
+      return { from: String(parsed.from), to: String(parsed.to) };
+    } catch {
+      return undefined;
+    }
   }
 
   // Resolves the display name of the organization an event pertains to. Returns undefined if the
