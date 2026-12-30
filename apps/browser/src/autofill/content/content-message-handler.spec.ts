@@ -190,4 +190,22 @@ describe("ContentMessageHandler", () => {
       expect(chrome.runtime.onMessage.removeListener).toHaveBeenCalledWith(expect.any(Function));
     });
   });
+
+  describe("pagehide and pageshow", () => {
+    it("removes the extension message listener on pagehide and restores it on pageshow", () => {
+      const { EventSecurity: LoadedEventSecurity } = jest.requireActual("../utils/event-security");
+      jest.spyOn(LoadedEventSecurity, "isEventTrusted").mockReturnValue(true);
+      const addListenerMock = chrome.runtime.onMessage.addListener as jest.Mock;
+      const extensionMessageListener = addListenerMock.mock.calls.at(-1)[0];
+
+      window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true }));
+      expect(chrome.runtime.onMessage.removeListener).toHaveBeenCalledWith(
+        extensionMessageListener,
+      );
+
+      addListenerMock.mockClear();
+      window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+      expect(chrome.runtime.onMessage.addListener).toHaveBeenCalledWith(extensionMessageListener);
+    });
+  });
 });
