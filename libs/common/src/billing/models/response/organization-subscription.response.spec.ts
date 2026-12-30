@@ -48,11 +48,13 @@ describe("OrganizationSubscriptionResponse", () => {
     it("parses the Privileged Controls seat fields when present", () => {
       const response = new OrganizationSubscriptionResponse({
         PamSeats: 15,
+        OccupiedPamSeats: 7,
         MaxAutoscalePamSeats: 25,
         IsOnPamSalesInitiatedTrial: true,
       });
 
       expect(response.pamSeats).toBe(15);
+      expect(response.occupiedPamSeats).toBe(7);
       expect(response.maxAutoscalePamSeats).toBe(25);
       expect(response.isOnPamSalesInitiatedTrial).toBe(true);
     });
@@ -67,6 +69,7 @@ describe("OrganizationSubscriptionResponse", () => {
       const response = new OrganizationSubscriptionResponse({});
 
       expect(response.pamSeats).toBeUndefined();
+      expect(response.occupiedPamSeats).toBeUndefined();
       expect(response.maxAutoscalePamSeats).toBeUndefined();
       expect(response.isOnPamSalesInitiatedTrial).toBeUndefined();
     });
@@ -74,13 +77,29 @@ describe("OrganizationSubscriptionResponse", () => {
     it("leaves the Privileged Controls seat fields undefined when null", () => {
       const response = new OrganizationSubscriptionResponse({
         PamSeats: null,
+        OccupiedPamSeats: null,
         MaxAutoscalePamSeats: null,
         IsOnPamSalesInitiatedTrial: null,
       });
 
       expect(response.pamSeats).toBeUndefined();
+      expect(response.occupiedPamSeats).toBeUndefined();
       expect(response.maxAutoscalePamSeats).toBeUndefined();
       expect(response.isOnPamSalesInitiatedTrial).toBeUndefined();
+    });
+  });
+
+  describe("subscriptionChangesBlocked", () => {
+    it("parses subscriptionChangesBlocked when the server sends true", () => {
+      const response = new OrganizationSubscriptionResponse({ SubscriptionChangesBlocked: true });
+
+      expect(response.subscriptionChangesBlocked).toBe(true);
+    });
+
+    it("defaults subscriptionChangesBlocked to false when the server omits it", () => {
+      const response = new OrganizationSubscriptionResponse({});
+
+      expect(response.subscriptionChangesBlocked).toBe(false);
     });
   });
 });

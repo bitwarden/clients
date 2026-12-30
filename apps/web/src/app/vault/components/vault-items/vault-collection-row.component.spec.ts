@@ -20,13 +20,7 @@ import {
   TooltipDirective,
 } from "@bitwarden/components";
 import { ShareLinkMenuItemDirective } from "@bitwarden/tools-share";
-import {
-  CopyCipherFieldDirective,
-  VaultItemCopyActionsComponent,
-  Vfo1I18nPipe,
-  Vfo1IconPipe,
-  Vfo1TerminologyService,
-} from "@bitwarden/vault";
+import { CopyCipherFieldDirective, VaultItemCopyActionsComponent } from "@bitwarden/vault";
 
 import { CollectionNameBadgeComponent } from "../../../admin-console/organizations/collections";
 import { GroupNameBadgeComponent } from "../../../admin-console/organizations/collections/group-badge/group-name-badge.component";
@@ -67,10 +61,6 @@ describe("VaultCollectionRowComponent group badges", () => {
     i18nService.collator = new Intl.Collator("en");
     i18nService.t.mockImplementation((key) => key);
 
-    const vfo1TerminologyService = mock<Vfo1TerminologyService>();
-    (vfo1TerminologyService as any).enabled = () => false;
-    vfo1TerminologyService.iconClass.mockImplementation((icon) => icon);
-
     await TestBed.configureTestingModule({
       declarations: [HostComponent, VaultCollectionRowComponent],
       // Mirrors VaultItemsModule's imports, which is where this row is declared in production.
@@ -90,14 +80,9 @@ describe("VaultCollectionRowComponent group badges", () => {
         ScrollLayoutDirective,
         PremiumBadgeComponent,
         IconModule,
-        Vfo1I18nPipe,
-        Vfo1IconPipe,
         ShareLinkMenuItemDirective,
       ],
-      providers: [
-        { provide: I18nService, useValue: i18nService },
-        { provide: Vfo1TerminologyService, useValue: vfo1TerminologyService },
-      ],
+      providers: [{ provide: I18nService, useValue: i18nService }],
     }).compileComponents();
 
     const collection = new CollectionAdminView({

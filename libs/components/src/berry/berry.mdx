@@ -29,9 +29,23 @@ import { BerryComponent } from "@bitwarden/components";
 
 <Canvas of={stories.countType} />
 
+### Premium
+
+- Use the premium berry to point users toward a premium upgrade path.
+- Add `pulse` to make it pulse three times when it renders, then stop. Under reduced motion it does
+  not pulse.
+- Remove it the first time the user clicks the element it sits on.
+
+<Canvas of={stories.Premium} />
+
 ### All Variants
 
 <Canvas of={stories.AllVariants} />
+
+## On Other Components
+
+Button, icon button, action chip, and menu item each position a `<bit-berry>` placed inside them.
+See each component's docs for placement.
 
 ## Count Behavior
 

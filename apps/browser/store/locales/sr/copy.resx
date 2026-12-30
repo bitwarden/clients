@@ -121,55 +121,46 @@
     <value>Bitwarden Менаџер Лозинке</value>
   </data>
   <data name="Summary" xml:space="preserve">
-    <value>Било где, Bitwarden лако обезбеђује све ваше лозинке, приступне кључеве и осетљиве информације.</value>
+    <value>Securely store, share, and autofill passwords and passkeys anywhere.</value>
   </data>
   <data name="Description" xml:space="preserve">
-    <value>Препознат као најбољи руковалац лозинкама од стране PCMag, WIRED, The Verge, CNET, G2, и других!
+    <value>Bitwarden is the trusted open source password manager used by millions to secure their accounts from hackers and data breaches. Generate, save, and autofill strong passwords for every account on every device.
 
-ОСИГУРАЈТЕ ВАШ ДИГИТАЛНИ ЖИВОТ
-Осигурајте ваш дигитални живот и заштитите се против цурења података генерисањем и чувањем јединствених, јаких лозинки за сваки ваш налог. Држите све унутар потпуно екнриптованог трезора којем само ви имате приступ.
+Recognized by PCMag, WIRED, The Verge, CNET, G2, and more!
 
-ПРИСТУПИТЕ ВАШИМ ПОДАЦИМА, БИЛО ГДЕ, НА БИЛО КОМ УРЕЂАЈУ
-Са лакоћом управљајте, складиштите, штитите и делите неограничен број лозинки на неограниченом броју уређаја без органичења
+AUTOFILL EVERYTHING INSTANTLY
+Never forget a password again. Autofill logins from anywhere, on any device.
 
-СВАКО БИ ТРЕБАО ДА ИМА АЛАТЕ ДА БИ ОСТАО БЕЗБЕДАН НА МРЕЖИ
-Користите Bitwarden бесплатно без реклама или продаје података. Bitwarden верује да свако треба да има способност да остане безбедан на мрежи. Премијум планови нуде приступ напредним могућностима.
+EASILY GENERATE STRONG PASSWORDS
+Protect all accounts with long, complex, and unique passwords. Generate usernames and email aliases for added security.
 
-ОСНАЖИТЕ ВАШЕ ТИМОВЕ СА BITWARDEN-ОМ
-Планови за тимове и пословно окружење долазе са професионалним пословним могућностима. Неки од примера укључују SSO интеграцију, самостално хостовање, интеграцију са директоријумом и SCIM провизионисање, глобалне полисе, API приступ, записе догађаја и још више.
+A SECURE VAULT FOR SENSITIVE INFORMATION
+Keep passkeys, payment cards, secure notes, identities, and more in the end-to-end encrypted vault that syncs everywhere.
 
-Користите Bitwarden да би сте обезбедили вашу радну снагу и делили осетљиве информације са колегама.
+SYNC PASSKEYS SECURELY
+Create and store passkeys for your logins that you can use across your devices, regardless of browser, mobile device, or computer OS.
 
+SHARE PASSWORDS SAFELY
+Share logins with family or friends in a shared vault or use a secure link to directly share encrypted text, or vault items and files with Premium, with strong security controls.
 
-Додатни разлози да изаберете Bitwarden:
+ACCESS FROM ANY DEVICE
+Use Bitwarden on your phone, tablet, and computer, in every major browser. Store unlimited passwords and sync across unlimited devices.
 
-Енкрипција светске класе
-Лозинке су заштићене са напредном потпуном енкрипцијом (AES-256 bit, salted hashing, and PBKDF2 SHA-256) тако да ваши подаци остају сигурни и приватни.
+SECURITY YOU CAN VERIFY
+Bitwarden codebase is open source, meaning it can be viewed by anyone to ensure it functions securely. Third-party security audits are published annually. There’s nothing to hide.
 
-Ревизије треће стране
-Bitwarden редовно спроводи опсежне безбедносне ревизије трећих страна заједно са препознатим безбедносним фирмама. Ове годишње ревизије укључују процене изворног кода и тестирање пробојности Bitwarden-ових ИП адреса, сервера и веб апликација.
+INDIVIDUALS AND FAMILIES
+Bitwarden offers plans for everyone, even a basic free plan. Premium plans have even more features to make security easier, and a Families plan gives six users premium features and a shared vault.
 
-Напредна двофакторска аутентификација
-Обезбедите ваше пријаве са аутентификатором треће стране, кодовима послатим на е-пошту, или FIDO2 WebAuthn акредитивима као што су хардверски кључ или фраза.
+TEAMS AND ENTERPRISE
+Bitwarden secures businesses around the world. Features like Login with SSO, role-based access controls, SCIM provisioning, enterprise policies, reporting, and centralized ownership secure organizations of any size.
 
-Bitwarden Send
-Одашиљите податке директно другима док одржавате потпуну енкриптовану безбедност и ограничавате изалагање.
-
-Уграђени генератор
-Правите дугачке, комплексне и посебне лозинке и јединствена корисничка имена за сваки сајт који посећујете. Интегришите са провајдерима алијаса е-пошти за додатну приватност.
-
-Глобална превођења
-Bitwarden преводи постоје за више од 60 језика, преведени од стране глобалне заједнице уз помоћ Crowdin-а.
-
-Апликације за разне платформе
-Обезбедите и делите осетљиве податке у оквиру Bitwarden трезора из било којег прегледача, мобилног уређаја или оперативног система и више.
-
-Bitwarden обезбеђује више од обичних лозинки
-Потпуно енкриптовано решење за управљање акредитивима од Bitwarden-а оснажава организације да обезбеде све, укључујући тајне девелопера и фразе. Посетите Bitwarden.com да би сте сазнали више о Bitwarden руководиоцу тајнама и Bitwarden Passwordless.dev!
+MORE FROM BITWARDEN
+For developers and DevOps, Bitwarden Secrets Manager secures dev secrets, AI agents, and machine accounts and integrates with Bitwarden Password Manager.
 </value>
   </data>
   <data name="AssetTitle" xml:space="preserve">
-    <value>Било где, Bitwarden лако обезбеђује све ваше лозинке, приступне кључеве и осетљиве информације.</value>
+    <value>Securely store, share, and autofill passwords and passkeys anywhere.</value>
   </data>
   <data name="ScreenshotSync" xml:space="preserve">
     <value>Синхронизујте и приступите сефу са више уређаја</value>

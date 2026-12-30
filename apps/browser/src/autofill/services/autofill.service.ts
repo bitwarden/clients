@@ -57,7 +57,7 @@ import { InlineMenuFillTypes, type InlineMenuFillType } from "../enums/autofill-
 import AutofillField from "../models/autofill-field";
 import AutofillPageDetails from "../models/autofill-page-details";
 import AutofillScript from "../models/autofill-script";
-import { AUTOFILL_DENIED, FillOccurred, FillResult } from "../types/fill-result";
+import { AUTOFILL_DENIED, FillOccurred, FillResult } from "../orchestration";
 import {
   fieldContainsKeyword,
   isNonLoginUsernameField,
@@ -504,11 +504,15 @@ export default class AutofillService implements AutofillServiceInterface {
           return AutofillOutcome.Denied;
         }
 
-        // If we have a focused form, filter the page details to only include fields from that form
+        // If we have a focused form, filter the page details to only include fields from that form.
+        // Targeted fields (fill assist) have no form opid and must pass through. The targeting rule
+        // already scopes them to the right elements, so the form filter would strip every one.
         const details = options.focusedFieldForm
           ? {
               ...pd.details,
-              fields: pd.details.fields.filter((f) => f.form === options.focusedFieldForm),
+              fields: pd.details.fields.filter(
+                (f) => f.targeted || f.form === options.focusedFieldForm,
+              ),
             }
           : pd.details;
 
@@ -790,8 +794,24 @@ export default class AutofillService implements AutofillServiceInterface {
       ? this.resolveLoginIdentifierQualifier(pageDetails)
       : null;
 
+    // One time code fields are deferred and filled as a group after the loop so
+    // the resolved code can be distributed across multi-input OTP forms (one char
+    // per input), the same way the heuristic path handles them.
+    const totpFields: AutofillField[] = [];
+    const totpToFill =
+      options.allowTotpAutofill && options.canAccessTotp && isLoginCipher
+        ? cipher.login?.totp
+        : undefined;
+
     for (const field of pageDetails.fields) {
       if (!field.targeted || !field.fieldQualifier) {
+        continue;
+      }
+
+      if (field.fieldQualifier === AutofillTargetingRuleTypes.oneTimeCode) {
+        if (totpToFill) {
+          totpFields.push(field);
+        }
         continue;
       }
 
@@ -822,6 +842,20 @@ export default class AutofillService implements AutofillServiceInterface {
       }
 
       AutofillService.fillByOpid(fillScript, field, value);
+    }
+
+    if (totpToFill && totpFields.length > 0) {
+      const totpResponse = await firstValueFrom(this.totpService.getCode$(totpToFill));
+      const totpValue = totpResponse.code;
+      if (totpValue != null) {
+        totpFields.forEach((field, i) => {
+          // Distribute one char per input when the field count matches the code
+          // length; otherwise fill each with the full value. Mirrors the
+          // heuristic path's TOTP distribution.
+          const totpChar = totpValue.length === totpFields.length ? totpValue.charAt(i) : totpValue;
+          AutofillService.fillByOpid(fillScript, field, totpChar);
+        });
+      }
     }
 
     if (!fillScript.script.length) {
@@ -1416,6 +1450,66 @@ export default class AutofillService implements AutofillServiceInterface {
         }
       }
     });
+
+    // If no cardholder name field was matched by keyword and both a card number and CVV were
+    // found, fall back to the same count-based heuristic used by the inline menu qualifier:
+    // the sole field in the form scope that carries "name" or "nom" as a substring of any
+    // card attribute is almost certainly the cardholder name field. This handles exotic field
+    // names like "nameOnCard" or "name-on-cc" without requiring constant additions.
+    if (!fillFields.cardholderName && fillFields.number && fillFields.code) {
+      const formId = fillFields.number.form;
+      const fieldsInScope = formId
+        ? pageDetails.fields.filter((f) => f.form === formId)
+        : pageDetails.fields;
+
+      const alreadyMapped = new Set(
+        [
+          fillFields.number,
+          fillFields.code,
+          fillFields.exp,
+          fillFields.expMonth,
+          fillFields.expYear,
+          fillFields.brand,
+        ].filter(Boolean),
+      );
+
+      const nameFields = fieldsInScope.filter((f) => {
+        if (AutofillService.isExcludedFieldType(f, AutoFillConstants.ExcludedAutofillTypes)) {
+          return false;
+        }
+        if (!f.viewable || alreadyMapped.has(f)) {
+          return false;
+        }
+        return CreditCardAutoFillConstants.CardAttributes.some((attr) => {
+          const value = f[attr];
+          return (
+            typeof value === "string" &&
+            AutofillService.isFieldMatch(
+              value,
+              CreditCardAutoFillConstants.AmbiguousCardHolderFieldNames,
+              CreditCardAutoFillConstants.AmbiguousCardHolderFieldNames,
+            )
+          );
+        });
+      });
+
+      // A first, middle or last name is only part of a name, so it is never the cardholder name.
+      // Same rule as the inline menu qualifier; these lists include the matching autocomplete values.
+      if (
+        nameFields.length === 1 &&
+        !fieldContainsKeyword(
+          nameFields[0],
+          [
+            ...IdentityAutoFillConstants.FirstnameFieldNames,
+            ...IdentityAutoFillConstants.MiddlenameFieldNames,
+            ...IdentityAutoFillConstants.LastnameFieldNames,
+          ],
+          KeywordMatchMode.MatchesToken,
+        )
+      ) {
+        fillFields.cardholderName = nameFields[0];
+      }
+    }
 
     const card = options.cipher.card;
     this.makeScriptAction(fillScript, card, fillFields, filledFields, "cardholderName");

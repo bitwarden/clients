@@ -7,6 +7,8 @@ import { TwoFactorIconComponent } from "@bitwarden/angular/auth/components/two-f
 import { PremiumBadgeComponent } from "@bitwarden/angular/billing/components/premium-badge";
 import { OrganizationApiServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/organization/organization-api.service.abstraction";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
+import { PermissionsApi } from "@bitwarden/common/admin-console/models/api/permissions.api";
+import { OrganizationData } from "@bitwarden/common/admin-console/models/data/organization.data";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { OrganizationKeysResponse } from "@bitwarden/common/admin-console/models/response/organization-keys.response";
 import { OrganizationResponse } from "@bitwarden/common/admin-console/models/response/organization.response";
@@ -18,7 +20,6 @@ import { DialogService, ItemModule, ToastService } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
-import { Vfo1I18nPipe } from "@bitwarden/vault";
 
 import { DangerZoneComponent } from "../../../auth/settings/account/danger-zone.component";
 import { PreloadedEnglishI18nModule } from "../../../core/tests";
@@ -26,6 +27,18 @@ import { AccountFingerprintComponent } from "../../../key-management/account-fin
 import { SharedModule } from "../../../shared";
 
 import { AccountComponent } from "./account.component";
+
+function buildTestOrganization(
+  def: Partial<Omit<Organization, "permissions" | "id">> & {
+    id?: string;
+    permissions?: Partial<PermissionsApi>;
+  } = {},
+): Organization {
+  const { permissions, ...rest } = def;
+  const org = Object.assign(new Organization(new OrganizationData({} as any, {} as any)), rest);
+  org.permissions = Object.assign(new PermissionsApi(), permissions ?? {});
+  return org;
+}
 
 /**
  * The real `app-header` (`WebHeaderComponent`) pulls in `<app-product-switcher>` and
@@ -42,7 +55,7 @@ class StubHeaderComponent {}
 const ORG_ID = "org-1" as OrganizationId;
 const USER_ID = "user-1" as UserId;
 
-const mockOrganization = Object.assign(new Organization(), {
+const mockOrganization = buildTestOrganization({
   id: ORG_ID,
   name: "Acme Corp",
   useApi: false,
@@ -118,7 +131,6 @@ export default {
         PremiumBadgeComponent,
         ItemModule,
         TwoFactorIconComponent,
-        Vfo1I18nPipe,
       ],
       providers: [
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
@@ -136,9 +148,6 @@ export default {
     applicationConfig({
       providers: [
         importProvidersFrom(PreloadedEnglishI18nModule),
-        // Vfo1TerminologyService is `providedIn: "root"`, so it resolves ConfigService from the
-        // application root injector. Provide a flag-off default here so the `Default` story
-        // renders without relying on the global feature-flag toolbar (see .storybook/preview.tsx).
         { provide: ConfigService, useValue: { getFeatureFlag$: () => of(false) } },
       ],
     }),
@@ -147,25 +156,9 @@ export default {
 
 type Story = StoryObj<AccountComponent>;
 
-/** Organization settings, including the Collection management section. */
+/** Organization settings, including the Shared folder management section. */
 export const Default: Story = {
   render: () => ({
-    template: `<app-org-account></app-org-account>`,
-  }),
-};
-
-/**
- * The Collection management section with the VFO1 terminology flag on — the section heading,
- * description, checkbox labels, and the "Manage" permission all render "shared folder" terminology
- * (with the "Manage collection" permission shortened to just "Manage").
- */
-export const Vfo1Enabled: Story = {
-  render: () => ({
-    // Overriding ConfigService requires applicationConfig (not moduleMetadata) since
-    // Vfo1TerminologyService resolves it from the application root injector.
-    applicationConfig: {
-      providers: [{ provide: ConfigService, useValue: { getFeatureFlag$: () => of(true) } }],
-    },
     template: `<app-org-account></app-org-account>`,
   }),
 };

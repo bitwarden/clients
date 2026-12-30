@@ -1,5 +1,3 @@
-// FIXME: Update this file to be type safe and remove this and next line
-// @ts-strict-ignore
 import { Jsonify } from "type-fest";
 
 import { AllowedFeatureFlagTypes } from "../../../enums/feature-flag.enum";
@@ -13,13 +11,13 @@ import {
 } from "../response/server-config.response";
 
 export class ServerConfigData {
-  version: string;
-  gitHash: string;
+  version?: string;
+  gitHash?: string;
   server?: ThirdPartyServerConfigData;
   environment?: EnvironmentServerConfigData;
   utcDate: string;
   featureStates: { [key: string]: AllowedFeatureFlagTypes } = {};
-  push: PushSettingsConfigData;
+  push?: PushSettingsConfigData;
   settings: ServerSettings;
 
   constructor(serverConfigResponse: Partial<ServerConfigResponse>) {
@@ -27,28 +25,30 @@ export class ServerConfigData {
     this.gitHash = serverConfigResponse?.gitHash;
     this.server = serverConfigResponse?.server
       ? new ThirdPartyServerConfigData(serverConfigResponse.server)
-      : null;
+      : undefined;
     this.utcDate = new Date().toISOString();
     this.environment = serverConfigResponse?.environment
       ? new EnvironmentServerConfigData(serverConfigResponse.environment)
-      : null;
-    this.featureStates = serverConfigResponse?.featureStates;
+      : undefined;
+    this.featureStates = serverConfigResponse?.featureStates ?? {};
     this.settings = new ServerSettings(serverConfigResponse.settings);
     this.push = serverConfigResponse?.push
       ? new PushSettingsConfigData(serverConfigResponse.push)
-      : null;
+      : undefined;
   }
 
   static fromJSON(obj: Jsonify<ServerConfigData>): ServerConfigData {
     return Object.assign(new ServerConfigData({}), obj, {
-      server: obj?.server ? ThirdPartyServerConfigData.fromJSON(obj.server) : null,
-      environment: obj?.environment ? EnvironmentServerConfigData.fromJSON(obj.environment) : null,
+      server: obj?.server ? ThirdPartyServerConfigData.fromJSON(obj.server) : undefined,
+      environment: obj?.environment
+        ? EnvironmentServerConfigData.fromJSON(obj.environment)
+        : undefined,
     });
   }
 }
 
 export class PushSettingsConfigData {
-  pushTechnology: number;
+  pushTechnology?: number;
   vapidPublicKey?: string;
 
   constructor(response: Partial<PushSettingsConfigResponse>) {
@@ -62,8 +62,8 @@ export class PushSettingsConfigData {
 }
 
 export class ThirdPartyServerConfigData {
-  name: string;
-  url: string;
+  name?: string;
+  url?: string;
 
   constructor(response: Partial<ThirdPartyServerConfigResponse>) {
     this.name = response.name;
@@ -76,13 +76,13 @@ export class ThirdPartyServerConfigData {
 }
 
 export class EnvironmentServerConfigData {
-  cloudRegion: Region;
-  vault: string;
-  api: string;
-  identity: string;
-  notifications: string;
-  sso: string;
-  fillAssistRules: string;
+  cloudRegion?: Region;
+  vault?: string;
+  api?: string;
+  identity?: string;
+  notifications?: string;
+  sso?: string;
+  fillAssistRules?: string;
 
   constructor(response: Partial<EnvironmentServerConfigResponse>) {
     this.cloudRegion = response.cloudRegion;

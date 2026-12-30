@@ -12,9 +12,9 @@ describe("RequireSsoPolicy", () => {
   const policy = new RequireSsoPolicy();
 
   it("should have correct attributes", () => {
-    expect(policy.name).toBe("requireSsoPolicyTitle");
-    expect(policy.description).toBe("requireSsoPolicyDescV2");
-    expect(policy.prerequisiteKey).toBe("requireSsoPolicyReqV2");
+    expect(policy.name).toBe("requireSsoVfo1");
+    expect(policy.description).toBe("requireSsoPolicyDescListV2Vfo1");
+    expect(policy.prerequisiteKey).toBe("requireSsoPolicyReqV2Vfo1");
     expect(policy.type).toBe(PolicyType.RequireSso);
     expect(policy.component).toBe(SimpleTogglePolicyComponent);
   });

@@ -31,7 +31,7 @@ const paramBytesForAlg = {
   ES512: getParamSize(521),
 };
 
-type Alg = keyof typeof paramBytesForAlg;
+export type Alg = keyof typeof paramBytesForAlg;
 
 function getParamBytesForAlg(alg: Alg) {
   const paramBytes = paramBytesForAlg[alg];
@@ -67,8 +67,7 @@ function countPadding(
   return { padding, needs0x00 };
 }
 
-export function p1363ToDer(signature: Uint8Array) {
-  const alg = "ES256";
+export function p1363ToDer(signature: Uint8Array, alg: Alg) {
   const paramBytes = getParamBytesForAlg(alg);
 
   const signatureBytes = signature.length;

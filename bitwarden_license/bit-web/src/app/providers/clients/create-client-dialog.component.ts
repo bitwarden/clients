@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { Component, Inject, OnInit } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
 
@@ -31,12 +31,12 @@ type CreateClientDialogParams = {
   plans: PlanResponse[];
 };
 
-// FIXME: update to use a const object instead of a typescript enum
-// eslint-disable-next-line @bitwarden/platform/no-enums
-export enum CreateClientDialogResultType {
-  Closed = "closed",
-  Submitted = "submitted",
-}
+export const CreateClientDialogResultType = Object.freeze({
+  Closed: "closed",
+  Submitted: "submitted",
+} as const);
+export type CreateClientDialogResultType =
+  (typeof CreateClientDialogResultType)[keyof typeof CreateClientDialogResultType];
 
 export const openCreateClientDialog = (
   dialogService: DialogService,
@@ -49,7 +49,7 @@ export const openCreateClientDialog = (
 
 export class PlanCard {
   readonly name: string;
-  private readonly cost: number;
+  readonly cost: number;
   readonly type: PlanType;
   readonly plan: PlanResponse;
   selected: boolean;
@@ -104,10 +104,9 @@ export class PlanCard {
   }
 }
 
-// FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
-// eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
 @Component({
   templateUrl: "./create-client-dialog.component.html",
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule,
     ReactiveFormsModule,
@@ -120,8 +119,15 @@ export class PlanCard {
   ],
 })
 export class CreateClientDialogComponent implements OnInit {
-  protected discountPercentage: number | null | undefined;
-  protected formGroup = new FormGroup({
+  private readonly billingApiService = inject(BillingApiServiceAbstraction);
+  private readonly dialogParams = inject<CreateClientDialogParams>(DIALOG_DATA);
+  private readonly dialogRef = inject<DialogRef<CreateClientDialogResultType>>(DialogRef);
+  private readonly i18nService = inject(I18nService);
+  private readonly toastService = inject(ToastService);
+  private readonly webProviderService = inject(WebProviderService);
+  private readonly accountService = inject(AccountService);
+
+  protected readonly formGroup = new FormGroup({
     clientOwnerEmail: new FormControl<string>("", {
       nonNullable: true,
       validators: [Validators.required, Validators.email],
@@ -135,36 +141,30 @@ export class CreateClientDialogComponent implements OnInit {
       validators: [Validators.required, Validators.min(1)],
     }),
   });
-  protected loading = true;
-  protected planCards: PlanCard[] = [];
-  protected ResultType = CreateClientDialogResultType;
+  protected readonly discountPercentage = signal<number | null | undefined>(undefined);
+  protected readonly loading = signal(true);
+  protected readonly planCards = signal<PlanCard[]>([]);
+  protected readonly ResultType = CreateClientDialogResultType;
 
-  private providerPlans: ProviderPlanResponse[] = [];
-
-  constructor(
-    private billingApiService: BillingApiServiceAbstraction,
-    @Inject(DIALOG_DATA) private dialogParams: CreateClientDialogParams,
-    private dialogRef: DialogRef<CreateClientDialogResultType>,
-    private i18nService: I18nService,
-    private toastService: ToastService,
-    private webProviderService: WebProviderService,
-    private accountService: AccountService,
-  ) {}
+  private readonly providerPlans = signal<ProviderPlanResponse[]>([]);
 
   async ngOnInit(): Promise<void> {
     const response = await this.billingApiService.getProviderSubscription(
       this.dialogParams.providerId,
     );
 
-    this.providerPlans = response?.plans ?? [];
+    const providerPlans = response?.plans ?? [];
+    this.providerPlans.set(providerPlans);
 
-    this.discountPercentage = response.discountPercentage;
-    const discountFactor = this.discountPercentage ? (100 - this.discountPercentage) / 100 : 1;
+    this.discountPercentage.set(response.discountPercentage);
+    const discountFactor = response.discountPercentage
+      ? (100 - response.discountPercentage) / 100
+      : 1;
 
-    this.planCards = [];
+    const planCards: PlanCard[] = [];
 
-    for (let i = 0; i < this.providerPlans.length; i++) {
-      const providerPlan = this.providerPlans[i];
+    for (let i = 0; i < providerPlans.length; i++) {
+      const providerPlan = providerPlans[i];
       const plan = this.dialogParams.plans.find((plan) => plan.type === providerPlan.type);
 
       if (!plan) {
@@ -185,7 +185,7 @@ export class CreateClientDialogComponent implements OnInit {
           continue;
       }
 
-      this.planCards.push(
+      planCards.push(
         new PlanCard(
           planName,
           plan.PasswordManager.providerPortalSeatPrice * discountFactor,
@@ -196,23 +196,33 @@ export class CreateClientDialogComponent implements OnInit {
       );
     }
 
-    this.loading = false;
+    this.planCards.set(planCards);
+    this.loading.set(false);
   }
 
   protected selectPlan(name: string) {
-    this.planCards.forEach((planCard) => {
-      planCard.selected = planCard.name === name;
-    });
+    this.planCards.update((planCards) =>
+      planCards.map(
+        (planCard) =>
+          new PlanCard(
+            planCard.name,
+            planCard.cost,
+            planCard.type,
+            planCard.plan,
+            planCard.name === name,
+          ),
+      ),
+    );
   }
 
-  submit = async () => {
+  protected readonly submit = async (): Promise<void> => {
     this.formGroup.markAllAsTouched();
 
     if (this.formGroup.invalid) {
       return;
     }
 
-    const selectedPlanCard = this.planCards.find((planCard) => planCard.selected);
+    const selectedPlanCard = this.planCards().find((planCard) => planCard.selected);
 
     if (!selectedPlanCard) {
       return;
@@ -233,7 +243,7 @@ export class CreateClientDialogComponent implements OnInit {
       message: this.i18nService.t("createdNewClient"),
     });
 
-    await this.dialogRef.close(this.ResultType.Submitted);
+    await this.dialogRef.close(CreateClientDialogResultType.Submitted);
   };
 
   protected get unassignedSeats(): number {
@@ -270,10 +280,12 @@ export class CreateClientDialogComponent implements OnInit {
   }
 
   private getSelectedProviderPlan(): ProviderPlanResponse | null {
-    if (this.loading || !this.planCards) {
+    if (this.loading()) {
       return null;
     }
-    const selectedPlan = this.planCards.find((planCard) => planCard.selected)!.plan;
-    return this.providerPlans.find((providerPlan) => providerPlan.planName === selectedPlan.name)!;
+    const selectedPlan = this.planCards().find((planCard) => planCard.selected)!.plan;
+    return this.providerPlans().find(
+      (providerPlan) => providerPlan.planName === selectedPlan.name,
+    )!;
   }
 }

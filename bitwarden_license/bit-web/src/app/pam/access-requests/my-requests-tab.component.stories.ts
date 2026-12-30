@@ -53,19 +53,6 @@ function content() {
     ),
   ];
 
-  const extensions = [
-    toRequestRow(
-      accessRequest({
-        id: "req-extension",
-        extensionOfLeaseId: "lease-1",
-        leaseNotBefore: liveFromNow(0),
-        leaseNotAfter: liveFromNow(2 * HOUR),
-        reason: "Migration is still running.",
-      }),
-      names,
-    ),
-  ];
-
   const leases = [
     toLeaseRow(
       accessLease({ notBefore: liveFromNow(-15 * MINUTE), notAfter: liveFromNow(45 * MINUTE) }),
@@ -86,7 +73,7 @@ function content() {
     ),
   ];
 
-  return { pending, extensions, leases };
+  return { pending, leases };
 }
 
 function myAccess(
@@ -102,12 +89,11 @@ function myAccess(
       {
         provide: MyAccessService,
         useFactory: () => {
-          const { pending, extensions, leases } = build();
+          const { pending, leases } = build();
           return {
             loading$: of(loading),
             loadError$: of(null),
             pendingRows$: of(pending),
-            extensionRows$: of(extensions),
             leases$: of(leases),
             historyRows$: of([]),
             cipherById$: of(names.cipherById),
@@ -130,7 +116,7 @@ function myAccess(
   });
 }
 
-const empty = (): ReturnType<typeof content> => ({ pending: [], extensions: [], leases: [] });
+const empty = (): ReturnType<typeof content> => ({ pending: [], leases: [] });
 
 export default {
   title: "Web/PAM/Access Requests/My Requests Tab",
@@ -159,26 +145,27 @@ export default {
 
 type Story = StoryObj<MyRequestsTabComponent>;
 
-/** All three sections populated; the startable grant sits with the leases, not under Pending. */
+/** Every row kind at once: held access, a startable grant, and an undecided request. */
 export const Default: Story = {
   decorators: [myAccess()],
 };
 
 /**
- * A Collection filter applied, which shows the toolbar's applied state and narrows the other two
+ * A Shared folders filter applied, which shows the toolbar's applied state and narrows the other two
  * sections from outside its table.
  */
 export const Filtered: Story = {
   decorators: [myAccess()],
   play: async ({ canvasElement }) => {
-    const trigger = await within(canvasElement).findByRole("button", { name: /^Collection/ });
+    const trigger = await within(canvasElement).findByRole("button", { name: /^Shared folders/ });
     await userEvent.click(trigger);
-    await userEvent.click(await within(document.body).findByRole("radio", { name: /^Production/ }));
+    const menu = await within(document.body).findByRole("dialog", { name: "Shared folders" });
+    await userEvent.click(await within(menu).findByRole("treeitem", { name: /^Production/ }));
     await userEvent.keyboard("{Escape}");
   },
 };
 
-/** Pending and Active access show empty states; Extension requests renders nothing. */
+/** Pending and Active access show empty states. */
 export const Empty: Story = {
   decorators: [myAccess({ content: empty })],
 };
@@ -189,7 +176,6 @@ export const ActiveLeaseOnly: Story = {
     myAccess({
       content: () => ({
         pending: [],
-        extensions: [],
         leases: [
           toLeaseRow(
             accessLease({
@@ -224,7 +210,6 @@ export const ApprovedNotYetRedeemable: Story = {
             names,
           ),
         ],
-        extensions: [],
         leases: [],
       }),
     }),
@@ -251,7 +236,6 @@ export const ApprovedWindowLapsed: Story = {
             names,
           ),
         ],
-        extensions: [],
         leases: [
           toLeaseRow(
             accessLease({

@@ -1,6 +1,7 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, inject } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, Router } from "@angular/router";
 import {
   combineLatest,
@@ -11,18 +12,19 @@ import {
   switchMap,
 } from "rxjs";
 
+import { ProjectListView, ProjectService, ProjectView } from "@bitwarden/bit-sm";
 import {
   getOrganizationById,
   OrganizationService,
 } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { DialogRef, DialogService, ToastService } from "@bitwarden/components";
 import { openEntityEventsDialog } from "@bitwarden/web-vault/app/dirt/event-logs/components/entity-events/entity-events.component";
 
-import { ProjectListView } from "../../models/view/project-list.view";
-import { ProjectView } from "../../models/view/project.view";
 import {
   BulkConfirmationDetails,
   BulkConfirmationDialogComponent,
@@ -38,7 +40,6 @@ import {
   ProjectDialogComponent,
   ProjectOperation,
 } from "../dialog/project-dialog.component";
-import { ProjectService } from "../project.service";
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
@@ -48,6 +49,12 @@ import { ProjectService } from "../project.service";
   standalone: false,
 })
 export class ProjectsComponent implements OnInit {
+  // remove when SmTableV2 flag is removed
+  protected readonly tableV2Enabled = toSignal(
+    inject(ConfigService).getFeatureFlag$(FeatureFlag.SmTableV2),
+    { initialValue: false },
+  );
+
   protected projects$: Observable<ProjectListView[]>;
   protected search: string;
 

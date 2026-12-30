@@ -11,14 +11,22 @@
   [bitSubmit]="submit"
   [class]="editing() ? '' : '[&_[bitfieldcontainer]]:!tw-transition-none'"
 >
-  @if (!loading) {
+  @if (!loading()) {
     @let isItemTypeSend = sendFormService.sendFormConfig.sendType === SendType.Item;
     @if (isItemTypeSend) {
+      @if (itemSendItemDeleted | async) {
+        <bit-callout type="info" [title]="'itemSendDeletedItemCalloutTitle' | i18n">
+          {{ "itemSendDeletedItemCalloutBody" | i18n }}
+        </bit-callout>
+      }
       <app-item-details-v2
-        [cipher]="sendFormService.originalSendView()?.data.data"
+        [cipher]="itemViews().cipher"
+        [folder]="itemViews().folder"
+        [organization]="itemViews().organization"
+        [collections]="itemViews().collections"
         [showEmptyDetails]="false"
       >
-        @if (!sendDisabled()) {
+        @if (!sendDisabled() && !(itemSendItemDeleted | async)) {
           <button
             bitButton
             buttonType="primary"
@@ -34,17 +42,19 @@
             {{ "copyShareLink" | i18n }}
           </button>
         }
-        <button
-          bitButton
-          buttonType="secondary"
-          block
-          type="button"
-          slot="button"
-          class="tw-mt-4"
-          (click)="goToItem()"
-        >
-          {{ "viewItem" | i18n }}
-        </button>
+        @if (!(itemSendItemDeleted | async)) {
+          <button
+            bitButton
+            buttonType="secondary"
+            block
+            type="button"
+            slot="button"
+            class="tw-mt-4"
+            (click)="goToItem()"
+          >
+            {{ "viewItem" | i18n }}
+          </button>
+        }
       </app-item-details-v2>
     }
     @if (!sendDisabled() && !editing() && !isItemTypeSend) {

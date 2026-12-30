@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal, computed } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { FormControl } from "@angular/forms";
+import { FormControl, ReactiveFormsModule } from "@angular/forms";
 import { By } from "@angular/platform-browser";
 import { NoopAnimationsModule } from "@angular/platform-browser/animations";
 
@@ -176,7 +176,7 @@ describe("ChipFilterComponent", () => {
       component.writeValue(formControl.value!);
       fixture.detectChanges();
 
-      expect(component["selectedOption"]?.value).toBe("opt1");
+      expect(component["selectedOption"]()?.value).toBe("opt1");
     });
 
     it("should update form value when option is selected", () => {
@@ -241,19 +241,19 @@ describe("ChipFilterComponent", () => {
       getChipButton().click();
       fixture.detectChanges();
 
-      expect(component["menuWidth"]).toBeGreaterThanOrEqual(0);
+      expect(component["menuWidth"]()).toBeGreaterThanOrEqual(0);
     });
 
     it("should reset menu width when menu closes", () => {
       getChipButton().click();
       fixture.detectChanges();
 
-      component["menuWidth"] = 200;
+      component["menuWidth"].set(200);
 
       getMenuTriggerDirective().toggleMenu();
       fixture.detectChanges();
 
-      expect(component["menuWidth"]).toBeNull();
+      expect(component["menuWidth"]()).toBeNull();
     });
   });
 
@@ -265,7 +265,7 @@ describe("ChipFilterComponent", () => {
       const option = testOptions[0];
       component["selectOption"](option, new MouseEvent("click"));
 
-      expect(component["selectedOption"]).toEqual(option);
+      expect(component["selectedOption"]()).toEqual(option);
       expect(onChangeSpy).toHaveBeenCalledWith("opt1");
     });
 
@@ -297,12 +297,12 @@ describe("ChipFilterComponent", () => {
       clearButton.click();
       fixture.detectChanges();
 
-      expect(component["selectedOption"]).toBeNull();
+      expect(component["selectedOption"]()).toBeNull();
       expect(onChangeSpy).toHaveBeenCalledWith(null);
     });
 
     it("should display placeholder when no option is selected", () => {
-      expect(component["selectedOption"]).toBeFalsy();
+      expect(component["selectedOption"]()).toBeFalsy();
       expect(getChipButton().textContent).toContain("Select an option");
     });
 
@@ -330,12 +330,11 @@ describe("ChipFilterComponent", () => {
       parentMenuItem?.click();
       fixture.detectChanges();
 
-      expect(component["renderedOptions"]?.value).toBe("parent");
+      expect(component["renderedOptions"]()?.value).toBe("parent");
     });
 
     it("should show back navigation when in submenu", async () => {
       component.writeValue("child1");
-      component["setOrResetRenderedOptions"]();
       fixture.detectChanges();
 
       getChipButton().click();
@@ -351,7 +350,6 @@ describe("ChipFilterComponent", () => {
 
     it("should navigate back to parent menu", async () => {
       component.writeValue("child1");
-      component["setOrResetRenderedOptions"]();
       fixture.detectChanges();
 
       getChipButton().click();
@@ -367,21 +365,19 @@ describe("ChipFilterComponent", () => {
       backButton?.dispatchEvent(new MouseEvent("click"));
       fixture.detectChanges();
 
-      expect(component["renderedOptions"]?.value).toBeNull();
+      expect(component["renderedOptions"]()?.value).toBeNull();
     });
 
     it("should update rendered options when selected option has children", () => {
       component.writeValue("parent");
-      component["setOrResetRenderedOptions"]();
 
-      expect(component["renderedOptions"]?.value).toBe("parent");
+      expect(component["renderedOptions"]()?.value).toBe("parent");
     });
 
     it("should show parent menu if selected option has no children", () => {
       component.writeValue("child1");
-      component["setOrResetRenderedOptions"]();
 
-      expect(component["renderedOptions"]?.value).toBe("parent");
+      expect(component["renderedOptions"]()?.value).toBe("parent");
     });
   });
 
@@ -406,7 +402,7 @@ describe("ChipFilterComponent", () => {
       fixture.detectChanges();
 
       expect(component.options()).toEqual([]);
-      expect(component["rootTree"]?.children).toEqual([]);
+      expect(component["tree"]().root.children).toEqual([]);
     });
 
     it("should handle options without icons", () => {
@@ -435,22 +431,33 @@ describe("ChipFilterComponent", () => {
       expect(disabledMenuItem?.disabled).toBe(true);
     });
 
-    it("should handle writeValue called before options are initialized", async () => {
-      const testApp = fixture.componentInstance;
-
-      component["rootTree"] = null;
-
-      component.writeValue("opt1");
-
-      expect(component["pendingValue"]).toBe("opt1");
-      expect(component["selectedOption"]).toBeUndefined();
-
-      testApp.options.set(testOptions);
+    it("should keep the selection when options change and the value still exists", () => {
+      component.writeValue("child1");
       fixture.detectChanges();
-      await fixture.whenStable();
 
-      expect(component["selectedOption"]?.value).toBe("opt1");
-      expect(component["pendingValue"]).toBeUndefined();
+      fixture.componentInstance.options.set([
+        {
+          label: "Renamed Parent",
+          value: "parent",
+          children: [{ label: "Renamed", value: "child1" }],
+        },
+      ]);
+      fixture.detectChanges();
+
+      expect(component["selectedOption"]()?.label).toBe("Renamed");
+      expect(getChipButton().textContent).toContain("Renamed");
+    });
+
+    it("should clear the selection when options change and the value no longer exists", () => {
+      component.writeValue("opt1");
+      fixture.detectChanges();
+
+      fixture.componentInstance.options.set([{ label: "Option 2", value: "opt2" }]);
+      fixture.detectChanges();
+
+      expect(component["selectedOption"]()).toBeNull();
+      expect(getChipButton().textContent).toContain("Select an option");
+      expect(getClearButton()).toBeFalsy();
     });
   });
 });
@@ -604,6 +611,66 @@ describe("ChipFilterComponentWithDynamicOptions", () => {
     });
   });
 }); /* end of ChipFilterComponentWithDynamicOptions tests */
+
+describe("ChipFilterComponent with a form control", () => {
+  let fixture: ComponentFixture<TestAppWithFormControlComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [TestAppWithFormControlComponent, NoopAnimationsModule],
+      providers: [{ provide: I18nService, useValue: mockI18nService }],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(TestAppWithFormControlComponent);
+  });
+
+  const getChipButton = () =>
+    fixture.debugElement.query(By.directive(MenuTriggerForDirective))
+      ?.nativeElement as HTMLButtonElement;
+
+  it("should apply a value written before options load once they arrive", () => {
+    fixture.detectChanges();
+    expect(getChipButton().textContent).toContain("Select an option");
+
+    fixture.componentInstance.options.set([
+      { label: "Parent", value: "parent", children: [{ label: "Child 1", value: "child1" }] },
+    ]);
+    fixture.detectChanges();
+
+    expect(getChipButton().textContent).toContain("Child 1");
+  });
+
+  it("should update the form control when the selection is cleared", () => {
+    fixture.componentInstance.options.set([{ label: "Child 1", value: "child1" }]);
+    fixture.detectChanges();
+
+    (
+      fixture.debugElement.query(By.css('button[aria-label^="Remove"]'))
+        .nativeElement as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.control.value).toBeNull();
+    expect(getChipButton().textContent).toContain("Select an option");
+  });
+});
+
+@Component({
+  selector: "test-app-with-form-control",
+  template: `
+    <bit-chip-filter
+      placeholderText="Select an option"
+      [options]="options()"
+      [formControl]="control"
+    />
+  `,
+  imports: [ChipFilterComponent, ReactiveFormsModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class TestAppWithFormControlComponent {
+  readonly options = signal<ChipFilterOption<string>[]>([]);
+  readonly control = new FormControl<string | null>("child1");
+}
 @Component({
   selector: "test-app-with-dynamic-options",
   template: `

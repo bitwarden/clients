@@ -121,54 +121,46 @@
     <value>Bitwarden పాస్‌వర్డ్ మేనేజర్</value>
   </data>
   <data name="Summary" xml:space="preserve">
-    <value>ఇంట్లో, పనిలో లేదా ప్రయాణంలో, Bitwarden మీ పాస్‌వర్డ్‌లు, పాస్‌కీలు మరియు సున్నితమైన సమాచారాన్ని సులభంగా భద్రపరుస్తుంది.</value>
+    <value>Securely store, share, and autofill passwords and passkeys anywhere.</value>
   </data>
   <data name="Description" xml:space="preserve">
-    <value>PCMag, WIRED, The Verge, CNET, G2 మరియు మరిన్నింటి ద్వారా ఉత్తమ పాస్‌వర్డ్ మేనేజర్‌గా గుర్తించబడింది!
+    <value>Bitwarden is the trusted open source password manager used by millions to secure their accounts from hackers and data breaches. Generate, save, and autofill strong passwords for every account on every device.
 
-మీ డిజిటల్ జీవితాన్ని సురక్షితం చేసుకోండి
-ప్రతి ఖాతా కోసం ప్రత్యేకమైన, బలమైన పాస్‌వర్డ్‌లను జనరేట్ చేయడం మరియు సేవ్ చేయడం ద్వారా మీ డిజిటల్ జీవితాన్ని సురక్షితం చేసుకోండి మరియు డేటా ఉల్లంఘనల నుండి రక్షించుకోండి. మీరు మాత్రమే యాక్సెస్ చేయగల ఎండ్-టు-ఎండ్ ఎన్‌క్రిప్టెడ్ పాస్‌వర్డ్ వాల్ట్‌లో ప్రతిదీ నిర్వహించండి.
+Recognized by PCMag, WIRED, The Verge, CNET, G2, and more!
 
-మీ డేటాను ఎక్కడైనా, ఎప్పుడైనా, ఏ పరికరంలోనైనా యాక్సెస్ చేయండి
-పరిమితులు లేకుండా అపరిమిత పరికరాలలో అపరిమిత పాస్‌వర్డ్‌లను సులభంగా నిర్వహించండి, నిల్వ చేయండి, సురక్షితం చేయండి మరియు పంచుకోండి.
+AUTOFILL EVERYTHING INSTANTLY
+Never forget a password again. Autofill logins from anywhere, on any device.
 
-ఆన్‌లైన్‌లో సురక్షితంగా ఉండడానికి ప్రతి ఒక్కరూ సాధనాలను కలిగి ఉండాలి
-ప్రకటనలు లేదా డేటా విక్రయం లేకుండా Bitwardenను ఉచితంగా ఉపయోగించండి. ఆన్‌లైన్‌లో సురక్షితంగా ఉండే సామర్థ్యం ప్రతి ఒక్కరికీ ఉండాలని Bitwarden విశ్వసిస్తుంది. ప్రీమియం ప్లాన్‌లు అధునాతన ఫీచర్లకు యాక్సెస్‌ను అందిస్తాయి.
+EASILY GENERATE STRONG PASSWORDS
+Protect all accounts with long, complex, and unique passwords. Generate usernames and email aliases for added security.
 
-Bitwardenతో మీ బృందాలను శక్తివంతం చేయండి
-Teams మరియు Enterprise కోసం ప్లాన్‌లు వృత్తిపరమైన వ్యాపార ఫీచర్లతో వస్తాయి. కొన్ని ఉదాహరణలలో SSO ఇంటిగ్రేషన్, సెల్ఫ్-హోస్టింగ్, డైరెక్టరీ ఇంటిగ్రేషన్ మరియు SCIM ప్రొవిజనింగ్, గ్లోబల్ పాలసీలు, API యాక్సెస్, ఈవెంట్ లాగ్‌లు మరియు మరిన్ని ఉన్నాయి.
+A SECURE VAULT FOR SENSITIVE INFORMATION
+Keep passkeys, payment cards, secure notes, identities, and more in the end-to-end encrypted vault that syncs everywhere.
 
-మీ కార్యబలాన్ని సురక్షితం చేయడానికి మరియు సహోద్యోగులతో సున్నితమైన సమాచారాన్ని పంచుకోవడానికి Bitwardenను ఉపయోగించండి.
+SYNC PASSKEYS SECURELY
+Create and store passkeys for your logins that you can use across your devices, regardless of browser, mobile device, or computer OS.
 
+SHARE PASSWORDS SAFELY
+Share logins with family or friends in a shared vault or use a secure link to directly share encrypted text, or vault items and files with Premium, with strong security controls.
 
-Bitwardenను ఎంచుకోవడానికి మరిన్ని కారణాలు:
+ACCESS FROM ANY DEVICE
+Use Bitwarden on your phone, tablet, and computer, in every major browser. Store unlimited passwords and sync across unlimited devices.
 
-ప్రపంచ-స్థాయి ఎన్‌క్రిప్షన్
-పాస్‌వర్డ్‌లు అధునాతన ఎండ్-టు-ఎండ్ ఎన్‌క్రిప్షన్ (AES-256 బిట్, సాల్టెడ్ హాషింగ్ మరియు PBKDF2 SHA-256)తో రక్షించబడతాయి, తద్వారా మీ డేటా సురక్షితంగా మరియు ప్రైవేట్‌గా ఉంటుంది.
+SECURITY YOU CAN VERIFY
+Bitwarden codebase is open source, meaning it can be viewed by anyone to ensure it functions securely. Third-party security audits are published annually. There’s nothing to hide.
 
-3వ-పక్ష ఆడిట్‌లు
-Bitwarden క్రమం తప్పకుండా ప్రముఖ భద్రతా సంస్థలతో సమగ్ర తృతీయ-పక్ష భద్రతా ఆడిట్‌లను నిర్వహిస్తుంది. ఈ వార్షిక ఆడిట్‌లలో Bitwarden IPలు, సర్వర్‌లు మరియు వెబ్ అప్లికేషన్‌లలో సోర్స్ కోడ్ అసెస్‌మెంట్‌లు మరియు పెనెట్రేషన్ టెస్టింగ్ ఉంటాయి.
+INDIVIDUALS AND FAMILIES
+Bitwarden offers plans for everyone, even a basic free plan. Premium plans have even more features to make security easier, and a Families plan gives six users premium features and a shared vault.
 
-అధునాతన 2FA
-తృతీయ-పక్ష ప్రామాణీకరణ, ఇమెయిల్ చేసిన కోడ్‌లు లేదా FIDO2 WebAuthn ఆధారాలు (హార్డ్‌వేర్ భద్రతా కీ లేదా పాస్‌కీ వంటివి)తో మీ లాగిన్‌ను సురక్షితం చేయండి.
+TEAMS AND ENTERPRISE
+Bitwarden secures businesses around the world. Features like Login with SSO, role-based access controls, SCIM provisioning, enterprise policies, reporting, and centralized ownership secure organizations of any size.
 
-Bitwarden సెండ్
-ఎండ్-టు-ఎండ్ ఎన్‌క్రిప్టెడ్ భద్రతను నిర్వహిస్తూనే మరియు బహిర్గతత్వాన్ని పరిమితం చేస్తూనే ఇతరులకు నేరుగా డేటాను ప్రసారం చేయండి.
-
-అంతర్నిర్మిత జనరేటర్
-మీరు సందర్శించే ప్రతి సైట్ కోసం పొడవైన, సంక్లిష్టమైన మరియు విభిన్న పాస్‌వర్డ్‌లు మరియు ప్రత్యేక వినియోగదారు పేర్లను సృష్టించండి. అదనపు గోప్యత కోసం ఇమెయిల్ అలియాస్ ప్రొవైడర్‌లతో ఇంటిగ్రేట్ చేయండి.
-
-ప్రపంచ అనువాదాలు
-Bitwarden అనువాదాలు 60 కంటే ఎక్కువ భాషలకు ఉన్నాయి, వాటిని Crowdin ద్వారా ప్రపంచ సమాజం అనువదించింది.
-
-క్రాస్-ప్లాట్‌ఫారమ్ అప్లికేషన్‌లు
-ఏ బ్రౌజర్, మొబైల్ పరికరం లేదా డెస్క్‌టాప్ OS నుండైనా మీ Bitwarden వాల్ట్‌లో సున్నితమైన డేటాను సురక్షితం చేయండి మరియు పంచుకోండి.
-
-Bitwarden పాస్‌వర్డ్‌లను మాత్రమే కాకుండా మరిన్నింటిని సురక్షితం చేస్తుంది
-Bitwarden నుండి ఎండ్-టు-ఎండ్ ఎన్‌క్రిప్టెడ్ ఆధారాల నిర్వహణ పరిష్కారాలు సంస్థలను డెవలపర్ రహస్యాలు మరియు పాస్‌కీ అనుభవాలతో సహా ప్రతిదీ సురక్షితం చేయడానికి శక్తివంతం చేస్తాయి. Bitwarden సీక్రెట్స్ మేనేజర్ మరియు Bitwarden Passwordless.dev గురించి మరింత తెలుసుకోవడానికి Bitwarden.comని సందర్శించండి!</value>
+MORE FROM BITWARDEN
+For developers and DevOps, Bitwarden Secrets Manager secures dev secrets, AI agents, and machine accounts and integrates with Bitwarden Password Manager.
+</value>
   </data>
   <data name="AssetTitle" xml:space="preserve">
-    <value>ఇంట్లో, పనిలో లేదా ప్రయాణంలో, Bitwarden మీ పాస్‌వర్డ్‌లు, పాస్‌కీలు మరియు సున్నితమైన సమాచారాన్ని సులభంగా భద్రపరుస్తుంది.</value>
+    <value>Securely store, share, and autofill passwords and passkeys anywhere.</value>
   </data>
   <data name="ScreenshotSync" xml:space="preserve">
     <value>బహుళ పరికరాల నుండి మీ వాల్ట్‌ను సింక్ చేయండి మరియు యాక్సెస్ చేయండి</value>

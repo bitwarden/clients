@@ -8,14 +8,9 @@ export class OrganizationCollectionResponse extends CollectionResponse {
   groups: SelectionReadOnly[];
   users: SelectionReadOnly[];
 
-  constructor(
-    o: CollectionView,
-    groups: SelectionReadOnly[],
-    users: SelectionReadOnly[],
-    useSharedFoldersTerm = false,
-  ) {
+  constructor(o: CollectionView, groups: SelectionReadOnly[], users: SelectionReadOnly[]) {
     super(o);
-    this.object = useSharedFoldersTerm ? "org-shared-folder" : "org-collection";
+    this.object = "org-shared-folder";
     this.groups = groups;
     this.users = users;
   }

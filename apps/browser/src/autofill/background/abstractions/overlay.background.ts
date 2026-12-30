@@ -151,6 +151,7 @@ export type OverlayBackgroundExtensionMessage = {
   isFieldCurrentlyFilling?: boolean;
   subFrameData?: SubFrameOffsetData;
   focusedFieldData?: FocusedFieldData;
+  focusedFieldValue?: string;
   allFieldsRect?: AutofillField[];
   isOpeningFullInlineMenu?: boolean;
   styles?: Partial<CSSStyleDeclaration>;
@@ -249,6 +250,8 @@ export type OverlayBackgroundExtensionMessageHandlers = {
   getAutofillInlineMenuVisibility: () => void;
   openAutofillInlineMenu: ({ message, sender }: BackgroundOnMessageHandlerParams) => Promise<void>;
   getInlineMenuCardsVisibility: () => void;
+  getFilterInlineMenuSettingValue: () => void;
+  updateFocusedFieldValue: ({ message, sender }: BackgroundOnMessageHandlerParams) => void;
   getInlineMenuIdentitiesVisibility: () => void;
   getInlineMenuSshKeysVisibility: () => void;
   closeAutofillInlineMenu: ({ message, sender }: BackgroundOnMessageHandlerParams) => void;
@@ -269,13 +272,6 @@ export type OverlayBackgroundExtensionMessageHandlers = {
     sender,
   }: BackgroundOnMessageHandlerParams) => void;
   collectPageDetailsResponse: ({ message, sender }: BackgroundOnMessageHandlerParams) => void;
-  doFullSync: () => void;
-  addedCipher: () => void;
-  addEditCipherSubmitted: () => void;
-  editedCipher: () => void;
-  deletedCipher: () => void;
-  bgSaveCipher: () => void;
-  updateOverlayCiphers: () => void;
   fido2AbortRequest: ({ sender }: BackgroundSenderParam) => void;
   routeTargetedFieldsToFrame: ({ message, sender }: BackgroundOnMessageHandlerParams) => void;
 };
@@ -314,6 +310,7 @@ export type InlineMenuListPortMessageHandlers = {
   refreshGeneratedPassword: () => Promise<void>;
   fillGeneratedPassword: ({ port }: PortConnectionParam) => Promise<void>;
   refreshOverlayCiphers: () => Promise<void>;
+  showAllInlineMenuItems: ({ port }: PortConnectionParam) => void;
 };
 
 export interface OverlayBackground {

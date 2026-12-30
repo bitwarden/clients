@@ -30,7 +30,7 @@ describe("PasswordGeneratorPolicy", () => {
 
   it("should have correct attributes", () => {
     expect(policy.name).toBe("passwordGenerator");
-    expect(policy.description).toBe("passwordGeneratorPolicyDescV2");
+    expect(policy.description).toBe("passwordGeneratorPolicyDescListVfo1");
     expect(policy.showDescription).toBe(false);
     expect(policy.type).toBe(PolicyType.PasswordGenerator);
     expect(policy.component).toBe(PasswordGeneratorPolicyComponent);

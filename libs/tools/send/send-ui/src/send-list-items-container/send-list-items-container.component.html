@@ -22,6 +22,9 @@
           @if (send.type === sendType.File) {
             <bit-icon name="bwi-file" class="bwi-lg tw-text-muted tw-w-6" />
           }
+          @if (send.type === sendType.Item && itemIcon(send); as icon) {
+            <bit-icon [name]="icon" class="bwi-lg tw-text-muted tw-w-6" />
+          }
         </div>
         {{ send.name }}
         <div slot="default-trailing" class="tw-flex tw-gap-2 tw-relative tw-z-10">
@@ -54,16 +57,18 @@
         </span>
       </button>
       <ng-container slot="end">
-        <bit-item-action>
-          <button
-            class="tw-p-1"
-            bitIconButton="bwi-clone"
-            size="small"
-            type="button"
-            (click)="copySendLink(send)"
-            label="{{ 'copyLink' | i18n }} - {{ send.name }}"
-          ></button>
-        </bit-item-action>
+        @if (!send.disabled) {
+          <bit-item-action>
+            <button
+              class="tw-p-1"
+              bitIconButton="bwi-clone"
+              size="small"
+              type="button"
+              (click)="copySendLink(send)"
+              label="{{ 'copyLink' | i18n }} - {{ send.name }}"
+            ></button>
+          </bit-item-action>
+        }
         <bit-item-action>
           <button
             bitIconButton="bwi-trash"

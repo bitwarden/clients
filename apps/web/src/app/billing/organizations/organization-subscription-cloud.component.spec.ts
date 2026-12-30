@@ -1,6 +1,7 @@
 import { DatePipe } from "@angular/common";
 import { ChangeDetectionStrategy, Component, input, output } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { By } from "@angular/platform-browser";
 import { ActivatedRoute, convertToParamMap, ParamMap, Router } from "@angular/router";
 import { mock } from "jest-mock-extended";
 import { BehaviorSubject, Observable, of, Subject, throwError } from "rxjs";
@@ -16,6 +17,7 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { DialogService, ToastService } from "@bitwarden/components";
 import { SubscriptionCardActions, SubscriptionPreview } from "@bitwarden/subscription";
 
@@ -34,6 +36,7 @@ import {
 import { OrganizationSubscriptionCloudComponent } from "./organization-subscription-cloud.component";
 import { OrganizationSubscriptionDataService } from "./organization-subscription-data.service";
 import { PrivilegedControlsAdjustSubscriptionComponent } from "./privileged-controls-adjust-subscription.component";
+import { PrivilegedControlsPurchaseComponent } from "./privileged-controls-purchase.component";
 import * as restartSubscriptionDialog from "./restart-subscription-dialog.component";
 import { RestartSubscriptionDialogResultType } from "./restart-subscription-dialog.component";
 import { SecretsManagerAdjustSubscriptionComponent } from "./sm-adjust-subscription.component";
@@ -64,6 +67,7 @@ class MockAdjustSubscriptionComponent {
   readonly interval = input<unknown>();
   readonly currentSeatCount = input<unknown>();
   readonly maxAutoscaleSeats = input<unknown>();
+  readonly disabled = input<unknown>();
   readonly onAdjusted = output<void>();
 }
 
@@ -76,7 +80,23 @@ class MockSmSubscribeStandaloneComponent {
   readonly plan = input<unknown>();
   readonly organization = input<unknown>();
   readonly customerDiscount = input<unknown>();
+  readonly disabled = input<unknown>();
   readonly onSubscribe = output<void>();
+}
+
+@Component({
+  selector: "billing-privileged-controls-purchase",
+  template: "",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class MockPrivilegedControlsPurchaseComponent {
+  readonly plan = input<unknown>();
+  readonly organizationId = input<unknown>();
+  readonly customerDiscount = input<unknown>();
+  readonly passwordManagerSeats = input<unknown>();
+  readonly passwordManagerMaxAutoscaleSeats = input<unknown>();
+  readonly disabled = input<unknown>();
+  readonly purchased = output<void>();
 }
 
 @Component({
@@ -87,6 +107,7 @@ class MockSmSubscribeStandaloneComponent {
 class MockSmAdjustSubscriptionComponent {
   readonly organizationId = input<unknown>();
   readonly options = input<unknown>();
+  readonly disabled = input<unknown>();
   readonly onAdjusted = output<void>();
 }
 
@@ -98,6 +119,7 @@ class MockSmAdjustSubscriptionComponent {
 class MockPrivilegedControlsAdjustSubscriptionComponent {
   readonly organizationId = input<unknown>();
   readonly options = input<unknown>();
+  readonly disabled = input<unknown>();
   readonly adjusted = output<void>();
 }
 
@@ -207,16 +229,21 @@ describe("OrganizationSubscriptionCloudComponent", () => {
     organization?: Organization;
     subscription?: OrganizationSubscriptionResponse | null;
     hasBillingSyncToken?: boolean;
-    resellerSeatsRemaining?: number | null;
+    resoldOrganizationSeatsRemaining?: number | null;
+    govMode?: boolean;
     detectChanges?: boolean;
   }) => {
+    Object.defineProperty(dataService, "govMode$", {
+      value: of(options?.govMode ?? false),
+      configurable: true,
+    });
     dataService.organization$.mockReturnValue(of(options?.organization ?? buildOrganization()));
     dataService.organizationSubscription$.mockReturnValue(
       of(options?.subscription === undefined ? buildSubscriptionResponse() : options.subscription),
     );
     dataService.hasBillingSyncToken$.mockReturnValue(of(options?.hasBillingSyncToken ?? false));
-    dataService.resellerSeatsRemaining$.mockReturnValue(
-      of(options?.resellerSeatsRemaining ?? null),
+    dataService.resoldOrganizationSeatsRemaining$.mockReturnValue(
+      of(options?.resoldOrganizationSeatsRemaining ?? null),
     );
 
     fixture = TestBed.createComponent(OrganizationSubscriptionCloudComponent);
@@ -263,6 +290,7 @@ describe("OrganizationSubscriptionCloudComponent", () => {
         { provide: DialogService, useValue: mock<DialogService>() },
         { provide: ToastService, useValue: mock<ToastService>() },
         { provide: LogService, useValue: mock<LogService>() },
+        { provide: ValidationService, useValue: mock<ValidationService>() },
         { provide: ApiService, useValue: mock<ApiService>() },
         {
           provide: OrganizationApiServiceAbstraction,
@@ -287,6 +315,7 @@ describe("OrganizationSubscriptionCloudComponent", () => {
           SecretsManagerAdjustSubscriptionComponent,
           PrivilegedControlsAdjustSubscriptionComponent,
           OrganizationScheduledPriceIncreaseWarningComponent,
+          PrivilegedControlsPurchaseComponent,
         ],
       },
       add: {
@@ -297,6 +326,7 @@ describe("OrganizationSubscriptionCloudComponent", () => {
           MockSmAdjustSubscriptionComponent,
           MockPrivilegedControlsAdjustSubscriptionComponent,
           MockScheduledPriceIncreaseWarningComponent,
+          MockPrivilegedControlsPurchaseComponent,
         ],
       },
     });
@@ -316,7 +346,7 @@ describe("OrganizationSubscriptionCloudComponent", () => {
     expect(dataService.organization$).toHaveBeenCalledWith("org-123");
     expect(dataService.organizationSubscription$).toHaveBeenCalledWith("org-123");
     expect(dataService.hasBillingSyncToken$).toHaveBeenCalledWith("org-123");
-    expect(dataService.resellerSeatsRemaining$).toHaveBeenCalledWith("org-123");
+    expect(dataService.resoldOrganizationSeatsRemaining$).toHaveBeenCalledWith("org-123");
   });
 
   it("should populate the organization and subscription signals", async () => {
@@ -847,6 +877,216 @@ describe("OrganizationSubscriptionCloudComponent", () => {
     });
   });
 
+  describe("self-serve blocked", () => {
+    const pendingCancellationSubscription = {
+      cancelled: false,
+      cancelAtEndDate: true,
+      status: "active",
+      cancelledDate: null,
+      periodEndDate: "2026-01-01",
+      items: [],
+    } as any;
+
+    const enableFlags = () =>
+      configService.getFeatureFlag$.mockImplementation(
+        (flag) => of(flag === FeatureFlag.PamBillingSupport || flag === FeatureFlag.Pam) as any,
+      );
+
+    const render = async (options: {
+      subscriptionChangesBlocked: boolean;
+      organization?: Organization;
+      subscription?: Partial<OrganizationSubscriptionResponse>;
+    }) => {
+      createComponent({
+        organization: options.organization ?? buildOrganization({ canEditSubscription: true }),
+        subscription: buildSubscriptionResponse({
+          subscriptionChangesBlocked: options.subscriptionChangesBlocked,
+          ...options.subscription,
+        }),
+        detectChanges: true,
+      });
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+
+    /** Renders an organization that shows the three adjust controls. */
+    const renderAdjustControls = (subscriptionChangesBlocked: boolean) => {
+      enableFlags();
+      return render({
+        subscriptionChangesBlocked,
+        organization: buildOrganization({
+          canEditSubscription: true,
+          useSecretsManager: true,
+          usePam: true,
+        }),
+      });
+    };
+
+    /** Renders an Enterprise organization that shows the subscribe and purchase controls. */
+    const renderPurchaseControls = (subscriptionChangesBlocked: boolean) => {
+      enableFlags();
+      const base = buildSubscriptionResponse();
+      return render({
+        subscriptionChangesBlocked,
+        organization: buildOrganization({
+          canEditSubscription: true,
+          useSecretsManager: false,
+          usePam: false,
+          productTierType: ProductTierType.Enterprise,
+        }),
+        subscription: {
+          planType: PlanType.EnterpriseAnnually,
+          plan: {
+            ...base.plan,
+            productTier: ProductTierType.Enterprise,
+          } as OrganizationSubscriptionResponse["plan"],
+        },
+      });
+    };
+
+    const childDisabled = (type: new (...args: any[]) => { disabled: () => unknown }) =>
+      (
+        fixture.debugElement.query((el) => el.componentInstance instanceof type)
+          .componentInstance as { disabled: () => unknown }
+      ).disabled();
+
+    const buttonByText = (text: string): HTMLButtonElement =>
+      Array.from(fixture.nativeElement.querySelectorAll("button") as HTMLButtonElement[]).find(
+        (button) => button.textContent?.trim() === text,
+      )!;
+
+    const isDisabled = (button: HTMLButtonElement) =>
+      button.getAttribute("aria-disabled") === "true";
+
+    const blockedCallout = (): HTMLElement | null =>
+      fixture.nativeElement.querySelector('[data-testid="subscription-changes-blocked-callout"]');
+
+    it("shows the scheduled-update copy in a warning callout when subscriptionChangesBlocked", async () => {
+      await render({ subscriptionChangesBlocked: true });
+
+      expect(blockedCallout()?.textContent).toContain("subscriptionChangesBlocked");
+    });
+
+    it("replaces the usual subscription copy with the callout when subscriptionChangesBlocked", async () => {
+      await render({ subscriptionChangesBlocked: true });
+
+      expect(fixture.nativeElement.textContent).not.toContain("annualSubscriptionUserSeatsMessage");
+    });
+
+    it("is not blocked when no subscription is loaded", async () => {
+      createComponent({ subscription: null, detectChanges: true });
+      await fixture.whenStable();
+
+      expect(component.subscriptionChangesBlocked()).toBe(false);
+    });
+
+    it("passes disabled to every adjustment control when subscriptionChangesBlocked", async () => {
+      await renderAdjustControls(true);
+
+      expect([
+        childDisabled(MockAdjustSubscriptionComponent),
+        childDisabled(MockSmAdjustSubscriptionComponent),
+        childDisabled(MockPrivilegedControlsAdjustSubscriptionComponent),
+      ]).toEqual([true, true, true]);
+    });
+
+    it("passes disabled to the subscribe and purchase controls when subscriptionChangesBlocked", async () => {
+      await renderPurchaseControls(true);
+
+      expect([
+        childDisabled(MockSmSubscribeStandaloneComponent),
+        childDisabled(MockPrivilegedControlsPurchaseComponent),
+      ]).toEqual([true, true]);
+    });
+
+    it("disables Change plan and storage buttons when subscriptionChangesBlocked", async () => {
+      await render({ subscriptionChangesBlocked: true });
+
+      expect(
+        ["changeBillingPlan", "addStorage", "removeStorage"].map((text) =>
+          isDisabled(buttonByText(text)),
+        ),
+      ).toEqual([true, true, true]);
+    });
+
+    it("leaves Cancel subscription enabled when subscriptionChangesBlocked", async () => {
+      await render({ subscriptionChangesBlocked: true });
+
+      expect(isDisabled(buttonByText("cancelSubscription"))).toBe(false);
+    });
+
+    it("disables the Reinstate call to action when subscriptionChangesBlocked", async () => {
+      dataService.getSubscriptionPreview.mockResolvedValue({
+        ...mockSubscriptionPreview,
+        cancelAt: new Date("2026-01-01"),
+      } as SubscriptionPreview);
+
+      await render({
+        subscriptionChangesBlocked: true,
+        subscription: { subscription: pendingCancellationSubscription },
+      });
+
+      expect(isDisabled(buttonByText("keepSubscription"))).toBe(true);
+    });
+
+    describe("renders as today when subscriptionChangesBlocked is false", () => {
+      it("shows the usual subscription copy", async () => {
+        await render({ subscriptionChangesBlocked: false });
+
+        expect(fixture.nativeElement.textContent).toContain("annualSubscriptionUserSeatsMessage");
+      });
+
+      it("does not show the blocked callout", async () => {
+        await render({ subscriptionChangesBlocked: false });
+
+        expect(blockedCallout()).toBeNull();
+      });
+
+      it("leaves the adjustment controls enabled", async () => {
+        await renderAdjustControls(false);
+
+        expect([
+          childDisabled(MockAdjustSubscriptionComponent),
+          childDisabled(MockSmAdjustSubscriptionComponent),
+          childDisabled(MockPrivilegedControlsAdjustSubscriptionComponent),
+        ]).toEqual([false, false, false]);
+      });
+
+      it("leaves the subscribe and purchase controls enabled", async () => {
+        await renderPurchaseControls(false);
+
+        expect([
+          childDisabled(MockSmSubscribeStandaloneComponent),
+          childDisabled(MockPrivilegedControlsPurchaseComponent),
+        ]).toEqual([false, false]);
+      });
+
+      it("leaves Change plan and storage buttons enabled", async () => {
+        await render({ subscriptionChangesBlocked: false });
+
+        expect(
+          ["changeBillingPlan", "addStorage", "removeStorage"].map((text) =>
+            isDisabled(buttonByText(text)),
+          ),
+        ).toEqual([false, false, false]);
+      });
+
+      it("leaves the Reinstate call to action enabled", async () => {
+        dataService.getSubscriptionPreview.mockResolvedValue({
+          ...mockSubscriptionPreview,
+          cancelAt: new Date("2026-01-01"),
+        } as SubscriptionPreview);
+
+        await render({
+          subscriptionChangesBlocked: false,
+          subscription: { subscription: pendingCancellationSubscription },
+        });
+
+        expect(isDisabled(buttonByText("keepSubscription"))).toBe(false);
+      });
+    });
+  });
+
   describe("card action handling", () => {
     it("reinstates on the reinstate action", () => {
       createComponent();
@@ -1047,6 +1287,166 @@ describe("OrganizationSubscriptionCloudComponent", () => {
     });
   });
 
+  describe("privileged controls purchase gating", () => {
+    const buildEligibleOrganization = (overrides: Partial<Organization> = {}) =>
+      buildOrganization({
+        canEditSubscription: true,
+        usePam: false,
+        productTierType: ProductTierType.Enterprise,
+        ...overrides,
+      });
+
+    const buildEnterpriseSubscription = (
+      planOverrides: Record<string, unknown> = {},
+      overrides: Partial<OrganizationSubscriptionResponse> = {},
+    ) => {
+      const base = buildSubscriptionResponse();
+      return buildSubscriptionResponse({
+        planType: PlanType.EnterpriseAnnually,
+        plan: {
+          ...base.plan,
+          productTier: ProductTierType.Enterprise,
+          PrivilegedControls: { seatPrice: 120 },
+          ...planOverrides,
+        } as OrganizationSubscriptionResponse["plan"],
+        ...overrides,
+      });
+    };
+
+    const mockFlags = (billing: boolean, pam: boolean) =>
+      configService.getFeatureFlag$.mockImplementation(
+        (flag) =>
+          of(
+            (flag === FeatureFlag.PamBillingSupport && billing) ||
+              (flag === FeatureFlag.Pam && pam),
+          ) as any,
+      );
+
+    beforeEach(() => mockFlags(true, true));
+
+    /** Renders and waits for the subscription resource so each gate is evaluated on loaded data. */
+    const render = async (options: {
+      organization: Organization;
+      subscription: OrganizationSubscriptionResponse;
+    }) => {
+      createComponent({ ...options, detectChanges: true });
+      await fixture.whenStable();
+      expect(component.organizationSubscription()).not.toBeNull();
+    };
+
+    it("shows the purchase block for an eligible Enterprise organization", async () => {
+      await render({
+        organization: buildEligibleOrganization(),
+        subscription: buildEnterpriseSubscription(),
+      });
+      expect(component.showPrivilegedControlsPurchase()).toBe(true);
+    });
+
+    it("hides it when the billing flag is off", async () => {
+      mockFlags(false, true);
+      await render({
+        organization: buildEligibleOrganization(),
+        subscription: buildEnterpriseSubscription(),
+      });
+      expect(component.showPrivilegedControlsPurchase()).toBe(false);
+    });
+
+    it("hides it when the PAM product flag is off", async () => {
+      mockFlags(true, false);
+      await render({
+        organization: buildEligibleOrganization(),
+        subscription: buildEnterpriseSubscription(),
+      });
+      expect(component.showPrivilegedControlsPurchase()).toBe(false);
+    });
+
+    it("hides it when the organization already has Privileged Controls", async () => {
+      await render({
+        organization: buildEligibleOrganization({ usePam: true }),
+        subscription: buildEnterpriseSubscription({}, { usePam: true }),
+      });
+      expect(component.showPrivilegedControlsPurchase()).toBe(false);
+    });
+
+    it("hides it when the server reports Privileged Controls before the local organization syncs", async () => {
+      await render({
+        organization: buildEligibleOrganization({ usePam: false }),
+        subscription: buildEnterpriseSubscription({}, { usePam: true }),
+      });
+      expect(component.showPrivilegedControlsPurchase()).toBe(false);
+    });
+
+    it("hides it for a non-Enterprise plan", async () => {
+      await render({
+        organization: buildEligibleOrganization(),
+        subscription: buildEnterpriseSubscription({ productTier: ProductTierType.Teams }),
+      });
+      expect(component.showPrivilegedControlsPurchase()).toBe(false);
+    });
+
+    it("hides it when the plan has no Privileged Controls pricing", async () => {
+      await render({
+        organization: buildEligibleOrganization(),
+        subscription: buildEnterpriseSubscription({ PrivilegedControls: null }),
+      });
+      expect(component.showPrivilegedControlsPurchase()).toBe(false);
+    });
+
+    it("hides it when the subscription is cancelled", async () => {
+      await render({
+        organization: buildEligibleOrganization(),
+        subscription: buildEnterpriseSubscription({}, { subscription: { cancelled: true } as any }),
+      });
+      expect(component.showPrivilegedControlsPurchase()).toBe(false);
+    });
+
+    it("hides it when the organization has a provider", async () => {
+      await render({
+        organization: buildEligibleOrganization({ hasProvider: true }),
+        subscription: buildEnterpriseSubscription(),
+      });
+      expect(component.showPrivilegedControlsPurchase()).toBe(false);
+    });
+
+    it("passes the Password Manager seats and seat limit to the purchase block", async () => {
+      await render({
+        organization: buildEligibleOrganization(),
+        subscription: buildEnterpriseSubscription({}, { seats: 25, maxAutoscaleSeats: 40 }),
+      });
+      fixture.detectChanges();
+
+      const block: MockPrivilegedControlsPurchaseComponent = fixture.debugElement.query(
+        By.directive(MockPrivilegedControlsPurchaseComponent),
+      ).componentInstance;
+      expect(block.passwordManagerSeats()).toBe(25);
+      expect(block.passwordManagerMaxAutoscaleSeats()).toBe(40);
+    });
+
+    const moreFromBitwardenHeadings = (): HTMLElement[] =>
+      Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll("h3")).filter(
+        (heading) => heading.textContent?.trim() === "moreFromBitwarden",
+      );
+
+    it("shows its own More from Bitwarden heading when Secrets Manager subscribe is hidden", async () => {
+      await render({
+        organization: buildEligibleOrganization({ useSecretsManager: true }),
+        subscription: buildEnterpriseSubscription(),
+      });
+      fixture.detectChanges();
+      expect(moreFromBitwardenHeadings().length).toBe(1);
+    });
+
+    it("leaves the More from Bitwarden heading to Secrets Manager subscribe when it is shown", async () => {
+      await render({
+        organization: buildEligibleOrganization({ useSecretsManager: false }),
+        subscription: buildEnterpriseSubscription(),
+      });
+      fixture.detectChanges();
+      expect(component.showSecretsManagerSubscribe()).toBe(true);
+      expect(moreFromBitwardenHeadings().length).toBe(0);
+    });
+  });
+
   describe("privileged controls adjust gating", () => {
     const enablePamBillingSupport = () =>
       configService.getFeatureFlag$.mockImplementation(
@@ -1160,6 +1560,19 @@ describe("OrganizationSubscriptionCloudComponent", () => {
       expect(adjustElement()).toBeNull();
     });
 
+    it("hides the adjust block for a provider-managed organization", async () => {
+      await renderAdjust({
+        organization: buildOrganization({
+          canEditSubscription: true,
+          usePam: true,
+          hasProvider: true,
+        }),
+      });
+
+      expect(component.showAdjustPrivilegedControls()).toBe(false);
+      expect(adjustElement()).toBeNull();
+    });
+
     it("does not render the adjust block for a user who cannot edit the subscription", async () => {
       await renderAdjust({
         organization: buildOrganization({ canEditSubscription: false, usePam: true }),
@@ -1192,6 +1605,333 @@ describe("OrganizationSubscriptionCloudComponent", () => {
 
       expect(subscriptionReload).toHaveBeenCalled();
       expect(previewReload).toHaveBeenCalled();
+    });
+
+    it("removes the adjust block once the refreshed organization no longer uses Privileged Controls", async () => {
+      await renderAdjust();
+      expect(adjustElement()).not.toBeNull();
+
+      dataService.organization$.mockReturnValue(
+        of(buildOrganization({ canEditSubscription: true, usePam: false })),
+      );
+      const child = fixture.debugElement.query(
+        (el) => el.componentInstance instanceof MockPrivilegedControlsAdjustSubscriptionComponent,
+      ).componentInstance as MockPrivilegedControlsAdjustSubscriptionComponent;
+
+      child.adjusted.emit();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(component.showAdjustPrivilegedControls()).toBe(false);
+      expect(adjustElement()).toBeNull();
+    });
+  });
+
+  describe("privileged controls contact sales", () => {
+    // Privileged Controls itself is on unless a test turns it off; the billing flag is what each test varies.
+    const setPamBillingSupport = (enabled: boolean, pamEnabled = true) =>
+      configService.getFeatureFlag$.mockImplementation(
+        (flag) =>
+          of(
+            (flag === FeatureFlag.Pam && pamEnabled) ||
+              (flag === FeatureFlag.PamBillingSupport && enabled),
+          ) as any,
+      );
+
+    // With PAM billing support off the server leaves the plan's Privileged Controls features out.
+    const enterpriseSubscription = (overrides: Partial<OrganizationSubscriptionResponse> = {}) => {
+      const subscription = buildSubscriptionResponse(overrides);
+      subscription.plan = {
+        ...subscription.plan,
+        productTier: ProductTierType.Enterprise,
+        PrivilegedControls: undefined,
+      } as any;
+      return subscription;
+    };
+
+    const render = async (options?: {
+      organization?: Organization;
+      subscription?: OrganizationSubscriptionResponse;
+    }) => {
+      createComponent({
+        organization:
+          options?.organization ?? buildOrganization({ canEditSubscription: true, usePam: true }),
+        subscription: options?.subscription ?? enterpriseSubscription(),
+        detectChanges: true,
+      });
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+
+    const changeElement = () =>
+      fixture.nativeElement.querySelector("#privileged-controls-contact-sales-to-change");
+    const addElement = () =>
+      fixture.nativeElement.querySelector("#privileged-controls-contact-sales-to-add");
+    const seatsElement = () =>
+      fixture.nativeElement.querySelector("#privileged-controls-read-only-seats");
+
+    beforeEach(() => {
+      i18nService.t.mockImplementation((key: string, p1?: string | number, p2?: string | number) =>
+        key === "privilegedControlsSeatsInUse" ? `${p1} of ${p2} seats in use` : key,
+      );
+    });
+
+    describe("organization with Privileged Controls", () => {
+      it("shows seats in use out of total seats and a Contact sales link when PAM billing support is off", async () => {
+        setPamBillingSupport(false);
+
+        await render({
+          subscription: enterpriseSubscription({
+            pamSeats: 10,
+            occupiedPamSeats: 7,
+            maxAutoscalePamSeats: 9,
+          }),
+        });
+
+        expect(component.showPrivilegedControlsContactSalesToChange()).toBe(true);
+        expect(component.showAdjustPrivilegedControls()).toBe(false);
+        expect(
+          fixture.nativeElement.querySelector("app-privileged-controls-adjust-subscription"),
+        ).toBeNull();
+        expect(seatsElement().textContent.trim()).toBe("7 of 10 seats in use");
+        expect(changeElement().textContent).not.toContain("9");
+        const link = fixture.nativeElement.querySelector(
+          "#organization-subscription-cloud_button_privileged-controls-contact-sales-change",
+        );
+        expect(link.getAttribute("href")).toBe(
+          "https://bitwarden.com/contact-sales-privileged-controls/",
+        );
+        expect(link.getAttribute("target")).toBe("_blank");
+        expect(changeElement().textContent).toContain("privilegedControlsChangeThroughSales");
+      });
+
+      it("shows the Contact sales link without counts when the subscription carries none", async () => {
+        setPamBillingSupport(false);
+
+        await render({
+          subscription: enterpriseSubscription({
+            pamSeats: undefined,
+            occupiedPamSeats: undefined,
+          }),
+        });
+
+        expect(changeElement()).not.toBeNull();
+        expect(changeElement().querySelector("a")).not.toBeNull();
+        expect(seatsElement()).toBeNull();
+      });
+
+      it("omits the seats line when the server sends no occupied seat count", async () => {
+        setPamBillingSupport(false);
+
+        await render({
+          subscription: enterpriseSubscription({ pamSeats: 10, occupiedPamSeats: undefined }),
+        });
+
+        expect(changeElement()).not.toBeNull();
+        expect(seatsElement()).toBeNull();
+      });
+
+      it("shows seats in use and the same Contact sales copy for a sales-initiated trial", async () => {
+        setPamBillingSupport(false);
+
+        await render({
+          subscription: enterpriseSubscription({
+            pamSeats: 12,
+            occupiedPamSeats: 3,
+            maxAutoscalePamSeats: 20,
+            isOnPamSalesInitiatedTrial: true,
+          }),
+        });
+
+        expect(changeElement()).not.toBeNull();
+        expect(changeElement().querySelector("a")).not.toBeNull();
+        expect(seatsElement().textContent.trim()).toBe("3 of 12 seats in use");
+        expect(changeElement().textContent).toContain("privilegedControlsChangeThroughSales");
+        expect(changeElement().textContent).not.toContain("20");
+      });
+
+      it("keeps the Contact sales link when the subscription is pending cancellation", async () => {
+        setPamBillingSupport(false);
+
+        await render({
+          subscription: enterpriseSubscription({
+            subscription: {
+              cancelled: false,
+              cancelAtEndDate: true,
+              status: "active",
+              items: [],
+            } as any,
+          }),
+        });
+
+        expect(component.showPrivilegedControlsContactSalesToChange()).toBe(true);
+        expect(changeElement()).not.toBeNull();
+      });
+
+      it("keeps the Contact sales link when the subscription is cancelled", async () => {
+        setPamBillingSupport(false);
+
+        await render({
+          subscription: enterpriseSubscription({
+            subscription: { cancelled: true, items: [] } as any,
+          }),
+        });
+
+        expect(component.showPrivilegedControlsContactSalesToChange()).toBe(true);
+        expect(changeElement()).not.toBeNull();
+      });
+
+      it("shows the Contact sales link for a non-Enterprise organization that has Privileged Controls", async () => {
+        // Pins current behaviour: the read-only block keys off the organization having Privileged Controls,
+        // not its plan tier.
+        setPamBillingSupport(false);
+
+        await render({ subscription: buildSubscriptionResponse() });
+
+        expect(component.showPrivilegedControlsContactSalesToChange()).toBe(true);
+        expect(changeElement()).not.toBeNull();
+        expect(addElement()).toBeNull();
+      });
+
+      it("shows no Contact sales link while the Privileged Controls flag itself is off", async () => {
+        setPamBillingSupport(false, false);
+
+        await render();
+
+        expect(component.showPrivilegedControlsContactSalesToChange()).toBe(false);
+        expect(changeElement()).toBeNull();
+      });
+
+      it("does not offer to add Privileged Controls", async () => {
+        setPamBillingSupport(false);
+
+        await render();
+
+        expect(component.showPrivilegedControlsContactSalesToAdd()).toBe(false);
+        expect(addElement()).toBeNull();
+      });
+
+      it("shows no Contact sales link for a provider-managed organization", async () => {
+        setPamBillingSupport(false);
+
+        await render({
+          organization: buildOrganization({
+            canEditSubscription: true,
+            usePam: true,
+            hasProvider: true,
+          }),
+        });
+
+        expect(changeElement()).toBeNull();
+      });
+
+      it("shows the adjust form and no Contact sales link when PAM billing support is on", async () => {
+        setPamBillingSupport(true);
+
+        await render({ subscription: buildSubscriptionResponse() });
+
+        expect(component.showPrivilegedControlsContactSalesToChange()).toBe(false);
+        expect(changeElement()).toBeNull();
+        expect(
+          fixture.nativeElement.querySelector("app-privileged-controls-adjust-subscription"),
+        ).not.toBeNull();
+      });
+    });
+
+    describe("Enterprise organization without Privileged Controls", () => {
+      const withoutPrivilegedControls = (overrides: Partial<Organization> = {}) =>
+        buildOrganization({ canEditSubscription: true, usePam: false, ...overrides });
+
+      it("shows a Contact sales call to action when PAM billing support is off", async () => {
+        setPamBillingSupport(false);
+
+        await render({ organization: withoutPrivilegedControls() });
+
+        expect(component.showPrivilegedControlsContactSalesToAdd()).toBe(true);
+        const link = fixture.nativeElement.querySelector(
+          "#organization-subscription-cloud_button_privileged-controls-contact-sales-add",
+        );
+        expect(link.getAttribute("href")).toBe(
+          "https://bitwarden.com/contact-sales-privileged-controls/",
+        );
+        expect(link.getAttribute("target")).toBe("_blank");
+        expect(addElement().textContent).toContain("privilegedControlsAddThroughSales");
+        expect(changeElement()).toBeNull();
+      });
+
+      it("shows no call to action while the Privileged Controls flag itself is off", async () => {
+        setPamBillingSupport(false, false);
+
+        await render({ organization: withoutPrivilegedControls() });
+
+        expect(component.showPrivilegedControlsContactSalesToAdd()).toBe(false);
+        expect(addElement()).toBeNull();
+      });
+
+      it("shows no call to action when PAM billing support is on", async () => {
+        setPamBillingSupport(true);
+
+        await render({ organization: withoutPrivilegedControls() });
+
+        expect(component.showPrivilegedControlsContactSalesToAdd()).toBe(false);
+        expect(addElement()).toBeNull();
+      });
+
+      it("shows no call to action on a non-Enterprise plan", async () => {
+        setPamBillingSupport(false);
+
+        await render({
+          organization: withoutPrivilegedControls(),
+          subscription: buildSubscriptionResponse(),
+        });
+
+        expect(addElement()).toBeNull();
+      });
+
+      it("shows no call to action for a provider-managed organization", async () => {
+        setPamBillingSupport(false);
+
+        await render({ organization: withoutPrivilegedControls({ hasProvider: true }) });
+
+        expect(addElement()).toBeNull();
+      });
+
+      it("shows no call to action during a sales-initiated Privileged Controls trial", async () => {
+        setPamBillingSupport(false);
+
+        await render({
+          organization: withoutPrivilegedControls(),
+          subscription: enterpriseSubscription({ isOnPamSalesInitiatedTrial: true }),
+        });
+
+        expect(addElement()).toBeNull();
+      });
+
+      it("shows no call to action when the subscription is pending cancellation", async () => {
+        setPamBillingSupport(false);
+
+        await render({
+          organization: withoutPrivilegedControls(),
+          subscription: enterpriseSubscription({
+            subscription: {
+              cancelled: false,
+              cancelAtEndDate: true,
+              status: "active",
+              items: [],
+            } as any,
+          }),
+        });
+
+        expect(addElement()).toBeNull();
+      });
+
+      it("does not render for a user who cannot edit the subscription", async () => {
+        setPamBillingSupport(false);
+
+        await render({ organization: withoutPrivilegedControls({ canEditSubscription: false }) });
+
+        expect(addElement()).toBeNull();
+      });
     });
   });
 
@@ -1350,6 +2090,102 @@ describe("OrganizationSubscriptionCloudComponent", () => {
     });
   });
 
+  describe("reinstate", () => {
+    let dialogService: jest.Mocked<DialogService>;
+    let organizationApiService: jest.Mocked<OrganizationApiServiceAbstraction>;
+    let toastService: jest.Mocked<ToastService>;
+    let validationService: jest.Mocked<ValidationService>;
+
+    beforeEach(async () => {
+      dialogService = TestBed.inject(DialogService) as jest.Mocked<DialogService>;
+      organizationApiService = TestBed.inject(
+        OrganizationApiServiceAbstraction,
+      ) as jest.Mocked<OrganizationApiServiceAbstraction>;
+      toastService = TestBed.inject(ToastService) as jest.Mocked<ToastService>;
+      validationService = TestBed.inject(ValidationService) as jest.Mocked<ValidationService>;
+      dialogService.openSimpleDialog.mockResolvedValue(true);
+
+      createComponent({ detectChanges: true });
+      await fixture.whenStable();
+      fixture.detectChanges();
+    });
+
+    it("shows the success toast when the server reinstates the subscription", async () => {
+      organizationApiService.reinstate.mockResolvedValue(undefined);
+
+      await component.reinstate();
+
+      expect(toastService.showToast).toHaveBeenCalledWith(
+        expect.objectContaining({ variant: "success", message: "subscriptionIsNowActive" }),
+      );
+    });
+
+    it("shows the server's error when the server refuses to reinstate", async () => {
+      const error = new Error("refused");
+      organizationApiService.reinstate.mockRejectedValue(error);
+
+      await component.reinstate();
+
+      expect(validationService.showError).toHaveBeenCalledWith(error);
+    });
+
+    it("does not show the success toast when the server refuses to reinstate", async () => {
+      organizationApiService.reinstate.mockRejectedValue(new Error("refused"));
+
+      await component.reinstate();
+
+      expect(toastService.showToast).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("removeSponsorship", () => {
+    let dialogService: jest.Mocked<DialogService>;
+    let apiService: jest.Mocked<ApiService>;
+    let toastService: jest.Mocked<ToastService>;
+
+    beforeEach(async () => {
+      dialogService = TestBed.inject(DialogService) as jest.Mocked<DialogService>;
+      apiService = TestBed.inject(ApiService) as jest.Mocked<ApiService>;
+      toastService = TestBed.inject(ToastService) as jest.Mocked<ToastService>;
+      dialogService.openSimpleDialog.mockResolvedValue(true);
+
+      createComponent({
+        organization: buildOrganization({ canEditSubscription: true }),
+        subscription: buildSubscriptionResponse({
+          subscription: { items: [{ sponsoredSubscriptionItem: true }], cancelled: false } as any,
+        }),
+        detectChanges: true,
+      });
+      await fixture.whenStable();
+      fixture.detectChanges();
+    });
+
+    it("shows the success toast when the server removes the sponsorship", async () => {
+      apiService.deleteRemoveSponsorship.mockResolvedValue(undefined);
+
+      await component.removeSponsorship();
+
+      expect(toastService.showToast).toHaveBeenCalledWith(
+        expect.objectContaining({ variant: "success", message: "removeSponsorshipSuccess" }),
+      );
+    });
+
+    it("rejects with the server's error when the server refuses to remove the sponsorship", async () => {
+      const error = new Error("refused");
+      apiService.deleteRemoveSponsorship.mockRejectedValue(error);
+
+      await expect(component.removeSponsorship()).rejects.toBe(error);
+    });
+
+    it("does not show the success toast when the server refuses to remove the sponsorship", async () => {
+      apiService.deleteRemoveSponsorship.mockRejectedValue(new Error("refused"));
+
+      await expect(component.removeSponsorship()).rejects.toThrow();
+
+      expect(toastService.showToast).not.toHaveBeenCalled();
+    });
+  });
+
   describe("upgrade deep link", () => {
     it("does not auto-open the upgrade flow without the upgrade query param", async () => {
       createComponent();
@@ -1479,6 +2315,126 @@ describe("OrganizationSubscriptionCloudComponent", () => {
 
       expect(fixture.nativeElement.textContent).toContain("manageSubscriptionFromThe");
       expect(fixture.nativeElement.textContent).toContain("providerPortal");
+    });
+  });
+  describe("FedRAMP (gov mode)", () => {
+    const buildResoldOwner = () =>
+      buildOrganization({
+        canViewSubscription: false,
+        hasProvider: true,
+        hasReseller: true,
+        isOwner: true,
+        selfHost: true,
+        productTierType: ProductTierType.Enterprise,
+      });
+
+    const renderedText = async (): Promise<string> => {
+      await fixture.whenStable();
+      fixture.detectChanges();
+      return (fixture.nativeElement as HTMLElement).textContent ?? "";
+    };
+
+    it("shows the seats line for a resold organization without a subscription", async () => {
+      createComponent({
+        organization: buildResoldOwner(),
+        subscription: null,
+        resoldOrganizationSeatsRemaining: 9,
+        govMode: true,
+        detectChanges: true,
+      });
+
+      const text = await renderedText();
+      expect(text).toContain("seatsRemaining");
+      expect(text).not.toContain("billingPlan");
+    });
+
+    it("hides the self-hosting section for a resold organization", async () => {
+      createComponent({
+        organization: buildResoldOwner(),
+        subscription: null,
+        resoldOrganizationSeatsRemaining: 9,
+        govMode: true,
+        detectChanges: true,
+      });
+
+      const text = await renderedText();
+      expect(text).not.toContain("selfHostingTitleProper");
+      expect(text).not.toContain("downloadLicense");
+      expect(text).not.toContain("setUpBillingSync");
+    });
+
+    it("hides the self-hosting section for a self-serve organization", async () => {
+      createComponent({
+        organization: buildOrganization({
+          selfHost: true,
+          canEditSubscription: true,
+          productTierType: ProductTierType.Enterprise,
+        }),
+        govMode: true,
+        detectChanges: true,
+      });
+
+      const text = await renderedText();
+      expect(text).not.toContain("selfHostingTitleProper");
+      expect(text).not.toContain("downloadLicense");
+    });
+
+    it("shows the self-hosting section for a self-serve organization outside gov mode", async () => {
+      createComponent({
+        organization: buildOrganization({
+          selfHost: true,
+          canEditSubscription: true,
+          productTierType: ProductTierType.Enterprise,
+        }),
+        govMode: false,
+        detectChanges: true,
+      });
+
+      const text = await renderedText();
+      expect(text).toContain("selfHostingTitleProper");
+      expect(text).toContain("downloadLicense");
+    });
+
+    it("shows no seats line for a resold organization without a subscription outside gov mode", async () => {
+      createComponent({
+        organization: buildResoldOwner(),
+        subscription: null,
+        resoldOrganizationSeatsRemaining: 9,
+        govMode: false,
+        detectChanges: true,
+      });
+
+      const text = await renderedText();
+      expect(text).not.toContain("seatsRemaining");
+    });
+
+    it("still shows the self-hosting section outside gov mode", async () => {
+      createComponent({
+        organization: buildResoldOwner(),
+        resoldOrganizationSeatsRemaining: 9,
+        govMode: false,
+        detectChanges: true,
+      });
+
+      const text = await renderedText();
+      expect(text).toContain("seatsRemaining");
+      expect(text).toContain("selfHostingTitleProper");
+      expect(text).toContain("downloadLicense");
+      expect(text).toContain("setUpBillingSync");
+    });
+
+    it("shows only the headings when the seat count is unavailable in gov mode", async () => {
+      createComponent({
+        organization: buildResoldOwner(),
+        subscription: null,
+        resoldOrganizationSeatsRemaining: null,
+        govMode: true,
+        detectChanges: true,
+      });
+
+      const text = await renderedText();
+      expect(text).toContain("manageSubscription");
+      expect(text).not.toContain("seatsRemaining");
     });
   });
 });

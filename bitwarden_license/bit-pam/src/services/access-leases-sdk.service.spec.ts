@@ -16,6 +16,7 @@ import type {
   AccessLeaseRevokeRequest,
   AccessLeaseView,
   AccessRequestView,
+  Cipher as SdkCipher,
   CipherView as SdkCipherView,
 } from "@bitwarden/sdk-internal";
 
@@ -63,6 +64,23 @@ describe("AccessLeasesSdkService", () => {
       const result = await service.listMyLeases();
 
       expect(leases.list_mine).toHaveBeenCalledWith();
+      expect(result).toEqual([leaseView]);
+    });
+
+    it("lists the given user's leases instead of the active user's", async () => {
+      const otherUserId = "8a9b1e3b-1e4c-4c8a-9b1e-3b1e4c8a9b1e" as UserId;
+      const activeLeases = mockLeasesClient();
+      const otherLeases = sdkService.simulate
+        .userLogin(otherUserId)
+        .commercial.mockDeep()
+        .pam.mockDeep()
+        .leases.mockDeep();
+      otherLeases.list_mine.mockResolvedValue([leaseView]);
+
+      const result = await service.listMyLeases(otherUserId);
+
+      expect(otherLeases.list_mine).toHaveBeenCalled();
+      expect(activeLeases.list_mine).not.toHaveBeenCalled();
       expect(result).toEqual([leaseView]);
     });
 
@@ -141,6 +159,32 @@ describe("AccessLeasesSdkService", () => {
       leases.leased_cipher.mockRejectedValue(error);
 
       await expect(service.leasedCipher(cipherId)).rejects.toBe(error);
+      expect(logService.error).toHaveBeenCalled();
+    });
+  });
+
+  describe("leasedCipherEncrypted", () => {
+    const cipherId = "1a2b3c4d-3b1e-4c8a-9b1e-3b1e4c8a9b1e";
+
+    it("calls leases().leased_cipher_encrypted() as the given user", async () => {
+      const leases = mockLeasesClient();
+      const cipher = { id: cipherId } as unknown as SdkCipher;
+      leases.leased_cipher_encrypted.mockResolvedValue(cipher);
+      accountService = { activeAccount$: of(null) } as unknown as AccountService;
+      service = new AccessLeasesSdkService(sdkService, accountService, logService);
+
+      const result = await service.leasedCipherEncrypted(userId, cipherId);
+
+      expect(leases.leased_cipher_encrypted).toHaveBeenCalledWith(cipherId);
+      expect(result).toBe(cipher);
+    });
+
+    it("logs and rethrows on failure", async () => {
+      const leases = mockLeasesClient();
+      const error = new Error("no lease");
+      leases.leased_cipher_encrypted.mockRejectedValue(error);
+
+      await expect(service.leasedCipherEncrypted(userId, cipherId)).rejects.toBe(error);
       expect(logService.error).toHaveBeenCalled();
     });
   });

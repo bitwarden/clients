@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { Component, Inject, OnInit } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from "@angular/core";
 import {
   AbstractControl,
   FormControl,
@@ -38,12 +38,12 @@ type ManageClientSubscriptionDialogParams = {
   provider: Provider;
 };
 
-// FIXME: update to use a const object instead of a typescript enum
-// eslint-disable-next-line @bitwarden/platform/no-enums
-export enum ManageClientSubscriptionDialogResultType {
-  Closed = "closed",
-  Submitted = "submitted",
-}
+export const ManageClientSubscriptionDialogResultType = Object.freeze({
+  Closed: "closed",
+  Submitted: "submitted",
+} as const);
+export type ManageClientSubscriptionDialogResultType =
+  (typeof ManageClientSubscriptionDialogResultType)[keyof typeof ManageClientSubscriptionDialogResultType];
 
 export const openManageClientSubscriptionDialog = (
   dialogService: DialogService,
@@ -54,10 +54,9 @@ export const openManageClientSubscriptionDialog = (
     ManageClientSubscriptionDialogParams
   >(ManageClientSubscriptionDialogComponent, dialogConfig);
 
-// FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
-// eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
 @Component({
   templateUrl: "./manage-client-subscription-dialog.component.html",
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule,
     ReactiveFormsModule,
@@ -69,15 +68,21 @@ export const openManageClientSubscriptionDialog = (
   ],
 })
 export class ManageClientSubscriptionDialogComponent implements OnInit {
-  protected loading = true;
-  protected providerPlan?: ProviderPlanResponse;
-  protected assignedSeats = 0;
-  protected openSeats = 0;
-  protected purchasedSeats = 0;
-  protected seatMinimum = 0;
+  private readonly billingApiService = inject(BillingApiServiceAbstraction);
+  private readonly providerApiService = inject(ProviderApiServiceAbstraction);
+  private readonly dialogRef =
+    inject<DialogRef<ManageClientSubscriptionDialogResultType>>(DialogRef);
+  private readonly i18nService = inject(I18nService);
+  private readonly billingNotificationService = inject(BillingNotificationService);
+  protected readonly dialogParams = inject<ManageClientSubscriptionDialogParams>(DIALOG_DATA);
+
+  protected readonly loading = signal(true);
+  protected readonly providerPlan = signal<ProviderPlanResponse | undefined>(undefined);
+  protected readonly openSeats = signal(0);
+  protected readonly purchasedSeats = signal(0);
   protected readonly ResultType = ManageClientSubscriptionDialogResultType;
 
-  protected formGroup = new FormGroup({
+  protected readonly formGroup = new FormGroup({
     assignedSeats: new FormControl<number>(this.dialogParams.organization.seats ?? 0, {
       nonNullable: true,
       validators: [
@@ -87,33 +92,23 @@ export class ManageClientSubscriptionDialogComponent implements OnInit {
     }),
   });
 
-  constructor(
-    private billingApiService: BillingApiServiceAbstraction,
-    private providerApiService: ProviderApiServiceAbstraction,
-    @Inject(DIALOG_DATA) protected dialogParams: ManageClientSubscriptionDialogParams,
-    private dialogRef: DialogRef<ManageClientSubscriptionDialogResultType>,
-    private i18nService: I18nService,
-    private billingNotificationService: BillingNotificationService,
-  ) {}
-
   async ngOnInit(): Promise<void> {
     try {
       const response = await this.billingApiService.getProviderSubscription(
         this.dialogParams.provider.id,
       );
 
-      this.providerPlan = response.plans.find(
+      const providerPlan = response.plans.find(
         (plan) => plan.planName === this.dialogParams.organization.plan,
       );
+      this.providerPlan.set(providerPlan);
 
-      if (this.providerPlan == null) {
+      if (providerPlan == null) {
         return;
       }
 
-      this.assignedSeats = this.providerPlan.assignedSeats;
-      this.openSeats = this.providerPlan.seatMinimum - this.providerPlan.assignedSeats;
-      this.purchasedSeats = this.providerPlan.purchasedSeats;
-      this.seatMinimum = this.providerPlan.seatMinimum;
+      this.openSeats.set(providerPlan.seatMinimum - providerPlan.assignedSeats);
+      this.purchasedSeats.set(providerPlan.purchasedSeats);
 
       this.formGroup.controls.assignedSeats.addValidators(
         this.isServiceUserWithPurchasedSeats
@@ -123,12 +118,12 @@ export class ManageClientSubscriptionDialogComponent implements OnInit {
     } catch (error) {
       this.billingNotificationService.handleError(error);
     } finally {
-      this.loading = false;
+      this.loading.set(false);
     }
   }
 
-  submit = async () => {
-    this.loading = true;
+  protected readonly submit = async (): Promise<void> => {
+    this.loading.set(true);
 
     this.formGroup.markAllAsTouched();
 
@@ -150,15 +145,15 @@ export class ManageClientSubscriptionDialogComponent implements OnInit {
 
       this.billingNotificationService.showSuccess(this.i18nService.t("subscriptionUpdated"));
 
-      await this.dialogRef.close(this.ResultType.Submitted);
+      await this.dialogRef.close(ManageClientSubscriptionDialogResultType.Submitted);
     } catch (error) {
       this.billingNotificationService.handleError(error);
     } finally {
-      this.loading = false;
+      this.loading.set(false);
     }
   };
 
-  createPurchasedSeatsValidator =
+  private readonly createPurchasedSeatsValidator =
     (): ValidatorFn =>
     (control: AbstractControl<number | null>): ValidationErrors | null => {
       if (control.value == null) {
@@ -182,7 +177,7 @@ export class ManageClientSubscriptionDialogComponent implements OnInit {
       };
     };
 
-  createUnassignedSeatsValidator =
+  private readonly createUnassignedSeatsValidator =
     (): ValidatorFn =>
     (control: AbstractControl<number | null>): ValidationErrors | null => {
       if (control.value == null) {
@@ -195,13 +190,13 @@ export class ManageClientSubscriptionDialogComponent implements OnInit {
 
       const seatAdjustment = control.value - this.organizationSeats;
 
-      if (seatAdjustment <= this.openSeats) {
+      if (seatAdjustment <= this.openSeats()) {
         return null;
       }
 
       const unassignedSeatsAvailableMessage = this.i18nService.t(
         "unassignedSeatsAvailable",
-        this.openSeats,
+        this.openSeats(),
       );
 
       const contactYourProviderMessage = this.i18nService.t(
@@ -218,7 +213,7 @@ export class ManageClientSubscriptionDialogComponent implements OnInit {
   get unassignedSeats(): number {
     const seatDifference = this.formGroup.controls.assignedSeats.value - this.organizationSeats;
 
-    const unassignedSeats = this.openSeats - seatDifference;
+    const unassignedSeats = this.openSeats() - seatDifference;
 
     return unassignedSeats >= 0 ? unassignedSeats : 0;
   }
@@ -226,21 +221,21 @@ export class ManageClientSubscriptionDialogComponent implements OnInit {
   get additionalSeatsPurchased(): number {
     const seatDifference = this.formGroup.controls.assignedSeats.value - this.organizationSeats;
 
-    if (this.purchasedSeats > 0) {
+    if (this.purchasedSeats() > 0) {
       return seatDifference;
     }
 
-    return seatDifference - this.openSeats;
+    return seatDifference - this.openSeats();
   }
 
   get purchasedSeatsRemoved(): number {
     const seatDifference = this.organizationSeats - this.formGroup.controls.assignedSeats.value;
 
-    if (this.purchasedSeats >= seatDifference) {
+    if (this.purchasedSeats() >= seatDifference) {
       return seatDifference;
     }
 
-    return this.purchasedSeats;
+    return this.purchasedSeats();
   }
 
   private get organizationSeats(): number {
@@ -252,9 +247,8 @@ export class ManageClientSubscriptionDialogComponent implements OnInit {
   }
 
   get isServiceUserWithPurchasedSeats(): boolean {
-    return (
-      !this.isProviderAdmin && this.providerPlan != null && this.providerPlan.purchasedSeats > 0
-    );
+    const providerPlan = this.providerPlan();
+    return !this.isProviderAdmin && providerPlan != null && providerPlan.purchasedSeats > 0;
   }
 
   get purchasingSeats(): boolean {
@@ -262,6 +256,6 @@ export class ManageClientSubscriptionDialogComponent implements OnInit {
   }
 
   get sellingSeats(): boolean {
-    return this.purchasedSeats > 0 && this.additionalSeatsPurchased < 0;
+    return this.purchasedSeats() > 0 && this.additionalSeatsPurchased < 0;
   }
 }

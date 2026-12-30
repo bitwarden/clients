@@ -78,6 +78,7 @@ describe("DefaultSdkService", () => {
     appIdService.getAppId.mockResolvedValue(appId);
 
     configService.serverConfig$ = new BehaviorSubject(null);
+    configService.sdkFeatureFlags$ = new BehaviorSubject(new Map());
 
     // Can't use `of(mock<Environment>())` for some reason
     environmentService.environment$ = new BehaviorSubject(mock<Environment>());
@@ -164,6 +165,15 @@ describe("DefaultSdkService", () => {
 
           const [, settings] = sdkClientFactory.createSdkClient.mock.calls[0];
           expect(settings?.deviceIdentifier).toBe(appId);
+        });
+
+        it("loads the SDK feature flags from the config service into the client", async () => {
+          const flags = new Map([["force-upgrade-v2-encryption", true]]);
+          configService.sdkFeatureFlags$ = new BehaviorSubject(flags);
+
+          await firstValueFrom(service.userClient$(userId));
+
+          expect(mockClient.platform().load_flags).toHaveBeenCalledWith(flags);
         });
 
         it("provides the user's access token from the API service to the SDK client", async () => {
@@ -291,6 +301,23 @@ describe("DefaultSdkService", () => {
     it("returns from logout without creating a client", () => {
       expect(() => service.logout(userId)).not.toThrow();
       expect(sdkClientFactory.createSdkClient).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("cryptoReady$", () => {
+    const userId = "0da62ebd-98bb-4f42-a846-64e8555087d7" as UserId;
+
+    it("emits true without creating a client", async () => {
+      await expect(firstValueFrom(service.cryptoReady$(userId))).resolves.toBe(true);
+      expect(sdkClientFactory.createSdkClient).not.toHaveBeenCalled();
+    });
+
+    it("stays true across lock and logout", async () => {
+      await service.lock(userId);
+      await expect(firstValueFrom(service.cryptoReady$(userId))).resolves.toBe(true);
+
+      await service.logout(userId);
+      await expect(firstValueFrom(service.cryptoReady$(userId))).resolves.toBe(true);
     });
   });
 });

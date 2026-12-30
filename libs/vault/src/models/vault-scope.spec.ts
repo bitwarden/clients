@@ -19,6 +19,7 @@ import {
   collectionInScope,
   collectionMenuTargetForScope,
   defaultUserCollectionId,
+  defaultUserCollectionIds,
   folderNameForScope,
   foldersListCommands,
   hasMultipleVaults,
@@ -26,6 +27,7 @@ import {
   isPersonalOnly,
   MY_ITEMS_ROUTE,
   MY_VAULT_ROUTE,
+  offersVaultChoice,
   organizationInScope,
   organizationNameForScope,
   organizationVaultPage,
@@ -35,6 +37,7 @@ import {
   scopedSharedFolderId,
   scopeKey,
   SHARED_FOLDERS_ROUTE,
+  showsVaultsSection,
   sharedFolderNameForScope,
   TRASH_ROUTE,
   VaultScope,
@@ -201,6 +204,96 @@ describe("isPersonalOnly", () => {
     const nav = buildNav([buildNavItem(organizationId, VaultNavItemType.Organization)], true);
 
     expect(isPersonalOnly(nav)).toBe(false);
+  });
+});
+
+describe("showsVaultsSection", () => {
+  it("is false for a lone personal vault", () => {
+    expect(showsVaultsSection(personalNav)).toBe(false);
+  });
+
+  it("is true once the personal vault sits beside an organization", () => {
+    const nav = buildNav([
+      buildNavItem("user-1", VaultNavItemType.Personal),
+      buildNavItem(organizationId, VaultNavItemType.Organization),
+    ]);
+
+    expect(showsVaultsSection(nav)).toBe(true);
+  });
+
+  it("is false when data ownership lists only organizations", () => {
+    const nav = buildNav(
+      [
+        buildNavItem(organizationId, VaultNavItemType.Organization),
+        buildNavItem(otherOrganizationId, VaultNavItemType.Organization),
+      ],
+      true,
+    );
+
+    expect(showsVaultsSection(nav)).toBe(false);
+  });
+
+  // Personal items awaiting migration keep My vault listed, and the header with it.
+  it("is true under data ownership while the personal vault is still listed", () => {
+    const nav = buildNav(
+      [
+        buildNavItem("user-1", VaultNavItemType.Personal),
+        buildNavItem(organizationId, VaultNavItemType.Organization),
+      ],
+      true,
+    );
+
+    expect(showsVaultsSection(nav)).toBe(true);
+  });
+});
+
+describe("offersVaultChoice", () => {
+  it("is false until the account's vaults load", () => {
+    expect(offersVaultChoice(undefined)).toBe(false);
+  });
+
+  it("is false for a lone vault", () => {
+    expect(offersVaultChoice(personalNav)).toBe(false);
+  });
+
+  it("is true for several vaults", () => {
+    const nav = buildNav([
+      buildNavItem("user-1", VaultNavItemType.Personal),
+      buildNavItem(organizationId, VaultNavItemType.Organization),
+    ]);
+
+    expect(offersVaultChoice(nav)).toBe(true);
+  });
+
+  // The organization and its "My items" are two destinations even though the nav holds one vault.
+  it("is true for one organization with a My items collection", () => {
+    const nav = buildNav(
+      [buildNavItem(organizationId, VaultNavItemType.Organization, myItemsCollectionId)],
+      true,
+    );
+
+    expect(offersVaultChoice(nav)).toBe(true);
+  });
+});
+
+describe("defaultUserCollectionIds", () => {
+  it("collects every organization's My items collection", () => {
+    const otherCollectionId = "other-my-items" as CollectionId;
+    const nav = buildNav(
+      [
+        buildNavItem(organizationId, VaultNavItemType.Organization, myItemsCollectionId),
+        buildNavItem(otherOrganizationId, VaultNavItemType.Organization, otherCollectionId),
+      ],
+      true,
+    );
+
+    expect(defaultUserCollectionIds(nav)).toEqual(
+      new Set([myItemsCollectionId, otherCollectionId]),
+    );
+  });
+
+  it("is empty until the account's vaults load", () => {
+    expect(defaultUserCollectionIds(undefined).size).toBe(0);
   });
 });
 

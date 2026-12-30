@@ -10,6 +10,7 @@ import { OrganizationId } from "@bitwarden/common/types/guid";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService } from "@bitwarden/legacy-crypto";
+import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 
 import {
   OrganizationUserApiService,
@@ -47,7 +48,13 @@ export class DefaultOrganizationUserService implements OrganizationUserService {
     const encryptedCollectionName$ = this.getEncryptedDefaultCollectionName$(organization);
 
     const encryptedKey$ = this.orgKey$(organization).pipe(
-      switchMap((orgKey) => this.encryptService.encapsulateKeyUnsigned(orgKey, publicKey)),
+      switchMap((orgKey) =>
+        this.encryptService.encapsulateKeyUnsigned(
+          orgKey,
+          publicKey,
+          UnsignedSharedKeyNamespace.OrganizationKey,
+        ),
+      ),
     );
 
     return combineLatest([encryptedKey$, encryptedCollectionName$]).pipe(
@@ -152,7 +159,7 @@ export class DefaultOrganizationUserService implements OrganizationUserService {
   private getEncryptedDefaultCollectionName$(organization: Organization) {
     return this.orgKey$(organization).pipe(
       switchMap((orgKey) =>
-        this.encryptService.encryptString(this.i18nService.t("myItems"), orgKey),
+        this.encryptService.encryptString(this.i18nService.t("myItemsV2"), orgKey),
       ),
     );
   }

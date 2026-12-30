@@ -4,12 +4,14 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { asUuid, SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
+import { UserId } from "@bitwarden/common/types/guid";
 import type {
   AccessLeaseExtensionRequest,
   AccessLeaseId,
   AccessLeaseRevokeRequest,
   AccessLeaseView,
   AccessRequestView,
+  Cipher as SdkCipher,
   CipherId,
   CipherView as SdkCipherView,
 } from "@bitwarden/sdk-internal";
@@ -23,8 +25,8 @@ export class AccessLeasesSdkService implements AccessLeaseSdkService {
     private logService: LogService,
   ) {}
 
-  async listMyLeases(): Promise<AccessLeaseView[]> {
-    const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
+  async listMyLeases(userId?: UserId): Promise<AccessLeaseView[]> {
+    userId ??= await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
     return firstValueFrom(
       this.sdkService.userClient$(userId).pipe(
         switchMap(async (sdk) => {
@@ -85,6 +87,25 @@ export class AccessLeasesSdkService implements AccessLeaseSdkService {
             .pam()
             .leases()
             .leased_cipher(asUuid<CipherId>(cipherId));
+        }),
+        catchError((error: unknown) => {
+          this.logService.error(`Failed to read leased cipher: ${error}`);
+          throw error;
+        }),
+      ),
+    );
+  }
+
+  async leasedCipherEncrypted(userId: UserId, cipherId: string): Promise<SdkCipher | undefined> {
+    return firstValueFrom(
+      this.sdkService.userClient$(userId).pipe(
+        switchMap(async (sdk) => {
+          using ref = sdk.take();
+          return await ref.value
+            .commercial()
+            .pam()
+            .leases()
+            .leased_cipher_encrypted(asUuid<CipherId>(cipherId));
         }),
         catchError((error: unknown) => {
           this.logService.error(`Failed to read leased cipher: ${error}`);

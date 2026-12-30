@@ -13,12 +13,14 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { NoopAnimationsModule } from "@angular/platform-browser/animations";
 import { Router } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject, firstValueFrom, of } from "rxjs";
+import { BehaviorSubject, firstValueFrom, NEVER, of } from "rxjs";
 
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { EventCollectionService } from "@bitwarden/common/dirt/event-logs/abstractions/event-collection.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
@@ -34,7 +36,11 @@ import { CipherAuthorizationService } from "@bitwarden/common/vault/services/cip
 import { DIALOG_DATA, DialogRef, DialogService, ToastService } from "@bitwarden/components";
 
 import { CipherFormConfig } from "../cipher-form";
-import { AttachmentDialogResult } from "../cipher-view/attachments/attachments-v2.component";
+import {
+  AttachmentDialogResult,
+  AttachmentsV2Component,
+} from "../cipher-view/attachments/attachments-v2.component";
+import { ATTACHMENTS_NUDGE_OPTIONS } from "../premium-upgrade-nudge-options";
 
 import {
   VaultItemDialogComponent,
@@ -124,6 +130,7 @@ describe("VaultItemDialogComponent", () => {
     cipherServiceMock = mock<CipherService>({
       get: jest.fn().mockReturnValue(of({ id: "new-cipher-id" } as any)),
     });
+    cipherServiceMock.cipherView$.mockReturnValue(NEVER);
     cipherAuthorizationServiceMock = mock<CipherAuthorizationService>({
       canEditCipher$: jest.fn().mockReturnValue(canEditCipherReturnValue$),
       canDeleteCipher$: jest.fn().mockReturnValue(canDeleteCipherReturnValue$),
@@ -161,9 +168,13 @@ describe("VaultItemDialogComponent", () => {
         { provide: CipherArchiveService, useValue: mockArchiveService },
         {
           provide: ConfigService,
-          useValue: { getFeatureFlag$: jest.fn().mockReturnValue(of(false)) },
+          useValue: {
+            getFeatureFlag$: jest.fn().mockReturnValue(of(false)),
+            getFeatureFlag: jest.fn().mockResolvedValue(false),
+          },
         },
         { provide: RevealedCipherService, useValue: revealedCipherServiceMock },
+        { provide: PremiumUpgradeNudgeService, useValue: mock<PremiumUpgradeNudgeService>() },
       ],
     })
       .overrideProvider(DialogService, { useValue: mockDialogService })
@@ -573,23 +584,56 @@ describe("VaultItemDialogComponent", () => {
       });
 
       it("refreshes the cipher from local state and switches to view mode", async () => {
+        const storedCipher = { id: "cipher-id" } as unknown as Cipher;
         const refreshedCipherView = { id: "cipher-id", attachments: [] } as any;
-        cipherServiceMock.cipherView$.mockReturnValue(of(refreshedCipherView));
+        cipherServiceMock.get.mockResolvedValue(storedCipher);
+        cipherServiceMock.decrypt.mockResolvedValue(refreshedCipherView);
 
         await component.cancel();
 
-        expect(cipherServiceMock.cipherView$).toHaveBeenCalledWith("test-user-id", "cipher-id");
+        expect(cipherServiceMock.get).toHaveBeenCalledWith("cipher-id", "test-user-id");
         expect(component["cipher"]).toBe(refreshedCipherView);
+        expect(component["formConfig"].originalCipher).toBe(storedCipher);
+        expect((component as any).changeMode).toHaveBeenCalledWith("view");
+      });
+
+      it("keeps an admin's original cipher from the admin API", async () => {
+        const adminCipher = {
+          id: "cipher-id",
+          edit: true,
+          viewPassword: true,
+        } as unknown as Cipher;
+        component.setTestFormConfig({ mode: "edit", admin: true, originalCipher: adminCipher });
+        cipherServiceMock.get.mockResolvedValue({
+          id: "cipher-id",
+          edit: false,
+          viewPassword: false,
+        } as unknown as Cipher);
+        cipherServiceMock.decrypt.mockResolvedValue({ id: "cipher-id" } as any);
+
+        await component.cancel();
+
+        expect(component["formConfig"].originalCipher).toBe(adminCipher);
         expect((component as any).changeMode).toHaveBeenCalledWith("view");
       });
 
       it("leaves the existing cipher in place when local state has no cipher", async () => {
         const originalCipher = component["cipher"];
-        cipherServiceMock.cipherView$.mockReturnValue(of(undefined));
+        cipherServiceMock.get.mockResolvedValue(null);
 
         await component.cancel();
 
         expect(component["cipher"]).toBe(originalCipher);
+        expect((component as any).changeMode).toHaveBeenCalledWith("view");
+      });
+
+      it("switches to view mode after a failed save left the decrypted cache empty", async () => {
+        cipherServiceMock.cipherView$.mockReturnValue(NEVER);
+        cipherServiceMock.get.mockResolvedValue({ id: "cipher-id" } as unknown as Cipher);
+        cipherServiceMock.decrypt.mockResolvedValue({ id: "cipher-id" } as any);
+
+        await component.cancel();
+
         expect((component as any).changeMode).toHaveBeenCalledWith("view");
       });
 
@@ -689,6 +733,41 @@ describe("VaultItemDialogComponent", () => {
       expect(cipherSaved).toHaveBeenCalledTimes(1);
       expect(cipherSaved).toHaveBeenCalledWith(savedCipherView);
     });
+
+    it("skips the admin reload and admin mode when an Admin Console clone is saved to a personal vault", async () => {
+      (component as any)._originalFormMode = "clone";
+      component.setTestFormConfig({ isAdminConsole: true, admin: true });
+      const apiService = TestBed.inject(ApiService) as MockProxy<ApiService>;
+
+      const savedCipherView = {
+        id: "new-cipher-id",
+        organizationId: null,
+        collectionIds: [],
+      } as any;
+
+      await component["onCipherSaved"](savedCipherView);
+
+      expect(apiService.getCipherAdmin).not.toHaveBeenCalled();
+      expect(component["formConfig"].admin).toBe(false);
+    });
+
+    it("reloads from the admin endpoint when an Admin Console save stays in the organization", async () => {
+      (component as any)._originalFormMode = "clone";
+      component.setTestFormConfig({ isAdminConsole: true, admin: true });
+      const apiService = TestBed.inject(ApiService) as MockProxy<ApiService>;
+      apiService.getCipherAdmin.mockResolvedValue({ id: "new-cipher-id" } as any);
+
+      const savedCipherView = {
+        id: "new-cipher-id",
+        organizationId: "org-id",
+        collectionIds: [],
+      } as any;
+
+      await component["onCipherSaved"](savedCipherView);
+
+      expect(apiService.getCipherAdmin).toHaveBeenCalledWith("new-cipher-id");
+      expect(component["formConfig"].admin).toBe(true);
+    });
   });
 
   describe("openAttachmentsDialog", () => {
@@ -710,6 +789,142 @@ describe("VaultItemDialogComponent", () => {
       await component.openAttachmentsDialog();
 
       expect(cipherServiceMock.decrypt).toHaveBeenCalledWith(expect.any(Cipher), "test-user-id");
+    });
+
+    describe("premium gate", () => {
+      let promptForPremium: jest.Mock;
+      let nudgeService: MockProxy<PremiumUpgradeNudgeService>;
+
+      const setPremium = (hasPremium: boolean) =>
+        jest
+          .mocked(TestBed.inject(BillingAccountProfileStateService).hasPremiumFromAnySource$)
+          .mockReturnValue(of(hasPremium));
+
+      const setFlag = (enabled: boolean) =>
+        jest.mocked(TestBed.inject(ConfigService).getFeatureFlag).mockResolvedValue(enabled);
+
+      beforeEach(() => {
+        promptForPremium = TestBed.inject(PremiumUpgradePromptService)
+          .promptForPremium as jest.Mock;
+        nudgeService = TestBed.inject(
+          PremiumUpgradeNudgeService,
+        ) as MockProxy<PremiumUpgradeNudgeService>;
+        mockDialogService.open.mockReturnValue({
+          closed: of({ action: AttachmentDialogResult.Closed }),
+        });
+        component.mockCipherFormComponent(jest.fn());
+        component.setTestFormConfig({ originalCipher: { id: "cipher-id" } as any });
+        component.setTestCipher({ organizationId: undefined });
+        setPremium(false);
+      });
+
+      describe("when the feature-based upgrade flag is off", () => {
+        it("prompts for premium and does not open attachments for a personal item", async () => {
+          await component.openAttachmentsDialog();
+
+          expect(promptForPremium).toHaveBeenCalledWith(undefined);
+          expect(nudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
+          expect(mockDialogService.open).not.toHaveBeenCalledWith(
+            AttachmentsV2Component,
+            expect.anything(),
+          );
+        });
+
+        it("prompts with the organization id for an organization item", async () => {
+          component.setTestCipher({ organizationId: "org-1" });
+
+          await component.openAttachmentsDialog();
+
+          expect(promptForPremium).toHaveBeenCalledWith("org-1");
+          expect(nudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
+          expect(mockDialogService.open).not.toHaveBeenCalledWith(
+            AttachmentsV2Component,
+            expect.anything(),
+          );
+        });
+      });
+
+      describe("when the feature-based upgrade flag is on", () => {
+        beforeEach(() => {
+          setFlag(true);
+        });
+
+        it("shows the upgrade nudge with the attachments options for a personal item", async () => {
+          await component.openAttachmentsDialog();
+
+          expect(TestBed.inject(ConfigService).getFeatureFlag).toHaveBeenCalledWith(
+            FeatureFlag.PM42214_FeatureBasedUpgradePaths,
+          );
+          expect(nudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledWith(
+            ATTACHMENTS_NUDGE_OPTIONS,
+          );
+          expect(promptForPremium).not.toHaveBeenCalled();
+        });
+
+        it("does not open attachments when the nudge returns false", async () => {
+          nudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(false);
+
+          await component.openAttachmentsDialog();
+
+          expect(mockDialogService.open).not.toHaveBeenCalledWith(
+            AttachmentsV2Component,
+            expect.anything(),
+          );
+          expect(promptForPremium).not.toHaveBeenCalled();
+        });
+
+        it("does not open attachments when the nudge check fails", async () => {
+          nudgeService.hasPremiumOrShowUpgradeNudge.mockRejectedValue(
+            new Error("premium read failed"),
+          );
+
+          await expect(component.openAttachmentsDialog()).rejects.toThrow("premium read failed");
+
+          expect(mockDialogService.open).not.toHaveBeenCalledWith(
+            AttachmentsV2Component,
+            expect.anything(),
+          );
+        });
+
+        it("opens attachments when the nudge returns true", async () => {
+          nudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(true);
+
+          await component.openAttachmentsDialog();
+
+          expect(mockDialogService.open).toHaveBeenCalledWith(
+            AttachmentsV2Component,
+            expect.anything(),
+          );
+          expect(promptForPremium).not.toHaveBeenCalled();
+        });
+
+        it("keeps the organization prompt for an organization item", async () => {
+          component.setTestCipher({ organizationId: "org-1" });
+          nudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(true);
+
+          await component.openAttachmentsDialog();
+
+          expect(promptForPremium).toHaveBeenCalledWith("org-1");
+          expect(nudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
+          expect(mockDialogService.open).not.toHaveBeenCalledWith(
+            AttachmentsV2Component,
+            expect.anything(),
+          );
+        });
+
+        it("opens attachments without the nudge when the user has premium", async () => {
+          setPremium(true);
+
+          await component.openAttachmentsDialog();
+
+          expect(nudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
+          expect(promptForPremium).not.toHaveBeenCalled();
+          expect(mockDialogService.open).toHaveBeenCalledWith(
+            AttachmentsV2Component,
+            expect.anything(),
+          );
+        });
+      });
     });
   });
 
@@ -764,6 +979,7 @@ describe("VaultItemDialogComponent", () => {
     it("shows the revealed view and re-reads permissions when a reveal begins", async () => {
       await open();
       canEditCipherReturnValue$.next(true);
+      canDeleteCipherReturnValue$.next(true);
 
       display$.next(revealedView);
       await settle();
@@ -775,8 +991,12 @@ describe("VaultItemDialogComponent", () => {
         revealedView,
         false,
       );
-      // Delete stays blocked for a revealed cipher.
-      expect(component["showDeleteButton"]).toBe(false);
+      expect(component["canDelete"]).toBe(true);
+      expect(component["showDeleteButton"]).toBe(true);
+      expect(cipherAuthorizationServiceMock.canDeleteCipher$).toHaveBeenCalledWith(
+        revealedView,
+        false,
+      );
       // The form reads the revealed view through the form service, never from `originalCipher`.
       expect(component["formConfig"].originalCipher).toBe(storedCipher);
     });
@@ -939,6 +1159,174 @@ describe("VaultItemDialogComponent", () => {
         // The attachment was still uploaded, so the dialog must still report the item as modified.
         expect(component["_cipherModified"]).toBe(true);
       });
+    });
+  });
+
+  describe("syncing with local state", () => {
+    const storedCipher = { id: "cipher-1" } as unknown as Cipher;
+    const openedView = {
+      id: "cipher-1",
+      name: "opened",
+      collectionIds: [],
+      edit: true,
+      viewPassword: true,
+      revisionDate: new Date("2026-10-01T00:00:00.000Z"),
+    } as unknown as CipherView;
+    let localView$: BehaviorSubject<CipherView | undefined>;
+
+    /** Flush the handler, which awaits local state and permission reads. */
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+    async function open(options: Partial<CipherFormConfig> = {}): Promise<void> {
+      jest.spyOn(component as any, "getDecryptedCipherView").mockResolvedValue(openedView);
+      localView$ = new BehaviorSubject<CipherView | undefined>(openedView);
+      cipherServiceMock.cipherView$.mockReturnValue(localView$);
+      cipherServiceMock.get.mockResolvedValue(storedCipher);
+      component.setTestParams({ mode: "view" });
+      component.setTestFormConfig({ originalCipher: storedCipher, ...options });
+
+      await component.ngOnInit();
+      await settle();
+    }
+
+    afterEach(() => {
+      canEditCipherReturnValue$.next(false);
+      canDeleteCipherReturnValue$.next(false);
+    });
+
+    it("shows a newer revision from a background sync", async () => {
+      await open();
+      const syncedCipher = { id: "cipher-1", name: "synced" } as unknown as Cipher;
+      cipherServiceMock.get.mockResolvedValue(syncedCipher);
+      canEditCipherReturnValue$.next(true);
+      canDeleteCipherReturnValue$.next(true);
+      const syncedView = {
+        ...openedView,
+        name: "synced",
+        revisionDate: new Date("2026-10-02T00:00:00.000Z"),
+      } as unknown as CipherView;
+
+      localView$.next(syncedView);
+      await settle();
+
+      expect(cipherServiceMock.cipherView$).toHaveBeenCalledWith("test-user-id", "cipher-1");
+      expect(component["cipher"]).toBe(syncedView);
+      expect(component["formConfig"].originalCipher).toBe(syncedCipher);
+      expect(component["canEdit"]).toBe(true);
+      expect(component["canDelete"]).toBe(true);
+    });
+
+    it("shows a permission change that leaves the revision date alone", async () => {
+      await open();
+      const syncedView = { ...openedView, edit: false } as unknown as CipherView;
+
+      localView$.next(syncedView);
+      await settle();
+
+      expect(component["cipher"]).toBe(syncedView);
+    });
+
+    it("ignores an emission with nothing new", async () => {
+      await open();
+
+      localView$.next({ ...openedView } as unknown as CipherView);
+      await settle();
+
+      expect(component["cipher"]).toBe(openedView);
+    });
+
+    it("leaves an open form alone", async () => {
+      await open();
+      component.setTestParams({ mode: "form" });
+      component["loadForm"] = true;
+
+      localView$.next({
+        ...openedView,
+        revisionDate: new Date("2026-10-02T00:00:00.000Z"),
+      } as unknown as CipherView);
+      await settle();
+
+      expect(component["cipher"]).toBe(openedView);
+      expect(component["formConfig"].originalCipher).toBe(storedCipher);
+    });
+
+    it("closes as Deleted when the cipher is deleted elsewhere", async () => {
+      await open();
+      component["_cipherModified"] = true;
+      cipherServiceMock.get.mockResolvedValue(null);
+
+      localView$.next(undefined);
+      await settle();
+
+      expect(close).toHaveBeenCalledWith(VaultItemDialogResult.Deleted);
+      expect(component["_cipherModified"]).toBe(false);
+    });
+
+    it("stays open when the cipher left the decrypted views but is still stored", async () => {
+      await open();
+
+      localView$.next(undefined);
+      await settle();
+
+      expect(close).not.toHaveBeenCalled();
+    });
+
+    it("leaves closing to the dialog's own delete", async () => {
+      await open();
+      cipherServiceMock.get.mockResolvedValue(null);
+      cipherServiceMock.softDeleteWithServer.mockImplementation(async () => {
+        localView$.next(undefined);
+        await settle();
+      });
+
+      await component.delete();
+
+      expect(close).toHaveBeenCalledTimes(1);
+      expect(close).toHaveBeenCalledWith(VaultItemDialogResult.Deleted);
+    });
+
+    it("follows an admin console cipher that is in local state", async () => {
+      await open({ isAdminConsole: true });
+      const syncedView = {
+        ...openedView,
+        revisionDate: new Date("2026-10-02T00:00:00.000Z"),
+      } as unknown as CipherView;
+
+      localView$.next(syncedView);
+      await settle();
+
+      expect(cipherServiceMock.cipherView$).toHaveBeenCalledWith("test-user-id", "cipher-1");
+      expect(component["cipher"]).toBe(syncedView);
+    });
+
+    it("does not follow an admin console cipher missing from local state", async () => {
+      jest.spyOn(component as any, "getDecryptedCipherView").mockResolvedValue(openedView);
+      cipherServiceMock.get.mockResolvedValue(null);
+      component.setTestParams({ mode: "view" });
+      component.setTestFormConfig({ originalCipher: storedCipher, isAdminConsole: true });
+
+      await component.ngOnInit();
+      await settle();
+
+      expect(cipherServiceMock.cipherView$).not.toHaveBeenCalled();
+      expect(close).not.toHaveBeenCalled();
+    });
+
+    it("does not follow a cipher loaded with admin access", async () => {
+      await open({ isAdminConsole: true, admin: true });
+
+      expect(cipherServiceMock.cipherView$).not.toHaveBeenCalled();
+    });
+
+    it("follows a newly created cipher once it is saved", async () => {
+      jest.spyOn(component as any, "changeMode").mockResolvedValue(undefined);
+      cipherServiceMock.cipherView$.mockReturnValue(new BehaviorSubject(undefined));
+      cipherServiceMock.get.mockResolvedValue(storedCipher);
+      (component as any)._originalFormMode = "add";
+
+      await component["onCipherSaved"](openedView);
+
+      expect(cipherServiceMock.cipherView$).toHaveBeenCalledWith("test-user-id", "cipher-1");
     });
   });
 });

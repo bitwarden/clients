@@ -22,10 +22,12 @@ import { map } from "rxjs";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
+import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
 import {
   AsyncActionsModule,
   ButtonModule,
   CheckboxModule,
+  DialogService,
   FormFieldModule,
   ToastService,
 } from "@bitwarden/components";
@@ -60,11 +62,20 @@ export class PrivilegedControlsAdjustSubscriptionComponent {
   private readonly organizationBillingClient = inject(OrganizationBillingClient);
   private readonly i18nService = inject(I18nService);
   private readonly toastService = inject(ToastService);
+  private readonly dialogService = inject(DialogService);
+  private readonly syncService = inject(SyncService);
   private readonly formBuilder = inject(FormBuilder);
 
   readonly organizationId = input.required<OrganizationId>();
   readonly options = input.required<PrivilegedControlsSubscriptionOptions>();
+  readonly disabled = input(false);
   readonly adjusted = output<void>();
+
+  /**
+   * `undefined` rather than `false` when enabled, because `bitFormButton` stops following the form's
+   * in-flight state once its `disabled` input is `false`.
+   */
+  protected readonly removeButtonDisabled = computed(() => this.disabled() || undefined);
 
   protected readonly formGroup = this.formBuilder.nonNullable.group({
     seatCount: this.formBuilder.control<number | null>(null),
@@ -102,6 +113,11 @@ export class PrivilegedControlsAdjustSubscriptionComponent {
       untracked(() => this.resetForm(options));
     });
 
+    effect(() => {
+      const disabled = this.disabled();
+      untracked(() => this.applyDisabled(disabled));
+    });
+
     this.formGroup.valueChanges
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.updateSeatLimitControl());
@@ -132,6 +148,30 @@ export class PrivilegedControlsAdjustSubscriptionComponent {
     this.adjusted.emit();
   };
 
+  protected readonly remove = async () => {
+    const confirmed = await this.dialogService.openSimpleDialog({
+      title: { key: "removePrivilegedControls" },
+      content: { key: "removePrivilegedControlsConfirmation" },
+      acceptButtonText: { key: "remove" },
+      type: "warning",
+    });
+
+    if (!confirmed) {
+      return;
+    }
+
+    await this.organizationBillingClient.removePrivilegedControls(this.organizationId());
+
+    this.toastService.showToast({
+      variant: "success",
+      message: this.i18nService.t("privilegedControlsRemoved"),
+    });
+
+    await this.syncService.fullSync(true);
+
+    this.adjusted.emit();
+  };
+
   private resetForm(options: PrivilegedControlsSubscriptionOptions) {
     this.formGroup.controls.seatCount.setValidators([
       Validators.required,
@@ -146,11 +186,23 @@ export class PrivilegedControlsAdjustSubscriptionComponent {
     });
   }
 
+  /**
+   * Disables without emitting, so updateSeatLimitControl cannot re-enable the seat limit. Enabling
+   * emits, so updateSeatLimitControl restores the seat limit to match the limit checkbox.
+   */
+  private applyDisabled(disabled: boolean) {
+    if (disabled) {
+      this.formGroup.disable({ emitEvent: false });
+    } else {
+      this.formGroup.enable();
+    }
+  }
+
   private updateSeatLimitControl() {
     const { limitSeats, seatCount } = this.formGroup.getRawValue();
     const control = this.formGroup.controls.maxAutoscaleSeats;
 
-    if (limitSeats) {
+    if (limitSeats && !this.disabled()) {
       const passwordManagerLimit = this.options().passwordManagerMaxAutoscaleSeats;
       control.setValidators([
         Validators.required,

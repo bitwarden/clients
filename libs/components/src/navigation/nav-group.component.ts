@@ -33,6 +33,7 @@ import { IconTileComponent } from "../icon-tile";
 
 import { NavBaseComponent } from "./nav-base.component";
 import { NavGroupAbstraction, NavItemComponent } from "./nav-item.component";
+import { NavToggleScope } from "./nav-toggle-scope";
 import { SideNavService } from "./side-nav.service";
 
 @Component({
@@ -41,6 +42,14 @@ import { SideNavService } from "./side-nav.service";
   providers: [
     { provide: NavBaseComponent, useExisting: NavGroupComponent },
     { provide: NavGroupAbstraction, useExisting: NavGroupComponent },
+    NavToggleScope,
+  ],
+  // The group's own header row aligns with its siblings, so it reads the parent's scope.
+  viewProviders: [
+    {
+      provide: NavToggleScope,
+      useFactory: () => inject(NavToggleScope, { optional: true, skipSelf: true }),
+    },
   ],
   imports: [
     NgTemplateOutlet,
@@ -55,6 +64,7 @@ import { SideNavService } from "./side-nav.service";
 export class NavGroupComponent extends NavBaseComponent {
   protected readonly sideNavService = inject(SideNavService);
   private readonly parentNavGroup = inject(NavGroupComponent, { optional: true, skipSelf: true });
+  private readonly parentToggleScope = inject(NavToggleScope, { optional: true, skipSelf: true });
   private readonly el = inject(ElementRef);
   private readonly router = inject(Router);
   private readonly activatedRoute = inject(ActivatedRoute);
@@ -70,6 +80,10 @@ export class NavGroupComponent extends NavBaseComponent {
   // Query direct children for hideIfEmpty functionality
   readonly nestedNavComponents = contentChildren(NavBaseComponent, { descendants: false });
 
+  protected readonly visible = computed(
+    () => !this.hideIfEmpty() || this.nestedNavComponents().length > 0,
+  );
+
   /**
    * A consumer-projected leading tile (e.g. a `bit-icon-tile`) forwarded into the composed nav
    * item's `start` slot. Detected here because re-projected content is invisible to the nav item's
@@ -81,7 +95,7 @@ export class NavGroupComponent extends NavBaseComponent {
   protected readonly sideNavOpen = this.sideNavService.open;
 
   /**
-   * True when the router matches this group's route in vfo1 top-level position.
+   * True when the router matches this group's route in top-level position.
    * Kept separate from `open()` because a group can be open without being the active section
    * and active without being open (e.g. collapsed rail).
    */
@@ -92,16 +106,14 @@ export class NavGroupComponent extends NavBaseComponent {
   });
 
   /**
-   * The collapse toggle sits at the far left (slot=start) for v1 groups at any depth and for v2
-   * nested groups. Only v2 top-level groups place it on the right (slot=end).
+   * The collapse toggle sits at the far left (slot=start) for nested groups. Top-level groups place
+   * it on the right (slot=end).
    */
-  protected readonly toggleInStartSlot = computed(
-    () => this.sideNavService.version() === "default" || this.treeDepth() > 0,
-  );
+  protected readonly toggleInStartSlot = computed(() => this.treeDepth() > 0);
 
-  /** In vfo1, top-level groups suppress their route to avoid navigating on expand. */
+  /** Top-level groups suppress their route to avoid navigating on expand. */
   protected readonly effectiveRoute = computed(() =>
-    this.sideNavService.version() === "vfo1" && this.treeDepth() === 0 ? undefined : this.route(),
+    this.treeDepth() === 0 ? undefined : this.route(),
   );
 
   /** When the side nav is open, the parent nav item should not show active styles when open. */
@@ -156,7 +168,13 @@ export class NavGroupComponent extends NavBaseComponent {
       this.treeDepth.set(this.parentNavGroup.treeDepth() + 1);
     }
 
-    // In vfo1, effectiveRoute is suppressed to prevent navigation on click, so routerLinkActive
+    effect((onCleanup) => {
+      if (this.parentToggleScope && this.toggleInStartSlot() && this.visible()) {
+        onCleanup(this.parentToggleScope.register());
+      }
+    });
+
+    // For top-level groups, effectiveRoute is suppressed to prevent navigation on click, so routerLinkActive
     // never fires. Seed open() from the router directly so the group expands on load and stays
     // current across in-app navigations.
     effect(() => {
@@ -164,7 +182,7 @@ export class NavGroupComponent extends NavBaseComponent {
       this.navigationEnd();
 
       const route = this.route();
-      if (this.sideNavService.version() === "vfo1" && this.treeDepth() === 0 && route) {
+      if (this.treeDepth() === 0 && route) {
         const relativeTo = this.relativeTo() ?? this.activatedRoute;
         const urlTree =
           route instanceof UrlTree

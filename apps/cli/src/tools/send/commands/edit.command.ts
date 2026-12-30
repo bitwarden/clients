@@ -76,7 +76,10 @@ export class SendEditCommand {
       req.authType = AuthType.Email;
     } else if (hasPassword) {
       req.authType = AuthType.Password;
-    } else {
+      // If the request has an explicit `authType` already we don't want to override it,
+      // because doing so could unintentionally strip the auth from a Send whose JSON has
+      // been piped into this command from an earlier `bw send get` (VULN-1171)
+    } else if (req.authType == null) {
       req.authType = AuthType.None;
     }
 
@@ -108,13 +111,7 @@ export class SendEditCommand {
     sendView = SendResponse.toView(req, sendView);
 
     try {
-      // Hand over the plaintext view and let the API service encrypt: both paths generate their
-      // own send key and encrypt in-process, but the legacy path does so in this TypeScript code
-      // (SendService.encrypt), while the SDK path does it inside the SDK's own WASM boundary,
-      // where this code never sees the key or the ciphertext-generation step. The plaintext
-      // password (null when preserving an existing password) rides along so the SDK path can
-      // derive the send password over that same key; the legacy path ignores it. File contents
-      // are immutable after create, so no file data is supplied on an edit.
+      // A null password preserves the existing one. File contents are immutable after create.
       await this.sendApiService.saveView(sendView, null, req.password);
     } catch (e) {
       return Response.error(e);

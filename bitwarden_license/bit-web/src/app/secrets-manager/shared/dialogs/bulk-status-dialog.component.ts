@@ -1,7 +1,11 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { Component, Inject, OnInit } from "@angular/core";
+import { Component, Inject, OnInit, inject } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
 
+import { BulkOperationStatus } from "@bitwarden/bit-sm";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { DialogRef, DIALOG_DATA } from "@bitwarden/components";
 
 export interface BulkStatusDetails {
@@ -12,12 +16,6 @@ export interface BulkStatusDetails {
   details: BulkOperationStatus[];
 }
 
-export class BulkOperationStatus {
-  id: string;
-  name: string;
-  errorMessage?: string;
-}
-
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
 @Component({
@@ -25,6 +23,12 @@ export class BulkOperationStatus {
   standalone: false,
 })
 export class BulkStatusDialogComponent implements OnInit {
+  // remove when SmTableV2 flag is removed
+  protected readonly tableV2Enabled = toSignal(
+    inject(ConfigService).getFeatureFlag$(FeatureFlag.SmTableV2),
+    { initialValue: false },
+  );
+
   constructor(
     public dialogRef: DialogRef,
     @Inject(DIALOG_DATA) public data: BulkStatusDetails,

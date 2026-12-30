@@ -1,16 +1,16 @@
 import { CommonModule } from "@angular/common";
-import { Component, inject } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
+import { Component, DestroyRef, inject, OnInit } from "@angular/core";
+import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { Router } from "@angular/router";
 import { combineLatest, firstValueFrom, map, Observable, startWith, switchMap } from "rxjs";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
 import { JslibModule } from "@bitwarden/angular/jslib.module";
-import { NoResults } from "@bitwarden/assets/svg";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -23,14 +23,16 @@ import {
   CipherViewLikeUtils,
 } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import {
+  RestrictedCipherAction,
+  RestrictedCipherPolicy,
+} from "@bitwarden/common/vault/utils/restricted-cipher-policy";
+import {
   DialogService,
   IconButtonModule,
   ItemModule,
   MenuModule,
   SectionComponent,
   SectionHeaderComponent,
-  StatusLockupComponent,
-  SvgComponent,
   ToastService,
   TypographyModule,
   CardComponent,
@@ -38,12 +40,12 @@ import {
   IconModule,
 } from "@bitwarden/components";
 import {
+  ARCHIVE_NUDGE_OPTIONS,
   CanDeleteCipherDirective,
   DecryptionFailureDialogComponent,
   EmptyVaultComponent,
   OrgIconDirective,
   PasswordRepromptService,
-  Vfo1I18nPipe,
   VaultScope,
   VaultScopeType,
 } from "@bitwarden/vault";
@@ -65,8 +67,6 @@ import { ROUTES_AFTER_EDIT_DELETION } from "../services/vault-popup-after-deleti
     PopupHeaderComponent,
     PopOutComponent,
     EmptyVaultComponent,
-    StatusLockupComponent,
-    SvgComponent,
     ItemModule,
     MenuModule,
     IconButtonModule,
@@ -78,10 +78,9 @@ import { ROUTES_AFTER_EDIT_DELETION } from "../services/vault-popup-after-deleti
     CardComponent,
     ButtonComponent,
     IconModule,
-    Vfo1I18nPipe,
   ],
 })
-export class ArchiveComponent {
+export class ArchiveComponent implements OnInit {
   private dialogService = inject(DialogService);
   private router = inject(Router);
   private cipherService = inject(CipherService);
@@ -93,19 +92,13 @@ export class ArchiveComponent {
   private passwordRepromptService = inject(PasswordRepromptService);
   private organizationService = inject(OrganizationService);
   private collectionService = inject(CollectionService);
+  private configService = inject(ConfigService);
+  private premiumUpgradeNudgeService = inject(PremiumUpgradeNudgeService);
+  private destroyRef = inject(DestroyRef);
 
   private userId$: Observable<UserId> = this.accountService.activeAccount$.pipe(getUserId);
 
-  /** Legacy (flag-off) empty-archive icon — see {@link vfo1Enabled}. */
-  protected readonly noItemsIcon = NoResults;
-
   protected readonly archiveScope: VaultScope = { type: VaultScopeType.Archive };
-
-  /** When enabled, the empty-archive state renders via the shared `EmptyVaultComponent`. */
-  protected readonly vfo1Enabled = toSignal(
-    inject(ConfigService).getFeatureFlag$(FeatureFlag.VFO1Foundation),
-    { initialValue: false },
-  );
 
   private readonly orgMap = toSignal(
     this.userId$.pipe(
@@ -135,6 +128,12 @@ export class ArchiveComponent {
     switchMap((userId) => this.cipherArchiveService.userCanArchive$(userId)),
   );
   protected CipherViewLikeUtils = CipherViewLikeUtils;
+  protected RestrictedCipherAction = RestrictedCipherAction;
+
+  /** False when the restricted-cipher rule blocks the action, as for a PAM-gated item. */
+  protected allows(cipher: CipherViewLike, action: RestrictedCipherAction): boolean {
+    return RestrictedCipherPolicy.allows(cipher, action);
+  }
 
   protected loading$ = this.archivedCiphers$.pipe(
     map(() => false),
@@ -162,6 +161,43 @@ export class ArchiveComponent {
   protected userHasPremium$ = this.userId$.pipe(
     switchMap((userId) => this.cipherArchiveService.userHasPremium$(userId)),
   );
+
+  private showUpgradeNudge$ = combineLatest([
+    this.configService.getFeatureFlag$(FeatureFlag.PM42214_FeatureBasedUpgradePaths),
+    this.userCanArchive$,
+    this.archivedCiphers$,
+  ]).pipe(
+    map(
+      ([upgradePathsEnabled, userCanArchive, archivedCiphers]) =>
+        upgradePathsEnabled && !userCanArchive && archivedCiphers.length === 0,
+    ),
+  );
+
+  async ngOnInit(): Promise<void> {
+    try {
+      const showUpgradeNudge = await firstValueFrom(
+        this.showUpgradeNudge$.pipe(takeUntilDestroyed(this.destroyRef)),
+        { defaultValue: false },
+      );
+      if (!showUpgradeNudge) {
+        return;
+      }
+      await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(
+        ARCHIVE_NUDGE_OPTIONS,
+        () => {
+          if (!this.destroyRef.destroyed) {
+            void this.router.navigate(["/tabs/vault"]);
+          }
+        },
+      );
+    } catch (error: unknown) {
+      this.logService.error("Failed to show the archive upgrade nudge", error);
+      this.toastService.showToast({
+        variant: "error",
+        message: this.i18nService.t("unexpectedError"),
+      });
+    }
+  }
 
   async navigateToPremium() {
     await this.router.navigate(["/premium"]);

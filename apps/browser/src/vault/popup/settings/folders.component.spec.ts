@@ -5,7 +5,6 @@ import { mock } from "jest-mock-extended";
 import { BehaviorSubject } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
@@ -52,19 +51,16 @@ describe("FoldersComponent", () => {
   let component: FoldersComponent;
   let fixture: ComponentFixture<FoldersComponent>;
   const folderViews$ = new BehaviorSubject<FolderView[]>([]);
-  const vfo1Enabled$ = new BehaviorSubject<boolean>(false);
   const open = jest.spyOn(AddEditFolderDialogComponent, "open");
   const mockDialogService = { open: jest.fn() };
 
   beforeEach(async () => {
     open.mockClear();
-    vfo1Enabled$.next(false);
 
     await TestBed.configureTestingModule({
       imports: [FoldersComponent],
       providers: [
         { provide: PlatformUtilsService, useValue: mock<PlatformUtilsService>() },
-        { provide: ConfigService, useValue: { getFeatureFlag$: () => vfo1Enabled$ } },
         { provide: LogService, useValue: mock<LogService>() },
         { provide: FolderService, useValue: { folderViews$: () => folderViews$ } },
         { provide: I18nService, useValue: { t: (key: string) => key } },
@@ -107,8 +103,7 @@ describe("FoldersComponent", () => {
     });
   });
 
-  it("filters out the id-less 'My Folder' entry when vfo1 is enabled", (done) => {
-    vfo1Enabled$.next(true);
+  it("filters out the id-less 'My Folder' entry", (done) => {
     folderViews$.next([
       { id: "1", name: "Folder 1" },
       { id: "2", name: "Folder 2" },
@@ -125,16 +120,12 @@ describe("FoldersComponent", () => {
     });
   });
 
-  it("shows the vfo1 empty state when only the id-less 'My Folder' entry remains and vfo1 is enabled", () => {
-    vfo1Enabled$.next(true);
+  it("shows the empty state when only the id-less 'My Folder' entry remains", () => {
     folderViews$.next([{ id: "", name: "No Folder" }] as FolderView[]);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain("youHaveNoFoldersV2");
     expect(fixture.nativeElement.textContent).toContain("emptyFoldersDescriptionV2");
-    expect(
-      fixture.debugElement.query(By.css('[data-testid="empty-new-folder-button"]')),
-    ).toBeFalsy();
   });
 
   it("opens edit dialog for existing folder", () => {
@@ -146,11 +137,8 @@ describe("FoldersComponent", () => {
     expect(open).toHaveBeenCalledWith(mockDialogService, { editFolderConfig: { folder } });
   });
 
-  it("opens add dialog for new folder when there are no folders", () => {
-    folderViews$.next([]);
-    fixture.detectChanges();
-
-    const addButton = fixture.debugElement.query(By.css('[data-testid="empty-new-folder-button"]'));
+  it("opens add dialog for new folder from the floating action button", () => {
+    const addButton = fixture.debugElement.query(By.css('button[slot="floating-action"]'));
 
     addButton.triggerEventHandler("click");
 

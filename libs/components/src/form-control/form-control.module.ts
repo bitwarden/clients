@@ -1,5 +1,6 @@
 import { NgModule } from "@angular/core";
 
+import { ControlCardComponent } from "./control-card.component";
 import { FormControlCardComponent } from "./form-control-card.component";
 import { FormControlGroupComponent } from "./form-control-group.component";
 import { FormControlComponent } from "./form-control.component";
@@ -13,6 +14,7 @@ import { BitLabelComponent } from "./label.component";
     BitHintDirective,
     FormControlCardComponent,
     FormControlGroupComponent,
+    ControlCardComponent,
   ],
   exports: [
     FormControlComponent,
@@ -20,6 +22,7 @@ import { BitLabelComponent } from "./label.component";
     BitHintDirective,
     FormControlCardComponent,
     FormControlGroupComponent,
+    ControlCardComponent,
   ],
 })
 export class FormControlModule {}

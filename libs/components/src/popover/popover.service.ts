@@ -1,6 +1,13 @@
 import { hasModifierKey } from "@angular/cdk/keycodes";
-import { Overlay, OverlayConfig, OverlayRef } from "@angular/cdk/overlay";
+import {
+  ConnectedPosition,
+  FlexibleConnectedPositionStrategy,
+  Overlay,
+  OverlayConfig,
+  OverlayRef,
+} from "@angular/cdk/overlay";
 import { TemplatePortal } from "@angular/cdk/portal";
+import { ViewportRuler } from "@angular/cdk/scrolling";
 import {
   DestroyRef,
   ElementRef,
@@ -23,6 +30,9 @@ import { PopoverPanelComponent } from "./popover-panel.component";
 import { PopoverRef } from "./popover-ref";
 import type { PopoverComponent } from "./popover.component";
 import { SpotlightService } from "./spotlight.service";
+
+/** The gap a pushed popover keeps from the edges of the viewport. */
+const VIEWPORT_MARGIN_PX = 8;
 
 type PopoverAnchorElement = HTMLElement | ElementRef<HTMLElement> | null | undefined;
 
@@ -55,6 +65,40 @@ function runningAnimations(element: HTMLElement): Animation[] {
   });
 }
 
+/** Points the arrow at the anchor's centre. */
+function pointArrowAt(pane: HTMLElement, anchor: HTMLElement, { originX }: ConnectedPosition) {
+  const panel = pane.getBoundingClientRect();
+  const target = anchor.getBoundingClientRect();
+  // Beside the anchor a position connects to its start or end; above or below, to its centre
+  const offset =
+    originX !== "center"
+      ? target.top + target.height / 2 - panel.top
+      : target.left + target.width / 2 - panel.left;
+  pane.style.setProperty("--bit-popover-arrow-offset", `${offset}px`);
+}
+
+/**
+ * The CDK pushes before adding the offset, so a pushed start/end panel can overhang; returns its
+ * side's centre position.
+ */
+function replacementForOverhang(
+  pane: HTMLElement,
+  position: ConnectedPosition,
+): ConnectedPosition | undefined {
+  const panel = pane.getBoundingClientRect();
+  const { clientWidth, clientHeight } = pane.ownerDocument.documentElement;
+  const overhangs =
+    panel.left < 0 || panel.top < 0 || panel.right > clientWidth || panel.bottom > clientHeight;
+  const replacement = overhangs
+    ? defaultPositions.find(
+        (candidate) =>
+          candidate.panelClass === position.panelClass && candidate.id.endsWith("-center"),
+      )
+    : undefined;
+  // A centred panel too big to fit stays put, so this doesn't re-pin forever
+  return replacement === position ? undefined : replacement;
+}
+
 /**
  * Opens popovers from code. The popover waits for its anchor to render and finish animating in,
  * hides while the anchor is gone, and reattaches when it returns.
@@ -74,6 +118,7 @@ export class PopoverService {
   private readonly overlay = inject(Overlay);
   private readonly injector = inject(Injector);
   private readonly spotlightService = inject(SpotlightService);
+  private readonly viewportRuler = inject(ViewportRuler);
 
   open(
     popover: PopoverComponent | PopoverPanelComponent,
@@ -85,10 +130,9 @@ export class PopoverService {
   }
 
   private overlayConfig(
-    anchor: HTMLElement,
+    origin: HTMLElement,
     { position, spotlight = false }: PopoverOptions,
-  ): OverlayConfig {
-    const spotlightElement = spotlight ? this.spotlightService.overlayElement : null;
+  ): OverlayConfig & { positionStrategy: FlexibleConnectedPositionStrategy } {
     const preferred = defaultPositions.find((candidate) => candidate.id === position);
     return {
       hasBackdrop: !spotlight, // Spotlight manages its own backdrop
@@ -96,11 +140,13 @@ export class PopoverService {
       scrollStrategy: this.overlay.scrollStrategies.reposition(),
       positionStrategy: this.overlay
         .position()
-        .flexibleConnectedTo(spotlightElement ?? anchor)
+        .flexibleConnectedTo(origin)
         .withPositions(preferred ? [preferred, ...defaultPositions] : defaultPositions)
         .withLockedPosition(true)
         .withFlexibleDimensions(false)
-        .withPush(true),
+        .withPush(true)
+        // Start and top only: the CDK also counts them against the end and bottom edges
+        .withViewportMargin({ start: VIEWPORT_MARGIN_PX, top: VIEWPORT_MARGIN_PX }),
     };
   }
 
@@ -115,6 +161,7 @@ export class PopoverService {
     let overlayRef: OverlayRef | null = null;
     let closeEvents: Subscription | null = null;
     let spotlightMoves: Subscription | null = null;
+    let arrowMoves: Subscription | null = null;
     let attachedTo: HTMLElement | undefined;
 
     const ref = new PopoverRef(() => {
@@ -135,11 +182,37 @@ export class PopoverService {
         this.spotlightService.showSpotlight(element);
       }
       attachedTo = element;
-      const created = this.overlay.create(this.overlayConfig(element, options));
+      const origin = (spotlight ? this.spotlightService.overlayElement : null) ?? element;
+      const config = this.overlayConfig(origin, options);
+      const created = this.overlay.create(config);
       overlayRef = created;
       created.attach(new TemplatePortal(popover.templateRef(), viewContainerRef));
+      const { positionStrategy } = config;
+      let placed: ConnectedPosition | undefined;
+      const pointArrow = () => placed && pointArrowAt(created.overlayElement, origin, placed);
+      arrowMoves = positionStrategy.positionChanges.subscribe(({ connectionPair }) => {
+        const repinned = replacementForOverhang(created.overlayElement, connectionPair);
+        if (repinned) {
+          // Deferred: the CDK records its position after emitting. Unlocked once: a locked
+          // position reuses the old push.
+          queueMicrotask(() => {
+            positionStrategy.withPositions([repinned]).withLockedPosition(false);
+            created.updatePosition();
+            positionStrategy.withLockedPosition(true);
+          });
+          return;
+        }
+        placed = connectionPair;
+        pointArrow();
+      });
+      // A resize can push the panel without changing its position. Subscribed after `attach`, so
+      // the overlay repositions first.
+      arrowMoves.add(this.viewportRuler.change().subscribe(pointArrow));
       if (spotlight) {
-        spotlightMoves = this.spotlightService.moved$.subscribe(() => created.updatePosition());
+        spotlightMoves = this.spotlightService.moved$.subscribe(() => {
+          created.updatePosition();
+          pointArrow();
+        });
       }
       closeEvents = this.closeEvents(
         overlayRef,
@@ -164,6 +237,8 @@ export class PopoverService {
       closeEvents = null;
       spotlightMoves?.unsubscribe();
       spotlightMoves = null;
+      arrowMoves?.unsubscribe();
+      arrowMoves = null;
       overlayRef.dispose();
       overlayRef = null;
       attachedTo = undefined;

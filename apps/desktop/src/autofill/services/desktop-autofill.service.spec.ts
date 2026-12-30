@@ -5,7 +5,10 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 import { DeviceType } from "@bitwarden/common/enums";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
+import {
+  UriMatchStrategy,
+  UriMatchStrategySetting,
+} from "@bitwarden/common/models/domain/domain-service";
 import {
   Environment,
   EnvironmentService,
@@ -17,6 +20,7 @@ import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
+import { LoginUriView } from "@bitwarden/common/vault/models/view/login-uri.view";
 
 import { AutofillIpcErrorKind } from "../models/autofill-ipc-channels";
 
@@ -32,7 +36,6 @@ import {
 describe("DesktopAutofillService", () => {
   let logService: MockProxy<LogService>;
   let cipherService: MockProxy<CipherService>;
-  let configService: MockProxy<ConfigService>;
   let fido2AuthenticatorService: MockProxy<
     Fido2AuthenticatorServiceAbstraction<NativeWindowObject>
   >;
@@ -50,7 +53,6 @@ describe("DesktopAutofillService", () => {
   beforeEach(() => {
     logService = mock<LogService>();
     cipherService = mock<CipherService>();
-    configService = mock<ConfigService>();
     fido2AuthenticatorService = mock<Fido2AuthenticatorServiceAbstraction<NativeWindowObject>>();
     accountService = mock<AccountService>();
     authService = mock<AuthService>();
@@ -68,7 +70,6 @@ describe("DesktopAutofillService", () => {
     service = new DesktopAutofillService(
       logService,
       cipherService,
-      configService,
       fido2AuthenticatorService,
       accountService,
       authService,
@@ -79,9 +80,8 @@ describe("DesktopAutofillService", () => {
   });
 
   describe("enabling native autofill", () => {
-    let featureFlag$: BehaviorSubject<boolean>;
     let desktopAutofillIpc: {
-      setEnabled: jest.Mock;
+      enable: jest.Mock;
       getPasskeyProviderState: jest.Mock;
       listenerReady: jest.Mock;
     };
@@ -90,13 +90,10 @@ describe("DesktopAutofillService", () => {
     const unregistered = { registered: false, enabled: false };
 
     beforeEach(() => {
-      featureFlag$ = new BehaviorSubject<boolean>(true);
-      configService.getFeatureFlag$.mockReturnValue(featureFlag$);
-      configService.getFeatureFlag.mockImplementation(async () => featureFlag$.value);
       accountService.activeAccount$ = new BehaviorSubject(null);
 
       desktopAutofillIpc = {
-        setEnabled: jest.fn().mockResolvedValue(true),
+        enable: jest.fn().mockResolvedValue(true),
         getPasskeyProviderState: jest.fn().mockResolvedValue(registered),
         listenerReady: jest.fn(),
       };
@@ -112,19 +109,11 @@ describe("DesktopAutofillService", () => {
       delete (global as any).ipc;
     });
 
-    it("does not enable when the feature flag is off", async () => {
-      featureFlag$.next(false);
-
-      await expect(service.refreshPasskeyProviderState()).resolves.toEqual(unregistered);
-      expect(desktopAutofillIpc.setEnabled).not.toHaveBeenCalled();
-    });
-
     it("does not enable on Linux", async () => {
       platformUtilsService.getDevice.mockReturnValue(DeviceType.LinuxDesktop);
       service = new DesktopAutofillService(
         logService,
         cipherService,
-        configService,
         fido2AuthenticatorService,
         accountService,
         authService,
@@ -134,7 +123,7 @@ describe("DesktopAutofillService", () => {
       );
 
       await expect(service.refreshPasskeyProviderState()).resolves.toEqual(unregistered);
-      expect(desktopAutofillIpc.setEnabled).not.toHaveBeenCalled();
+      expect(desktopAutofillIpc.enable).not.toHaveBeenCalled();
     });
 
     it("reports the passkey provider state from the OS", async () => {
@@ -142,35 +131,60 @@ describe("DesktopAutofillService", () => {
       desktopAutofillIpc.getPasskeyProviderState.mockResolvedValue(state);
 
       await expect(service.refreshPasskeyProviderState()).resolves.toEqual(state);
-      expect(desktopAutofillIpc.setEnabled).toHaveBeenCalledWith(true);
+      expect(desktopAutofillIpc.enable).toHaveBeenCalled();
     });
 
     it("re-submits registration on every call but only starts listening once", async () => {
       await expect(service.refreshPasskeyProviderState()).resolves.toEqual(registered);
       await expect(service.refreshPasskeyProviderState()).resolves.toEqual(registered);
 
-      expect(desktopAutofillIpc.setEnabled).toHaveBeenCalledTimes(2);
+      expect(desktopAutofillIpc.enable).toHaveBeenCalledTimes(2);
       expect(desktopAutofillIpc.listenerReady).toHaveBeenCalledTimes(1);
     });
 
     it("does not start listening when the main process fails to enable", async () => {
-      desktopAutofillIpc.setEnabled.mockResolvedValue(false);
+      desktopAutofillIpc.enable.mockResolvedValue(false);
 
       await expect(service.refreshPasskeyProviderState()).resolves.toEqual(unregistered);
       expect(desktopAutofillIpc.listenerReady).not.toHaveBeenCalled();
       expect(desktopAutofillIpc.getPasskeyProviderState).not.toHaveBeenCalled();
     });
 
-    it("enables when the feature flag turns on after init", async () => {
-      featureFlag$.next(false);
+    it("enables on init without any feature flag", async () => {
       await service.init();
-      expect(desktopAutofillIpc.setEnabled).not.toHaveBeenCalled();
-
-      featureFlag$.next(true);
       await new Promise(process.nextTick);
 
-      expect(desktopAutofillIpc.setEnabled).toHaveBeenCalledWith(true);
+      expect(desktopAutofillIpc.enable).toHaveBeenCalled();
       expect(desktopAutofillIpc.listenerReady).toHaveBeenCalledTimes(1);
+    });
+
+    it("enables on Windows", async () => {
+      platformUtilsService.getDevice.mockReturnValue(DeviceType.WindowsDesktop);
+      service = new DesktopAutofillService(
+        logService,
+        cipherService,
+        fido2AuthenticatorService,
+        accountService,
+        authService,
+        environmentService,
+        platformUtilsService,
+        fido2UserInterfaceService,
+      );
+
+      await service.init();
+      await new Promise(process.nextTick);
+
+      expect(desktopAutofillIpc.enable).toHaveBeenCalled();
+    });
+
+    it("logs and does not throw when enabling fails during init", async () => {
+      desktopAutofillIpc.enable.mockRejectedValue(new Error("ipc failed"));
+
+      await expect(service.init()).resolves.toBeUndefined();
+      await new Promise(process.nextTick);
+
+      expect(logService.error).toHaveBeenCalled();
+      expect(desktopAutofillIpc.listenerReady).not.toHaveBeenCalled();
     });
   });
 
@@ -331,6 +345,87 @@ describe("DesktopAutofillService", () => {
     });
   });
 
+  describe("syncing passwords to the OS", () => {
+    const pairingUri = "desktopapp://autotype?version=1.0.0&data=e30";
+
+    function loginCipher(id: string, ...uris: [string, UriMatchStrategySetting | null][]) {
+      return {
+        id,
+        type: CipherType.Login,
+        isDeleted: false,
+        login: {
+          username: "user",
+          password: "password",
+          uris: uris.map(([uri, match]) => Object.assign(new LoginUriView(), { uri, match })),
+        },
+      } as unknown as CipherView;
+    }
+
+    // Syncs the ciphers and returns the password credentials that reached the OS.
+    async function syncPasswordsFor(...ciphers: CipherView[]) {
+      const runCommand = jest
+        .fn()
+        .mockImplementation(async ({ command }) =>
+          command === "status"
+            ? { type: "success", value: { state: { enabled: true }, support: { password: true } } }
+            : { type: "success", value: { added: 0 } },
+        );
+      (global as any).ipc = { autofill: { desktopAutofill: { runCommand } } };
+
+      try {
+        await service.sync(ciphers);
+      } finally {
+        delete (global as any).ipc;
+      }
+
+      const syncCall = runCommand.mock.calls.find(([c]) => c.command === "sync");
+      return syncCall[0].params.credentials.map((c: { cipherId: string; uri: string }) => ({
+        cipherId: c.cipherId,
+        uri: c.uri,
+      }));
+    }
+
+    it("syncs a login with its first website URI", async () => {
+      await expect(
+        syncPasswordsFor(
+          loginCipher("login", ["https://example.com", null], ["https://example.org", null]),
+        ),
+      ).resolves.toEqual([{ cipherId: "login", uri: "https://example.com" }]);
+    });
+
+    it.each([UriMatchStrategy.Exact, UriMatchStrategy.Never, null])(
+      "syncs a login with its website URI instead of a desktop app URI with match strategy %p",
+      async (match) => {
+        await expect(
+          syncPasswordsFor(
+            loginCipher("login", [pairingUri, match], ["https://example.com", null]),
+          ),
+        ).resolves.toEqual([{ cipherId: "login", uri: "https://example.com" }]);
+      },
+    );
+
+    it.each([pairingUri, "DESKTOPAPP://autotype?version=1.0.0&data=e30", "desktopapp://"])(
+      "does not sync a login whose only URI is the desktop app URI %p",
+      async (uri) => {
+        await expect(
+          syncPasswordsFor(loginCipher("login", [uri, UriMatchStrategy.Exact])),
+        ).resolves.toEqual([]);
+      },
+    );
+
+    it("skips website URIs that use the Never match strategy", async () => {
+      await expect(
+        syncPasswordsFor(
+          loginCipher(
+            "login",
+            ["https://example.com", UriMatchStrategy.Never],
+            ["https://example.org", null],
+          ),
+        ),
+      ).resolves.toEqual([{ cipherId: "login", uri: "https://example.org" }]);
+    });
+  });
+
   describe("doCancelRequest", () => {
     it("aborts the in-flight request matching the context", async () => {
       const controller = new AbortController();
@@ -351,8 +446,6 @@ describe("DesktopAutofillService", () => {
     beforeEach(() => {
       // `makeListener` reads `ipc.autofill.desktopAutofill` to derive a log name.
       (global as any).ipc = { autofill: { desktopAutofill: {} } };
-      // Correlation only runs once the feature flag has enabled the service.
-      (service as any).isEnabled = true;
     });
 
     afterEach(() => {

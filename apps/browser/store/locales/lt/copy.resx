@@ -121,55 +121,46 @@
     <value>Bitwarden slaptažodžių tvarkyklė</value>
   </data>
   <data name="Summary" xml:space="preserve">
-    <value>Namuose, darbe ar kelyje Bitwarden lengvai apsaugo visus jūsų slaptažodžius, prieigos raktus ir neskelbtiną informaciją.</value>
+    <value>Securely store, share, and autofill passwords and passkeys anywhere.</value>
   </data>
   <data name="Description" xml:space="preserve">
-    <value>PCMag, WIRED, The Verge, CNET, G2 ir kitų pripažinta geriausia slaptažodžių tvarkykle!
+    <value>Bitwarden is the trusted open source password manager used by millions to secure their accounts from hackers and data breaches. Generate, save, and autofill strong passwords for every account on every device.
 
-APSAUGOKITE SAVO SKAITMENINĮ GYVENIMĄ
-Apsaugokite savo skaitmeninį gyvenimą ir apsisaugokite nuo duomenų pažeidimų generuodami ir išsaugodami unikalius, stiprius slaptažodžius kiekvienai paskyrai. Visą informaciją laikykite galutiniu šifravimu apsaugotoje slaptažodžių saugykloje, prie kurios galite prieiti tik jūs.
+Recognized by PCMag, WIRED, The Verge, CNET, G2, and more!
 
-PRIEIGA PRIE JŪSŲ DUOMENŲ BET KUR, BET KADA IR BET KOKIAME ĮTAISE
-Lengvai valdykite, saugokite, apsaugokite ir bendrinkite neribotą slaptažodžių skaičių neribotame skaičiuje įrenginių be apribojimų.
+AUTOFILL EVERYTHING INSTANTLY
+Never forget a password again. Autofill logins from anywhere, on any device.
 
-VISI TURĖTŲ TURĖTI ĮRANKIUS, KAD BŪTŲ SAUGŪS INTERNETE
-Naudokite Bitwarden nemokamai be jokių reklamų ar duomenų pardavimo. Bitwarden tiki, kad visi turėtų turėti galimybę išlikti saugūs internete. Premium planai suteikia prieigą prie pažangių funkcijų.
+EASILY GENERATE STRONG PASSWORDS
+Protect all accounts with long, complex, and unique passwords. Generate usernames and email aliases for added security.
 
-SUTEIKITE SAVO KOMANDOMS GALIMYBES NAUDODAMI BITWARDEN
-„Teams“ ir „Enterprise“ planai apima profesionalias verslo funkcijas. Kai kurie pavyzdžiai: SSO integravimas, savarankiškas priegloba, katalogų integravimas ir SCIM parengimas, visuotinės strategijos, API prieiga, įvykių žurnalai ir kt.
+A SECURE VAULT FOR SENSITIVE INFORMATION
+Keep passkeys, payment cards, secure notes, identities, and more in the end-to-end encrypted vault that syncs everywhere.
 
-Naudokite Bitwarden, kad apsaugotumėte savo darbo jėgą ir bendrintumėte slaptą informaciją su kolegomis.
+SYNC PASSKEYS SECURELY
+Create and store passkeys for your logins that you can use across your devices, regardless of browser, mobile device, or computer OS.
 
+SHARE PASSWORDS SAFELY
+Share logins with family or friends in a shared vault or use a secure link to directly share encrypted text, or vault items and files with Premium, with strong security controls.
 
-Daugiau priežasčių pasirinkti Bitwarden:
+ACCESS FROM ANY DEVICE
+Use Bitwarden on your phone, tablet, and computer, in every major browser. Store unlimited passwords and sync across unlimited devices.
 
-Pasaulinio lygio šifravimas
-Slaptažodžiai yra apsaugoti pažangiu šifravimu (AES-256 bit, salted hashing, ir PBKDF2 SHA-256), todėl jūsų duomenys išlieka saugūs ir privatūs.
+SECURITY YOU CAN VERIFY
+Bitwarden codebase is open source, meaning it can be viewed by anyone to ensure it functions securely. Third-party security audits are published annually. There’s nothing to hide.
 
-Trečiųjų šalių auditai
-Bitwarden reguliariai atlieka išsamius trečiųjų šalių saugumo auditus su žinomomis saugumo įmonėmis. Šie kasmetiniai auditai apima šaltinio kodo vertinimus ir įsiskverbimo testus Bitwarden IP, serveriuose ir žiniatinklio programose.
+INDIVIDUALS AND FAMILIES
+Bitwarden offers plans for everyone, even a basic free plan. Premium plans have even more features to make security easier, and a Families plan gives six users premium features and a shared vault.
 
-Išplėstinė 2FA
-Apsaugokite savo prisijungimą naudodami trečiosios šalies autentifikavimo priemonę, el. paštu siunčiamus kodus arba FIDO2 WebAuthn kredencialus, pvz., aparatinės įrangos saugos raktą arba prieigos raktą.
+TEAMS AND ENTERPRISE
+Bitwarden secures businesses around the world. Features like Login with SSO, role-based access controls, SCIM provisioning, enterprise policies, reporting, and centralized ownership secure organizations of any size.
 
-Bitwarden Siųsti
-Perduokite duomenis tiesiogiai kitiems, išlaikydami visišką šifruotą saugumą ir apribodami poveikį.
-
-Įmontuotas generatorius
-Sukurkite ilgus, sudėtingus ir skirtingus slaptažodžius bei unikalius naudotojų vardus kiekvienai svetainei, kurią lankotės. Integruokite su el. pašto pseudonimų teikėjais, kad būtų užtikrintas papildomas privatumas.
-
-Visuotiniai vertimai
-Bitwarden vertimai egzistuoja daugiau nei 60 kalbų, išversti pasaulinės bendruomenės per „Crowdin“.
-
-Kelių platformų taikomosios programos
-Saugiai ir bendrinkite neskelbtinus duomenis savo Bitwarden saugykloje iš bet kurios naršyklės, mobiliojo įrenginio ar darbalaukio OS ir dar daugiau.
-
-Bitwarden apsaugo ne tik slaptažodžius
-Bitwarden galutinio šifravimo kredencialų valdymo sprendimai suteikia organizacijoms galimybę apsaugoti viską, įskaitant kūrėjų paslaptis ir passkey patirtį. Apsilankykite Bitwarden.com, kad sužinotumėte daugiau apie Bitwarden Secrets Manager ir Bitwarden Passwordless.dev!
+MORE FROM BITWARDEN
+For developers and DevOps, Bitwarden Secrets Manager secures dev secrets, AI agents, and machine accounts and integrates with Bitwarden Password Manager.
 </value>
   </data>
   <data name="AssetTitle" xml:space="preserve">
-    <value>Namuose, darbe ar kelyje Bitwarden lengvai apsaugo visus jūsų slaptažodžius, prieigos raktus ir neskelbtiną informaciją.</value>
+    <value>Securely store, share, and autofill passwords and passkeys anywhere.</value>
   </data>
   <data name="ScreenshotSync" xml:space="preserve">
     <value>Pasiekite savo saugyklą iš kelių įrenginių</value>

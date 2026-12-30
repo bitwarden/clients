@@ -13,6 +13,7 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import {
   AsyncActionsModule,
@@ -47,6 +48,7 @@ import {
   OffboardingSurveyDialogResultType,
   openOffboardingSurvey,
 } from "../shared/offboarding-survey.component";
+import { SubscriptionChangesBlockedCalloutComponent } from "../shared/subscription-changes-blocked-callout/subscription-changes-blocked-callout.component";
 
 import { AdjustSubscription } from "./adjust-subscription.component";
 import { BillingSyncApiKeyComponent } from "./billing-sync-api-key.component";
@@ -61,6 +63,7 @@ import {
   PrivilegedControlsAdjustSubscriptionComponent,
   PrivilegedControlsSubscriptionOptions,
 } from "./privileged-controls-adjust-subscription.component";
+import { PrivilegedControlsPurchaseComponent } from "./privileged-controls-purchase.component";
 import { resolveOrgSubscriptionAccess } from "./resolve-org-subscription-access";
 import {
   openRestartSubscriptionDialog,
@@ -116,9 +119,11 @@ const SubscriptionStatusLabels: Record<string, string> = {
     AdjustSubscription,
     SecretsManagerSubscribeStandaloneComponent,
     SecretsManagerAdjustSubscriptionComponent,
+    PrivilegedControlsPurchaseComponent,
     PrivilegedControlsAdjustSubscriptionComponent,
     ErrorCardComponent,
     CalloutComponent,
+    SubscriptionChangesBlockedCalloutComponent,
     DatePipe,
     SvgComponent,
   ],
@@ -132,6 +137,7 @@ export class OrganizationSubscriptionCloudComponent {
   private readonly dialogService = inject(DialogService);
   private readonly toastService = inject(ToastService);
   private readonly logService = inject(LogService);
+  private readonly validationService = inject(ValidationService);
   private readonly apiService = inject(ApiService);
   private readonly organizationApiService = inject(OrganizationApiServiceAbstraction);
   private readonly organizationBillingClient = inject(OrganizationBillingClient);
@@ -183,13 +189,21 @@ export class OrganizationSubscriptionCloudComponent {
   );
 
   /**
-   * Observable for the number of reseller seats remaining for the organization.
-   * @summary Provides a reactive stream indicating the remaining reseller seats for the organization.
-   * @returns A reactive stream that emits the number of reseller seats remaining.
+   * The number of seats remaining for a resold organization (one under a reseller provider).
+   * @summary Provides a reactive value for the remaining seats of a resold organization.
+   * @returns The number of seats remaining, or null when the organization is not resold.
    */
-  readonly resellerSeatsRemaining = toSignal(
-    this.refresh$.pipe(switchMap(() => this.data.resellerSeatsRemaining$(this.organizationId))),
+  readonly resoldOrganizationSeatsRemaining = toSignal(
+    this.refresh$.pipe(
+      switchMap(() => this.data.resoldOrganizationSeatsRemaining$(this.organizationId)),
+    ),
   );
+
+  /**
+   * Whether the user is in the FedRAMP (Gov) environment. There the subscription record is not
+   * fetched and the self-hosting section is hidden; resold organizations still see their seats.
+   */
+  readonly govMode = toSignal(this.data.govMode$);
 
   /**
    * Returns a subscription preview for the given organization.
@@ -212,6 +226,14 @@ export class OrganizationSubscriptionCloudComponent {
   // Only read for the sm-standalone discount check.
   protected readonly customerDiscount = computed(
     () => this.organizationSubscription()?.customerDiscount ?? null,
+  );
+
+  /**
+   * True when the subscription has a schedule that was not made by our application code, so changes
+   * must go through support. Self-serve controls stay visible but are disabled; Cancel is not.
+   */
+  readonly subscriptionChangesBlocked = computed(
+    () => this.organizationSubscription()?.subscriptionChangesBlocked ?? false,
   );
 
   /**
@@ -329,6 +351,38 @@ export class OrganizationSubscriptionCloudComponent {
     );
   });
 
+  private readonly pamBillingSupportEnabled = toSignal(
+    this.configService.getFeatureFlag$(FeatureFlag.PamBillingSupport),
+    { initialValue: false },
+  );
+
+  /** Privileged Controls itself; without it the product is reachable nowhere, so no Contact sales call to action. */
+  private readonly pamEnabled = toSignal(this.configService.getFeatureFlag$(FeatureFlag.Pam), {
+    initialValue: false,
+  });
+
+  /**
+   * Determines if the "Privileged Controls purchase" section should be shown.
+   * @returns True if the section should be displayed, false otherwise.
+   */
+  readonly showPrivilegedControlsPurchase = computed(() => {
+    const org = this.organization();
+    const subscription = this.organizationSubscription();
+    const plan = subscription?.plan;
+    if (org == null || subscription == null || plan == null) {
+      return false;
+    }
+    return (
+      !org.hasProvider &&
+      this.pamBillingSupportEnabled() &&
+      this.pamEnabled() &&
+      !subscription.usePam &&
+      plan.productTier === ProductTierType.Enterprise &&
+      plan.PrivilegedControls != null &&
+      !this.isSubscriptionCanceledOrPendingCancellation()
+    );
+  });
+
   /**
    * Determines if the "Adjust Secrets Manager" section should be shown.
    * @returns True if the section should be displayed, false otherwise.
@@ -348,11 +402,7 @@ export class OrganizationSubscriptionCloudComponent {
     );
   });
 
-  private readonly pamBillingSupportEnabled = toSignal(
-    this.configService.getFeatureFlag$(FeatureFlag.PamBillingSupport),
-    { initialValue: false },
-  );
-
+  /** Self-serve Privileged Controls: seat and limit adjustment, shown only while PAM billing support is on. */
   readonly showAdjustPrivilegedControls = computed(() => {
     const org = this.organization();
     const sub = this.organizationSubscription();
@@ -361,7 +411,46 @@ export class OrganizationSubscriptionCloudComponent {
     }
     return (
       org.usePam &&
+      !org.hasProvider &&
       this.privilegedControlsOptions() != null &&
+      sub.isOnPamSalesInitiatedTrial !== true &&
+      !this.isSubscriptionCanceledOrPendingCancellation()
+    );
+  });
+
+  /**
+   * With PAM billing support off, Privileged Controls is sold only through sales: an organization that has it
+   * sees a "Contact sales" call to action with its seats in use out of its total seats, the same for a
+   * sales-initiated trial and a paid organization. Unlike the self-serve sections, this block is read-only, so
+   * it stays visible on a cancelled or pending-cancellation subscription and the organization can still reach
+   * sales.
+   * Provider-managed organizations are excluded, as is everyone while the Privileged Controls flag itself is off.
+   */
+  readonly showPrivilegedControlsContactSalesToChange = computed(() => {
+    const org = this.organization();
+    if (!this.pamEnabled() || this.pamBillingSupportEnabled() || org == null) {
+      return false;
+    }
+    return org.usePam && !org.hasProvider;
+  });
+
+  /**
+   * With the PamBillingSupport flag off, Privileged Controls is sold only through sales: an Enterprise
+   * organization without it sees a "Contact sales" call to action. The plan's Privileged Controls features are
+   * not sent while the flag is off, so this keys off the Enterprise tier. Excluded: provider-managed
+   * organizations, a sales-initiated trial, a cancelled or pending-cancellation subscription, and everyone while
+   * the Privileged Controls flag itself is off.
+   */
+  readonly showPrivilegedControlsContactSalesToAdd = computed(() => {
+    const org = this.organization();
+    const sub = this.organizationSubscription();
+    if (!this.pamEnabled() || this.pamBillingSupportEnabled() || org == null || sub == null) {
+      return false;
+    }
+    return (
+      !org.hasProvider &&
+      !org.usePam &&
+      sub.plan?.productTier === ProductTierType.Enterprise &&
       sub.isOnPamSalesInitiatedTrial !== true &&
       !this.isSubscriptionCanceledOrPendingCancellation()
     );
@@ -641,6 +730,7 @@ export class OrganizationSubscriptionCloudComponent {
       this.refreshAll();
     } catch (e) {
       this.logService.error(e);
+      this.validationService.showError(e);
     }
   };
 
@@ -732,17 +822,13 @@ export class OrganizationSubscriptionCloudComponent {
     if (!confirmed) {
       return;
     }
-    try {
-      await this.apiService.deleteRemoveSponsorship(this.organizationId);
-      this.toastService.showToast({
-        variant: "success",
-        title: undefined,
-        message: this.i18nService.t("removeSponsorshipSuccess"),
-      });
-      this.refreshAll();
-    } catch (e) {
-      this.logService.error(e);
-    }
+    await this.apiService.deleteRemoveSponsorship(this.organizationId);
+    this.toastService.showToast({
+      variant: "success",
+      title: undefined,
+      message: this.i18nService.t("removeSponsorshipSuccess"),
+    });
+    this.refreshAll();
   };
 
   /**

@@ -121,55 +121,46 @@
     <value>កម្មវិធីគ្រប់គ្រងពាក្យសម្ងាត់ Bitwarden</value>
   </data>
   <data name="Summary" xml:space="preserve">
-    <value>នៅផ្ទះ នៅកន្លែងធ្វើការ ឬពេលធ្វើដំណើរ Bitwarden ជួយការពារពាក្យសម្ងាត់ គន្លឹះឆ្លងកាត់ និងព័ត៌មានរសើបរបស់អ្នកបានយ៉ាងងាយស្រួល។</value>
+    <value>Securely store, share, and autofill passwords and passkeys anywhere.</value>
   </data>
   <data name="Description" xml:space="preserve">
-    <value>ត្រូវបានទទួលស្គាល់ថាជាកម្មវិធីគ្រប់គ្រងពាក្យសម្ងាត់ល្អបំផុតដោយ PCMag, WIRED, The Verge, CNET, G2 និងផ្សេងៗទៀត!
+    <value>Bitwarden is the trusted open source password manager used by millions to secure their accounts from hackers and data breaches. Generate, save, and autofill strong passwords for every account on every device.
 
-ការពារជីវិតឌីជីថលរបស់អ្នក
-ការពារជីវិតឌីជីថលរបស់អ្នក និងការពារពីការលួចទិន្ននយ ដោយបង្កើត និងរក្សាទុកពាក្យសម្ងាត់ដែលមានលក្ខណៈពិសេស រឹងមាំ សម្រាប់គណនីនីមួយៗ។ រក្សាទុកអ្វីៗទាំងអស់នៅក្នុងហិបពាក្យសមងាត់ដែលមានការអ៊ិនគ្រីបពីចុងដល់ចុង ដែលមានតែអ្នកអាចចូលប្រើបាន។
+Recognized by PCMag, WIRED, The Verge, CNET, G2, and more!
 
-ចូលប្រើទិន្ននយរបស់អ្នក គ្រប់ទីកន្លែង គ្រប់ពេលវេលា និងនៅលើឧបករណ៍ណាកបាន
-គ្រប់គ្រង រក្សាទុក ការពារ និងចែករំលែកពាក្យសម្ងាត់គ្មានដែនកំណត់ឆ្លងកាត់ឧបករណ៍គ្ានដែនកំណត់បានយ៉ាងងាយស្រួល ដោយគ្មានការរឹតបន្តឹង។
+AUTOFILL EVERYTHING INSTANTLY
+Never forget a password again. Autofill logins from anywhere, on any device.
 
-មនុស្សគរប់រូបគួរតែមានឧបករណ៍ដើម្បីរក្សាសុវត្ថិភាពលើអ៊ីនធឺណិត
-ប្រើប្រាស់ Bitwarden ដោយឥតគិតថ្លៃ ដោយគ្មានការផ្សាយពាណិជ្ជកម្ម ឬការលក់ទិន្នន័យ។ Bitwarden ជឿជាក់ថា មនុស្សគ្ប់រូបគួរតែមានសមត្ថភាពរក្សាសុវត្ថិភាពលើអ៊ីនធឺណិត។ គម្រោង Premium ផ្តល់នូវការចូលប្រើមុខងារកម្រិតខ្ពស់។
+EASILY GENERATE STRONG PASSWORDS
+Protect all accounts with long, complex, and unique passwords. Generate usernames and email aliases for added security.
 
-ពង្រឹងករុមការងាររបស់អ្នកជាមួយ Bitwarden
-គម្រោងសម្រាប់ Teams និង Enterprise មានមុខងារអាជីវកម្មអាជីព។ ឧទាហរណ៍មួយចំនួនរួមមាន ការបញ្ចូល SSO ការរៀបចំម៉ាស៊ីនកម្មវិីដោយខ្ួនឯង ការបញ្ចូល directory និង SCIM provisioning គោលការណ៍សកល ការចូលប្រើ API កំណត់ហេតុព្រឹតតិការណ៍ និងផ្សេងៗទៀត។
+A SECURE VAULT FOR SENSITIVE INFORMATION
+Keep passkeys, payment cards, secure notes, identities, and more in the end-to-end encrypted vault that syncs everywhere.
 
-ប្រើ Bitwarden ដើម្បីការពារកម្លាំងពលកម្មរបស់អ្នក និងចែករំលែកព័ត៌មានរសើបជាមួយមិត្តរួមការងារ។
+SYNC PASSKEYS SECURELY
+Create and store passkeys for your logins that you can use across your devices, regardless of browser, mobile device, or computer OS.
 
+SHARE PASSWORDS SAFELY
+Share logins with family or friends in a shared vault or use a secure link to directly share encrypted text, or vault items and files with Premium, with strong security controls.
 
-មូលហេតុបន្ថែមទៀតដើម្បីជ្រើសរើស Bitwarden:
+ACCESS FROM ANY DEVICE
+Use Bitwarden on your phone, tablet, and computer, in every major browser. Store unlimited passwords and sync across unlimited devices.
 
-ការអ៊ិនគ្រីបកម្រិតពិភពលោក
-ពាក្យសម្ងាត់ត្រូវបានការពារដោយការអ៊ិនគ្រីបពីចុងដល់ចុងកម្រិតខ្ពស់ (AES-256 bit, salted hashing, និង PBKDF2 SHA-256) ដូច្នេះទិន្ននយរបស់អ្នកនៅតែមានសុវត្ថិភាព និងឯកជន។
+SECURITY YOU CAN VERIFY
+Bitwarden codebase is open source, meaning it can be viewed by anyone to ensure it functions securely. Third-party security audits are published annually. There’s nothing to hide.
 
-ការត្រួតពិនិត្យពីភាគីទីបី
-Bitwarden ធ្វើការត្រួតពិនិត្យសុវត្ថិភាពដ៏ទូលំទូលាយពីភាគីទីបីជាមួយក្រុមហ៊ុនសុវត្ថិភាពល្បីៗជាប្រចាំ។ ការត្រួតពិនិត្យប្ចាំឆ្នាំទាំងនេះរួមមាន ការវាយតម្លៃកូដប្រភព និងការធ្វើតេស្តការជ្រៀតចូលលើ IP ម៉ាស៊ីនបម្រើ និងកម្មវិធីគេហទំព័ររបស់ Bitwarden។
+INDIVIDUALS AND FAMILIES
+Bitwarden offers plans for everyone, even a basic free plan. Premium plans have even more features to make security easier, and a Families plan gives six users premium features and a shared vault.
 
-2FA កម្រិតខ្ពស់
-ការពារការចូលរបស់អ្នកជាមួយកម្មវិីផ្ទៀងផ្ទាត់ពីភាគីទីបី កូដដែលផ្ញើតាមអ៊ីមែល ឬវិធីបញជាក់ FIDO2 WebAuthn ដូចជាគន្លឹះសុវត្ថិភាពផ្នែករឹង ឬគន្លឹះឆ្លងកាត់។
+TEAMS AND ENTERPRISE
+Bitwarden secures businesses around the world. Features like Login with SSO, role-based access controls, SCIM provisioning, enterprise policies, reporting, and centralized ownership secure organizations of any size.
 
-Bitwarden Send
-បញ្ជូនទិន្នន័យដោយផ្ទាល់ទៅអ្នកដទៃ ខណៈពេលរក្សាសុវត្ថិភាពអ៊ិនគ្រីបពីចុងដល់ចុង និងកាត់បន្ថយការលាតត្រដាង។
-
-ម៉ាស៊ីនបង្កើតដែលភ្ជាប់មកជាមួយ
-បង្កើតពាក្យសម្ងាត់វែង ស្មុគស្មាញ និងខុសគ្នា ព្រមទាំងឈ្ោះអ្នកប្រើប្រាស់ពិសេសសម្រាប់គេហទំព័រនីមួយៗដែលអនកចូលមើល។ ភ្ជាប់ជាមួយអ្នកផ្តល់សេវា email alias ដើម្បីមានឯកជនភាពបន្ថែម។
-
-ការបកប្រែជាសកល
-ការបកប្រែ Bitwarden មានសម្រាប់ជាង 60 ភាសា ដែលត្រូវបានបកប្រែដោយសហគមន៍សកលតាមរយៈ Crowdin។
-
-កម្មវិីឆ្លងវេទិកា
-ការពារ និងចែករំលែកទិន្ននយរសើបនៅក្នុង Bitwarden Vault របស់អ្នកពីកម្មវិធីរុករកគេហទំព័រណាមួយ ឧបករណ៍ចល័ត ឬប្រពន្ធបរតិបត្ិការ desktop និងផ្េងៗទៀត។
-
-Bitwarden ការពារច្រើនជាងគ្រាន់តែពាក្យសម្ងាត់
-ដំណោះស្រាយគ្រប់គរងវិធីបញ្ជាក់អត្តសញ្ញាណដែលមានការអ៊ិនគ្រីបពីចុងដល់ចុងពី Bitwarden ជួយដល់អង្គភាពក្នុងការការពារអ្វីៗទាំងអស់ រួមទាំងអាថ៌កំបាំងរបស់អ្នកអភិវឌ្ឍន៍ និងបទពិសោធន៍គន្លឹះឆ្លងកាត់។ ចូលមើល Bitwarden.com ដើម្បីស្វែងយល់បន្ថែមអំពី Bitwarden Secrets Manager និង Bitwarden Passwordless.dev!
+MORE FROM BITWARDEN
+For developers and DevOps, Bitwarden Secrets Manager secures dev secrets, AI agents, and machine accounts and integrates with Bitwarden Password Manager.
 </value>
   </data>
   <data name="AssetTitle" xml:space="preserve">
-    <value>នៅផ្ទះ នៅកន្លែងធ្វើការ ឬពេលធ្វើដំណើរ Bitwarden ជួយការពារពាក្យសម្ងាត់ គន្លឹះឆ្លងកាត់ និងព័ត៌មានរសើបរបស់អ្នកបានយ៉ាងងាយស្រួល។</value>
+    <value>Securely store, share, and autofill passwords and passkeys anywhere.</value>
   </data>
   <data name="ScreenshotSync" xml:space="preserve">
     <value>ធ្វើសមកាលកម្ម និងចូលប្រើហិបរបស់អ្នកពីឧបករណ៍ច្ើន</value>

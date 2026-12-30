@@ -121,54 +121,46 @@
     <value>Bitwarden पासवर्ड मैनेजर</value>
   </data>
   <data name="Summary" xml:space="preserve">
-    <value>घर पर, काम पर, या चलते-फिरते, Bitwarden आपके सभी पासवर्ड, पासकी और संवेदनशील जानकारी को आसानी से सुरक्षित करता है।</value>
+    <value>Securely store, share, and autofill passwords and passkeys anywhere.</value>
   </data>
   <data name="Description" xml:space="preserve">
-    <value>PCMag, WIRED, The Verge, CNET, G2 और अन्य द्वारा सर्वश्रेष्ठ पासवर्ड प्रबंधक के रूप में मान्यता प्राप्त!
+    <value>Bitwarden is the trusted open source password manager used by millions to secure their accounts from hackers and data breaches. Generate, save, and autofill strong passwords for every account on every device.
 
-अपने डिजिटल जीवन को सुरक्षित करें
-प्रत्येक खाते के लिए अनोखे, मजबूत पासवर्ड जनरेट और सहेजकर अपने डिजिटल जीवन को सुरक्षित करें और डेटा उल्लंघनों से बचाएँ। सब कुछ एक एंड-टू-एंड एन्क्रिप्टेड पासवर्ड वॉल्ट में बनाए रखें जिसे केवल आप एक्सेस कर सकते हैं।
+Recognized by PCMag, WIRED, The Verge, CNET, G2, and more!
 
-कहीं भी, कभी भी, किसी भी डिवाइस पर अपने डेटा तक पहुँचें
-बिना किसी प्रतिबंध के असीमित डिवाइसों पर असीमित पासवर्ड आसानी से प्रबंधित, संग्रहीत, सुरक्षित और साझा करें।
+AUTOFILL EVERYTHING INSTANTLY
+Never forget a password again. Autofill logins from anywhere, on any device.
 
-सभी के पास ऑनलाइन सुरक्षित रहने के उपकरण होने चाहिए
-Bitwarden का निःशुल्क उपयोग करें, बिना विज्ञापनों या डेटा बेचने के। Bitwarden का मानना है कि सभी के पास ऑनलाइन सुरक्षित रहने की क्षमता होनी चाहिए। Premium योजनाएँ उन्नत सुविधाओं तक पहुँच प्रदान करती हैं।
+EASILY GENERATE STRONG PASSWORDS
+Protect all accounts with long, complex, and unique passwords. Generate usernames and email aliases for added security.
 
-Bitwarden के साथ अपनी टीमों को सशक्त बनाएँ
-Teams और Enterprise के लिए योजनाएँ पेशेवर व्यावसायिक सुविधाओं के साथ आती हैं। कुछ उदाहरणों में SSO एकीकरण, सेल्फ-होस्टिंग, डायरेक्टरी एकीकरण और SCIM प्रोविज़निंग, वैश्विक नीतियाँ, API एक्सेस, इवेंट लॉग, और बहुत कुछ शामिल हैं।
+A SECURE VAULT FOR SENSITIVE INFORMATION
+Keep passkeys, payment cards, secure notes, identities, and more in the end-to-end encrypted vault that syncs everywhere.
 
-अपने कार्यबल को सुरक्षित करने और सहकर्मियों के साथ संवेदनशील जानकारी साझा करने के लिए Bitwarden का उपयोग करें।
+SYNC PASSKEYS SECURELY
+Create and store passkeys for your logins that you can use across your devices, regardless of browser, mobile device, or computer OS.
 
+SHARE PASSWORDS SAFELY
+Share logins with family or friends in a shared vault or use a secure link to directly share encrypted text, or vault items and files with Premium, with strong security controls.
 
-Bitwarden चुनने के और कारण:
+ACCESS FROM ANY DEVICE
+Use Bitwarden on your phone, tablet, and computer, in every major browser. Store unlimited passwords and sync across unlimited devices.
 
-विश्व-स्तरीय एन्क्रिप्शन
-पासवर्ड उन्नत एंड-टू-एंड एन्क्रिप्शन (AES-256 बिट, साल्टेड हैशिंग, और PBKDF2 SHA-256) से सुरक्षित होते हैं ताकि आपका डेटा सुरक्षित और निजी रहे।
+SECURITY YOU CAN VERIFY
+Bitwarden codebase is open source, meaning it can be viewed by anyone to ensure it functions securely. Third-party security audits are published annually. There’s nothing to hide.
 
-तृतीय-पक्ष ऑडिट
-Bitwarden नियमित रूप से प्रमुख सुरक्षा फर्मों के साथ व्यापक तृतीय-पक्ष सुरक्षा ऑडिट करता है। इन वार्षिक ऑडिट में स्रोत कोड मूल्यांकन और Bitwarden IPs, सर्वर और वेब एप्लिकेशनों में प्रवेश परीक्षण शामिल हैं।
+INDIVIDUALS AND FAMILIES
+Bitwarden offers plans for everyone, even a basic free plan. Premium plans have even more features to make security easier, and a Families plan gives six users premium features and a shared vault.
 
-उन्नत 2FA
-तृतीय-पक्ष प्रमाणक, ईमेल किए गए कोड, या FIDO2 WebAuthn क्रेडेंशियल जैसे हार्डवेयर सुरक्षा कुंजी या पासकी से अपना लॉगिन सुरक्षित करें।
+TEAMS AND ENTERPRISE
+Bitwarden secures businesses around the world. Features like Login with SSO, role-based access controls, SCIM provisioning, enterprise policies, reporting, and centralized ownership secure organizations of any size.
 
-Bitwarden Send
-एंड-टू-एंड एन्क्रिप्टेड सुरक्षा बनाए रखते हुए और जोखिम सीमित करते हुए सीधे दूसरों को डेटा प्रसारित करें।
-
-अंतर्निहित जनरेटर
-आपके द्वारा देखी जाने वाली प्रत्येक साइट के लिए लंबे, जटिल और अलग पासवर्ड और अनोखे उपयोगकर्ता नाम बनाएँ। अतिरिक्त गोपनीयता के लिए ईमेल उपनाम प्रदाताओं के साथ एकीकृत करें।
-
-वैश्विक अनुवाद
-Bitwarden अनुवाद 60 से अधिक भाषाओं के लिए मौजूद हैं, जिनका अनुवाद वैश्विक समुदाय द्वारा Crowdin के माध्यम से किया गया है।
-
-क्रॉस-प्लेटफ़ॉर्म एप्लिकेशन
-किसी भी ब्राउज़र, मोबाइल डिवाइस, या डेस्कटॉप OS से अपने Bitwarden वॉल्ट के भीतर संवेदनशील डेटा सुरक्षित और साझा करें, और बहुत कुछ।
-
-Bitwarden केवल पासवर्ड से अधिक सुरक्षित करता है
-Bitwarden से एंड-टू-एंड एन्क्रिप्टेड क्रेडेंशियल प्रबंधन समाधान संगठनों को डेवलपर रहस्यों और पासकी अनुभवों सहित सब कुछ सुरक्षित करने के लिए सशक्त बनाते हैं। Bitwarden Secrets Manager और Bitwarden Passwordless.dev के बारे में और जानने के लिए Bitwarden.com पर जाएँ!</value>
+MORE FROM BITWARDEN
+For developers and DevOps, Bitwarden Secrets Manager secures dev secrets, AI agents, and machine accounts and integrates with Bitwarden Password Manager.
+</value>
   </data>
   <data name="AssetTitle" xml:space="preserve">
-    <value>घर पर, काम पर, या चलते-फिरते, Bitwarden आपके सभी पासवर्ड, पासकी और संवेदनशील जानकारी को आसानी से सुरक्षित करता है।</value>
+    <value>Securely store, share, and autofill passwords and passkeys anywhere.</value>
   </data>
   <data name="ScreenshotSync" xml:space="preserve">
     <value>अनेक उपकरणों से अपने तिजोरी सिंक और एक्सेस करें</value>

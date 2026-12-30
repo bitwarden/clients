@@ -6,22 +6,26 @@ import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { mockAccountInfoWith } from "@bitwarden/common/spec";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { FolderApiServiceAbstraction } from "@bitwarden/common/vault/abstractions/folder/folder-api.service.abstraction";
 import { FolderService } from "@bitwarden/common/vault/abstractions/folder/folder.service.abstraction";
+import { CipherType } from "@bitwarden/common/vault/enums";
+import { SshKeyImporter } from "@bitwarden/common/vault/services/ssh-key-importer";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService } from "@bitwarden/legacy-crypto";
+import * as sdkInternal from "@bitwarden/sdk-internal";
 import { UserId } from "@bitwarden/user-core";
 
 import { OrganizationCollectionRequest } from "../admin-console/models/request/organization-collection.request";
 
 import { CreateCommand } from "./create.command";
 import { CliRestrictedItemTypesService } from "./services/cli-restricted-item-types.service";
+
+jest.mock("@bitwarden/sdk-internal");
 
 describe("CreateCommand", () => {
   const cipherService = mock<CipherService>();
@@ -93,21 +97,14 @@ describe("CreateCommand", () => {
       accountService,
       cliRestrictedItemTypesService,
       configService,
+      new SshKeyImporter(configService),
     );
   });
 
-  describe("createOrganizationCollection response object term", () => {
-    it.each([
-      [false, "org-collection"],
-      [true, "org-shared-folder"],
-    ])("with vfo1-foundation=%s returns object %s", async (flag, expected) => {
-      configService.getFeatureFlag.mockImplementation(async (f) =>
-        f === FeatureFlag.VFO1Foundation ? flag : false,
-      );
-      const result = await command["createOrganizationCollection"](makeRequest(), makeOptions());
-      expect(result.success).toBe(true);
-      expect((result.data as any).object).toBe(expected);
-    });
+  it("returns the org-shared-folder object for a created organization collection", async () => {
+    const result = await command["createOrganizationCollection"](makeRequest(), makeOptions());
+    expect(result.success).toBe(true);
+    expect((result.data as any).object).toBe("org-shared-folder");
   });
 
   describe("createOrganizationCollection", () => {
@@ -424,6 +421,64 @@ describe("CreateCommand", () => {
       const data = result.data as any;
       expect(data.groups).toEqual([]);
       expect(data.users).toEqual([]);
+    });
+  });
+
+  describe("item", () => {
+    const importedKey = {
+      privateKey: "imported_private_key",
+      publicKey: "imported_public_key",
+      fingerprint: "imported_fingerprint",
+    } as sdkInternal.SshKeyView;
+
+    // `bw create item` takes base64-encoded JSON.
+    const encode = (item: object) => Buffer.from(JSON.stringify(item)).toString("base64");
+
+    const sshKeyItem = () =>
+      encode({
+        type: CipherType.SshKey,
+        name: "SSH key",
+        sshKey: {
+          privateKey: "request_private_key",
+          publicKey: "request_public_key",
+          keyFingerprint: "request_fingerprint",
+        },
+      });
+
+    beforeEach(() => {
+      cliRestrictedItemTypesService.isCipherRestricted.mockResolvedValue(false);
+      cipherService.createWithServer.mockResolvedValue({ id: "cipher-id" } as any);
+    });
+
+    it("stores the SSH key as the SDK imports it", async () => {
+      jest.spyOn(sdkInternal, "import_ssh_key").mockReturnValue(importedKey);
+
+      const result = await command.run("item", sshKeyItem(), {});
+
+      expect(result.success).toBe(true);
+      expect(sdkInternal.import_ssh_key).toHaveBeenCalledWith("request_private_key");
+      expect(cipherService.createWithServer).toHaveBeenCalledWith(
+        expect.objectContaining({
+          sshKey: expect.objectContaining({
+            privateKey: "imported_private_key",
+            publicKey: "imported_public_key",
+            keyFingerprint: "imported_fingerprint",
+          }),
+        }),
+        userId,
+      );
+    });
+
+    it("returns bad request when the SDK cannot import the SSH key", async () => {
+      jest.spyOn(sdkInternal, "import_ssh_key").mockImplementation(() => {
+        throw { variant: "Parsing" };
+      });
+
+      const result = await command.run("item", sshKeyItem(), {});
+
+      expect(result.success).toBe(false);
+      expect(result.message).toContain("Parsing");
+      expect(cipherService.createWithServer).not.toHaveBeenCalled();
     });
   });
 });

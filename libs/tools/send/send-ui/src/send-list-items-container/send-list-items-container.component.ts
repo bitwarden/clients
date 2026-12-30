@@ -28,6 +28,8 @@ import {
   TypographyModule,
 } from "@bitwarden/components";
 
+import { getSendItemIcon } from "../send-item-icon";
+
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
 @Component({
@@ -51,6 +53,7 @@ import {
 export class SendListItemsContainerComponent {
   sendType = SendType;
   authType = AuthType;
+  itemIcon = getSendItemIcon;
   /**
    * The list of sends to display.
    */
@@ -99,6 +102,11 @@ export class SendListItemsContainerComponent {
   }
 
   async copySendLink(send: SendView) {
+    // Sends that don't comply with policy can't be shared
+    if (send.disabled) {
+      return;
+    }
+
     const env = await firstValueFrom(this.environmentService.environment$);
     const link = env.getSendUrl() + send.accessId + "/" + send.urlB64Key;
     this.platformUtilsService.copyToClipboard(link);

@@ -1,4 +1,18 @@
+import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { mock, MockProxy } from "jest-mock-extended";
+
+// bit-dialog uses browser observers not available in jsdom
+global.ResizeObserver = jest.fn().mockImplementation(() => ({
+  observe: jest.fn(),
+  unobserve: jest.fn(),
+  disconnect: jest.fn(),
+}));
+global.IntersectionObserver = jest.fn().mockImplementation(() => ({
+  observe: jest.fn(),
+  unobserve: jest.fn(),
+  disconnect: jest.fn(),
+}));
 
 import { BillingApiServiceAbstraction } from "@bitwarden/common/billing/abstractions";
 import { ProviderSubscriptionResponse } from "@bitwarden/common/billing/models/response/provider-subscription-response";
@@ -11,7 +25,7 @@ import {
   UpdateProviderOrganizationRequest,
   ProviderOrganizationOrganizationDetailsResponse,
 } from "@bitwarden/common/provider";
-import { DialogRef } from "@bitwarden/components";
+import { DIALOG_DATA, DialogRef, DialogService } from "@bitwarden/components";
 import { BillingNotificationService } from "@bitwarden/web-vault/app/billing/services/billing-notification.service";
 
 import {
@@ -30,6 +44,7 @@ describe("ManageClientSubscriptionDialogComponent", () => {
   const openSeatsPlan: PlanSeats = { seatMinimum: 100, assignedSeats: 90, purchasedSeats: 0 };
   const purchasedSeatsPlan: PlanSeats = { seatMinimum: 100, assignedSeats: 105, purchasedSeats: 5 };
 
+  let fixture: ComponentFixture<ManageClientSubscriptionDialogComponent>;
   let billingApiService: MockProxy<BillingApiServiceAbstraction>;
   let providerApiService: MockProxy<ProviderApiServiceAbstraction>;
   let dialogRef: MockProxy<DialogRef<ManageClientSubscriptionDialogResultType>>;
@@ -40,54 +55,79 @@ describe("ManageClientSubscriptionDialogComponent", () => {
     billingApiService = mock();
     providerApiService = mock();
     dialogRef = mock();
+    // A mock proxy answers every property with a (truthy) function; the dialog reads these as flags.
+    Object.assign(dialogRef, { disableClose: false, isDrawer: false });
     i18nService = mock();
     billingNotificationService = mock();
 
     i18nService.t.mockImplementation((key: string) => key);
   });
 
+  const subscription = (plan: PlanSeats | null) =>
+    new ProviderSubscriptionResponse({
+      plans:
+        plan == null
+          ? []
+          : [
+              {
+                PlanName: planName,
+                SeatMinimum: plan.seatMinimum,
+                AssignedSeats: plan.assignedSeats,
+                PurchasedSeats: plan.purchasedSeats,
+              },
+            ],
+    });
+
+  async function render(providerType: ProviderUserType, occupiedSeats: number | null) {
+    await TestBed.configureTestingModule({
+      imports: [ManageClientSubscriptionDialogComponent],
+      providers: [
+        provideNoopAnimations(),
+        {
+          provide: DIALOG_DATA,
+          useValue: {
+            organization: new ProviderOrganizationOrganizationDetailsResponse({
+              Id: organizationId,
+              Seats: 10,
+              OccupiedSeats: occupiedSeats ?? undefined,
+              Plan: planName,
+              OrganizationName: "Client Org",
+            }),
+            provider: new Provider({ id: providerId, type: providerType } as ProviderData),
+          },
+        },
+        { provide: DialogRef, useValue: dialogRef },
+        { provide: BillingApiServiceAbstraction, useValue: billingApiService },
+        { provide: ProviderApiServiceAbstraction, useValue: providerApiService },
+        { provide: BillingNotificationService, useValue: billingNotificationService },
+        { provide: I18nService, useValue: i18nService },
+      ],
+    })
+      // DialogModule provides its own DialogService inside the component's standalone injector,
+      // which would shadow a module-level mock.
+      .overrideProvider(DialogService, { useValue: mock<DialogService>() })
+      .compileComponents();
+
+    fixture = TestBed.createComponent(ManageClientSubscriptionDialogComponent);
+    await settle();
+  }
+
+  async function settle() {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
+
   const createComponent = async (
     providerType: ProviderUserType,
     plan: PlanSeats | null,
     occupiedSeats: number | null = 5,
   ): Promise<ManageClientSubscriptionDialogComponent> => {
-    billingApiService.getProviderSubscription.mockResolvedValue(
-      new ProviderSubscriptionResponse({
-        plans:
-          plan == null
-            ? []
-            : [
-                {
-                  PlanName: planName,
-                  SeatMinimum: plan.seatMinimum,
-                  AssignedSeats: plan.assignedSeats,
-                  PurchasedSeats: plan.purchasedSeats,
-                },
-              ],
-      }),
-    );
+    billingApiService.getProviderSubscription.mockResolvedValue(subscription(plan));
 
-    const component = new ManageClientSubscriptionDialogComponent(
-      billingApiService,
-      providerApiService,
-      {
-        organization: new ProviderOrganizationOrganizationDetailsResponse({
-          Id: organizationId,
-          Seats: 10,
-          OccupiedSeats: occupiedSeats ?? undefined,
-          Plan: planName,
-          OrganizationName: "Client Org",
-        }),
-        provider: new Provider({ id: providerId, type: providerType } as ProviderData),
-      },
-      dialogRef,
-      i18nService,
-      billingNotificationService,
-    );
+    await render(providerType, occupiedSeats);
 
-    await component.ngOnInit();
-
-    return component;
+    return fixture.componentInstance;
   };
 
   const setAssignedSeats = (component: ManageClientSubscriptionDialogComponent, seats: number) =>
@@ -185,7 +225,7 @@ describe("ManageClientSubscriptionDialogComponent", () => {
 
       setAssignedSeats(component, 100);
 
-      expect(component["loading"]).toBe(false);
+      expect(component["loading"]()).toBe(false);
       expect(assignedSeatsControl(component).hasError("insufficientPermissions")).toBe(false);
     });
   });
@@ -195,7 +235,7 @@ describe("ManageClientSubscriptionDialogComponent", () => {
       const component = await createComponent(ProviderUserType.ProviderAdmin, openSeatsPlan);
       setAssignedSeats(component, 12);
 
-      await component.submit();
+      await component["submit"]();
 
       expect(providerApiService.updateProviderOrganization).toHaveBeenCalledWith(
         providerId,
@@ -211,7 +251,7 @@ describe("ManageClientSubscriptionDialogComponent", () => {
       const component = await createComponent(ProviderUserType.ProviderAdmin, openSeatsPlan);
       setAssignedSeats(component, 4);
 
-      await component.submit();
+      await component["submit"]();
 
       expect(providerApiService.updateProviderOrganization).not.toHaveBeenCalled();
     });
@@ -260,5 +300,150 @@ describe("ManageClientSubscriptionDialogComponent", () => {
         expect(component.purchasedSeatsRemoved).toBe(expected);
       },
     );
+  });
+
+  describe("rendering", () => {
+    // The dialog opens before the subscription arrives, so the API promise is resolved by the test
+    // only after the first render has settled, as it would be with a real HTTP response.
+    let resolveSubscription: (response: ProviderSubscriptionResponse) => void;
+
+    async function renderBeforeSubscription(providerType: ProviderUserType) {
+      billingApiService.getProviderSubscription.mockReturnValue(
+        new Promise((resolve) => {
+          resolveSubscription = resolve;
+        }),
+      );
+
+      await render(providerType, 5);
+    }
+
+    const element = (): HTMLElement => fixture.nativeElement;
+    const visibleText = () => element().textContent?.replace(/\s+/g, " ") ?? "";
+    // The submit button shows its own spinner while bitSubmit runs; only the dialog's matters here
+    const dialogSpinner = () =>
+      Array.from(element().querySelectorAll("bit-spinner")).find(
+        (spinner) => spinner.closest("button") == null,
+      ) ?? null;
+    const seatsInput = () =>
+      rendered(
+        element().querySelector<HTMLInputElement>(
+          "#manage-client-subscription-dialog_input_assigned-seats",
+        ),
+        "assigned seats input",
+      );
+    const saveButton = () =>
+      rendered(
+        element().querySelector<HTMLButtonElement>(
+          "#manage-client-subscription-dialog_button_save",
+        ),
+        "save button",
+      );
+    const cancelButton = () =>
+      rendered(
+        element().querySelector<HTMLButtonElement>(
+          "#manage-client-subscription-dialog_button_cancel",
+        ),
+        "cancel button",
+      );
+
+    function rendered<T>(value: T | null, what: string): T {
+      if (value == null) {
+        throw new Error(`${what} is not rendered`);
+      }
+      return value;
+    }
+
+    async function type(input: HTMLInputElement, value: string) {
+      input.value = value;
+      input.dispatchEvent(new Event("input"));
+      await settle();
+    }
+
+    async function click(button: HTMLButtonElement) {
+      button.click();
+      await settle();
+    }
+
+    it("replaces the spinner with the seat hint once the subscription arrives", async () => {
+      await renderBeforeSubscription(ProviderUserType.ServiceUser);
+      expect(dialogSpinner()).not.toBeNull();
+
+      resolveSubscription(subscription(openSeatsPlan));
+      await settle();
+
+      expect(dialogSpinner()).toBeNull();
+      // i18n keys are echoed back by the mock and the template lower-cases the hint
+      expect(visibleText()).toContain("10 unassignedseatsdescription");
+    });
+
+    it("disables Save while the assigned seats are below the occupied seats", async () => {
+      await createComponent(ProviderUserType.ProviderAdmin, openSeatsPlan);
+
+      await type(seatsInput(), "4");
+      // bitButton disables through aria-disabled so the button stays focusable
+      expect(saveButton().getAttribute("aria-disabled")).toBe("true");
+
+      await type(seatsInput(), "5");
+      expect(saveButton().getAttribute("aria-disabled")).toBeNull();
+    });
+
+    it("shows the additional seats purchased when assigning beyond the open seats", async () => {
+      await createComponent(ProviderUserType.ServiceUser, openSeatsPlan);
+
+      await type(seatsInput(), "25");
+
+      expect(visibleText()).toContain("0 unassignedseatsdescription");
+      expect(visibleText()).toContain("5 purchaseseatdescription");
+      expect(visibleText()).not.toContain("purchasedseatsremoved");
+    });
+
+    it("hides the seat hint for a service user with purchased seats", async () => {
+      await createComponent(ProviderUserType.ServiceUser, purchasedSeatsPlan);
+
+      expect(visibleText()).not.toContain("unassignedseatsdescription");
+    });
+
+    it("saves the seats, shows the success toast and closes with submitted", async () => {
+      await createComponent(ProviderUserType.ProviderAdmin, openSeatsPlan);
+      await type(seatsInput(), "12");
+
+      await click(saveButton());
+
+      expect(providerApiService.updateProviderOrganization).toHaveBeenCalledWith(
+        providerId,
+        organizationId,
+        new UpdateProviderOrganizationRequest({ assignedSeats: 12, name: "Client Org" }),
+      );
+      expect(billingNotificationService.showSuccess).toHaveBeenCalledWith("subscriptionUpdated");
+      expect(dialogRef.close).toHaveBeenCalledWith(
+        ManageClientSubscriptionDialogResultType.Submitted,
+      );
+    });
+
+    it("keeps the dialog open without a success toast when saving fails", async () => {
+      const error = new Error("save failed");
+      providerApiService.updateProviderOrganization.mockRejectedValue(error);
+      await createComponent(ProviderUserType.ProviderAdmin, openSeatsPlan);
+      await type(seatsInput(), "12");
+
+      await click(saveButton());
+
+      expect(billingNotificationService.handleError).toHaveBeenCalledWith(error);
+      expect(billingNotificationService.showSuccess).not.toHaveBeenCalled();
+      expect(dialogRef.close).not.toHaveBeenCalled();
+      // The dialog leaves its loading state and keeps the user's input for another attempt
+      expect(dialogSpinner()).toBeNull();
+      expect(seatsInput().value).toBe("12");
+    });
+
+    it("closes without saving when the user cancels", async () => {
+      await createComponent(ProviderUserType.ProviderAdmin, openSeatsPlan);
+      await type(seatsInput(), "12");
+
+      await click(cancelButton());
+
+      expect(providerApiService.updateProviderOrganization).not.toHaveBeenCalled();
+      expect(dialogRef.close).toHaveBeenCalledWith(ManageClientSubscriptionDialogResultType.Closed);
+    });
   });
 });

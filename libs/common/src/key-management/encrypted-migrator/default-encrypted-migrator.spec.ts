@@ -134,6 +134,28 @@ describe("EncryptedMigrator", () => {
       expect(mockMigration.runMigrations).toHaveBeenCalledWith(mockUserId, mockMasterPassword);
     });
 
+    it("should not run migrations concurrently when a skipped run finishes first", async () => {
+      let finishFirstRun: () => void = () => {};
+      mockMigration.needsMigration.mockResolvedValue("needsMigration");
+      mockMigration.runMigrations.mockReturnValueOnce(
+        new Promise<void>((resolve) => (finishFirstRun = resolve)),
+      );
+
+      const firstRun = sut.runMigrations(mockUserId, mockMasterPassword);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(mockMigration.runMigrations).toHaveBeenCalledTimes(1);
+
+      await sut.runMigrations(mockUserId, mockMasterPassword);
+      await sut.runMigrations(mockUserId, mockMasterPassword);
+
+      expect(mockMigration.runMigrations).toHaveBeenCalledTimes(1);
+      expect(sut.isRunningMigrations()).toBe(true);
+
+      finishFirstRun();
+      await firstRun;
+      expect(sut.isRunningMigrations()).toBe(false);
+    });
+
     it("should run migration when needsMigration returns 'needsMigrationWithMasterPassword'", async () => {
       mockMigration.needsMigration.mockResolvedValue("needsMigrationWithMasterPassword");
 
@@ -149,6 +171,26 @@ describe("EncryptedMigrator", () => {
       await sut.runMigrations(mockUserId, null);
       expect(mockMigration.needsMigration).toHaveBeenCalledWith(mockUserId);
       expect(mockMigration.runMigrations).not.toHaveBeenCalled();
+    });
+
+    it("should not run migrations when the only requirement is 'needsDataRecovery'", async () => {
+      mockV2KeyRotationMigration.needsMigration.mockResolvedValue("needsDataRecovery");
+
+      await sut.runMigrations(mockUserId, mockMasterPassword);
+
+      expect(mockV2KeyRotationMigration.runMigrations).not.toHaveBeenCalled();
+      expect(mockMigration.runMigrations).not.toHaveBeenCalled();
+      expect(syncService.fullSync).not.toHaveBeenCalled();
+    });
+
+    it("should run the KDF migration but skip the v2 migration when it needs data recovery", async () => {
+      mockMigration.needsMigration.mockResolvedValue("needsMigration");
+      mockV2KeyRotationMigration.needsMigration.mockResolvedValue("needsDataRecovery");
+
+      await sut.runMigrations(mockUserId, null);
+
+      expect(mockMigration.runMigrations).toHaveBeenCalledWith(mockUserId, null);
+      expect(mockV2KeyRotationMigration.runMigrations).not.toHaveBeenCalled();
     });
 
     it("should run multiple migrations", async () => {
@@ -258,6 +300,26 @@ describe("EncryptedMigrator", () => {
       expect(mockMigration.needsMigration).toHaveBeenCalledWith(mockUserId);
       expect(mockSecondMigration.needsMigration).toHaveBeenCalledWith(mockUserId);
     });
+
+    it.each([
+      ["noMigrationNeeded", "needsDataRecovery", "needsDataRecovery"],
+      ["needsDataRecovery", "needsDataRecovery", "needsDataRecovery"],
+      ["needsMigration", "needsDataRecovery", "needsMigration"],
+      ["needsMigrationWithMasterPassword", "needsDataRecovery", "needsMigrationWithMasterPassword"],
+      ["needsMigrationWithMasterPassword", "needsMigration", "needsMigrationWithMasterPassword"],
+      ["needsMigration", "noMigrationNeeded", "needsMigration"],
+      ["noMigrationNeeded", "noMigrationNeeded", "noMigrationNeeded"],
+    ] as const)(
+      "should return '%s' + '%s' as '%s'",
+      async (kdfRequirement, v2Requirement, expected) => {
+        mockMigration.needsMigration.mockResolvedValue(kdfRequirement);
+        mockV2KeyRotationMigration.needsMigration.mockResolvedValue(v2Requirement);
+
+        const result = await sut.needsMigrations(mockUserId);
+
+        expect(result).toBe(expected);
+      },
+    );
 
     it("should throw error when userId is null", async () => {
       await expect(sut.needsMigrations(null as any)).rejects.toThrow("userId");

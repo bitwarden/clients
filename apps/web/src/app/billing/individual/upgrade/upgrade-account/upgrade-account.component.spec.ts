@@ -1,15 +1,18 @@
 import { CdkTrapFocus } from "@angular/cdk/a11y";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { By } from "@angular/platform-browser";
 import { NoopAnimationsModule } from "@angular/platform-browser/animations";
 import { mock } from "jest-mock-extended";
-import { of } from "rxjs";
+import { BehaviorSubject, of } from "rxjs";
 
 import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
 import {
   PersonalSubscriptionPricingTier,
   PersonalSubscriptionPricingTierIds,
 } from "@bitwarden/common/billing/types/subscription-pricing-tier";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { IconTileComponent } from "@bitwarden/components";
 import { PricingCardComponent } from "@bitwarden/pricing";
 
 import { BillingServicesModule } from "../../../services";
@@ -21,6 +24,8 @@ describe("UpgradeAccountComponent", () => {
   let fixture: ComponentFixture<UpgradeAccountComponent>;
   const mockI18nService = mock<I18nService>();
   const mockSubscriptionPricingService = mock<SubscriptionPricingServiceAbstraction>();
+  const mockConfigService = mock<ConfigService>();
+  const featureBasedUpgradePaths$ = new BehaviorSubject(true);
 
   // Mock pricing tiers data
   const mockPricingTiers: PersonalSubscriptionPricingTier[] = [
@@ -52,11 +57,14 @@ describe("UpgradeAccountComponent", () => {
     mockSubscriptionPricingService.getPersonalSubscriptionPricingTiers$.mockReturnValue(
       of(mockPricingTiers),
     );
+    featureBasedUpgradePaths$.next(true);
+    mockConfigService.getFeatureFlag$.mockReturnValue(featureBasedUpgradePaths$);
 
     await TestBed.configureTestingModule({
       imports: [NoopAnimationsModule, UpgradeAccountComponent, PricingCardComponent, CdkTrapFocus],
       providers: [
         { provide: I18nService, useValue: mockI18nService },
+        { provide: ConfigService, useValue: mockConfigService },
         {
           provide: SubscriptionPricingServiceAbstraction,
           useValue: mockSubscriptionPricingService,
@@ -138,6 +146,104 @@ describe("UpgradeAccountComponent", () => {
     expect(emitSpy).toHaveBeenCalledWith(UpgradeAccountStatus.Closed);
   });
 
+  describe("plan icon tiles", () => {
+    function tileInCard(cardIndex: number): IconTileComponent {
+      const card = fixture.debugElement.queryAll(By.directive(PricingCardComponent))[cardIndex];
+      return card.query(By.directive(IconTileComponent)).componentInstance;
+    }
+
+    it("shows a subtle brand premium tile beside the Premium title", () => {
+      const tile = tileInCard(0);
+
+      expect(tile.icon()).toBe("bwi-premium");
+      expect(tile.variant()).toBe("brand");
+      expect(tile.emphasis()).toBe("subtle");
+      expect(tile.size()).toBe("sm");
+    });
+
+    it("shows a bold brand family tile beside the Families title", () => {
+      const tile = tileInCard(1);
+
+      expect(tile.icon()).toBe("bwi-family");
+      expect(tile.variant()).toBe("brand");
+      expect(tile.emphasis()).toBe("bold");
+      expect(tile.size()).toBe("sm");
+    });
+
+    it("projects each tile with its plan name into the card title slot", () => {
+      const titles = fixture.debugElement
+        .queryAll(By.css("billing-pricing-card [slot=title]"))
+        .map((title) => ({
+          hasTile: title.query(By.directive(IconTileComponent)) !== null,
+          text: title.nativeElement.textContent.trim(),
+        }));
+
+      expect(titles).toEqual([
+        { hasTile: true, text: "premium" },
+        { hasTile: true, text: "planNameFamilies" },
+      ]);
+    });
+
+    it("gives the plan titles no bottom margin, so each tile centres on its title", () => {
+      const titleClasses = fixture.debugElement
+        .queryAll(By.css("billing-pricing-card [slot=title] h3"))
+        .map((h3) => h3.nativeElement.className);
+
+      expect(titleClasses).toHaveLength(2);
+      titleClasses.forEach((classes) => expect(classes).not.toContain("tw-mb-2"));
+    });
+
+    it("renders both tiles as decorative", () => {
+      const tiles = fixture.debugElement.queryAll(By.directive(IconTileComponent));
+
+      expect(
+        tiles.map((tile) => tile.nativeElement.querySelector("[role=img], [aria-label]")),
+      ).toEqual([null, null]);
+    });
+  });
+
+  describe("subtitle", () => {
+    function subtitle(): string {
+      return fixture.nativeElement.querySelector("p[bitTypography=body1]").textContent.trim();
+    }
+
+    it("shows the description ending in a period with the feature-based upgrade paths flag on", () => {
+      expect(subtitle()).toBe("individualUpgradeDescriptionMessageV2");
+    });
+
+    it("shows the original description with the flag off", () => {
+      featureBasedUpgradePaths$.next(false);
+      fixture.detectChanges();
+
+      expect(subtitle()).toBe("individualUpgradeDescriptionMessage");
+    });
+  });
+
+  describe("with the feature-based upgrade paths flag off", () => {
+    beforeEach(() => {
+      featureBasedUpgradePaths$.next(false);
+      fixture.detectChanges();
+    });
+
+    it("shows no plan icon tiles", () => {
+      expect(fixture.debugElement.queryAll(By.directive(IconTileComponent))).toEqual([]);
+    });
+
+    it("projects each plan name as a bare title", () => {
+      const titles = fixture.debugElement
+        .queryAll(By.css("billing-pricing-card [slot=title]"))
+        .map((title) => ({
+          tag: title.nativeElement.tagName,
+          text: title.nativeElement.textContent.trim(),
+        }));
+
+      expect(titles).toEqual([
+        { tag: "H3", text: "premium" },
+        { tag: "H3", text: "planNameFamilies" },
+      ]);
+    });
+  });
+
   describe("isFamiliesPlan", () => {
     it("should return true for families plan", () => {
       const result = sut["isFamiliesPlan"](PersonalSubscriptionPricingTierIds.Families);
@@ -173,6 +279,7 @@ describe("UpgradeAccountComponent", () => {
         ],
         providers: [
           { provide: I18nService, useValue: mockI18nService },
+          { provide: ConfigService, useValue: mockConfigService },
           {
             provide: SubscriptionPricingServiceAbstraction,
             useValue: mockSubscriptionPricingService,

@@ -10,6 +10,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  Signal,
   TrackByFunction,
   booleanAttribute,
   computed,
@@ -23,6 +24,7 @@ import {
   signal,
   untracked,
   viewChild,
+  viewChildren,
 } from "@angular/core";
 
 import { NoResults } from "@bitwarden/assets/svg";
@@ -33,9 +35,12 @@ import { CheckboxModule } from "../../checkbox";
 import { DialogService } from "../../dialog";
 import { FILTER_HOST, FilterControl, FilterHost } from "../../filter-menu/filter-tokens";
 import { IconComponent } from "../../icon/icon.component";
+import { IconButtonModule } from "../../icon-button";
 import { ItemComponent } from "../../item/item.component";
 import { ScrollLayoutService } from "../../layout/scroll-layout.directive";
+import { MenuModule } from "../../menu";
 import { SearchComponent } from "../../search/search.component";
+import { VariableHeightVirtualScrollStrategy } from "../../shared/variable-height-virtual-scroll.strategy";
 import { SkeletonTextComponent } from "../../skeleton";
 import { StatusLockupComponent } from "../../status-lockup/status-lockup.component";
 import { SvgComponent } from "../../svg";
@@ -54,6 +59,7 @@ import {
   CustomizeColumnsDialogComponent,
   CustomizeColumnsDialogParams,
 } from "./customize-columns-dialog.component";
+import { countOptions } from "./option-counts";
 import { SortState, cycleSort } from "./sort-model";
 import { SyncScrollLeftDirective } from "./sync-scroll-left.directive";
 import { TableColumnPreferencesService } from "./table-column-preferences.service";
@@ -61,10 +67,11 @@ import { TableDef } from "./table-def";
 import { TABLE_PRESENTATION, TablePresentation } from "./table-presentation";
 import { TableSelectionConfig, TableSelectionModel } from "./table-selection-model";
 import { TableStateKey } from "./table-state-keys";
-import { TableVirtualScrollStrategy } from "./table-virtual-scroll.strategy";
 
 /** Grid track width for the internal selection column: the 24px checkbox plus the cell's `tw-px-4`. */
 const SELECTION_COLUMN_WIDTH = "56px";
+/** {@link SELECTION_COLUMN_WIDTH} plus the 24px menu chevron. */
+const PAGINATED_SELECTION_COLUMN_WIDTH = "80px";
 
 /** The `min` of a `minmax(min, max)` track. */
 const MINMAX_MIN = /^minmax\(\s*([^,]+?)\s*,/;
@@ -82,21 +89,26 @@ function grown(width: string): string {
   return `minmax(${MINMAX_MIN.exec(width)?.[1] ?? width.trim()}, 1fr)`;
 }
 
-/**
- * Fixed heights (px) of group headers when virtualized. Must match the header chrome
- * in {@link BitTableV2Component.groupHeaderClass}.
- */
+/** Minimum heights (px) of group headers when virtualized; enlarged text can grow them. */
 const GROUP_HEADER_HEIGHT = 28;
 const SUBGROUP_HEADER_HEIGHT = 22;
 
 /**
- * Fixed height (px) of a group description when virtualized: two `text-sm` lines (20px
- * each) plus the cell's `tw-pb-2`. Descriptions are consumer-supplied localized strings,
- * so they wrap in narrow tables even where English doesn't — two lines is the allowance,
- * and the cell clamps past it. The strategy never measures, so every description gets
- * this height whether or not it wraps.
+ * Minimum height (px) of a group description when virtualized. Localized descriptions can wrap, so
+ * every description gets two lines, clamped past that, whether or not it wraps.
  */
 const GROUP_DESCRIPTION_HEIGHT = 48;
+
+/** Whether two sets of filter values hold the same value under every key. */
+function sameValues<F>(a: F, b: F): boolean {
+  const first = a as Record<string, unknown>;
+  const second = b as Record<string, unknown>;
+  const keys = Object.keys(first);
+  return (
+    keys.length === Object.keys(second).length &&
+    keys.every((key) => Object.is(first[key], second[key]))
+  );
+}
 
 /** The `filterValues` key a projected `bit-search`'s term is adopted under. */
 const SEARCH_FILTER_KEY = "search";
@@ -181,9 +193,15 @@ type RenderItem<T> =
   | { kind: "groupDescription"; group: BitRowGroupComponent<T>; level: number };
 
 /**
- * **Beta.** `bit-table-v2` is still stabilizing. Do not adopt it in production
- * without approval from the UI Foundation team.
+ * Default line heights (px): rem size × 16px × the 1.5 line height. Taller rendered lines mean the
+ * browser enlarged text. A minimum font size grows small text first, so a probe must be no larger
+ * than the text it stands in for: `sm` for rows and top-level headers, `xs` for subgroup headers.
  */
+const TEXT_PROBES = [
+  { size: "xs", class: "tw-text-xs", defaultHeight: 18 },
+  { size: "sm", class: "tw-text-sm", defaultHeight: 21 },
+] as const;
+
 @Component({
   selector: "bit-table-v2",
   exportAs: "bitTableV2",
@@ -209,7 +227,9 @@ type RenderItem<T> =
     BitRowComponent,
     CheckboxModule,
     IconComponent,
+    IconButtonModule,
     ItemComponent,
+    MenuModule,
     StatusLockupComponent,
     SkeletonTextComponent,
     SvgComponent,
@@ -282,15 +302,31 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
   /** Initial filter values, keyed by chip `key`; seeds the matching chips once on init. */
   readonly filters = input<Partial<F>>();
 
+  /**
+   * The values a row holds for a chip, keyed by chip `key`. A chip listed here gets its option
+   * counts in one pass over the rows, instead of one pass for each option.
+   *
+   * List a chip only if {@link filter} matches a row for that chip when the row holds *any* of
+   * the selected values, and passes every row when the chip is cleared. Otherwise the counts
+   * differ from the rows the chip selects.
+   */
+  readonly optionValues = input<{ readonly [K in keyof F]?: (row: T) => Iterable<unknown> }>();
+
   /** Row selection config. Omit for a non-selectable table (no checkbox column). */
   readonly selection = input<SelectionConfig<T>>();
+
+  /**
+   * Label for the paginated header menu's select-all item, e.g. "Select all members". The row count
+   * shows at the item's end. Defaults to "Select all".
+   */
+  readonly selectAllLabel = input<string>();
 
   /** Emits the selected rows whenever the selection changes. */
   readonly selectedChange = output<readonly T[]>();
 
   /**
-   * Fixed row height in pixels. Setting it turns the table into a virtual scroll
-   * viewport; give columns explicit widths, and set {@link height}.
+   * Row height in pixels. Setting it turns the table into a virtual scroll viewport; give columns
+   * explicit widths, and set {@link height}. Rows scale up when the browser enlarges text.
    */
   readonly virtualRowHeight = input<number>();
 
@@ -362,10 +398,7 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
     return values as F;
   });
 
-  /**
-   * Rows passing {@link filter} given {@link filterValues}, pre-sort. Also the scope
-   * for select-all and the paginator's total.
-   */
+  /** Rows passing {@link filter} given {@link filterValues}, pre-sort; the paginator's total. */
   readonly filtered = computed<T[]>(() => {
     const filter = this.filter();
     const data = this.tableDef().data();
@@ -397,6 +430,21 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
   /** Selection state, present only when {@link selection} is configured. */
   readonly selectionModel = this._selectionModel.asReadonly();
 
+  /**
+   * Multi-select on a client-paginated table, which adds a menu beside the header checkbox. A
+   * server-paginated table only holds the current page, so it can't offer select-all.
+   */
+  protected readonly paginatedSelection = computed(() => {
+    const paginator = this.paginator();
+    return !!this.selectionModel()?.multiSelect && !!paginator && !paginator.manual();
+  });
+
+  /** Selectable rows across every page, shown at the end of the header menu's select-all item. */
+  protected readonly selectableCount = computed(() => {
+    const sel = this.selectionModel();
+    return sel ? this.sorted().filter((row) => sel.isSelectable(row)).length : 0;
+  });
+
   /** Registers a projected filter chip. Called by the chip as it self-registers. */
   registerFilter(control: FilterControl): void {
     this._filters.update((filters) => [...filters, control]);
@@ -408,19 +456,52 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
   }
 
   /**
-   * Count for a chip option: rows matching {@link filter} with `key` pinned to `value` and every
-   * other active filter applied. `undefined` with no `[filter]` (server-side) — the chip then
-   * shows an explicit `count` instead.
+   * Counts for chip options: for each entry of `values`, rows matching {@link filter} with `key`
+   * pinned to that value and every other active filter applied. One pass over the rows when the
+   * chip is listed in {@link optionValues}, else one pass for each value. `undefined` with no
+   * `[filter]` (server-side) — the chip then shows an explicit `count` instead.
    */
-  optionCount(key: string, value: unknown): number | undefined {
+  optionCounts(key: string, values: readonly unknown[]): readonly number[] | undefined {
     const filter = this.filter();
     if (!filter) {
       return undefined;
     }
-    const values = { ...this.filterValues(), [key]: value } as F;
-    return this.tableDef()
-      .data()
-      .filter((row) => filter(row, values)).length;
+    const rows = this.tableDef().data();
+    const others = this.filterValuesWithout(key);
+    const rowValues = this.optionValues()?.[key as keyof F];
+    if (!rowValues) {
+      return values.map((value) => {
+        const pinned = { ...others, [key]: value } as F;
+        return rows.filter((row) => filter(row, pinned)).length;
+      });
+    }
+    return countOptions(rows, (row) => filter(row, others), rowValues, values);
+  }
+
+  private readonly othersByKey = new Map<string, Signal<F>>();
+
+  /**
+   * {@link filterValues} with one chip's own value cleared: what that chip's options are
+   * counted against. It stays the same object until another chip's value changes.
+   *
+   * Avoids: counting against {@link filterValues} itself. A chip's count would then depend on
+   * the chip's own value, and every change to its selection would count every row again for a
+   * result that can't have changed.
+   */
+  private filterValuesWithout(key: string): F {
+    let others = this.othersByKey.get(key);
+    if (!others) {
+      others = computed(() => ({ ...this.filterValues(), [key]: null }) as F, {
+        equal: sameValues,
+      });
+      this.othersByKey.set(key, others);
+    }
+    return others();
+  }
+
+  /** The count for one chip option. See {@link optionCounts}. */
+  optionCount(key: string, value: unknown): number | undefined {
+    return this.optionCounts(key, [value])?.[0];
   }
 
   /** Chips already seeded from {@link filters}, so each is seeded at most once. */
@@ -478,14 +559,12 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
       }
     });
 
-    /** (Re)build the selection model from config — in an effect, since the model's
-     * constructor writes a signal (not allowed in a computed). Scoped over the rows in display
-     * order (see {@link sorted}), so a capped select-all keeps the ones the user sees first.
-     */
+    // An effect, since the model's constructor writes a signal. Scoped to the rendered
+    // `rows`, so select-all takes only the current page.
     effect(() => {
       const config = this.selection();
       this._selectionModel.set(
-        config ? new TableSelectionModel<T>({ ...config, rows: this.sorted }) : undefined,
+        config ? new TableSelectionModel<T>({ ...config, rows: this.rows }) : undefined,
       );
     });
 
@@ -715,7 +794,10 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
     if (!widths.some(growsToFill)) {
       widths[0] = grown(widths[0]);
     }
-    const parts = this.selectionModel() ? [SELECTION_COLUMN_WIDTH, ...widths] : widths;
+    const selectionWidth = this.paginatedSelection()
+      ? PAGINATED_SELECTION_COLUMN_WIDTH
+      : SELECTION_COLUMN_WIDTH;
+    const parts = this.selectionModel() ? [selectionWidth, ...widths] : widths;
     return parts.join(" ");
   });
 
@@ -743,6 +825,15 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
     const input = event.target as HTMLInputElement;
     input.checked = sel.allSelected();
     input.indeterminate = sel.indeterminate();
+  }
+
+  protected selectCurrentPage(sel: TableSelectionModel<T>): void {
+    sel.select(...sel.selectable());
+  }
+
+  /** In sort order, so a `max` cap keeps the first rows as shown. */
+  protected selectAllPages(sel: TableSelectionModel<T>): void {
+    sel.select(...this.sorted());
   }
 
   /** Registers a column. Called by {@link BitColumnComponent} via DI. */
@@ -847,7 +938,7 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
 
   /** Uniform height; `--bit-card-gap` removes the card's own margin. */
   protected readonly listCardHeight = computed(() => {
-    const advance = this.virtualRowHeight();
+    const advance = this.scaledRowHeight();
     return this.isList() && advance != null ? `calc(${advance}px - var(--bit-card-gap))` : null;
   });
 
@@ -873,10 +964,7 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
     ...(this.isFill() ? ["tw-flex", "tw-min-h-0", "tw-flex-1", "tw-flex-col"] : []),
   ]);
 
-  /**
-   * {@link filtered} in display order — sorted, but not page-sliced. The selection model scopes over
-   * this, so a `max`-capped select-all keeps the rows shown at the top rather than scattered ones.
-   */
+  /** {@link filtered} in display order, not page-sliced. */
   readonly sorted = computed<T[]>(() => {
     const filtered = this.filtered();
     const sort = this.sort();
@@ -979,11 +1067,11 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
   });
 
   /**
-   * Per-item pixel heights for {@link TableVirtualScrollStrategy}, in render order.
+   * Per-item pixel heights for {@link VariableHeightVirtualScrollStrategy}, in render order.
    * Empty until {@link virtualRowHeight} is set.
    */
   protected readonly itemHeights = computed<number[]>(() => {
-    const rowHeight = this.virtualRowHeight();
+    const rowHeight = this.scaledRowHeight();
     if (rowHeight === undefined) {
       return [];
     }
@@ -992,17 +1080,73 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
         return rowHeight;
       }
       return item.kind === "groupDescription"
-        ? this.groupDescriptionHeight
+        ? this.groupDescriptionHeight()
         : this.headerHeight(item.level);
     });
   });
 
-  /** @see {@link GROUP_DESCRIPTION_HEIGHT} */
-  protected readonly groupDescriptionHeight = GROUP_DESCRIPTION_HEIGHT;
+  protected readonly textProbes = TEXT_PROBES;
 
-  /** Fixed virtualized height for a group header at `level` (0 = top, 1 = subgroup). */
+  private readonly textProbeElements = viewChildren<ElementRef<HTMLElement>>("textProbe");
+
+  /** Rendered line height of each {@link TEXT_PROBES} entry, in the same order. */
+  private readonly textLineHeights = signal<number[]>(TEXT_PROBES.map((p) => p.defaultHeight));
+
+  private readonly _measureTextEffect = effect((onCleanup) => {
+    const elements = this.textProbeElements().map((ref) => ref.nativeElement);
+    if (elements.length === 0) {
+      return;
+    }
+    const observer = new ResizeObserver(() =>
+      this.textLineHeights.set(elements.map((el) => el.getBoundingClientRect().height)),
+    );
+    elements.forEach((el) => observer.observe(el));
+    onCleanup(() => observer.disconnect());
+  });
+
+  /** Rendered and default line height (px) of one line of `size` text. */
+  private lineHeight(size: (typeof TEXT_PROBES)[number]["size"]) {
+    const i = TEXT_PROBES.findIndex((p) => p.size === size);
+    return { rendered: this.textLineHeights()[i], default: TEXT_PROBES[i].defaultHeight };
+  }
+
+  /**
+   * Pixels the browser added to one line of `size` text. Never negative: smaller text keeps the set
+   * heights, because the icons and padding around it don't shrink with it.
+   */
+  private textGrowth(size: (typeof TEXT_PROBES)[number]["size"]): number {
+    const { rendered, default: base } = this.lineHeight(size);
+    return Math.max(0, rendered - base);
+  }
+
+  /**
+   * {@link virtualRowHeight}, multiplied by `text-sm` growth and never shrunk. Rows are the consumer's
+   * markup, so we can't tell text from padding and scale it all; rows of mostly `text-xs`, which grows
+   * slightly more, fit within that padding.
+   * @internal
+   */
+  readonly scaledRowHeight = computed(() => {
+    const height = this.virtualRowHeight();
+    const { rendered, default: base } = this.lineHeight("sm");
+    return height === undefined ? undefined : Math.ceil(height * Math.max(1, rendered / base));
+  });
+
+  /**
+   * {@link GROUP_DESCRIPTION_HEIGHT} plus the growth of its two `text-sm` lines. We own this markup,
+   * so only its text grows; adding rather than multiplying keeps the padding fixed.
+   */
+  protected readonly groupDescriptionHeight = computed(
+    () => GROUP_DESCRIPTION_HEIGHT + Math.ceil(2 * this.textGrowth("sm")),
+  );
+
+  /**
+   * Virtualized height for a group header at `level` (0 = top, 1 = subgroup): its set height plus
+   * the growth of its one line of text, like {@link groupDescriptionHeight}.
+   */
   protected headerHeight(level: number): number {
-    return level === 0 ? GROUP_HEADER_HEIGHT : SUBGROUP_HEADER_HEIGHT;
+    return level === 0
+      ? GROUP_HEADER_HEIGHT + Math.ceil(this.textGrowth("sm"))
+      : SUBGROUP_HEADER_HEIGHT + Math.ceil(this.textGrowth("xs"));
   }
 
   /** Total pixel height of every render item (rows + group headers). */
@@ -1030,7 +1174,7 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
    * Virtual-scroll strategy, provided to the viewport via `VIRTUAL_SCROLL_STRATEGY`.
    * Reads {@link itemHeights} lazily; the constructor effect re-renders on change.
    */
-  readonly scrollStrategy = new TableVirtualScrollStrategy(this.itemHeights);
+  readonly scrollStrategy = new VariableHeightVirtualScrollStrategy(this.itemHeights);
 
   /** Index array for the skeleton rows shown while loading. */
   protected readonly skeletonRows = computed(() => [...Array(this.loadingRows()).keys()]);
@@ -1050,7 +1194,7 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
    * positions rows absolutely, so they contribute no in-flow height.
    */
   protected readonly viewportHeight = computed<string | undefined>(() => {
-    const rowHeight = this.virtualRowHeight();
+    const rowHeight = this.scaledRowHeight();
     if (rowHeight === undefined) {
       return undefined;
     }

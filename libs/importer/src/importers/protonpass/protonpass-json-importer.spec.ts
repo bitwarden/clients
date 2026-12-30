@@ -1,14 +1,19 @@
 import { mock } from "jest-mock-extended";
 
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { FieldType, CipherType, BankAccountType } from "@bitwarden/common/vault/enums";
 
+import { ImportRecordError, ImportRecordErrorReason } from "../../models/import-record-error";
+import { ImportResultErrorKey, ImportUpgradeResult } from "../../models/import-upgrade-result";
 import { assertCustomFieldsStructure } from "../spec-data/importer-test-utils";
 import { testData as dedicatedItemsTestData } from "../spec-data/protonpass-json/protonpass-dedicated-types.json";
 import { testData } from "../spec-data/protonpass-json/protonpass.json";
+import { EcdsaP256PrivateKey } from "../spec-data/ssh-key-test-data";
 
 import { ProtonPassJsonImporter } from "./protonpass-json-importer";
 import { ProtonPassJsonFile } from "./types/protonpass-json-type";
@@ -33,7 +38,19 @@ describe("Protonpass Json Importer", () => {
   beforeEach(() => {
     // By default disable all feature flags
     configService.getFeatureFlag.mockResolvedValue(false);
-    importer = new ProtonPassJsonImporter(i18nService, configService);
+    importer = new ProtonPassJsonImporter(i18nService, configService, mock<LogService>());
+  });
+
+  it("should not import an encrypted export, and say why", async () => {
+    i18nService.t.mockImplementation((key: string) => key);
+
+    const result = await importer.parse(JSON.stringify({ encrypted: true, vaults: {} }));
+
+    expect(result.success).toBe(false);
+    expect(result.errorMessage).toBe("unsupportedEncryptedImport");
+    expect((result as ImportUpgradeResult).errorKey).toBe(
+      ImportResultErrorKey.EncryptedUnsupported,
+    );
   });
 
   it("should parse login data", async () => {
@@ -177,12 +194,57 @@ describe("Protonpass Json Importer", () => {
     const cipher = result.ciphers[6];
     expect(cipher.name).toEqual("SSH Key Item");
     expect(cipher.type).toEqual(CipherType.SshKey);
-    expect(cipher.sshKey.privateKey).toEqual(
-      "-----BEGIN PRIVATE KEY-----\nPRIVATEKEYCONTENT\n-----END PRIVATE KEY-----\n",
+    expect(cipher.sshKey.privateKey).toMatch(/^-----BEGIN OPENSSH PRIVATE KEY-----\n/);
+    expect(cipher.sshKey.publicKey).toEqual(
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKSiZ6S6kxzInSaNZcgkQwvh3mYQJlIiZ+gsOdzFz+kd",
     );
-    expect(cipher.sshKey.publicKey).toEqual("ssh-ed25519 AAAAPUBLICKEY");
+    expect(cipher.sshKey.keyFingerprint).toEqual(
+      "SHA256:9E8G/hH1NRt6QxhowEnYc23Zx8t2ndgrZw3nchGXNo0",
+    );
 
     assertCustomFieldsStructure(cipher.fields, [["Host", "example.com"]]);
+  });
+
+  describe("SSH keys the SDK cannot import", () => {
+    // `testData` with only its SSH key item, holding `privateKey`.
+    function sshKeyData(privateKey: string): string {
+      const data: ProtonPassJsonFile = JSON.parse(JSON.stringify(testData));
+      for (const vault of Object.values(data.vaults)) {
+        vault.items = vault.items.filter((item) => item.data.type === "sshKey");
+        for (const item of vault.items) {
+          (item.data.content as { privateKey: string }).privateKey = privateKey;
+        }
+      }
+      return JSON.stringify(data);
+    }
+
+    it("imports an ECDSA key while the SSHecdsa flag is on", async () => {
+      configService.getFeatureFlag.mockImplementation(
+        async (flag: FeatureFlag) => flag === FeatureFlag.SSHecdsa,
+      );
+
+      const result = await importer.parse(sshKeyData(EcdsaP256PrivateKey));
+
+      expect(result.ciphers[0].type).toEqual(CipherType.SshKey);
+      expect(result.ciphers[0].sshKey.publicKey).toMatch(/^ecdsa-sha2-nistp256 /);
+    });
+
+    it.each([
+      [
+        "an ECDSA key while the SSHecdsa flag is off",
+        EcdsaP256PrivateKey,
+        ImportRecordErrorReason.UnsupportedType,
+      ],
+      ["an unparseable key", "not a key", ImportRecordErrorReason.SshKeyParseFailed],
+    ])("skips %s and reports it", async (_, privateKey, reason) => {
+      const result = await importer.parse(sshKeyData(privateKey));
+
+      expect(result.success).toBe(true);
+      expect(result.ciphers).toEqual([]);
+      expect(result.folders).toEqual([]);
+      expect(result.folderRelationships).toEqual([]);
+      expect(result.errors).toEqual([new ImportRecordError("REDACTED_SSH_KEY_ITEM_ID", reason)]);
+    });
   });
 
   describe("should parse identity data", () => {

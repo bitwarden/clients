@@ -15,6 +15,7 @@ import {
   throwIfEmpty,
   firstValueFrom,
   filter,
+  of,
 } from "rxjs";
 
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
@@ -57,7 +58,6 @@ import {
 import { compareValues } from "../../misc/compare-values";
 import { Rc } from "../../misc/reference-counting/rc";
 import { StateProvider } from "../../state";
-import { toSdkFeatureFlags } from "../config/default-config.service";
 
 import { initializeClientManagedState } from "./client-managed-state";
 
@@ -85,7 +85,7 @@ const CRYPTO_TRACK_GROUP = PerfTrackGroup.Unlock;
 const CRYPTO_TRACK = "Crypto";
 
 export class DefaultSdkService implements SdkService {
-  private sdkClientCache = new Map<UserId, Observable<Rc<PasswordManagerClient>>>();
+  private sdkClientCache = new Map<UserId, Observable<Rc<PasswordManagerClient> | undefined>>();
 
   client$ = this.environmentService.environment$.pipe(
     concatMap(async (env) => {
@@ -140,6 +140,12 @@ export class DefaultSdkService implements SdkService {
     );
   }
 
+  cryptoReady$(userId: UserId): Observable<boolean> {
+    // Per-user clients are rebuilt from the same state their consumers read, so there is no
+    // window in which the state shows a user key that the client cannot decrypt with.
+    return of(true);
+  }
+
   async unlock(
     userId: UserId,
     request: SdkUnlockRequest,
@@ -149,7 +155,7 @@ export class DefaultSdkService implements SdkService {
 
   async lock(userId: UserId): Promise<void> {}
 
-  logout(userId: UserId): void {}
+  async logout(userId: UserId): Promise<void> {}
 
   async setFlags(userId: UserId, flags: Map<string, boolean>): Promise<void> {}
 
@@ -163,7 +169,7 @@ export class DefaultSdkService implements SdkService {
    * @param userId The user id for which to create the client
    * @returns An observable that emits the client for the user
    */
-  private internalClient$(userId: UserId): Observable<Rc<PasswordManagerClient>> {
+  private internalClient$(userId: UserId): Observable<Rc<PasswordManagerClient> | undefined> {
     const cached = this.sdkClientCache.get(userId);
     if (cached !== undefined) {
       return cached;
@@ -210,7 +216,7 @@ export class DefaultSdkService implements SdkService {
           v2UpgradeToken,
         ]) => {
           // Create our own observable to be able to implement clean-up logic
-          return new Observable<Rc<PasswordManagerClient>>((subscriber) => {
+          return new Observable<Rc<PasswordManagerClient> | undefined>((subscriber) => {
             const createAndInitializeClient = async () => {
               if (env == null) {
                 return undefined;
@@ -337,8 +343,8 @@ export class DefaultSdkService implements SdkService {
   }
 
   private async loadFeatureFlags(client: PasswordManagerClient) {
-    const serverConfig = await firstValueFrom(this.configServiceProvider().serverConfig$);
-    await client.platform().load_flags(toSdkFeatureFlags(serverConfig));
+    const flags = await firstValueFrom(this.configServiceProvider().sdkFeatureFlags$);
+    await client.platform().load_flags(flags);
   }
 
   private async toSettings(env: Environment): Promise<ClientSettings> {

@@ -183,6 +183,53 @@ describe("AutofillInlineMenuList", () => {
         ).toBeNull();
       });
 
+      it("renders the Lit show all items action with the new item action when the empty list is filtered", async () => {
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Unlocked,
+            ciphers: [],
+            inlineMenuFilterIsActive: true,
+            portKey,
+            useLitComponents: true,
+          }),
+        );
+        await flushPromises();
+
+        expect(InlineMenuPrompt).toHaveBeenCalledWith(
+          expect.objectContaining({
+            actionDataTestId: "inline-menu-new-item-button",
+            handleKeyUp: expect.any(Function),
+            secondaryAction: expect.objectContaining({
+              actionDataTestId: "inline-menu-show-all-items-button",
+              handleKeyUp: expect.any(Function),
+            }),
+          }),
+        );
+      });
+
+      it("renders the Lit show all items action below a filtered cipher list", async () => {
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Unlocked,
+            ciphers: [createAutofillOverlayCipherDataMock(1)],
+            inlineMenuFilterIsActive: true,
+            portKey,
+            useLitComponents: true,
+          }),
+        );
+        await flushPromises();
+
+        expect(InlineMenuCipherList).toHaveBeenCalledWith(
+          expect.objectContaining({
+            onListEdgeReached: expect.any(Function),
+            newItem: expect.objectContaining({
+              actionDataTestId: "inline-menu-show-all-items-button",
+              handleKeyUp: expect.any(Function),
+            }),
+          }),
+        );
+      });
+
       it("allows the user to add a vault item from the Lit empty-state prompt", async () => {
         postWindowMessage(
           createInitAutofillInlineMenuListMessageMock({
@@ -851,6 +898,155 @@ describe("AutofillInlineMenuList", () => {
             addNewCipherType: CipherType.Login,
             token: "test-token",
           },
+          expectedOrigin,
+        );
+      });
+    });
+
+    describe("the show all items button for a filtered list", () => {
+      const getShowAllItemsButton = () =>
+        autofillInlineMenuList["inlineMenuListContainer"].querySelector("#show-all-items-button");
+
+      beforeEach(() => {
+        postWindowMessage(createInitAutofillInlineMenuListMessageMock());
+      });
+
+      it("does not render the button when the list is not filtered", async () => {
+        postWindowMessage({
+          command: "updateAutofillInlineMenuListCiphers",
+          ciphers: [createAutofillOverlayCipherDataMock(1)],
+          token: "test-token",
+        });
+        await flushPromises();
+
+        expect(getShowAllItemsButton()).toBeNull();
+      });
+
+      it("renders the button when the list is filtered, including when nothing matches", async () => {
+        postWindowMessage({
+          command: "updateAutofillInlineMenuListCiphers",
+          ciphers: [createAutofillOverlayCipherDataMock(1)],
+          inlineMenuFilterIsActive: true,
+          token: "test-token",
+        });
+        await flushPromises();
+        expect(getShowAllItemsButton()).not.toBeNull();
+
+        postWindowMessage({
+          command: "updateAutofillInlineMenuListCiphers",
+          ciphers: [],
+          inlineMenuFilterIsActive: true,
+          token: "test-token",
+        });
+        await flushPromises();
+        expect(getShowAllItemsButton()).not.toBeNull();
+        expect(
+          autofillInlineMenuList["inlineMenuListContainer"].querySelector("#new-item-button"),
+        ).not.toBeNull();
+      });
+
+      describe("keyboard navigation when the filter matches nothing", () => {
+        beforeEach(async () => {
+          postWindowMessage(
+            createInitAutofillInlineMenuListMessageMock({
+              ciphers: [],
+              inlineMenuFilterIsActive: true,
+              portKey,
+            }),
+          );
+          await flushPromises();
+        });
+
+        it("moves focus from the new item button to the button on ArrowDown and ArrowUp", () => {
+          const newItemButton = autofillInlineMenuList["inlineMenuListContainer"].querySelector(
+            "#new-item-button",
+          ) as HTMLElement;
+          const showAllItemsButton = getShowAllItemsButton() as HTMLElement;
+          jest.spyOn(showAllItemsButton, "focus");
+
+          newItemButton.dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowDown" }));
+          newItemButton.dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowUp" }));
+
+          expect(showAllItemsButton.focus).toHaveBeenCalledTimes(2);
+        });
+
+        it("moves focus from the button to the new item button on ArrowDown and ArrowUp", () => {
+          const newItemButton = autofillInlineMenuList["inlineMenuListContainer"].querySelector(
+            "#new-item-button",
+          ) as HTMLElement;
+          const showAllItemsButton = getShowAllItemsButton() as HTMLElement;
+          jest.spyOn(newItemButton, "focus");
+
+          showAllItemsButton.dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowDown" }));
+          showAllItemsButton.dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowUp" }));
+
+          expect(newItemButton.focus).toHaveBeenCalledTimes(2);
+        });
+      });
+
+      describe("keyboard navigation", () => {
+        let fillCipherElements: NodeListOf<HTMLElement>;
+
+        beforeEach(async () => {
+          postWindowMessage(
+            createInitAutofillInlineMenuListMessageMock({
+              inlineMenuFilterIsActive: true,
+              portKey,
+            }),
+          );
+          await flushPromises();
+          fillCipherElements =
+            autofillInlineMenuList["inlineMenuListContainer"].querySelectorAll<HTMLElement>(
+              ".fill-cipher-button",
+            );
+        });
+
+        it("focuses the button when ArrowDown is pressed on the last cipher", () => {
+          const showAllItemsButton = getShowAllItemsButton() as HTMLElement;
+          jest.spyOn(showAllItemsButton, "focus");
+
+          fillCipherElements[fillCipherElements.length - 1].dispatchEvent(
+            new KeyboardEvent("keyup", { code: "ArrowDown" }),
+          );
+
+          expect(showAllItemsButton.focus).toHaveBeenCalled();
+        });
+
+        it("focuses the button when ArrowUp is pressed on the first cipher", () => {
+          const showAllItemsButton = getShowAllItemsButton() as HTMLElement;
+          jest.spyOn(showAllItemsButton, "focus");
+
+          fillCipherElements[0].dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowUp" }));
+
+          expect(showAllItemsButton.focus).toHaveBeenCalled();
+        });
+
+        it("moves focus to the first cipher on ArrowDown and the last cipher on ArrowUp", () => {
+          const showAllItemsButton = getShowAllItemsButton() as HTMLElement;
+          jest.spyOn(fillCipherElements[0], "focus");
+          jest.spyOn(fillCipherElements[fillCipherElements.length - 1], "focus");
+
+          showAllItemsButton.dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowDown" }));
+          showAllItemsButton.dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowUp" }));
+
+          expect(fillCipherElements[0].focus).toHaveBeenCalled();
+          expect(fillCipherElements[fillCipherElements.length - 1].focus).toHaveBeenCalled();
+        });
+      });
+
+      it("asks the background to show all items when clicked", async () => {
+        postWindowMessage({
+          command: "updateAutofillInlineMenuListCiphers",
+          ciphers: [createAutofillOverlayCipherDataMock(1)],
+          inlineMenuFilterIsActive: true,
+          token: "test-token",
+        });
+        await flushPromises();
+
+        getShowAllItemsButton().dispatchEvent(new Event("click"));
+
+        expect(globalThis.parent.postMessage).toHaveBeenCalledWith(
+          expect.objectContaining({ command: "showAllInlineMenuItems", token: "test-token" }),
           expectedOrigin,
         );
       });

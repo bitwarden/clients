@@ -263,9 +263,37 @@ export function isPersonalOnly(nav: VaultsNavViewModel): boolean {
   return nav.vaults.length === 1 && !nav.organizationDataOwnership;
 }
 
-/** Whether the nav lists several vaults under a "Vaults" header; data ownership lists orgs without one. */
+/**
+ * Whether the nav lists several vaults under a "Vaults" header: whenever the personal vault sits
+ * beside another. Data ownership lists orgs without one, unless personal items still await
+ * migration and keep the personal vault listed.
+ */
 export function showsVaultsSection(nav: VaultsNavViewModel): boolean {
-  return nav.vaults.length > 1 && !nav.organizationDataOwnership;
+  return (
+    nav.vaults.length > 1 &&
+    (!nav.organizationDataOwnership ||
+      nav.vaults.some((vault) => vault.type === VaultNavItemType.Personal))
+  );
+}
+
+/**
+ * Whether the account has vaults to switch between: several, or one organization whose "My items"
+ * sits beside it under data ownership.
+ */
+export function offersVaultChoice(nav: VaultsNavViewModel | undefined): boolean {
+  return (
+    nav != null &&
+    (nav.vaults.length > 1 || nav.vaults.some((vault) => vault.defaultUserCollectionId != null))
+  );
+}
+
+/** The ids of every organization's "My items" collection, as the nav holds them. */
+export function defaultUserCollectionIds(nav: VaultsNavViewModel | undefined): Set<string> {
+  return new Set(
+    (nav?.vaults ?? []).flatMap((vault) =>
+      vault.defaultUserCollectionId == null ? [] : [vault.defaultUserCollectionId],
+    ),
+  );
 }
 
 /**

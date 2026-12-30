@@ -27,7 +27,6 @@ import { DIALOG_DATA, DialogRef, DialogService, ToastService } from "@bitwarden/
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService } from "@bitwarden/legacy-crypto";
-import { Vfo1TerminologyService } from "@bitwarden/vault";
 
 import { BasePolicyEditComponent, BasePolicyEditDefinition } from "../base-policy-edit.component";
 import {
@@ -52,14 +51,12 @@ describe("MultiStepPolicyEditDialogComponent", () => {
   let fixture: ComponentFixture<MultiStepPolicyEditDialogComponent>;
   let toastService: MockProxy<ToastService>;
   let i18nService: MockProxy<I18nService>;
-  let terminologyEnabled: boolean;
   let dialogRef: MockProxy<DialogRef<PolicyEditDialogResult>>;
   let policyComponent: MockProxy<BasePolicyEditComponent>;
 
   const dialogData: PolicyEditDialogData = {
     policy: {
       name: "testPolicy",
-      nameVfo1: "testPolicyVfo1",
       description: "testDesc",
       type: 0,
       component: class {} as any,
@@ -73,7 +70,6 @@ describe("MultiStepPolicyEditDialogComponent", () => {
     toastService = mock<ToastService>();
     i18nService = mock<I18nService>();
     i18nService.t.mockReturnValue("translated");
-    terminologyEnabled = false;
     dialogRef = mock<DialogRef<PolicyEditDialogResult>>();
     policyComponent = mock<BasePolicyEditComponent>();
 
@@ -90,7 +86,6 @@ describe("MultiStepPolicyEditDialogComponent", () => {
         { provide: KeyService, useValue: mock<KeyService>() },
         { provide: DialogService, useValue: mock<DialogService>() },
         { provide: CdkDialogRef, useValue: { backdropClick: NEVER, keydownEvents: NEVER } },
-        { provide: Vfo1TerminologyService, useValue: { enabled: () => terminologyEnabled } },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
@@ -190,24 +185,13 @@ describe("MultiStepPolicyEditDialogComponent", () => {
       );
       expect(dialogRef.close).toHaveBeenCalledWith("saved");
     });
-    it("uses the legacy policy name in the success toast when the VFO1 flag is off", async () => {
+
+    it("uses the policy name in the success toast", async () => {
       setupSteps([{}]);
 
       await component.submit();
 
       expect(i18nService.t).toHaveBeenCalledWith("testPolicy");
-      expect(i18nService.t).not.toHaveBeenCalledWith("testPolicyVfo1");
-      expect(i18nService.t).toHaveBeenCalledWith("editedPolicyId", "translated");
-    });
-
-    it("uses the VFO1 policy name in the success toast when the VFO1 flag is on", async () => {
-      terminologyEnabled = true;
-      setupSteps([{}]);
-
-      await component.submit();
-
-      expect(i18nService.t).toHaveBeenCalledWith("testPolicyVfo1");
-      expect(i18nService.t).not.toHaveBeenCalledWith("testPolicy");
       expect(i18nService.t).toHaveBeenCalledWith("editedPolicyId", "translated");
     });
   });
@@ -333,7 +317,6 @@ describe("MultiStepPolicyEditDialogComponent", () => {
             useValue: mock<AutomaticUserConfirmationService>(),
           },
           { provide: Router, useValue: router },
-          { provide: Vfo1TerminologyService, useValue: { enabled: () => false } },
         ],
         schemas: [NO_ERRORS_SCHEMA],
       }).compileComponents();
@@ -360,7 +343,7 @@ describe("MultiStepPolicyEditDialogComponent", () => {
       const { fixture, component } = await setupRealPolicy(new OrganizationDataOwnershipPolicy());
 
       expect(component.policyComponent()).toBeInstanceOf(OrganizationDataOwnershipPolicyComponent);
-      expect(component.dialogTitle()).toBe("centralizeDataOwnership");
+      expect(component.dialogTitle()).toBe("centralizeDataOwnershipVfo1");
       expect(fixture.nativeElement.querySelector("[bitBadge]")).not.toBeNull();
     });
 

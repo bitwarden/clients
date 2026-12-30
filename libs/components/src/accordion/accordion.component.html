@@ -32,8 +32,9 @@
   [attr.aria-hidden]="!open()"
   [attr.inert]="!open() ? '' : null"
 >
+  <!-- min-w-0 lets the grid column shrink so truncating content fits the panel -->
   <div
-    class="tw-min-h-0 tw-px-4"
+    class="tw-min-h-0 tw-min-w-0 tw-px-4"
     [class.tw-max-h-80]="height() === 'constrained'"
     [class.tw-overflow-y-auto]="height() === 'constrained'"
   >

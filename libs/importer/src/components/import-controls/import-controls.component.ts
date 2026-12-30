@@ -11,6 +11,7 @@ import {
   input,
   output,
   signal,
+  untracked,
 } from "@angular/core";
 import { takeUntilDestroyed, toObservable, toSignal } from "@angular/core/rxjs-interop";
 import {
@@ -18,10 +19,11 @@ import {
   FormBuilder,
   FormControl,
   ReactiveFormsModule,
+  TouchedChangeEvent,
   ValidatorFn,
   Validators,
 } from "@angular/forms";
-import { catchError, defer, firstValueFrom, map, of, startWith, switchMap } from "rxjs";
+import { catchError, defer, filter, firstValueFrom, map, of, startWith, switchMap } from "rxjs";
 
 import { AbstractThemingService } from "@bitwarden/angular/platform/services/theming/theming.service.abstraction";
 import { BitSvg } from "@bitwarden/assets/svg";
@@ -51,6 +53,7 @@ import { Loader } from "../../metadata";
 import {
   CredentialKind,
   ImportDestinationsState,
+  ImportedFile,
   ImportOption,
   ImportResult,
   ImportResultError,
@@ -59,11 +62,14 @@ import {
   SdkImportCredentials,
   UpgradeImportType,
 } from "../../models";
+import { isEmptySdkSummary, OnePasswordSignInDomain } from "../../sdk";
 import {
   countCipherTypes,
+  FileStepReturn,
   ImportDestinationServiceAbstraction,
   ImporterProfile,
   ImportStagingServiceAbstraction,
+  OnePasswordStepReturn,
   ImportUpgradeMetadataServiceAbstraction,
   ImportUpgradeServiceAbstraction,
   readImportFileContents,
@@ -72,12 +78,18 @@ import {
 import { chromiumLoginsToCsv } from "../chrome/chromium-login-csv";
 import { FilePasswordPromptComponent, ImportErrorDialogComponent } from "../dialog";
 import { errorName } from "../error-name";
+import { ImportOutcomePresenter } from "../import-confirmation/import-outcome-presenter";
 import { pickerIconFor } from "../import-source-select/import-source-picker-metadata";
 import {
   pickerAlwaysPromptsFormat,
   pickerDisplayNameFor,
   pickerFormatsFor,
 } from "../import-source-select/picker-vendor-data";
+import {
+  requiredWithMessage,
+  subdomainWithMessage,
+  trimmedEmailWithMessage,
+} from "../onepassword/onepassword-validators";
 
 import {
   keeperEmailFormatValidator,
@@ -91,10 +103,14 @@ import {
 } from "./direct/lastpass/lastpass-email-validators";
 import { LastPassInlineAuthUi } from "./direct/lastpass/lastpass-inline-auth-ui";
 import { LastPassDirectImportRunner } from "./direct/lastpass-direct-import-runner";
+import { OnePasswordInlineAuthUi } from "./direct/onepassword/onepassword-inline-auth-ui";
+import { OnePasswordDirectImportRunner } from "./direct/onepassword-direct-import-runner";
+import { OnePasswordSubmitter } from "./direct/onepassword-submitter";
 import { ImportControlsChromiumComponent } from "./import-controls-chromium.component";
 import { DirectStep, ImportControlsDirectComponent } from "./import-controls-direct.component";
 import { ImportControlsManualComponent } from "./import-controls-manual.component";
 import { ImportOutcome } from "./import-outcome";
+import { KdbxFailure, kdbxFailureFor, kdbxSignatureFailure, kdbxSizeFailure } from "./kdbx-failure";
 import {
   detectPasteContentShape,
   expectedPasteShapeFor,
@@ -118,9 +134,17 @@ function setEnabled(control: FormControl<unknown>, enabled: boolean): void {
   }
 }
 
-// Unlike Validators.required, also rejects whitespace-only content.
-const requiredTrimmedValidator: ValidatorFn = (control: AbstractControl<string>) =>
-  control.value == null || control.value.trim() === "" ? { required: true } : null;
+// Bitwarden's encrypted JSON export, which only the Bitwarden source can read.
+function isBitwardenEncryptedJson(contents: string): boolean {
+  if (!contents.includes("encKeyValidation_DO_NOT_EDIT")) {
+    return false;
+  }
+  try {
+    return JSON.parse(contents)?.encrypted === true;
+  } catch {
+    return false;
+  }
+}
 
 @Component({
   selector: "importer-controls",
@@ -143,8 +167,11 @@ const requiredTrimmedValidator: ValidatorFn = (control: AbstractControl<string>)
   providers: [
     KeeperDirectImportRunner,
     LastPassDirectImportRunner,
+    OnePasswordDirectImportRunner,
+    OnePasswordSubmitter,
     KeeperInlineAuthUi,
     LastPassInlineAuthUi,
+    OnePasswordInlineAuthUi,
   ],
 })
 export class ImportControlsComponent {
@@ -158,6 +185,7 @@ export class ImportControlsComponent {
   private readonly policyService = inject(PolicyService);
   private readonly accountService = inject(AccountService);
   private readonly syncService = inject(SyncService);
+  private readonly presenter = inject(ImportOutcomePresenter);
   private readonly injector = inject(Injector);
   private readonly document = inject(DOCUMENT);
   private readonly importService = inject(ImportUpgradeServiceAbstraction);
@@ -168,6 +196,7 @@ export class ImportControlsComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly keeperUi = inject(KeeperInlineAuthUi);
   private readonly lastPassUi = inject(LastPassInlineAuthUi);
+  private readonly onePasswordUi = inject(OnePasswordInlineAuthUi);
 
   /** The vendor chosen in step 1. */
   readonly importType = input.required<UpgradeImportType>();
@@ -353,13 +382,19 @@ export class ImportControlsComponent {
   /** The running LastPass login and import, started by submit() without awaiting it. */
   private readonly lastPassLogin = signal<Promise<void>>(Promise.resolve());
 
+  /** The running 1Password login and import, started by submit() without awaiting it. */
+  private readonly onePasswordLogin = signal<Promise<void>>(Promise.resolve());
+
   /** A direct importer is writing the vault, so there is nothing left to cancel. */
   protected readonly directImporting = computed(
-    () => this.keeperUi.importing() || this.lastPassUi.importing(),
+    () =>
+      this.keeperUi.importing() || this.lastPassUi.importing() || this.onePasswordUi.importing(),
   );
 
   /** Continue shows its spinner while a direct-import request is in flight. */
-  protected readonly directBusy = computed(() => this.keeperUi.busy() || this.lastPassUi.busy());
+  protected readonly directBusy = computed(
+    () => this.keeperUi.busy() || this.lastPassUi.busy() || this.onePasswordUi.busy(),
+  );
 
   // No initialValue: Continue stays blocked until this resolves. "error" (null account or failed
   // lookup) fails closed without blaming the org policy.
@@ -379,6 +414,11 @@ export class ImportControlsComponent {
           );
       }),
     ),
+  );
+
+  // Read when the user presses Continue: whoever is active when the import ends may be someone else.
+  private readonly activeUserId = toSignal(
+    this.accountService.activeAccount$.pipe(map((account) => account?.id)),
   );
 
   protected readonly personalOwnershipPolicyPending = computed(
@@ -415,11 +455,14 @@ export class ImportControlsComponent {
       this.destinationsPending() ||
       this.filePasswordCheckPending() ||
       this.keeperUi.waiting() ||
-      this.lastPassUi.waiting(),
+      this.lastPassUi.waiting() ||
+      this.onePasswordUi.waiting() ||
+      this.fileTypeUnsupported(),
   );
 
   protected readonly isKeeper = computed(() => this.importType() === "keeper");
   protected readonly isLastPass = computed(() => this.importType() === "lastpasscsv");
+  protected readonly isOnePassword = computed(() => this.importType() === "1password");
 
   /** Replaces the generic required message. */
   private readonly masterPasswordRequiredValidator: ValidatorFn = (control) =>
@@ -434,7 +477,8 @@ export class ImportControlsComponent {
       : { filePasswordRequired: { message: this.i18nService.t("filePasswordRequired") } };
 
   /** Pasted content must look like the selected format (dropdown vendors only; the dropdown is
-   *  never changed by what is pasted). Formats with no distinguishable shape never mismatch. */
+   *  never changed by what is pasted). Formats with no distinguishable shape never mismatch. Its
+   *  message is the one shown when the content fails to parse. */
   private readonly pasteShapeValidator: ValidatorFn = (control: AbstractControl<string>) => {
     const selected = this.selectedFormat();
     const content = control.value ?? "";
@@ -444,9 +488,33 @@ export class ImportControlsComponent {
     }
     return {
       pasteContentFormatMismatch: {
-        message: this.i18nService.t("pasteContentFormatMismatch"),
+        message: this.i18nService.t("importDataFormatInvalid"),
       },
     };
+  };
+
+  /** The accepted extensions as text, e.g. ".csv, .json, or .1pux". */
+  private displayedFileTypesText(): string {
+    return new Intl.ListFormat(this.document.documentElement.lang || undefined, {
+      style: "long",
+      type: "disjunction",
+    }).format(this.displayedFileTypes().map((type) => `.${type}`));
+  }
+
+  // Unlike Validators.required, also rejects whitespace-only content.
+  private readonly pasteContentRequiredValidator: ValidatorFn = (
+    control: AbstractControl<string>,
+  ) =>
+    control.value == null || control.value.trim() === ""
+      ? { pasteContentRequired: { message: this.i18nService.t("importPasteContentRequired") } }
+      : null;
+
+  private readonly fileRequiredValidator: ValidatorFn = (control: AbstractControl<File | null>) => {
+    // Read before the check so the effect that revalidates tracks the selection.
+    const types = this.displayedFileTypesText();
+    return control.value == null
+      ? { fileRequired: { message: this.i18nService.t("importFileRequired", types) } }
+      : null;
   };
 
   /** The chosen file's extension must be one the selected format (else the vendor) accepts. The
@@ -464,13 +532,39 @@ export class ImportControlsComponent {
     if (accepted.includes(extension)) {
       return null;
     }
-    const types = new Intl.ListFormat(this.document.documentElement.lang || undefined, {
-      style: "long",
-      type: "disjunction",
-    }).format(this.displayedFileTypes().map((type) => `.${type}`));
     return {
-      fileTypeNotSupported: { message: this.i18nService.t("fileTypeNotSupported", types) },
+      fileTypeNotSupported: {
+        message: this.i18nService.t("fileTypeNotSupportedV2", this.displayedFileTypesText()),
+      },
     };
+  };
+
+  // What the SDK or a pre-check found wrong with the KeePass file or password. Validators, so that
+  // revalidating on a selection change doesn't clear them; each clears when its value changes.
+  private readonly kdbxFileError = signal<{ message: string; file: File | null } | undefined>(
+    undefined,
+  );
+  // The SDK can't say whether the password or the key file was wrong, so the error holds both.
+  private readonly kdbxPasswordError = signal<
+    { message: string; password: string; keyFile: File | null } | undefined
+  >(undefined);
+
+  private readonly kdbxFileErrorValidator: ValidatorFn = (
+    control: AbstractControl<File | null>,
+  ) => {
+    const error = this.kdbxFileError();
+    return error != null && control.value === error.file
+      ? { importContent: { message: error.message } }
+      : null;
+  };
+
+  private readonly kdbxPasswordErrorValidator: ValidatorFn = (control: AbstractControl<string>) => {
+    const error = this.kdbxPasswordError();
+    return error != null &&
+      control.value === error.password &&
+      this.formGroup.controls.keyFile.value === error.keyFile
+      ? { kdbxPasswordInvalid: { message: error.message } }
+      : null;
   };
 
   protected readonly formGroup = this.formBuilder.group({
@@ -494,10 +588,28 @@ export class ImportControlsComponent {
       ],
     ],
     includeSharedFolders: [false],
+    // Custom validators first so their messages win; Validators.required kept so the asterisk renders.
+    onePasswordEmail: [
+      { value: "", disabled: true },
+      [
+        requiredWithMessage(this.i18nService.t("emailIsRequired")),
+        Validators.required,
+        trimmedEmailWithMessage(this.i18nService.t("enterValidEmailAddress")),
+      ],
+    ],
+    onePasswordSignInAddress: [
+      { value: "", disabled: true },
+      [
+        requiredWithMessage(this.i18nService.t("signInAddressIsRequired")),
+        Validators.required,
+        subdomainWithMessage(this.i18nService.t("enterValidSignInAddress")),
+      ],
+    ],
+    onePasswordDomain: this.formBuilder.nonNullable.control<OnePasswordSignInDomain>("Global"),
     // Custom validator first so its message wins.
     kdbxPassword: [
       { value: "", disabled: true },
-      [this.masterPasswordRequiredValidator, Validators.required],
+      [this.masterPasswordRequiredValidator, Validators.required, this.kdbxPasswordErrorValidator],
     ],
     keyFile: [{ value: null as File | null, disabled: true }],
 
@@ -525,6 +637,24 @@ export class ImportControlsComponent {
     initialValue: this.formGroup.controls.file.value,
   });
   protected readonly chosenFileName = computed(() => this.chosenFile()?.name);
+
+  // The errors, not the status: a missing file and an unsupported one are both INVALID.
+  private readonly fileErrors = toSignal(
+    this.formGroup.controls.file.statusChanges.pipe(map(() => this.formGroup.controls.file.errors)),
+    { initialValue: this.formGroup.controls.file.errors },
+  );
+  // A file of the wrong type can't be imported, so Continue waits for another.
+  private readonly fileTypeUnsupported = computed(
+    () => this.fileErrors()?.["fileTypeNotSupported"] != null,
+  );
+
+  // The file picked for this import. A direct or Chromium import ignores any file chosen earlier.
+  private importedFile(): ImportedFile | undefined {
+    const file = this.chosenFile();
+    return this.primaryMode() === "manual" && this.method() === "file" && file != null
+      ? { name: file.name }
+      : undefined;
+  }
 
   protected readonly pastedContent = toSignal(this.formGroup.controls.fileContents.valueChanges, {
     initialValue: this.formGroup.controls.fileContents.value,
@@ -700,6 +830,8 @@ export class ImportControlsComponent {
   // Set by Continue, so the password card replaces the upload card then and not on file pick.
   private readonly filePasswordRequested = signal(false);
 
+  private readonly continueAttempted = signal(false);
+
   protected readonly needsFilePassword = computed(
     () => this.isFilePasswordProtected() && this.filePasswordRequested(),
   );
@@ -712,6 +844,7 @@ export class ImportControlsComponent {
       this.directStep() === "intro" &&
       !this.keeperUi.loginActive() &&
       !this.lastPassUi.loginActive() &&
+      !this.onePasswordUi.loginActive() &&
       !this.needsFilePassword(),
   );
 
@@ -727,6 +860,7 @@ export class ImportControlsComponent {
       this.keeperUi.leave();
       this.lastPassUi.registerStartOver(undefined);
       this.lastPassUi.leave();
+      this.onePasswordUi.leave();
     });
 
     let previousMethod = this.formGroup.controls.method.value;
@@ -745,15 +879,32 @@ export class ImportControlsComponent {
         }
       }
       // Not reset(): the file and pasted content survive the switch.
+      this.continueAttempted.set(false);
       this.formGroup.controls.file.markAsUntouched();
       this.formGroup.controls.fileContents.markAsUntouched();
     });
+
+    // bit-file-upload touches on blur, which opening the native picker triggers.
+    this.formGroup.controls.file.events
+      .pipe(
+        filter((event) => event instanceof TouchedChangeEvent && event.touched),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => {
+        if (!this.continueAttempted() && this.formGroup.controls.file.value == null) {
+          this.formGroup.controls.file.markAsUntouched();
+        }
+      });
 
     // For a dropdown shown only because an upload collided: first pick keeps a still-valid
     // pre-file answer; replacing a file always resets it. An always-prompt vendor's selection is
     // never touched by an upload.
     let previousFile: File | null = null;
     this.formGroup.controls.file.valueChanges.pipe(takeUntilDestroyed()).subscribe((file) => {
+      // bit-file-upload touches before it sets the value, so the handler above undid that touch.
+      if (file != null) {
+        this.formGroup.controls.file.markAsTouched();
+      }
       this.filePasswordRequested.set(false);
       const current = this.formGroup.controls.formatChoice.value;
       const keepCurrent =
@@ -789,10 +940,14 @@ export class ImportControlsComponent {
         this.primaryMode() === "direct" && this.directStep() === "credentials";
       const keeperActive = onCredentialsStep && this.isKeeper();
       const lastPassActive = onCredentialsStep && this.isLastPass();
+      const onePasswordActive = onCredentialsStep && this.isOnePassword();
       setEnabled(this.formGroup.controls.keeperEmail, keeperActive);
       setEnabled(this.formGroup.controls.keeperRegion, keeperActive);
       setEnabled(this.formGroup.controls.lastPassEmail, lastPassActive);
       setEnabled(this.formGroup.controls.includeSharedFolders, lastPassActive);
+      setEnabled(this.formGroup.controls.onePasswordEmail, onePasswordActive);
+      setEnabled(this.formGroup.controls.onePasswordSignInAddress, onePasswordActive);
+      setEnabled(this.formGroup.controls.onePasswordDomain, onePasswordActive);
     });
 
     effect(() => {
@@ -820,7 +975,14 @@ export class ImportControlsComponent {
     effect(() => {
       const fileRequired = this.method() === "file";
       this.formGroup.controls.file.setValidators(
-        fileRequired ? [Validators.required, this.fileTypeSupportedValidator] : [],
+        fileRequired
+          ? [
+              this.fileRequiredValidator,
+              Validators.required,
+              this.fileTypeSupportedValidator,
+              this.kdbxFileErrorValidator,
+            ]
+          : [],
       );
       this.formGroup.controls.file.updateValueAndValidity();
     });
@@ -830,7 +992,7 @@ export class ImportControlsComponent {
       const pasteRequired = this.method() === "paste";
       this.formGroup.controls.fileContents.setValidators(
         pasteRequired
-          ? [Validators.required, requiredTrimmedValidator, this.pasteShapeValidator]
+          ? [this.pasteContentRequiredValidator, Validators.required, this.pasteShapeValidator]
           : [],
       );
       this.formGroup.controls.fileContents.updateValueAndValidity();
@@ -894,7 +1056,73 @@ export class ImportControlsComponent {
         this.formGroup.controls.formatChoice.setValue((options[0]?.id as ImportType) ?? null);
       }
     });
+
+    // A KeePass import the location step handed back after the SDK rejected it. Taken once, and
+    // restored after the effect above has shown and seeded the format choice.
+    // The password error depends on the key file too, so choosing or removing one revalidates it.
+    this.formGroup.controls.keyFile.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.formGroup.controls.kdbxPassword.updateValueAndValidity());
+
+    let returned = this.stagingService.takeFileStepReturn();
+    this.destroyRef.onDestroy(() => this.zeroFileStepReturn(returned));
+    effect(() => {
+      if (returned == null) {
+        return;
+      }
+      const offered = this.formatOptions().some((option) => option.id === returned!.format);
+      if (offered && !this.formatChoiceActive()) {
+        return;
+      }
+      const state = returned;
+      returned = undefined;
+      untracked(() => (offered ? this.restoreFileStep(state) : this.zeroFileStepReturn(state)));
+    });
+
+    let onePasswordReturn = this.stagingService.takeOnePasswordStepReturn();
+    effect(() => {
+      if (onePasswordReturn == null || !this.isOnePassword() || this.primaryMode() !== "direct") {
+        return;
+      }
+      const state = onePasswordReturn;
+      onePasswordReturn = undefined;
+      untracked(() => this.restoreOnePasswordStep(state));
+    });
   }
+
+  // The copy only gives File the type it takes; File copies it again, so it is zeroed straight away.
+  private fileFromBytes(bytes: Uint8Array, name: string): File {
+    const copy = new Uint8Array(bytes);
+    const file = new File([copy], name);
+    copy.fill(0);
+    return file;
+  }
+
+  private zeroFileStepReturn(returned: FileStepReturn | undefined): void {
+    returned?.file.bytes.fill(0);
+    returned?.keyFile?.bytes.fill(0);
+  }
+
+  private restoreFileStep(returned: FileStepReturn): void {
+    const controls = this.formGroup.controls;
+    // File copies the bytes, so the held ones are zeroed as soon as it is built.
+    const file = this.fileFromBytes(returned.file.bytes, returned.file.name);
+    const keyFile = returned.keyFile
+      ? this.fileFromBytes(returned.keyFile.bytes, returned.keyFile.name)
+      : null;
+    this.zeroFileStepReturn(returned);
+
+    controls.method.setValue("file");
+    controls.file.setValue(file);
+    controls.formatChoice.setValue(returned.format);
+    controls.kdbxPassword.setValue(returned.password);
+    if (keyFile != null) {
+      this.showKeyFile.set(true);
+      controls.keyFile.setValue(keyFile);
+    }
+    this.showKdbxFailure(returned.error);
+  }
+
   protected onBack(): void {
     if (this.directImporting()) {
       return;
@@ -913,9 +1141,11 @@ export class ImportControlsComponent {
     this.afterLeaveConfirmed(() => {
       this.keeperUi.leave();
       this.lastPassUi.leave();
+      this.onePasswordUi.leave();
       this.primaryModeOverride.set("manual");
       this.directStep.set("intro");
       // touched survives disable/enable; clear it to avoid a stale error.
+      this.continueAttempted.set(false);
       this.formGroup.controls.file.markAsUntouched();
       this.formGroup.controls.fileContents.markAsUntouched();
     });
@@ -939,6 +1169,7 @@ export class ImportControlsComponent {
   private startOver(): void {
     this.keeperUi.leave();
     this.lastPassUi.leave();
+    this.onePasswordUi.leave();
     this.primaryModeOverride.set(undefined);
     this.directStep.set("intro");
     this.showKeyFile.set(false);
@@ -947,6 +1178,9 @@ export class ImportControlsComponent {
       keeperRegion: KeeperRegion.Us,
       lastPassEmail: "",
       includeSharedFolders: false,
+      onePasswordEmail: "",
+      onePasswordSignInAddress: "",
+      onePasswordDomain: "Global",
       profile: "",
       method: "file",
       file: null,
@@ -969,6 +1203,8 @@ export class ImportControlsComponent {
     // touched survives disable/enable; clear it to avoid a stale error.
     this.formGroup.controls.keeperEmail.markAsUntouched();
     this.formGroup.controls.lastPassEmail.markAsUntouched();
+    this.formGroup.controls.onePasswordEmail.markAsUntouched();
+    this.formGroup.controls.onePasswordSignInAddress.markAsUntouched();
     this.directStep.set("credentials");
   }
 
@@ -986,11 +1222,19 @@ export class ImportControlsComponent {
       return;
     }
 
+    const userId = this.activeUserId();
+    if (userId == null) {
+      return;
+    }
+
     let outcome: ImportOutcome;
     try {
       outcome = await this.runImport();
     } catch (error) {
-      this.logService.error(error);
+      this.logService.error("Import failed:", errorName(error));
+      if (this.showImportError(error)) {
+        return;
+      }
       // The dialog reads .message; an unmapped SDK rejection may not be an Error.
       this.dialogService.open(ImportErrorDialogComponent, {
         data: error instanceof Error ? error : new Error(String(error)),
@@ -1004,14 +1248,65 @@ export class ImportControlsComponent {
 
     // A staged outcome has nothing to report yet: the location screen imports and reports then.
     if (outcome.kind !== "staged") {
-      await presentImportOutcome(outcome, {
-        syncService: this.syncService,
-        logService: this.logService,
-        dialogService: this.dialogService,
-      });
+      await presentImportOutcome(
+        outcome,
+        {
+          syncService: this.syncService,
+          logService: this.logService,
+          presenter: this.presenter,
+        },
+        { userId, file: this.importedFile() },
+      );
     }
 
     this.continue.emit();
+  }
+
+  // Errors with a place of their own: a toast, or inline on the field holding the content. The
+  // rest open the error dialog.
+  private showImportError(error: unknown): boolean {
+    if (!(error instanceof ImportResultError)) {
+      return false;
+    }
+    switch (error.errorKey) {
+      case ImportResultErrorKey.AccountMismatch:
+        return this.showErrorToast("importAccountMismatchError");
+      case ImportResultErrorKey.EncryptedUnsupported:
+        return this.showErrorToast("unsupportedEncryptedImport");
+      case ImportResultErrorKey.TooMuchData:
+        return this.showErrorToast("importTooMuchData");
+      case ImportResultErrorKey.NothingImported:
+        return this.primaryMode() === "manual" && this.showErrorToast("importFileEmpty");
+      case ImportResultErrorKey.InvalidFormat:
+        return this.showContentError("importDataFormatInvalid");
+      case ImportResultErrorKey.InvalidStructure:
+        return this.showContentError("importFileStructureInvalid");
+      default:
+        return false;
+    }
+  }
+
+  private showErrorToast(key: string): true {
+    this.toastService.showToast({
+      variant: "error",
+      title: undefined,
+      message: this.i18nService.t(key),
+    });
+    return true;
+  }
+
+  // The pasted text or chosen file stays as it is; a direct import has no such field.
+  private showContentError(key: string): boolean {
+    if (this.primaryMode() !== "manual") {
+      return false;
+    }
+    const control =
+      this.method() === "paste"
+        ? this.formGroup.controls.fileContents
+        : this.formGroup.controls.file;
+    control.setErrors({ importContent: { message: this.i18nService.t(key) } });
+    control.markAsTouched();
+    return true;
   }
 
   // Pending and "error" both block, without blaming the org policy. A failed destination lookup
@@ -1077,6 +1372,17 @@ export class ImportControlsComponent {
             (csv) => this.runGenericImport("lastpasscsv", csv),
           );
       }
+      if (this.isOnePassword()) {
+        const controls = this.formGroup.controls;
+        return this.injector.get(OnePasswordDirectImportRunner).run(
+          {
+            email: controls.onePasswordEmail,
+            subdomain: controls.onePasswordSignInAddress,
+            domain: controls.onePasswordDomain,
+          },
+          { stagesImport: this.stagesImport(), stage: (staged) => this.stage(staged) },
+        );
+      }
       // Direct vendor with no handler wired up.
       throw new Error(`No direct-import handler is wired up for vendor: ${this.importType()}`);
     }
@@ -1140,27 +1446,18 @@ export class ImportControlsComponent {
     const contents =
       this.method() === "paste" ? this.pastedContent() : await this.readChosenFileContents(format);
 
+    if (!format.startsWith("bitwarden") && isBitwardenEncryptedJson(contents)) {
+      throw new ImportResultError(
+        this.i18nService.t("unsupportedEncryptedImport"),
+        ImportResultErrorKey.EncryptedUnsupported,
+      );
+    }
+
     if (needsPassword) {
       return this.runFilePasswordProtectedImport(format, contents, password);
     }
 
-    try {
-      return await this.runGenericImport(format, contents);
-    } catch (error) {
-      // Set only by UpgradeBitwardenEncryptedJsonImporter; shown as a toast, not the error dialog.
-      if (
-        error instanceof ImportResultError &&
-        error.errorKey === ImportResultErrorKey.AccountMismatch
-      ) {
-        this.toastService.showToast({
-          variant: "error",
-          title: undefined,
-          message: this.i18nService.t("importAccountMismatchError"),
-        });
-        return { kind: "cancelled" };
-      }
-      throw error;
-    }
+    return this.runGenericImport(format, contents);
   }
 
   /** Uses the inline password; a wrong one is shown inline, not in the error dialog. */
@@ -1177,7 +1474,7 @@ export class ImportControlsComponent {
         error.errorKey === ImportResultErrorKey.InvalidFilePassword
       ) {
         this.formGroup.controls.filePassword.setErrors({
-          invalidFilePassword: { message: this.i18nService.t("filePasswordInvalid") },
+          invalidFilePassword: { message: this.i18nService.t("filePasswordInvalidV2") },
         });
         this.formGroup.controls.filePassword.markAsTouched();
         return { kind: "cancelled" };
@@ -1186,18 +1483,21 @@ export class ImportControlsComponent {
     }
   }
 
-  // Caller guarantees a chosen file exists here; empty/unreadable content throws errorReadingFile.
+  // Caller guarantees a chosen file exists here; unreadable content throws errorReadingFile.
   private async readChosenFileContents(format: ImportType): Promise<string> {
     const file = this.chosenFile()!;
     let contents: string;
     try {
       contents = await readImportFileContents(format, file);
     } catch (error) {
-      this.logService.error(error);
+      this.logService.error("Error reading the import file:", errorName(error));
       throw new Error(this.i18nService.t("errorReadingFile"));
     }
     if (contents.trim() === "") {
-      throw new Error(this.i18nService.t("errorReadingFile"));
+      throw new ImportResultError(
+        this.i18nService.t("importFileEmpty"),
+        ImportResultErrorKey.NothingImported,
+      );
     }
     return contents;
   }
@@ -1214,10 +1514,27 @@ export class ImportControlsComponent {
       return { kind: "cancelled" };
     }
 
+    // The SDK's only importer today is KeePass, and it neither says nor can be asked what is wrong
+    // with a file before the destination is known, so what can be told here is told here.
+    const isKdbx = format === "keepasskdbx";
+    const tooLarge = isKdbx ? kdbxSizeFailure(file.size) : undefined;
+    if (tooLarge != null) {
+      this.showKdbxFailure(tooLarge);
+      return { kind: "cancelled" };
+    }
+
     const fileBytes = new Uint8Array(await file.arrayBuffer());
     if (fileBytes.length === 0) {
-      // A file was chosen, so this is a bad-file error.
-      throw new Error(this.i18nService.t("errorReadingFile"));
+      throw new ImportResultError(
+        this.i18nService.t("importFileEmpty"),
+        ImportResultErrorKey.NothingImported,
+      );
+    }
+
+    const notKdbx = isKdbx ? kdbxSignatureFailure(fileBytes) : undefined;
+    if (notKdbx != null) {
+      this.showKdbxFailure(notKdbx);
+      return { kind: "cancelled" };
     }
 
     const credentials = await this.collectSdkCredentials(
@@ -1231,7 +1548,13 @@ export class ImportControlsComponent {
     // The SDK parses and writes in one call, so it runs on the location screen with what was
     // collected here.
     if (this.stagesImport()) {
-      return this.stage({ kind: "sdk", format, file: fileBytes, credentials });
+      return this.stage({
+        kind: "sdk",
+        format,
+        file: fileBytes,
+        credentials,
+        importedFile: this.importedFile(),
+      });
     }
 
     try {
@@ -1243,20 +1566,41 @@ export class ImportControlsComponent {
         undefined,
         false,
       );
+      if (isEmptySdkSummary(sdkSummary)) {
+        this.showErrorToast("importFileEmpty");
+        return { kind: "cancelled" };
+      }
       return { kind: "importedWithSdk", sdkSummary };
     } catch (error) {
       // Mirrors legacy's SDK error mapping.
-      this.logService.error("SDK importer error:", error);
+      this.logService.error("SDK importer error:", errorName(error));
       const messageKey = this.importService.sdkErrorMessageKey(format, error);
-      if (messageKey === "invalidFilePassword") {
-        // Only the kdbx importer maps to this key; shown inline.
-        this.formGroup.controls.kdbxPassword.setErrors({
-          kdbxPasswordInvalid: { message: this.i18nService.t("kdbxPasswordInvalid") },
-        });
-        this.formGroup.controls.kdbxPassword.markAsTouched();
+      // Only the kdbx importer maps to these keys; shown inline.
+      const failure = kdbxFailureFor(messageKey);
+      if (failure != null) {
+        this.showKdbxFailure(failure);
         return { kind: "cancelled" };
       }
       throw messageKey != null ? new Error(this.i18nService.t(messageKey)) : error;
+    }
+  }
+
+  private showKdbxFailure(failure: KdbxFailure): void {
+    const message = this.i18nService.t(failure.messageKey, failure.args?.[0]);
+    if (failure.field === "kdbxPassword") {
+      const control = this.formGroup.controls.kdbxPassword;
+      this.kdbxPasswordError.set({
+        message,
+        password: control.value ?? "",
+        keyFile: this.formGroup.controls.keyFile.value,
+      });
+      control.updateValueAndValidity();
+      control.markAsTouched();
+    } else {
+      const control = this.formGroup.controls.file;
+      this.kdbxFileError.set({ message, file: control.value });
+      control.updateValueAndValidity();
+      control.markAsTouched();
     }
   }
 
@@ -1277,6 +1621,7 @@ export class ImportControlsComponent {
           kind: "passwordWithKeyFile",
           password: this.formGroup.controls.kdbxPassword.value ?? "",
           keyFile: keyFile ? new Uint8Array(await keyFile.arrayBuffer()) : null,
+          keyFileName: keyFile?.name,
         };
       }
       default:
@@ -1329,6 +1674,7 @@ export class ImportControlsComponent {
         contents,
         filePassword,
         itemTypeCounts: result == null ? undefined : countCipherTypes(result.ciphers),
+        importedFile: this.importedFile(),
       });
     }
 
@@ -1354,12 +1700,19 @@ export class ImportControlsComponent {
       this.lastPassUi.answer();
       return;
     }
+    if (this.onePasswordUi.loginActive()) {
+      this.onePasswordUi.answer();
+      return;
+    }
 
     // Clears a stale login-failure error while still re-running the real validators.
     this.formGroup.controls.keeperEmail.updateValueAndValidity();
     this.formGroup.controls.lastPassEmail.updateValueAndValidity();
+    this.formGroup.controls.onePasswordEmail.updateValueAndValidity();
+    this.formGroup.controls.onePasswordSignInAddress.updateValueAndValidity();
 
     if (this.formGroup.invalid) {
+      this.continueAttempted.set(true);
       this.formGroup.markAllAsTouched();
       return;
     }
@@ -1378,6 +1731,11 @@ export class ImportControlsComponent {
       this.lastPassLogin.set(this.runLastPassLogin());
       return;
     }
+    if (this.primaryMode() === "direct" && this.isOnePassword()) {
+      // Not awaited, for the same reason as Keeper's.
+      this.onePasswordLogin.set(this.runOnePasswordLogin());
+      return;
+    }
     await this.onContinue();
   };
 
@@ -1387,7 +1745,7 @@ export class ImportControlsComponent {
     try {
       await this.onContinue();
     } catch (error) {
-      this.logService.error(error);
+      this.logService.error("Keeper import failed:", errorName(error));
     } finally {
       this.keeperUi.end(session);
     }
@@ -1399,9 +1757,33 @@ export class ImportControlsComponent {
     try {
       await this.onContinue();
     } catch (error) {
-      this.logService.error(error);
+      this.logService.error("LastPass import failed:", errorName(error));
     } finally {
       this.lastPassUi.end(session);
     }
+  }
+
+  /** Keeps the card busy from Continue until the import ends, however it ends. */
+  private async runOnePasswordLogin(): Promise<void> {
+    const session = this.onePasswordUi.begin();
+    try {
+      await this.onContinue();
+    } catch (error) {
+      this.logService.error("1Password import failed:", errorName(error));
+    } finally {
+      this.onePasswordUi.end(session);
+    }
+  }
+
+  // Enabled first: enabling a control re-runs its validators, which would wipe the error.
+  private restoreOnePasswordStep(returned: OnePasswordStepReturn): void {
+    const controls = this.formGroup.controls;
+    this.directStep.set("credentials");
+    setEnabled(controls.onePasswordEmail, true);
+    setEnabled(controls.onePasswordSignInAddress, true);
+    setEnabled(controls.onePasswordDomain, true);
+    controls.onePasswordEmail.setValue(returned.account.email);
+    controls.onePasswordSignInAddress.setValue(returned.account.subdomain);
+    controls.onePasswordDomain.setValue(returned.account.domain);
   }
 }

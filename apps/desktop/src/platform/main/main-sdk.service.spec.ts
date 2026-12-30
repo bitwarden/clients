@@ -137,6 +137,13 @@ describe("MainSdkService", () => {
       await expect(firstValueFrom(service.userClient$(userId))).rejects.toThrow(unsupportedMessage);
     });
 
+    it("cryptoReady$ errors through the observable instead of throwing", async () => {
+      expect(() => service.cryptoReady$(userId)).not.toThrow();
+      await expect(firstValueFrom(service.cryptoReady$(userId))).rejects.toThrow(
+        unsupportedMessage,
+      );
+    });
+
     it("unlock rejects", async () => {
       await expect(service.unlock()).rejects.toThrow(unsupportedMessage);
     });
@@ -153,8 +160,8 @@ describe("MainSdkService", () => {
       await expect(service.setOrgKeys(userId, {})).rejects.toThrow(unsupportedMessage);
     });
 
-    it("logout throws", () => {
-      expect(() => service.logout(userId)).toThrow(unsupportedMessage);
+    it("logout rejects", async () => {
+      await expect(service.logout(userId)).rejects.toThrow(unsupportedMessage);
     });
   });
 });

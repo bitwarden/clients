@@ -1,8 +1,12 @@
 import { NgModule } from "@angular/core";
 
-import { BannerModule, FileUploadComponent, SpinnerComponent } from "@bitwarden/components";
+import {
+  AccordionComponent,
+  BannerModule,
+  FileUploadComponent,
+  SpinnerComponent,
+} from "@bitwarden/components";
 import { CartSummaryComponent, DiscountBadgeComponent } from "@bitwarden/pricing";
-import { Vfo1I18nPipe } from "@bitwarden/vault";
 import {
   EnterBillingAddressComponent,
   EnterPaymentMethodComponent,
@@ -24,6 +28,7 @@ import { UpdateLicenseComponent } from "./update-license.component";
 
 @NgModule({
   imports: [
+    AccordionComponent,
     BannerModule,
     CartSummaryComponent,
     DiscountBadgeComponent,
@@ -33,7 +38,6 @@ import { UpdateLicenseComponent } from "./update-license.component";
     HeaderModule,
     SharedModule,
     SpinnerComponent,
-    Vfo1I18nPipe,
   ],
   declarations: [
     BillingHistoryComponent,

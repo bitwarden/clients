@@ -121,54 +121,46 @@
     <value>Bitwarden Купуясөз башкаруучусу</value>
   </data>
   <data name="Summary" xml:space="preserve">
-    <value>Үйдө, иште же жолдо, Bitwarden бардык сырсөздөрүңүздү, passkeyлериңизди жана купуя маалыматтарыңызды оңой коргойт.</value>
+    <value>Securely store, share, and autofill passwords and passkeys anywhere.</value>
   </data>
   <data name="Description" xml:space="preserve">
-    <value>PCMag, WIRED, The Verge, CNET, G2 жана башкалар тарабынан эң мыкты сырсөз менеджери деп табылган!
+    <value>Bitwarden is the trusted open source password manager used by millions to secure their accounts from hackers and data breaches. Generate, save, and autofill strong passwords for every account on every device.
 
-САНАРИПТИК ЖАШООҢУЗДУ КОРГОҢУЗ
-Ар бир аккаунт үчүн уникалдуу, күчтүү сырсөздөрдү түзүп жана сактоо менен санариптик жашооңузду коргоңуз жана маалымат бузууларынан коргоңуз. Бардыгын сиз гана жетүү мүмкүн болгон учтан-учка шифрленген сырсөз сактоосунда сактаңыз.
+Recognized by PCMag, WIRED, The Verge, CNET, G2, and more!
 
-МААЛЫМАТТАРЫҢЫЗГА КААЛАГАН ЖЕРДЕ, КААЛАГАН УБАКТА, КААЛАГАН ТҮЗМӨКТӨ ЖЕТИҢИЗ
-Чексиз түзмөктөрдө чексиз сырсөздөрдү чектөөсүз оңой башкарыңыз, сактаңыз, коргоңуз жана бөлүшүңүз.
+AUTOFILL EVERYTHING INSTANTLY
+Never forget a password again. Autofill logins from anywhere, on any device.
 
-АР БИР АДАМ ОНЛАЙН КООПСУЗ БОЛУУ ҮЧҮН КУРАЛДАРГА ЭЭ БОЛУШУ КЕРЕК
-Bitwardenди жарнамасыз же маалымат сатпастан акысыз колдонуңуз. Bitwarden ар бир адам онлайн коопсуз болуу мүмкүнчүлүгүнө ээ болушу керек деп эсептейт. Premium пландар кеңейтилген функцияларга жетүүнү сунуштайт.
+EASILY GENERATE STRONG PASSWORDS
+Protect all accounts with long, complex, and unique passwords. Generate usernames and email aliases for added security.
 
-КОМАНДАЛАРЫҢЫЗДЫ BITWARDEN МЕНЕН КҮЧӨТҮҢҮЗ
-Teams жана Enterprise үчүн пландар профессионалдык бизнес функциялары менен келет. Айрым мисалдарга SSO интеграциясы, өзүн-өзү хосттоо, каталог интеграциясы жана SCIM камсыздоо, глобалдык саясаттар, API жетүү, окуя журналдары жана башкалар кирет.
+A SECURE VAULT FOR SENSITIVE INFORMATION
+Keep passkeys, payment cards, secure notes, identities, and more in the end-to-end encrypted vault that syncs everywhere.
 
-Жумушчу күчүңүздү коопсуз кылуу жана кесиптештер менен купуя маалыматтарды бөлүшүү үчүн Bitwardenди колдонуңуз.
+SYNC PASSKEYS SECURELY
+Create and store passkeys for your logins that you can use across your devices, regardless of browser, mobile device, or computer OS.
 
+SHARE PASSWORDS SAFELY
+Share logins with family or friends in a shared vault or use a secure link to directly share encrypted text, or vault items and files with Premium, with strong security controls.
 
-Bitwardenди тандоонун дагы себептери:
+ACCESS FROM ANY DEVICE
+Use Bitwarden on your phone, tablet, and computer, in every major browser. Store unlimited passwords and sync across unlimited devices.
 
-Дүйнөлүк деңгээлдеги шифрлөө
-Сырсөздөр өркүндөтүлгөн учтан-учка шифрлөө (AES-256 бит, туздалган хештөө жана PBKDF2 SHA-256) менен корголот, ошондуктан маалыматтарыңыз коопсуз жана купуя бойдон калат.
+SECURITY YOU CAN VERIFY
+Bitwarden codebase is open source, meaning it can be viewed by anyone to ensure it functions securely. Third-party security audits are published annually. There’s nothing to hide.
 
-Үчүнчү тараптын аудиттери
-Bitwarden белгилүү коопсуздук фирмалары менен үзгүлтүксүз комплекстүү үчүнчү тараптын коопсуздук аудиттерин жүргүзөт. Бул жылдык аудиттер Bitwarden IPлери, серверлери жана веб колдонмолору боюнча баштапкы кодду баалоону жана кирип-тесттерди камтыйт.
+INDIVIDUALS AND FAMILIES
+Bitwarden offers plans for everyone, even a basic free plan. Premium plans have even more features to make security easier, and a Families plan gives six users premium features and a shared vault.
 
-Өркүндөтүлгөн 2FA
-Кирүүңүздү үчүнчү тараптын аутентификатору, электрондук почта аркылуу коддор же FIDO2 WebAuthn маалыматтары (мисалы, аппараттык коопсуздук ачкычы же passkey) менен коргоңуз.
+TEAMS AND ENTERPRISE
+Bitwarden secures businesses around the world. Features like Login with SSO, role-based access controls, SCIM provisioning, enterprise policies, reporting, and centralized ownership secure organizations of any size.
 
-Bitwarden Send
-Маалыматты башкаларга түз жөнөтүңүз, ошол эле учурда учтан-учка шифрленген коопсуздукту сактап, ачыкка чыгууну чектеңиз.
-
-Курулган генератор
-Ар бир кирген сайтыңыз үчүн узун, татаал жана өзгөчө сырсөздөрдү жана уникалдуу колдонуучу аттарын түзүңүз. Кошумча купуялык үчүн электрондук почта псевдоним провайдерлери менен интеграциялаңыз.
-
-Глобалдык котормолор
-Bitwarden котормолору 60тан ашык тилде бар, аларды глобалдык коомчулук Crowdin аркылуу которгон.
-
-Кросс-платформалык колдонмолор
-Каалаган браузер, мобилдик түзмөк же иш такта ОС жана башкалардан Bitwarden Сактооңуздагы купуя маалыматтарды коргоңуз жана бөлүшүңүз.
-
-Bitwarden сырсөздөрдөн көбүрөөк нерсени коргойт
-Bitwardenдин учтан-учка шифрленген маалыматтарды башкаруу чечимдери уюмдарга иштеп чыгуучунун сырлары жана passkey тажрыйбалары сыяктуу бардык нерсени коргоого мүмкүндүк берет. Bitwarden Secrets Manager жана Bitwarden Passwordless.dev тууралуу кененирээк билүү үчүн Bitwarden.com сайтына кириңиз!</value>
+MORE FROM BITWARDEN
+For developers and DevOps, Bitwarden Secrets Manager secures dev secrets, AI agents, and machine accounts and integrates with Bitwarden Password Manager.
+</value>
   </data>
   <data name="AssetTitle" xml:space="preserve">
-    <value>Үйдө, иште же жолдо, Bitwarden бардык сырсөздөрүңүздү, passkeyлериңизди жана купуя маалыматтарыңызды оңой коргойт.</value>
+    <value>Securely store, share, and autofill passwords and passkeys anywhere.</value>
   </data>
   <data name="ScreenshotSync" xml:space="preserve">
     <value>Бир нече түзмөктөн сактооңузду шайкештириңиз жана жетүү</value>

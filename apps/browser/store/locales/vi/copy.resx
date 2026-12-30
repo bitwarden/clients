@@ -121,53 +121,46 @@
     <value>Trình quản lý mật khẩu Bitwarden</value>
   </data>
   <data name="Summary" xml:space="preserve">
-    <value>Ở nhà, ở cơ quan hay khi di chuyển, Bitwarden sẽ bảo vệ tất cả mật khẩu, mã khóa và thông tin cá nhân của bạn.</value>
+    <value>Securely store, share, and autofill passwords and passkeys anywhere.</value>
   </data>
   <data name="Description" xml:space="preserve">
-    <value>Được công nhận là trình quản lý mật khẩu tốt nhất bởi PCMag, WIRED, The Verge, CNET, G2 và nhiều trang web khác! 
+    <value>Bitwarden is the trusted open source password manager used by millions to secure their accounts from hackers and data breaches. Generate, save, and autofill strong passwords for every account on every device.
 
-BẢO VỆ CUỘC SỐNG SỐ CỦA BẠN 
-Bảo vệ cuộc sống số của bạn và ngăn chặn rò rỉ dữ liệu bằng cách tạo và lưu trữ mật khẩu mạnh, độc nhất cho từng tài khoản. Quản lý tất cả trong một kho mật khẩu được mã hóa đầu cuối mà chỉ bạn mới có quyền truy cập.
+Recognized by PCMag, WIRED, The Verge, CNET, G2, and more!
 
-TRUY CẬP DỮ LIỆU Ở BẤT CỨ ĐÂU, BẤT CỨ LÚC NÀO, TRÊN BẤT KỲ THIẾT BỊ NÀO
-Dễ dàng quản lý, lưu trữ, bảo mật và chia sẻ mật khẩu không giới hạn trên mọi thiết bị mà không có bất kỳ hạn chế nào.
+AUTOFILL EVERYTHING INSTANTLY
+Never forget a password again. Autofill logins from anywhere, on any device.
 
-MỌI NGƯỜI ĐỀU NÊN CÓ CÔNG CỤ ĐỂ BẢO VỆ BẢN THÂN TRỰC TUYẾN
-Sử dụng Bitwarden miễn phí, không quảng cáo, không bán dữ liệu. Bitwarden tin rằng mọi người đều xứng đáng được bảo vệ an toàn khi trực tuyến. Các gói cao cấp cung cấp quyền truy cập vào các tính năng nâng cao.
+EASILY GENERATE STRONG PASSWORDS
+Protect all accounts with long, complex, and unique passwords. Generate usernames and email aliases for added security.
 
-TRAO QUYỀN CHO ĐỘI NGŨ CỦA BẠN VỚI BITWARDEN
-Các gói dành cho Đội ngũ và Doanh nghiệp đi kèm với các tính năng chuyên nghiệp cho doanh nghiệp. Một số ví dụ bao gồm tích hợp Đăng nhập một lần, tự triển khai, tích hợp danh bạ và cấp phép SCIM, chính sách toàn cầu, truy cập API, nhật ký sự kiện và nhiều hơn nữa.
+A SECURE VAULT FOR SENSITIVE INFORMATION
+Keep passkeys, payment cards, secure notes, identities, and more in the end-to-end encrypted vault that syncs everywhere.
 
-Hãy dùng Bitwarden để bảo mật cho nhân viên và chia sẻ thông tin nhạy cảm với đồng nghiệp.
+SYNC PASSKEYS SECURELY
+Create and store passkeys for your logins that you can use across your devices, regardless of browser, mobile device, or computer OS.
 
-Thêm lý do để chọn Bitwarden:
+SHARE PASSWORDS SAFELY
+Share logins with family or friends in a shared vault or use a secure link to directly share encrypted text, or vault items and files with Premium, with strong security controls.
 
-Mã hóa hàng đầu thế giới
-Mật khẩu được bảo vệ bằng mã hóa đầu cuối tiên tiến (AES-256 bit, salted hashing và PBKDF2 SHA-256) giúp dữ liệu của bạn luôn an toàn và riêng tư.
+ACCESS FROM ANY DEVICE
+Use Bitwarden on your phone, tablet, and computer, in every major browser. Store unlimited passwords and sync across unlimited devices.
 
-Kiểm toán bảo mật bởi bên thứ ba
-Bitwarden thường xuyên thực hiện các cuộc kiểm toán bảo mật toàn diện bởi các công ty bảo mật hàng đầu. Các cuộc kiểm toán hàng năm này bao gồm đánh giá mã nguồn và thử nghiệm xâm nhập trên hệ thống IP, máy chủ và ứng dụng web của Bitwarden.
+SECURITY YOU CAN VERIFY
+Bitwarden codebase is open source, meaning it can be viewed by anyone to ensure it functions securely. Third-party security audits are published annually. There’s nothing to hide.
 
-Xác thực hai yếu tố (2FA) nâng cao
-Bảo vệ đăng nhập của bạn bằng ứng dụng xác thực bên thứ ba, mã xác thực qua email hoặc thông tin xác thực FIDO2 WebAuthn như khóa bảo mật phần cứng hoặc mã khóa.
+INDIVIDUALS AND FAMILIES
+Bitwarden offers plans for everyone, even a basic free plan. Premium plans have even more features to make security easier, and a Families plan gives six users premium features and a shared vault.
 
-Bitwarden Send
-Chuyển dữ liệu trực tiếp cho người khác trong khi vẫn duy trì bảo mật mã hóa đầu cuối và hạn chế rủi ro lộ thông tin.
+TEAMS AND ENTERPRISE
+Bitwarden secures businesses around the world. Features like Login with SSO, role-based access controls, SCIM provisioning, enterprise policies, reporting, and centralized ownership secure organizations of any size.
 
-Trình tạo tích hợp
-Tạo mật khẩu dài, phức tạp và duy nhất cùng tên người dùng riêng biệt cho mỗi trang web bạn truy cập. Tích hợp với các nhà cung cấp địa chỉ email ẩn danh để tăng cường bảo mật.
-
-Bản dịch toàn cầu
-Bitwarden được bản địa hoa tới hơn 60 ngôn ngữ, được thực hiện bởi cộng đồng toàn cầu thông qua Crowdin.
-
-Ứng dụng đa nền tảng
-Bảo mật và chia sẻ dữ liệu nhạy cảm trong kho Bitwarden của bạn từ bất kỳ trình duyệt, thiết bị di động hoặc hệ điều hành máy tính nào và hơn thế nữa.
-
-Bitwarden bảo mật hơn cả mật khẩu
-Các giải pháp quản lý thông tin xác thực được mã hóa đầu cuối từ Bitwarden giúp các tổ chức bảo mật mọi thứ, bao gồm bí mật của nhà phát triển và trải nghiệm mã khóa. Truy cập Bitwarden.com để tìm hiểu thêm về Trình quản lý Bí mật Bitwarden và Bitwarden Passwordless.dev!</value>
+MORE FROM BITWARDEN
+For developers and DevOps, Bitwarden Secrets Manager secures dev secrets, AI agents, and machine accounts and integrates with Bitwarden Password Manager.
+</value>
   </data>
   <data name="AssetTitle" xml:space="preserve">
-    <value>Ở nhà, ở cơ quan hay khi di chuyển, Bitwarden sẽ bảo vệ tất cả mật khẩu, mã khóa và thông tin cá nhân của bạn.</value>
+    <value>Securely store, share, and autofill passwords and passkeys anywhere.</value>
   </data>
   <data name="ScreenshotSync" xml:space="preserve">
     <value>Đồng bộ hóa và truy cập vào kho lưu trữ của bạn từ nhiều thiết bị</value>

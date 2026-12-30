@@ -1,7 +1,6 @@
 import { CipherListView } from "@bitwarden/sdk-internal";
 
 import { UserId, OrganizationId } from "../../types/guid";
-import { UserKey } from "../../types/key";
 import { Cipher } from "../models/domain/cipher";
 import { AttachmentView } from "../models/view/attachment.view";
 import { CipherView } from "../models/view/cipher.view";
@@ -45,18 +44,6 @@ export abstract class CipherEncryptionService {
   ): Promise<EncryptionContext | undefined>;
 
   /**
-   * Encrypts a cipher for a given userId with a new key for key rotation.
-   * @param model The cipher view to encrypt
-   * @param userId The user ID to initialize the SDK client with
-   * @param newKey The new key to use for re-encryption
-   */
-  abstract encryptCipherForRotation(
-    model: CipherView,
-    userId: UserId,
-    newKey: UserKey,
-  ): Promise<EncryptionContext | undefined>;
-
-  /**
    * Decrypts a cipher using the SDK for the given userId.
    *
    * @param cipher The encrypted cipher object
@@ -96,6 +83,23 @@ export abstract class CipherEncryptionService {
     ciphers: Cipher[],
     userId: UserId,
   ): Promise<[CipherListView[], Cipher[]]>;
+  /**
+   * Decrypts many ciphers into full cipher views using the SDK for the given userId, and
+   * returns a list of failures.
+   *
+   * Unlike `decryptManyWithFailures`, the successes are full `CipherView` objects rather than
+   * `CipherListView` objects. Prefer this only when the full views are needed.
+   *
+   * @param ciphers The encrypted cipher objects
+   * @param userId The user ID whose key will be used for decryption
+   *
+   * @returns A promise that resolves to a tuple containing an array of decrypted
+   * cipher views, and an array of ciphers that failed to decrypt.
+   */
+  abstract decryptManyFullWithFailures(
+    ciphers: Cipher[],
+    userId: UserId,
+  ): Promise<[CipherView[], Cipher[]]>;
   /**
    * Decrypts an attachment's content from a response object.
    *

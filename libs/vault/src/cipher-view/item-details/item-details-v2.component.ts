@@ -23,9 +23,8 @@ import {
 } from "@bitwarden/components";
 
 import { OrgIconDirective } from "../../components/org-icon.directive";
-import { Vfo1I18nPipe } from "../../pipes/vfo1-i18n.pipe";
-import { Vfo1TerminologyService } from "../../services/vfo1-terminology.service";
 import { ITEM_DETAILS_BADGE, ItemDetailsBadge } from "../../tokens/item-details-badge.token";
+import { sharedFolderDisplayName } from "../../utils/shared-folder-name";
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
@@ -40,13 +39,9 @@ import { ITEM_DETAILS_BADGE, ItemDetailsBadge } from "../../tokens/item-details-
     OrgIconDirective,
     FormFieldModule,
     LinkComponent,
-    Vfo1I18nPipe,
   ],
 })
 export class ItemDetailsV2Component {
-  private readonly vfo1TerminologyService = inject(Vfo1TerminologyService);
-  protected readonly vfo1Enabled = this.vfo1TerminologyService.enabled;
-
   /** Optional host-provided badge on the item name row; null when unprovided. */
   protected readonly badgeComponent: ItemDetailsBadge | null = inject(ITEM_DETAILS_BADGE, {
     optional: true,
@@ -110,23 +105,25 @@ export class ItemDetailsV2Component {
 
   getAriaLabel(item: Organization | CollectionView | FolderView): string {
     if (item instanceof Organization) {
-      const key = this.vfo1Enabled() ? "vaultAriaLabel" : "ownerAriaLabel";
-      return this.i18nService.t(key, item.name);
+      return this.i18nService.t("vaultAriaLabel", item.name);
     } else if (item instanceof CollectionView) {
-      const key = this.vfo1Enabled() ? "sharedFolderAriaLabel" : "collectionAriaLabel";
-      return this.i18nService.t(key, item.name);
+      return this.i18nService.t("sharedFolderAriaLabel", this.getItemName(item));
     } else if (item instanceof FolderView) {
-      const key = this.vfo1Enabled() ? "myFolderAriaLabel" : "folderAriaLabel";
-      return this.i18nService.t(key, item.name);
+      return this.i18nService.t("myFolderAriaLabel", item.name);
     }
     return "";
   }
 
+  /** The item's name, a shared folder's as {@link sharedFolderDisplayName} gives it. */
+  getItemName(item: Organization | CollectionView | FolderView): string {
+    return item instanceof CollectionView
+      ? sharedFolderDisplayName(item, this.i18nService)
+      : item.name;
+  }
+
   getIconClass(item: Organization | CollectionView | FolderView): string {
     if (item instanceof CollectionView) {
-      return this.vfo1TerminologyService.iconClass(
-        item.type === CollectionTypes.DefaultUserCollection ? "bwi-user" : "bwi-collection-shared",
-      );
+      return item.type === CollectionTypes.DefaultUserCollection ? "bwi-user" : "bwi-shared-folder";
     } else if (item instanceof FolderView) {
       return "bwi-folder";
     }
@@ -135,9 +132,9 @@ export class ItemDetailsV2Component {
 
   getItemTitle(item: Organization | CollectionView | FolderView): string {
     if (item instanceof CollectionView) {
-      return this.i18nService.t(this.vfo1Enabled() ? "sharedFolder" : "collection");
+      return this.i18nService.t("sharedFolder");
     } else if (item instanceof FolderView) {
-      return this.i18nService.t(this.vfo1Enabled() ? "myFolder" : "folder");
+      return this.i18nService.t("myFolder");
     }
     return "";
   }

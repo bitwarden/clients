@@ -202,6 +202,8 @@ export const LEGACY_DEFAULT_FILL_ASSIST_RULES_URLS = Object.freeze(
   new Set<string>(["https://github.com/bitwarden/map-the-web/releases/latest/download"]),
 );
 
+export const FILL_ASSIST_HELP_URL = "https://bitwarden.com/help/fill-assist/";
+
 /**
  * Field keys for targeting rules. These MUST match the `fieldKey` enum in
  * the Forms Map schema.

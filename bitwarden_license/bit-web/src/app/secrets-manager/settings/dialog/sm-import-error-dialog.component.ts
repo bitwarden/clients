@@ -1,10 +1,11 @@
-import { Component, Inject } from "@angular/core";
+import { Component, Inject, inject } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
 
+import { SecretsManagerImportError, SecretsManagerImportErrorLine } from "@bitwarden/bit-sm";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { DialogRef, DIALOG_DATA } from "@bitwarden/components";
-
-import { SecretsManagerImportError } from "../models/error/sm-import-error";
-import { SecretsManagerImportErrorLine } from "../models/error/sm-import-error-line";
 
 export interface SecretsManagerImportErrorDialogOperation {
   error: SecretsManagerImportError;
@@ -17,6 +18,12 @@ export interface SecretsManagerImportErrorDialogOperation {
   standalone: false,
 })
 export class SecretsManagerImportErrorDialogComponent {
+  // remove when SmTableV2 flag is removed
+  protected readonly tableV2Enabled = toSignal(
+    inject(ConfigService).getFeatureFlag$(FeatureFlag.SmTableV2),
+    { initialValue: false },
+  );
+
   errorLines: SecretsManagerImportErrorLine[];
 
   constructor(

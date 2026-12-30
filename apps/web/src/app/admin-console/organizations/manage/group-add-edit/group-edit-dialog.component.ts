@@ -11,7 +11,6 @@ import {
   DialogService,
   ToastService,
 } from "@bitwarden/components";
-import { Vfo1I18nPipe } from "@bitwarden/vault";
 
 import { SharedModule } from "../../../../shared";
 import { AddEditGroupDetail } from "../../core/views/add-edit-group-detail";
@@ -53,7 +52,7 @@ function mapToAccessSelections(
 @Component({
   selector: "app-group-edit-dialog",
   templateUrl: "group-edit-dialog.component.html",
-  imports: [SharedModule, AccessSelectorModule, Vfo1I18nPipe, CopyClickDirective],
+  imports: [SharedModule, AccessSelectorModule, CopyClickDirective],
   providers: [GroupAddEditService],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

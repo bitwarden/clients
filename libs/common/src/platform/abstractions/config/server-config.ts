@@ -1,5 +1,3 @@
-// FIXME: Update this file to be type safe and remove this and next line
-// @ts-strict-ignore
 import { Jsonify } from "type-fest";
 
 import { AllowedFeatureFlagTypes } from "../../../enums/feature-flag.enum";
@@ -19,8 +17,8 @@ type PushConfig =
 const dayInMilliseconds = 24 * 3600 * 1000;
 
 export class ServerConfig {
-  version: string;
-  gitHash: string;
+  version?: string;
+  gitHash?: string;
   server?: ThirdPartyServerConfigData;
   environment?: EnvironmentServerConfigData;
   utcDate: Date;
@@ -35,19 +33,21 @@ export class ServerConfig {
     this.utcDate = new Date(serverConfigData.utcDate);
     this.environment = serverConfigData.environment;
     this.featureStates = serverConfigData.featureStates;
-    this.push =
-      serverConfigData.push == null
-        ? {
-            pushTechnology: PushTechnology.SignalR,
-          }
-        : {
-            pushTechnology: serverConfigData.push.pushTechnology,
-            vapidPublicKey: serverConfigData.push.vapidPublicKey,
-          };
+    const push = serverConfigData.push;
+    if (push?.pushTechnology === PushTechnology.WebPush && push.vapidPublicKey != null) {
+      this.push = {
+        pushTechnology: PushTechnology.WebPush,
+        vapidPublicKey: push.vapidPublicKey,
+      };
+    } else {
+      this.push = {
+        pushTechnology: PushTechnology.SignalR,
+      };
+    }
     this.settings = serverConfigData.settings;
 
     if (this.server?.name == null && this.server?.url == null) {
-      this.server = null;
+      this.server = undefined;
     }
   }
 
@@ -59,7 +59,7 @@ export class ServerConfig {
     return this.getAgeInMilliseconds() <= dayInMilliseconds;
   }
 
-  static fromJSON(obj: Jsonify<ServerConfig>): ServerConfig {
+  static fromJSON(obj: Jsonify<ServerConfig>): ServerConfig | null {
     if (obj == null) {
       return null;
     }

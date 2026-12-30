@@ -2,14 +2,18 @@ import { hasModifierKey } from "@angular/cdk/keycodes";
 import {
   ChangeDetectionStrategy,
   Component,
+  effect,
   ElementRef,
   input,
   model,
   signal,
+  untracked,
   viewChild,
 } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import {
   ControlValueAccessor,
+  FormControl,
   NG_VALUE_ACCESSOR,
   ReactiveFormsModule,
   FormsModule,
@@ -26,7 +30,7 @@ import { IconComponent } from "../icon";
 import { BitIconButtonComponent } from "../icon-button";
 import { BitKbdComponent } from "../kbd";
 import { FocusableElement } from "../shared/focusable-element";
-import { injectObscuredByDialog } from "../utils/obscured-by-dialog";
+import { injectKeyboardShortcut } from "../utils/keyboard-shortcut";
 
 let nextId = 0;
 
@@ -37,9 +41,6 @@ let nextId = 0;
   selector: "bit-search",
   templateUrl: "./search.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    "(document:keydown)": "handleDocumentShortcut($event)",
-  },
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
@@ -66,10 +67,14 @@ export class SearchComponent implements ControlValueAccessor, FocusableElement {
   private readonly notifyOnTouch = signal<(() => void) | undefined>(undefined);
 
   private readonly input = viewChild<ElementRef<HTMLInputElement>>("input");
-  private readonly obscuredByDialog = injectObscuredByDialog();
 
   protected readonly id = `search-id-${nextId++}`;
   protected readonly searchText = signal<string | undefined>(undefined);
+  /**
+   * Written through on every external change. An `[ngModel]` binding would skip a value reverted
+   * before the next render, because it matches what the binding last rendered.
+   */
+  protected readonly inputControl = new FormControl("", { nonNullable: true });
 
   /** The current search term, for hosts (e.g. `bit-table-v2`) that read it without owning the form control. */
   readonly value = this.searchText.asReadonly();
@@ -82,10 +87,37 @@ export class SearchComponent implements ControlValueAccessor, FocusableElement {
   readonly size = input<FieldContainerSize>("base");
 
   /**
-   * When true, enables ⌘/Ctrl+F focus shortcut and shows shortcut hints. Esc clears the field regardless.
-   * The shortcut is suppressed while a dialog is open, unless this search is inside that dialog.
+   * When true, enables the ⌘/Ctrl+F focus shortcut and shows shortcut hints. Esc clears the field
+   * regardless. The shortcut is suppressed behind an open dialog unless this search is inside it.
    */
   readonly useKeyShortcuts = input<boolean>(false);
+
+  constructor() {
+    injectKeyboardShortcut({
+      key: "f",
+      code: "KeyF",
+      enabled: () => this.useKeyShortcuts() && !this.disabled(),
+      // Select too, so a second press replaces the term; `select()` alone isn't guaranteed to focus.
+      handler: () => {
+        const el = this.input()?.nativeElement;
+        el?.focus();
+        el?.select();
+      },
+    });
+
+    this.inputControl.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((searchText) => this.onChange(searchText));
+
+    effect(() => {
+      const disabled = this.disabled();
+      untracked(() =>
+        disabled
+          ? this.inputControl.disable({ emitEvent: false })
+          : this.inputControl.enable({ emitEvent: false }),
+      );
+    });
+  }
 
   getFocusTarget() {
     return this.input()?.nativeElement;
@@ -94,20 +126,6 @@ export class SearchComponent implements ControlValueAccessor, FocusableElement {
   onChange(searchText: string) {
     this.searchText.set(searchText);
     this.notifyOnChange()?.(searchText);
-  }
-
-  protected handleDocumentShortcut(event: KeyboardEvent): void {
-    if (!this.useKeyShortcuts() || this.disabled() || this.obscuredByDialog()) {
-      return;
-    }
-
-    // Cmd+F (Mac) or Ctrl+F (Win/Linux) — exactly one of metaKey/ctrlKey
-    if (event.key.toLowerCase() !== "f" || event.metaKey === event.ctrlKey) {
-      return;
-    }
-
-    event.preventDefault();
-    this.input()?.nativeElement.focus();
   }
 
   // Safari uses type="text", losing the native clear. Stopping propagation keeps Escape one
@@ -125,6 +143,7 @@ export class SearchComponent implements ControlValueAccessor, FocusableElement {
   // Handle the reset button click
   clearSearch() {
     this.searchText.set("");
+    this.inputControl.setValue("", { emitEvent: false });
     this.notifyOnChange()?.("");
     // Return focus to the search input since the reset button is about to be removed from the DOM
     this.input()?.nativeElement.focus();
@@ -144,6 +163,7 @@ export class SearchComponent implements ControlValueAccessor, FocusableElement {
 
   writeValue(searchText: string): void {
     this.searchText.set(searchText);
+    this.inputControl.setValue(searchText ?? "", { emitEvent: false });
   }
 
   setDisabledState(isDisabled: boolean) {

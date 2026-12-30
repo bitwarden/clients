@@ -6,9 +6,9 @@ import { BaseResponse } from "../../models/response/base.response";
 export class FolderResponse extends FolderWithIdExport implements BaseResponse {
   object: string;
 
-  constructor(o: FolderView, useSharedFoldersTerm = false) {
+  constructor(o: FolderView) {
     super();
-    this.object = useSharedFoldersTerm ? "my-folder" : "folder";
+    this.object = "my-folder";
     this.build(o);
   }
 }

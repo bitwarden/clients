@@ -1,6 +1,6 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import * as papa from "papaparse";
+import { toSafeCsv } from "@bitwarden/vault-export-core";
 
 /**
  * Returns an array of unique items from a collection based on a specified key.
@@ -69,5 +69,5 @@ export function exportToCSV<T>(data: T[], headers?: Partial<{ [key in keyof T]: 
     }
     return mappedItem;
   });
-  return papa.unparse(mappedData);
+  return toSafeCsv(mappedData);
 }

@@ -39,7 +39,6 @@ import {
   ToastService,
 } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
-import { Vfo1I18nPipe, Vfo1IconPipe } from "@bitwarden/vault";
 
 import { HeaderModule } from "../../../layouts/header/header.module";
 import { SharedModule } from "../../../shared";
@@ -97,8 +96,6 @@ const groupsFilter = (filter: string) => {
     ScrollLayoutDirective,
     IconModule,
     SearchModule,
-    Vfo1IconPipe,
-    Vfo1I18nPipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

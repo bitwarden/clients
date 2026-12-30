@@ -26,18 +26,17 @@ safeProvider({
 
 ```js
 bitwardenAutomationDriver.list();
-// ["featureFlags", "state", "lock", "logging", "processReload"]
+// ["featureFlags", "state", "lock", "login", "logging", "processReload"]
 
 await bitwardenAutomationDriver.get("lock").listUsers();
 ```
 
 `get` returns `undefined` when the running client does not provide the capability.
 
-### SDK client (development builds only)
+### SDK client
 
-The `sdk` capability hands a user's SDK client to a callback. It is registered only in development
-builds. Its `debug()` tree additionally needs an sdk-internal build with the `debug-capabilities`
-feature (`build.sh -d`).
+The `sdk` capability hands a user's SDK client to a callback. Its `debug()` tree needs an
+sdk-internal build with the `debug-capabilities` feature (`build.sh -d`).
 
 ```js
 await bitwardenAutomationDriver

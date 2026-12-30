@@ -51,8 +51,7 @@ export class OrganizationUserNotificationPolicy extends BasePolicyEditDefinition
   component = OrganizationUserNotificationPolicyComponent;
   category = PolicyCategory.VaultManagement;
   priority = 70;
-  prerequisiteKey = "singleOrgPrerequisite";
-  prerequisiteKeyVfo1 = "singleOrgPrerequisiteVfo1";
+  prerequisiteKey = "singleOrgPrerequisiteVfo1";
 }
 
 interface OrganizationUserNotificationPolicyOptions {

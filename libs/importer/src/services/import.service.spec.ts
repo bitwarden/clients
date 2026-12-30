@@ -16,6 +16,7 @@ import {
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { CollectionId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
@@ -30,13 +31,22 @@ import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/res
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService, EncString, KeyGenerationService } from "@bitwarden/legacy-crypto";
+import { CipherType as SdkCipherType } from "@bitwarden/sdk-internal";
 
 import { BitwardenPasswordProtectedImporter } from "../importers";
 import { Importer } from "../importers/importer";
 import { ImportType } from "../models/import-options";
 import { ImportResult } from "../models/import-result";
-import { buildSdkImporterRegistry, SdkImportCredentials } from "../sdk";
+import {
+  buildSdkImporterRegistry,
+  OnePasswordImportRequest,
+  OnePasswordImportSummary,
+  OnePasswordSsoImportRequest,
+  SdkImportCredentials,
+} from "../sdk";
+import { toSdkCipherType } from "../sdk/sdk-cipher-type";
 import { toSdkCollectionType } from "../sdk/sdk-collection-type";
+import { onePasswordHandle } from "../sdk/testing/opened-onepassword-account";
 
 import { ImportApiServiceAbstraction } from "./import-api.service.abstraction";
 import { ImportService } from "./import.service";
@@ -55,6 +65,7 @@ describe("ImportService", () => {
   let restrictedItemTypesService: MockProxy<RestrictedItemTypesService>;
   let configService: MockProxy<ConfigService>;
   let sdkService: MockProxy<SdkService>;
+  let logService: MockProxy<LogService>;
 
   beforeEach(() => {
     cipherService = mock<CipherService>();
@@ -69,6 +80,7 @@ describe("ImportService", () => {
     restrictedItemTypesService = mock<RestrictedItemTypesService>();
     configService = mock<ConfigService>();
     sdkService = mock<SdkService>();
+    logService = mock<LogService>();
 
     importService = new ImportService(
       cipherService,
@@ -83,6 +95,7 @@ describe("ImportService", () => {
       restrictedItemTypesService,
       configService,
       sdkService,
+      logService,
     );
 
     // Feature flags are only used by certain specific importers, not the base
@@ -647,40 +660,296 @@ describe("ImportService", () => {
     });
   });
 
-  describe("onePasswordSignInMethods", () => {
-    const signInAddress = { subdomain: "my", domain: "Global" } as const;
+  describe("1Password", () => {
+    const userId = Utils.newGuid() as UserId;
+    const summary: OnePasswordImportSummary = {
+      imported: { ciphers: [{ type: CipherType.Login, count: 1 }], folders: 0, collections: 0 },
+      skipped_vaults: [],
+      skipped_items: [],
+    };
+    const ssoRequest = {
+      credentials: {
+        username: "user@example.com",
+        sign_in_address: { subdomain: "my", domain: "Global" },
+      },
+      ui: { performSsoLogin: jest.fn(), beginSsoEnrollment: jest.fn() },
+    } as OnePasswordSsoImportRequest;
+    const passwordRequest = {
+      credentials: {
+        username: "user@example.com",
+        password: "pw",
+        account_key: "A3-KEY",
+        sign_in_address: { subdomain: "my", domain: "Global" },
+      },
+      twoFactorUi: { provideTotp: jest.fn() },
+    } as OnePasswordImportRequest;
+
+    let importOnePassword: jest.Mock;
+    let importOnePasswordSso: jest.Mock;
     let onePasswordSignInMethods: jest.Mock;
+    let openOnePassword: jest.Mock;
+    let openOnePasswordSso: jest.Mock;
+    let submitOnePassword: jest.Mock;
+    let handle: ReturnType<typeof onePasswordHandle>;
 
     beforeEach(() => {
+      importOnePassword = jest.fn().mockResolvedValue(summary);
+      importOnePasswordSso = jest.fn().mockResolvedValue(summary);
       onePasswordSignInMethods = jest.fn().mockResolvedValue({ password: false, sso: true });
+      handle = onePasswordHandle({ itemCounts: [{ type: SdkCipherType.Login, count: 3 }] });
+      openOnePassword = jest.fn().mockResolvedValue(handle);
+      openOnePasswordSso = jest.fn().mockResolvedValue(handle);
+      submitOnePassword = jest.fn().mockResolvedValue(summary.imported);
       const sdkValue = {
         importers: jest.fn().mockReturnValue({
+          import_onepassword: importOnePassword,
+          import_onepassword_sso: importOnePasswordSso,
           onepassword_sign_in_methods: onePasswordSignInMethods,
+          open_onepassword_account: openOnePassword,
+          open_onepassword_account_sso: openOnePasswordSso,
+          submit_onepassword_account: submitOnePassword,
         }),
       };
       const sdkClient = {
         take: jest.fn().mockReturnValue({ value: sdkValue, [Symbol.dispose]: jest.fn() }),
       };
       sdkService.userClient$.mockReturnValue(of(sdkClient) as any);
-      accountService.activeAccount$ = of({ id: Utils.newGuid() as UserId } as any);
+      accountService.activeAccount$ = of({ id: userId } as any);
+      (restrictedItemTypesService as any).restricted$ = of([]);
+      i18nService.t.mockImplementation((key) => key);
     });
 
-    it("asks the SDK how the account signs in", async () => {
-      const result = await importService.onePasswordSignInMethods(
-        "user@example.com",
-        signInAddress,
-      );
+    describe("importOnePasswordSso", () => {
+      it("imports into the personal vault, passing the target folder", async () => {
+        const target = new FolderView();
+        target.id = Utils.newGuid();
+        target.name = "My Folder";
 
-      expect(result).toEqual({ password: false, sso: true });
-      expect(onePasswordSignInMethods).toHaveBeenCalledWith("user@example.com", signInAddress);
+        const result = await importService.importOnePasswordSso(ssoRequest, null, target, false);
+
+        expect(result).toBe(summary);
+        expect(importOnePasswordSso).toHaveBeenCalledWith(ssoRequest.credentials, ssoRequest.ui, {
+          organization_id: undefined,
+          target_folder: { id: target.id, name: "My Folder" },
+          target_collection: undefined,
+          restricted_types: [],
+        });
+      });
+
+      it("imports into an organization, passing the target collection", async () => {
+        const organizationId = Utils.newGuid() as OrganizationId;
+        const target = new CollectionView({
+          id: Utils.newGuid() as CollectionId,
+          name: "Shared",
+          organizationId,
+        });
+
+        await importService.importOnePasswordSso(ssoRequest, organizationId, target, false);
+
+        expect(importOnePasswordSso).toHaveBeenCalledWith(ssoRequest.credentials, ssoRequest.ui, {
+          organization_id: organizationId,
+          target_folder: undefined,
+          target_collection: {
+            id: target.id,
+            name: "Shared",
+            type: toSdkCollectionType(target.type),
+          },
+          restricted_types: [],
+        });
+      });
+
+      it("throws importUnassignedItemsError for an org import with no target and no permission", async () => {
+        const organizationId = Utils.newGuid() as OrganizationId;
+
+        await expect(
+          importService.importOnePasswordSso(ssoRequest, organizationId, null, false),
+        ).rejects.toThrow("importUnassignedItemsError");
+        expect(importOnePasswordSso).not.toHaveBeenCalled();
+      });
+
+      it("forwards restricted cipher types to the SDK options", async () => {
+        (restrictedItemTypesService as any).restricted$ = of([{ cipherType: CipherType.Card }]);
+
+        await importService.importOnePasswordSso(ssoRequest, null, null, false);
+
+        expect(importOnePasswordSso).toHaveBeenCalledWith(
+          ssoRequest.credentials,
+          ssoRequest.ui,
+          expect.objectContaining({ restricted_types: [CipherType.Card] }),
+        );
+      });
+
+      it("throws when the SDK client is unavailable", async () => {
+        sdkService.userClient$.mockReturnValue(of(null) as any);
+
+        await expect(
+          importService.importOnePasswordSso(ssoRequest, null, null, false),
+        ).rejects.toThrow("SDK not available");
+      });
     });
 
-    it("throws when the SDK client is unavailable", async () => {
-      sdkService.userClient$.mockReturnValue(of(null) as any);
+    describe("openOnePassword", () => {
+      it("opens the account without a destination and reports what the SDK found", async () => {
+        const opened = await importService.openOnePassword(passwordRequest);
 
-      await expect(
-        importService.onePasswordSignInMethods("user@example.com", signInAddress),
-      ).rejects.toThrow("SDK not available");
+        expect(openOnePassword).toHaveBeenCalledWith(
+          passwordRequest.credentials,
+          passwordRequest.twoFactorUi,
+        );
+        expect(importOnePassword).not.toHaveBeenCalled();
+        expect(opened.userId).toBe(userId);
+        expect(opened.itemCounts).toEqual([{ type: SdkCipherType.Login, count: 3 }]);
+      });
+
+      it("opens an account that signs in through its identity provider", async () => {
+        const opened = await importService.openOnePasswordSso(ssoRequest);
+
+        expect(openOnePasswordSso).toHaveBeenCalledWith(ssoRequest.credentials, ssoRequest.ui);
+        expect(opened.consumed).toBe(false);
+      });
+
+      it("fails when the SDK client is unavailable", async () => {
+        sdkService.userClient$.mockReturnValue(of(null) as any);
+
+        await expect(importService.openOnePassword(passwordRequest)).rejects.toThrow(
+          "SDK not available",
+        );
+      });
+    });
+
+    describe("submitOnePassword", () => {
+      const opened = () => importService.openOnePassword(passwordRequest);
+
+      it("submits to the personal vault, passing the target folder, and consumes the account", async () => {
+        const target = new FolderView();
+        target.id = Utils.newGuid();
+        target.name = "My Folder";
+        const account = await opened();
+
+        const result = await importService.submitOnePassword(account, null, target, false);
+
+        expect(result).toBe(summary.imported);
+        expect(submitOnePassword).toHaveBeenCalledWith(handle, {
+          organization_id: undefined,
+          target_folder: { id: target.id, name: "My Folder" },
+          target_collection: undefined,
+          restricted_types: [],
+        });
+        expect(account.consumed).toBe(true);
+        expect(handle.free).not.toHaveBeenCalled();
+      });
+
+      it("submits to an organization, passing the target collection and restricted types", async () => {
+        (restrictedItemTypesService as any).restricted$ = of([{ cipherType: CipherType.Card }]);
+        const organizationId = Utils.newGuid() as OrganizationId;
+        const target = new CollectionView({
+          id: Utils.newGuid() as CollectionId,
+          name: "Shared",
+          organizationId,
+        });
+
+        await importService.submitOnePassword(await opened(), organizationId, target, false);
+
+        expect(submitOnePassword).toHaveBeenCalledWith(
+          handle,
+          expect.objectContaining({
+            organization_id: organizationId,
+            target_collection: {
+              id: target.id,
+              name: "Shared",
+              type: toSdkCollectionType(target.type),
+            },
+            restricted_types: [toSdkCipherType(CipherType.Card)],
+          }),
+        );
+      });
+
+      it("keeps the account for another try when an org import has no target and no permission", async () => {
+        const organizationId = Utils.newGuid() as OrganizationId;
+        const account = await opened();
+
+        await expect(
+          importService.submitOnePassword(account, organizationId, null, false),
+        ).rejects.toThrow("importUnassignedItemsError");
+
+        expect(submitOnePassword).not.toHaveBeenCalled();
+        expect(account.consumed).toBe(false);
+        expect(handle.free).not.toHaveBeenCalled();
+      });
+
+      it("refuses an account opened for another user, and frees it", async () => {
+        const account = await opened();
+        accountService.activeAccount$ = of({ id: Utils.newGuid() as UserId } as any);
+
+        await expect(importService.submitOnePassword(account, null, null, false)).rejects.toThrow(
+          "opened for another user",
+        );
+
+        expect(submitOnePassword).not.toHaveBeenCalled();
+        expect(handle.free).toHaveBeenCalledTimes(1);
+      });
+
+      it("treats the account as used up when the SDK fails, since the SDK consumes it", async () => {
+        submitOnePassword.mockRejectedValue(new Error("server said no"));
+        const account = await opened();
+
+        await expect(importService.submitOnePassword(account, null, null, false)).rejects.toThrow(
+          "server said no",
+        );
+
+        expect(account.consumed).toBe(true);
+        account.release();
+        expect(handle.free).not.toHaveBeenCalled();
+      });
+
+      it("keeps the account when the SDK client is unavailable", async () => {
+        const account = await opened();
+        sdkService.userClient$.mockReturnValue(of(null) as any);
+
+        await expect(importService.submitOnePassword(account, null, null, false)).rejects.toThrow(
+          "SDK not available",
+        );
+
+        expect(account.consumed).toBe(false);
+      });
+    });
+
+    describe("onePasswordSignInMethods", () => {
+      it("asks the SDK how the account signs in", async () => {
+        const signInAddress = { subdomain: "my", domain: "Global" } as const;
+
+        const result = await importService.onePasswordSignInMethods(
+          "user@example.com",
+          signInAddress,
+        );
+
+        expect(result).toEqual({ password: false, sso: true });
+        expect(onePasswordSignInMethods).toHaveBeenCalledWith("user@example.com", signInAddress);
+      });
+
+      it("throws when the SDK client is unavailable", async () => {
+        sdkService.userClient$.mockReturnValue(of(null) as any);
+
+        await expect(
+          importService.onePasswordSignInMethods("user@example.com", {
+            subdomain: "my",
+            domain: "Global",
+          }),
+        ).rejects.toThrow("SDK not available");
+      });
+    });
+
+    describe("importOnePassword", () => {
+      it("signs in with the password and the two-factor prompt", async () => {
+        const result = await importService.importOnePassword(passwordRequest, null, null, false);
+
+        expect(result).toBe(summary);
+        expect(importOnePassword).toHaveBeenCalledWith(
+          passwordRequest.credentials,
+          passwordRequest.twoFactorUi,
+          expect.objectContaining({ organization_id: undefined, restricted_types: [] }),
+        );
+      });
     });
   });
 });

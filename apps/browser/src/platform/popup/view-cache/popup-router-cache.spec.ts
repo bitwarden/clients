@@ -7,9 +7,20 @@ import { firstValueFrom, of } from "rxjs";
 
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { GlobalStateProvider } from "@bitwarden/common/platform/state";
-import { FakeGlobalStateProvider } from "@bitwarden/common/spec";
+import {
+  FakeGlobalStateProvider,
+  FakeStateProvider,
+  mockAccountServiceWith,
+} from "@bitwarden/common/spec";
+import { UserId } from "@bitwarden/common/types/guid";
 
-import { PopupRouterCacheService, popupRouterCacheGuard } from "./popup-router-cache.service";
+import { POPUP_ROUTE_HISTORY_KEY } from "../../services/popup-view-cache-background.service";
+
+import {
+  PopupRouterCacheService,
+  popupRouterCacheGuard,
+  resetPopupRouteHistory,
+} from "./popup-router-cache.service";
 
 const flushPromises = async () => await new Promise(process.nextTick);
 
@@ -151,5 +162,47 @@ describe("Popup router cache guard", () => {
         url: "/a",
       },
     ]);
+  });
+
+  describe("keepHistoryOnTabChange", () => {
+    const keptOnTabChange = { url: "/a", options: { resetRouterCacheOnTabChange: false } };
+    const resetOnTabChange = { url: "/b", options: { resetRouterCacheOnTabChange: true } };
+
+    it("stops the last route from resetting the history and returns the history it replaced", async () => {
+      const history = [keptOnTabChange, resetOnTabChange];
+      await service.setHistory(history);
+
+      await expect(service.keepHistoryOnTabChange()).resolves.toEqual(history);
+
+      expect(await firstValueFrom(service.history$())).toEqual([
+        keptOnTabChange,
+        { url: "/b", options: { resetRouterCacheOnTabChange: false } },
+      ]);
+    });
+
+    it.each([
+      ["is empty", []],
+      ["is null", null],
+      ["ends on a route that does not reset", [resetOnTabChange, keptOnTabChange]],
+      ["ends on a route with no options", [resetOnTabChange, { url: "/a" }]],
+    ])("returns null and leaves the history alone when it %s", async (_, history) => {
+      await service.setHistory(history);
+
+      await expect(service.keepHistoryOnTabChange()).resolves.toBeNull();
+
+      expect(await firstValueFrom(service.history$())).toEqual(history);
+    });
+  });
+});
+
+describe("resetPopupRouteHistory", () => {
+  it("empties the history the popup would restore, as the popup does itself", async () => {
+    const stateProvider = new FakeStateProvider(mockAccountServiceWith("user-1" as UserId));
+    const history = stateProvider.getGlobal(POPUP_ROUTE_HISTORY_KEY);
+    await history.update(() => [{ url: "/vault-settings" }]);
+
+    await resetPopupRouteHistory(stateProvider);
+
+    expect(await firstValueFrom(history.state$)).toEqual([]);
   });
 });

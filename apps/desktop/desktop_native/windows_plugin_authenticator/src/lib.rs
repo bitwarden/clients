@@ -10,6 +10,14 @@ use win_webauthn::{
 
 pub const AAGUID: &str = "d548826e-79b4-db40-a3d8-11116f7e8349";
 pub const RPID: &str = "bitwarden.com";
+enum CoseAlgorithmIdentifier {
+    ES256 = -7,
+    ES384 = -35,
+    ES512 = -36,
+    MLDSA44 = -48,
+    MLDSA65 = -49,
+    MLDSA87 = -50,
+}
 
 /// Errors returned by [register].
 #[derive(Debug)]
@@ -63,10 +71,22 @@ pub fn register() -> Result<(), RegisterError> {
                 "internal".to_string(),
                 "hybrid".to_string(),
             ])),
-            algorithms: Some(vec![PublicKeyCredentialParameters {
-                alg: -7,
-                typ: "public-key".to_string(),
-            }]),
+            algorithms: Some(
+                [
+                    CoseAlgorithmIdentifier::ES256,
+                    CoseAlgorithmIdentifier::ES384,
+                    CoseAlgorithmIdentifier::ES512,
+                    CoseAlgorithmIdentifier::MLDSA44,
+                    CoseAlgorithmIdentifier::MLDSA65,
+                    CoseAlgorithmIdentifier::MLDSA87,
+                ]
+                .map(|alg| PublicKeyCredentialParameters {
+                    alg: alg as i32,
+                    typ: "public-key".to_string(),
+                })
+                .into_iter()
+                .collect(),
+            ),
         },
         supported_rp_ids: None,
     };

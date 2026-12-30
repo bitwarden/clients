@@ -25,6 +25,8 @@ export class DefaultSshImportPromptService implements SshImportPromptService {
     "ecdsa-sha2-nistp521",
   ];
 
+  private static readonly POST_QUANTUM_KEY_TYPES = ["ssh-mldsa44-ed25519", "ssh-mldsa87-p384"];
+
   constructor(
     private dialogService: DialogService,
     private toastService: ToastService,
@@ -82,6 +84,23 @@ export class DefaultSshImportPromptService implements SshImportPromptService {
         this.reportImportFailure(
           "UnsupportedKeyType",
           "ECDSA key type is disabled by the SSHecdsa feature flag",
+        );
+
+        return null;
+      }
+    }
+
+    const isPostQuantumKey = DefaultSshImportPromptService.POST_QUANTUM_KEY_TYPES.some((type) =>
+      parsedKey!.publicKey.startsWith(type),
+    );
+    if (isPostQuantumKey) {
+      const postQuantumEnabled = await this.configService.getFeatureFlag(
+        FeatureFlag.PostQuantumSshKeys,
+      );
+      if (!postQuantumEnabled) {
+        this.reportImportFailure(
+          "UnsupportedKeyType",
+          "Post-quantum key type is disabled by the PostQuantumSshKeys feature flag",
         );
 
         return null;

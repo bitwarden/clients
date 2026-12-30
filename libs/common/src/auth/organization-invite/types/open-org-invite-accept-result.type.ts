@@ -5,8 +5,9 @@
  *
  * Kinds:
  *  - `accepted` — invite consumed; stash cleared.
- *  - `stashed-for-mp-policy-detour` — org has an MP policy the user hasn't satisfied;
- *    the invite is stashed and the user has been logged out.
+ *  - `stashed-for-reauthentication` — the invite was not already stashed; it is now
+ *    stashed and the user has been logged out. The user signs in again on a login page
+ *    whose title names the inviting org (`joinOrganizationName`) before the accept runs.
  *  - `recovery-key-mismatch` — account-recovery public key didn't match the org key
  *    thumbprint bound into the invite; indicates key substitution.
  *  - `link-not-found` — invite link no longer exists (server 404).
@@ -34,7 +35,7 @@
  */
 export type OpenOrgInviteAcceptResult =
   | { kind: "accepted" }
-  | { kind: "stashed-for-mp-policy-detour" }
+  | { kind: "stashed-for-reauthentication" }
   | { kind: "recovery-key-mismatch" }
   | { kind: "link-not-found" }
   | { kind: "plan-not-supported" }
@@ -59,5 +60,5 @@ export type OpenOrgInviteAcceptResult =
  */
 export type OpenOrgInviteAcceptError = Exclude<
   OpenOrgInviteAcceptResult,
-  { kind: "accepted" } | { kind: "stashed-for-mp-policy-detour" }
+  { kind: "accepted" } | { kind: "stashed-for-reauthentication" }
 >;

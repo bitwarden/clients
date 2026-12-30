@@ -1,7 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, input, model } from "@angular/core";
+import {
+  booleanAttribute,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  model,
+} from "@angular/core";
+
+import { PulseComponent } from "../pulse";
 
 export type BerryVariant =
-  "primary" | "subtle" | "success" | "warning" | "danger" | "accentPrimary" | "contrast";
+  "primary" | "subtle" | "success" | "warning" | "danger" | "contrast" | "premium";
 
 /**
  * The berry component is a compact visual indicator used to display short,
@@ -15,6 +24,7 @@ export type BerryVariant =
 @Component({
   selector: "bit-berry",
   templateUrl: "berry.component.html",
+  imports: [PulseComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     "[class]": "containerClasses()",
@@ -31,6 +41,12 @@ export class BerryComponent {
   readonly maxDigits = input<number>();
   readonly value = input<number>();
   readonly type = input<"status" | "count">("count");
+  /**
+   * Pulses a premium berry on render. Ignored by other variants.
+   */
+  readonly pulse = input(false, { transform: booleanAttribute });
+
+  protected readonly pulsing = computed(() => this.variant() === "premium" && this.pulse());
 
   readonly content = computed(() => {
     const value = this.value();
@@ -51,16 +67,29 @@ export class BerryComponent {
   });
 
   protected readonly textColor = computed(() => {
-    return this.variant() === "contrast" ? "tw-text-fg-heading" : "tw-text-fg-contrast";
+    switch (this.variant()) {
+      case "contrast":
+        return "tw-text-fg-heading";
+      case "premium":
+        return "tw-text-fg-dark";
+      default:
+        return "tw-text-fg-contrast";
+    }
   });
 
   protected readonly padding = computed(() => {
-    return (this.content()?.toString().length ?? 0) > 2 ? "tw-px-1.5 tw-py-0.5" : "";
+    return (this.content()?.toString().length ?? 0) > 2 ? "tw-px-1.5" : "";
   });
 
-  protected readonly containerClasses = computed(() => {
+  // A pulsing berry draws the dot inside bit-pulse so the halo sits behind it; the host only lays out.
+  protected readonly containerClasses = computed(() =>
+    this.pulsing() ? "tw-inline-flex tw-shrink-0 tw-align-middle" : this.berryClasses(),
+  );
+
+  protected readonly berryClasses = computed(() => {
     const baseClasses = [
       "tw-inline-flex",
+      "tw-shrink-0",
       "tw-items-center",
       "tw-justify-center",
       "tw-align-middle",
@@ -79,8 +108,9 @@ export class BerryComponent {
       success: "tw-bg-bg-success",
       warning: "tw-bg-bg-warning",
       danger: "tw-bg-bg-danger",
-      accentPrimary: "tw-bg-fg-accent-primary-strong",
       contrast: "tw-bg-bg-primary",
+      // A ring keeps the host 8px so hosts position the dot, not the stroke.
+      premium: "tw-ring-2 tw-ring-border-accent-primary-dark tw-bg-bg-accent-primary",
     };
 
     return [

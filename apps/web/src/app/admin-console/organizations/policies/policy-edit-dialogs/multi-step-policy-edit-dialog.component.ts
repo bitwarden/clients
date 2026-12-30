@@ -29,7 +29,7 @@ import {
 import { KeyService } from "@bitwarden/key-management";
 
 import { SharedModule } from "../../../../shared";
-import { policyDrawerDescriptionKeys, policyDrawerTitleKeys } from "../base-policy-edit.component";
+import { policyDrawerDescriptionKey, policyDrawerTitleKey } from "../base-policy-edit.component";
 import {
   PolicyEditDialogComponent,
   PolicyEditDialogData,
@@ -60,28 +60,16 @@ export class MultiStepPolicyEditDialogComponent
 
   private readonly currentStepConfig = computed(() => this.policySteps()[this.currentStep()]);
 
-  private readonly dialogTitleKeys = computed<[string, string]>(() =>
-    policyDrawerTitleKeys(this.policy),
-  );
-
   protected readonly dialogTitle = computed(() => {
     if (this.currentStepConfig()?.titleContent?.()) {
       return undefined;
     }
-    const [legacy, next] = this.dialogTitleKeys();
-    return this.i18nService.t(this.terminology.enabled() ? next : legacy);
+    return this.i18nService.t(policyDrawerTitleKey(this.policy));
   });
 
   protected readonly showDescription = computed(() => this.policy.showDescription);
 
-  private readonly dialogDescriptionKeys = computed<[string, string]>(() =>
-    policyDrawerDescriptionKeys(this.policy),
-  );
-
-  protected readonly descriptionKey = computed(() => {
-    const [legacy, next] = this.dialogDescriptionKeys();
-    return this.terminology.enabled() ? next : legacy;
-  });
+  protected readonly descriptionKey = computed(() => policyDrawerDescriptionKey(this.policy));
 
   protected readonly saveDisabled = toSignal(
     toObservable(this.currentStepConfig).pipe(

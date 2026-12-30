@@ -19,7 +19,6 @@ import { CryptoSyncData } from "@bitwarden/sdk-internal";
 import { Matrix } from "../../../spec/matrix";
 import { ApiService } from "../../abstractions/api.service";
 import { InternalOrganizationServiceAbstraction } from "../../admin-console/abstractions/organization/organization.service.abstraction";
-import { InternalNewPolicyService } from "../../admin-console/abstractions/policy/new-policy.service";
 import { InternalPolicyService } from "../../admin-console/abstractions/policy/policy.service.abstraction";
 import { OrganizationUserStatusType } from "../../admin-console/enums";
 import { Collection } from "../../admin-console/models/collections";
@@ -36,14 +35,14 @@ import { KeyConnectorService } from "../../key-management/key-connector/abstract
 import { InternalMasterPasswordServiceAbstraction } from "../../key-management/master-password/abstractions/master-password.service.abstraction";
 import {
   SyncCipherNotification,
+  SyncCipherUserFieldsNotification,
   SyncSendNotification,
 } from "../../models/response/notification.response";
 import { ProviderService } from "../../provider/abstractions/provider.service";
-import { SendData } from "../../tools/send/models/data/send.data";
 import { SendApiService } from "../../tools/send/services/send-api.service.abstraction";
 import { InternalSendService } from "../../tools/send/services/send.service.abstraction";
 import { SendType } from "../../tools/send/types/send-type";
-import { UserId } from "../../types/guid";
+import { CipherId, UserId } from "../../types/guid";
 import { CipherService } from "../../vault/abstractions/cipher.service";
 import { FolderApiServiceAbstraction } from "../../vault/abstractions/folder/folder-api.service.abstraction";
 import { InternalFolderService } from "../../vault/abstractions/folder/folder.service.abstraction";
@@ -71,7 +70,6 @@ describe("DefaultSyncService", () => {
   let collectionService: MockProxy<CollectionService>;
   let messageSender: MockProxy<MessageSender>;
   let policyService: MockProxy<InternalPolicyService>;
-  let newPolicyService: MockProxy<InternalNewPolicyService>;
   let sendService: MockProxy<InternalSendService>;
   let logService: MockProxy<LogService>;
   let keyConnectorService: MockProxy<KeyConnectorService>;
@@ -104,7 +102,6 @@ describe("DefaultSyncService", () => {
     collectionService = mock();
     messageSender = mock();
     policyService = mock();
-    newPolicyService = mock();
     sendService = mock();
     logService = mock<LogService>({ startMeasurement: () => mock<Measurement>() });
     keyConnectorService = mock();
@@ -150,7 +147,6 @@ describe("DefaultSyncService", () => {
       collectionService,
       messageSender,
       policyService,
-      newPolicyService,
       sendService,
       logService,
       keyConnectorService,
@@ -374,6 +370,90 @@ describe("DefaultSyncService", () => {
       await sut.fullSync(true);
       expect(keyService.setProviderKeys).toHaveBeenCalledWith([], user1);
       expect(keyService.setOrgKeys).toHaveBeenCalledWith([], [], user1);
+    });
+
+    describe("reverse Premium trial end date", () => {
+      const syncWithProfile = async (profile: Record<string, unknown>) => {
+        apiService.getSync.mockResolvedValue(
+          new SyncResponse({
+            profile: {
+              id: user1,
+              key: "encryptedUserKey",
+              privateKey: "privateKey",
+              providers: [] as any[],
+              organizations: [] as any[],
+              providerOrganizations: [] as any[],
+              avatarColor: "#fff",
+              securityStamp: "stamp",
+              emailVerified: true,
+              verifyDevices: false,
+              premiumPersonally: false,
+              premiumFromOrganization: false,
+              usesKeyConnector: false,
+              accountKeys: {
+                publicKeyEncryptionKeyPair: {
+                  wrappedPrivateKey: "wrappedPrivateKey",
+                  publicKey: "publicKey",
+                },
+              },
+              ...profile,
+            },
+            folders: [],
+            collections: [],
+            ciphers: [],
+            sends: [],
+            domains: [],
+            policies: [],
+          }),
+        );
+        await sut.fullSync(true);
+      };
+
+      it("stores the trial end date the server reports", async () => {
+        await syncWithProfile({
+          creationDate: "2027-01-01T08:30:00Z",
+          premiumTrialEndDate: "2027-01-31T08:30:00Z",
+        });
+
+        expect(billingAccountProfileStateService.setHasPremium).toHaveBeenCalledTimes(1);
+        expect(billingAccountProfileStateService.setHasPremium.mock.calls[0][3]).toEqual({
+          endDate: new Date("2027-01-31T08:30:00Z"),
+          startDate: new Date("2027-01-01T08:30:00Z"),
+        });
+      });
+
+      it.each([
+        ["omits the field", {}],
+        ["reports null", { premiumTrialEndDate: null }],
+      ])("clears the stored trial end date when the server %s", async (_, profile) => {
+        await syncWithProfile(profile);
+
+        expect(billingAccountProfileStateService.setHasPremium).toHaveBeenCalledTimes(1);
+        expect(billingAccountProfileStateService.setHasPremium.mock.calls[0][3]).toEqual(null);
+      });
+
+      it("stores no trial and still syncs when the trial end date cannot be parsed", async () => {
+        await syncWithProfile({
+          creationDate: "2027-01-01T08:30:00Z",
+          premiumTrialEndDate: "not a date",
+        });
+
+        expect(billingAccountProfileStateService.setHasPremium).toHaveBeenCalledTimes(1);
+        expect(billingAccountProfileStateService.setHasPremium.mock.calls[0][3]).toEqual(null);
+      });
+
+      it("stores the trial without a start date when the creation date cannot be parsed", async () => {
+        await syncWithProfile({
+          creationDate: "not a date",
+          premiumTrialEndDate: "2027-01-31T08:30:00Z",
+        });
+
+        expect(billingAccountProfileStateService.setHasPremium).toHaveBeenCalledTimes(1);
+        expect(billingAccountProfileStateService.setHasPremium.mock.calls[0][3]).toEqual({
+          endDate: new Date("2027-01-31T08:30:00Z"),
+          startDate: null,
+        });
+      });
     });
 
     it("sets the correct keys for a V2 user", async () => {
@@ -673,6 +753,35 @@ describe("DefaultSyncService", () => {
         expect(apiService.getSync).toHaveBeenCalledTimes(1);
       });
 
+      it("processes a shared sync response once", async () => {
+        const processing = deferred<void>();
+        cryptoSyncHandler.on_sync.mockReturnValueOnce(processing.promise);
+
+        const firstSync = sut.fullSync(true);
+        await flushPromises();
+        const secondSync = sut.fullSync(true);
+        await flushPromises();
+        processing.resolve();
+
+        await expect(Promise.all([firstSync, secondSync])).resolves.toEqual([true, true]);
+        expect(cipherService.clear).toHaveBeenCalledTimes(1);
+        expect(cipherService.replace).toHaveBeenCalledTimes(1);
+      });
+
+      it("fails every sync that shares a response when processing it fails", async () => {
+        const request = deferred<SyncResponse>();
+        apiService.getSync.mockReturnValueOnce(request.promise);
+        cryptoSyncHandler.on_sync.mockRejectedValueOnce(new Error("boom"));
+
+        const firstSync = sut.fullSync(true);
+        const secondSync = sut.fullSync(true);
+        await flushPromises();
+        request.resolve(syncResponseFor(user1));
+
+        await expect(Promise.all([firstSync, secondSync])).resolves.toEqual([false, false]);
+        await expect(sut.fullSync(true)).resolves.toBe(true);
+      });
+
       it("sends new requests after a failed sync", async () => {
         apiService.getSync.mockRejectedValueOnce(new Error("not connected"));
 
@@ -690,17 +799,22 @@ describe("DefaultSyncService", () => {
       });
 
       it("keeps a newer sync's in-flight calls when an older sync for the same user completes", async () => {
-        // The first two syncs share one sync request. The second pauses in processing until a
-        // third sync has started a new request.
+        // The first two syncs share one sync request. The second pauses while it stores its last
+        // sync date until a third sync has started a new request.
         const firstRequest = deferred<SyncResponse>();
         const secondRequest = deferred<SyncResponse>();
         apiService.getSync
           .mockReturnValueOnce(firstRequest.promise)
           .mockReturnValueOnce(secondRequest.promise);
-        const secondSyncProcessing = deferred<void>();
-        cryptoSyncHandler.on_sync
+        const secondLastSyncUpdate = deferred<void>();
+        const update = jest
+          .fn()
           .mockResolvedValueOnce(undefined)
-          .mockReturnValueOnce(secondSyncProcessing.promise);
+          .mockReturnValueOnce(secondLastSyncUpdate.promise);
+        stateProvider.getUser.mockReturnValue({
+          state$: of(null),
+          update,
+        } satisfies Partial<SingleUserState<Date | null>> as unknown as SingleUserState<any>);
 
         const firstSync = sut.fullSync(true);
         await flushPromises();
@@ -711,7 +825,7 @@ describe("DefaultSyncService", () => {
 
         const thirdSync = sut.fullSync(true);
         await flushPromises();
-        secondSyncProcessing.resolve();
+        secondLastSyncUpdate.resolve();
         await secondSync;
 
         const fourthSync = sut.fullSync(true);
@@ -841,15 +955,15 @@ describe("DefaultSyncService", () => {
         );
       });
 
-      it("clears policiesNew state when the response contains no policies", async () => {
+      it("clears policy state when the response contains no policies", async () => {
         apiService.getSync.mockResolvedValue(emptySyncResponse);
 
         await sut.fullSync(true);
 
-        expect(newPolicyService.replace).toHaveBeenCalledWith({}, user1);
+        expect(policyService.replace).toHaveBeenCalledWith({}, user1);
       });
 
-      it("calls newPolicyService.replace when policiesNew is present in the response", async () => {
+      it("syncs policiesNew into policyService when present", async () => {
         const syncResponse = new SyncResponse({
           Profile: {
             Id: user1,
@@ -866,13 +980,13 @@ describe("DefaultSyncService", () => {
 
         await sut.fullSync(true);
 
-        expect(newPolicyService.replace).toHaveBeenCalledWith(
+        expect(policyService.replace).toHaveBeenCalledWith(
           expect.objectContaining({ "policy-new-1": expect.any(Object) }),
           user1,
         );
       });
 
-      it("routes policies and policiesNew to their respective services independently", async () => {
+      it("uses policiesNew instead of policies when both are present", async () => {
         const syncResponse = new SyncResponse({
           Profile: {
             Id: user1,
@@ -890,12 +1004,9 @@ describe("DefaultSyncService", () => {
 
         await sut.fullSync(true);
 
+        expect(policyService.replace).toHaveBeenCalledTimes(1);
         expect(policyService.replace).toHaveBeenCalledWith(
-          expect.objectContaining({ "old-policy": expect.any(Object) }),
-          user1,
-        );
-        expect(newPolicyService.replace).toHaveBeenCalledWith(
-          expect.objectContaining({ "new-policy": expect.any(Object) }),
+          { "new-policy": expect.any(Object) },
           user1,
         );
       });
@@ -917,7 +1028,7 @@ describe("DefaultSyncService", () => {
 
         await sut.fullSync(true);
 
-        expect(newPolicyService.replace).toHaveBeenCalledWith(
+        expect(policyService.replace).toHaveBeenCalledWith(
           expect.objectContaining({ policy1: expect.any(Object) }),
           user1,
         );
@@ -941,7 +1052,7 @@ describe("DefaultSyncService", () => {
 
         await sut.fullSync(true);
 
-        expect(newPolicyService.replace).toHaveBeenCalledWith(
+        expect(policyService.replace).toHaveBeenCalledWith(
           expect.objectContaining({ policy1: expect.any(Object) }),
           user1,
         );
@@ -1082,28 +1193,13 @@ describe("DefaultSyncService", () => {
     });
 
     describe("retry pending send deletions", () => {
-      it("retries pending send deletions when the flag is on", async () => {
-        configService.getFeatureFlag.mockImplementation((flag) =>
-          Promise.resolve(flag === FeatureFlag.Pm30110SdkSendsApi),
-        );
-
+      it("retries pending send deletions", async () => {
         await sut.fullSync(true);
 
         expect(sendsClient.retry_pending_deletions).toHaveBeenCalledTimes(1);
       });
 
-      it("does not retry pending send deletions when the flag is off", async () => {
-        configService.getFeatureFlag.mockResolvedValue(false);
-
-        await sut.fullSync(true);
-
-        expect(sendsClient.retry_pending_deletions).not.toHaveBeenCalled();
-      });
-
       it("completes the sync and logs the error when retrying pending send deletions rejects", async () => {
-        configService.getFeatureFlag.mockImplementation((flag) =>
-          Promise.resolve(flag === FeatureFlag.Pm30110SdkSendsApi),
-        );
         const error = new Error("still offline");
         sendsClient.retry_pending_deletions.mockRejectedValue(error);
 
@@ -1131,8 +1227,7 @@ describe("DefaultSyncService", () => {
       tokenService.hasAccessToken$.mockReturnValue(of(true));
     });
 
-    it("fetches the send through the SDK when the flag is on", async () => {
-      configService.getFeatureFlag.mockResolvedValue(true);
+    it("fetches the send through the SDK", async () => {
       const sdkSend = {
         id: sendGuid,
         type: SendType.Text,
@@ -1150,21 +1245,6 @@ describe("DefaultSyncService", () => {
 
       expect(result).toBe(true);
       expect(sendsClient.fetch).toHaveBeenCalledWith(sendGuid);
-      expect(sendApiService.getSend).not.toHaveBeenCalled();
-      expect(messageSender.send).toHaveBeenCalledWith("syncedUpsertedSend", { sendId: sendGuid });
-    });
-
-    it("fetches the send through the legacy API and upserts it when the flag is off", async () => {
-      configService.getFeatureFlag.mockResolvedValue(false);
-      const remoteSend = { id: sendGuid } as any;
-      sendApiService.getSend.mockResolvedValue(remoteSend);
-
-      const result = await sut.syncUpsertSend(notification, false);
-
-      expect(result).toBe(true);
-      expect(sendApiService.getSend).toHaveBeenCalledWith(sendGuid);
-      expect(sendsClient.fetch).not.toHaveBeenCalled();
-      expect(sendService.upsert).toHaveBeenCalledWith(new SendData(remoteSend));
       expect(messageSender.send).toHaveBeenCalledWith("syncedUpsertedSend", { sendId: sendGuid });
     });
   });
@@ -1290,6 +1370,59 @@ describe("DefaultSyncService", () => {
       expect(result).toBe(false);
       expect(cipherService.get).not.toHaveBeenCalled();
       expect(apiService.getFullCipherDetails).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("syncCipherUserFields", () => {
+    const cipherId = Utils.newGuid();
+    const folderId = Utils.newGuid();
+    const archivedDate = "2025-01-02T00:00:00.000Z";
+
+    const notification = () =>
+      new SyncCipherUserFieldsNotification({
+        Id: cipherId,
+        UserId: user1,
+        FolderId: folderId,
+        Favorite: true,
+        ArchivedDate: archivedDate,
+      });
+
+    beforeEach(() => {
+      Matrix.autoMockMethod(authService.authStatusFor$, () => of(AuthenticationStatus.Unlocked));
+    });
+
+    it("applies the pushed fields to the stored cipher with no network call", async () => {
+      cipherService.updateUserFields.mockResolvedValue(true);
+
+      const result = await sut.syncCipherUserFields(notification(), user1);
+
+      expect(result).toBe(true);
+      expect(cipherService.updateUserFields).toHaveBeenCalledWith(
+        cipherId as CipherId,
+        { folderId, favorite: true, archivedDate },
+        user1,
+      );
+      expect(apiService.getFullCipherDetails).not.toHaveBeenCalled();
+      expect(messageSender.send).toHaveBeenCalledWith("syncedUpsertedCipher", { cipherId });
+    });
+
+    it("ignores a cipher that is not stored locally", async () => {
+      cipherService.updateUserFields.mockResolvedValue(false);
+
+      const result = await sut.syncCipherUserFields(notification(), user1);
+
+      expect(result).toBe(false);
+      expect(apiService.getFullCipherDetails).not.toHaveBeenCalled();
+      expect(messageSender.send).not.toHaveBeenCalledWith("syncedUpsertedCipher", { cipherId });
+    });
+
+    it("does not update when the user is logged out", async () => {
+      Matrix.autoMockMethod(authService.authStatusFor$, () => of(AuthenticationStatus.LoggedOut));
+
+      const result = await sut.syncCipherUserFields(notification(), user1);
+
+      expect(result).toBe(false);
+      expect(cipherService.updateUserFields).not.toHaveBeenCalled();
     });
   });
 

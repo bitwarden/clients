@@ -12,7 +12,11 @@ import { OrgKey, UserKey, MasterKey, ProviderKey } from "@bitwarden/common/types
 // Type-only: @bitwarden/key-management re-exports this package, so a value import would be circular.
 import type { KdfConfigService, KeyService } from "@bitwarden/key-management";
 import { LogService, measured, PerfTrackGroup } from "@bitwarden/logging";
-import { PureCrypto } from "@bitwarden/sdk-internal";
+import {
+  PublicKeyEncryptionAlgorithm,
+  PureCrypto,
+  UnsignedSharedKeyNamespace,
+} from "@bitwarden/sdk-internal";
 
 import { CryptoFunctionService } from "../abstractions/crypto-function.service";
 import { EncryptService } from "../abstractions/encrypt.service";
@@ -22,7 +26,6 @@ import { EncryptionType } from "../enums/encryption-type.enum";
 import { EncString } from "../models/enc-string";
 import { KdfConfig } from "../models/kdf-config";
 import { SymmetricCryptoKey } from "../models/symmetric-crypto-key";
-import { CsprngArray } from "../types/csprng";
 
 const PERF_TRACK_GROUP = PerfTrackGroup.Crypto;
 const PERF_TRACK = "Legacy Crypto";
@@ -160,7 +163,10 @@ export class DefaultLegacyCompatKeyService implements LegacyCompatKeyServiceAbst
   }
 
   @measured(PERF_TRACK_GROUP, PERF_TRACK)
-  async makeOrgKey<T extends OrgKey | ProviderKey>(userId: UserId): Promise<[EncString, T]> {
+  async makeOrgKey<T extends OrgKey | ProviderKey>(
+    userId: UserId,
+    namespace: UnsignedSharedKeyNamespace,
+  ): Promise<[EncString, T]> {
     if (userId == null) {
       throw new Error("UserId is required");
     }
@@ -172,7 +178,11 @@ export class DefaultLegacyCompatKeyService implements LegacyCompatKeyServiceAbst
 
     await SdkLoadService.Ready;
     const shareKey = SymmetricCryptoKey.fromSdk(PureCrypto.make_aes256_cbc_hmac_key());
-    const encShareKey = await this.encryptService.encapsulateKeyUnsigned(shareKey, publicKey);
+    const encShareKey = await this.encryptService.encapsulateKeyUnsigned(
+      shareKey,
+      publicKey,
+      namespace,
+    );
     return [encShareKey, shareKey as T];
   }
 
@@ -198,19 +208,15 @@ export class DefaultLegacyCompatKeyService implements LegacyCompatKeyServiceAbst
       throw new Error("'key' is a required parameter and must be non-null.");
     }
 
-    const keyPair = await this.cryptoFunctionService.rsaGenerateKeyPair(2048);
-    const publicB64 = Utils.fromBufferToB64(keyPair[0]);
-    const privateEnc = await this.encryptService.wrapDecapsulationKey(keyPair[1], key);
-    return [publicB64, privateEnc];
-  }
-
-  @measured(PERF_TRACK_GROUP, PERF_TRACK)
-  async makeSendKey(keyMaterial: CsprngArray): Promise<SymmetricCryptoKey> {
-    return await this.keyGenerationService.deriveKeyFromMaterial(
-      keyMaterial,
-      "bitwarden-send",
-      "send",
+    await SdkLoadService.Ready;
+    const decapsulationKey = PureCrypto.make_public_key_encryption_private_key(
+      PublicKeyEncryptionAlgorithm.RsaOaepSha1,
     );
+    const encapsulationKey = PureCrypto.derive_public_key_encryption_public_key(decapsulationKey);
+
+    const publicB64 = Utils.fromBufferToB64(encapsulationKey);
+    const privateEnc = await this.encryptService.wrapDecapsulationKey(decapsulationKey, key);
+    return [publicB64, privateEnc];
   }
 
   private async hashPhrase(hash: Uint8Array, minimumEntropy = 64) {

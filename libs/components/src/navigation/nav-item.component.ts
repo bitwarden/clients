@@ -17,6 +17,7 @@ import { IconTileComponent } from "../icon-tile";
 import { TooltipDirective } from "../tooltip";
 
 import { NavBaseComponent } from "./nav-base.component";
+import { NavToggleScope } from "./nav-toggle-scope";
 import { SideNavService } from "./side-nav.service";
 
 /**
@@ -26,10 +27,6 @@ import { SideNavService } from "./side-nav.service";
  */
 export const FVW_RING_CLASSES =
   "tw-z-10 tw-rounded tw-outline-none tw-ring tw-ring-border-nav-focus tw-bg-bg-nav-hover";
-
-/** Version 1 keeps the inset ring; the outset ring above is a version 2 design change. */
-export const FVW_RING_CLASSES_V1 =
-  "tw-z-10 tw-rounded tw-outline-none tw-ring tw-ring-inset tw-ring-border-nav-focus tw-bg-bg-nav-hover";
 
 // Resolves a circular dependency between `NavItemComponent` and `NavItemGroup` when using standalone components.
 export abstract class NavGroupAbstraction {
@@ -51,12 +48,6 @@ export abstract class NavGroupAbstraction {
   },
 })
 export class NavItemComponent extends NavBaseComponent {
-  /**
-   * Base padding for nav items (in rem)
-   * This provides the initial indentation for nav items before depth-based padding
-   */
-  private readonly TREE_BASE_PADDING = 2.25;
-
   /**
    * Padding increment per tree depth level (in rem)
    * Each nested level adds this amount of padding to visually indicate hierarchy
@@ -90,6 +81,12 @@ export class NavItemComponent extends NavBaseComponent {
 
   protected readonly sideNavService = inject(SideNavService);
   private readonly parentNavGroup = inject(NavGroupAbstraction, { optional: true });
+  private readonly toggleScope = inject(NavToggleScope, { optional: true });
+
+  /** Depth 2+ always reserves the start slot so rows indent beneath their parent's toggle. */
+  protected readonly reserveStartSlot = computed(
+    () => this.treeDepth() > 1 || !!this.toggleScope?.hasStartToggle(),
+  );
 
   /**
    * Is `true` if `to` matches the current route
@@ -104,20 +101,6 @@ export class NavItemComponent extends NavBaseComponent {
   protected readonly showActiveStyles = computed(
     () => this.forceActiveStyles() || (this._isActive() && !this.hideActiveStyles()),
   );
-
-  /**
-   * Adding calculation for nav items due to needing visual alignment on different indentation levels needed between the first level and subsequent levels
-   */
-  protected readonly navItemIndentationPadding = computed(() => {
-    const open = this.sideNavService.open();
-    const depth = this.treeDepth() ?? 0;
-
-    if (open) {
-      return `${this.TREE_BASE_PADDING + depth * this.TREE_DEPTH_PADDING}rem`;
-    }
-
-    return "0";
-  });
 
   /** Indent for depth 2+ rows; depth 1 is indented by the top-level group's container. */
   protected readonly nestedIndent = computed(() => {
@@ -135,7 +118,7 @@ export class NavItemComponent extends NavBaseComponent {
 
   /**
    * Unconditional `aria-current` value applied directly to the interactive element.
-   * Used by composing components (e.g. nav-group in vfo1) when the route is suppressed and
+   * Used by composing components (e.g. a top-level nav-group) when the route is suppressed and
    * `routerLinkActive` never fires, so active state must be signalled without a router link.
    */
   readonly ariaCurrentValue = input<RouterLinkActive["ariaCurrentWhenActive"]>(undefined);
@@ -177,10 +160,7 @@ export class NavItemComponent extends NavBaseComponent {
    */
   protected readonly focusVisibleWithin = signal(false);
   protected readonly fvwStyles = computed(() => {
-    if (!this.focusVisibleWithin()) {
-      return "";
-    }
-    return this.sideNavService.version() === "vfo1" ? FVW_RING_CLASSES : FVW_RING_CLASSES_V1;
+    return this.focusVisibleWithin() ? FVW_RING_CLASSES : "";
   });
 
   protected onFocusIn(target: EventTarget) {

@@ -15,7 +15,6 @@ import { PerfTrackGroup } from "@bitwarden/logging";
 import { InternalUserDecryptionOptionsServiceAbstraction } from "../../../../auth/src/common";
 import { ApiService } from "../../abstractions/api.service";
 import { InternalOrganizationServiceAbstraction } from "../../admin-console/abstractions/organization/organization.service.abstraction";
-import { InternalNewPolicyService } from "../../admin-console/abstractions/policy/new-policy.service";
 import { InternalPolicyService } from "../../admin-console/abstractions/policy/policy.service.abstraction";
 import { OrganizationUserType } from "../../admin-console/enums";
 import { CollectionData, CollectionDetailsResponse } from "../../admin-console/models/collections";
@@ -65,10 +64,11 @@ import { SyncOptions } from "./sync.service";
 const PERF_TRACK_GROUP = PerfTrackGroup.Sync;
 const PERF_TRACK = "Full Sync";
 
-/** The promises associated with one user's in-flight api calls. */
+/** The promises associated with one user's in-flight api calls and the processing of their response. */
 type InFlightApiCalls = {
   refreshToken: Promise<void> | null;
   sync: Promise<SyncResponse> | null;
+  processing: Promise<void> | null;
 };
 
 export class DefaultSyncService extends CoreSyncService {
@@ -88,7 +88,6 @@ export class DefaultSyncService extends CoreSyncService {
     collectionService: CollectionService,
     messageSender: MessageSender,
     private policyService: InternalPolicyService,
-    private newPolicyService: InternalNewPolicyService,
     sendService: InternalSendService,
     logService: LogService,
     private keyConnectorService: KeyConnectorService,
@@ -167,30 +166,11 @@ export class DefaultSyncService extends CoreSyncService {
     try {
       const response = await this.fetchSyncResponse(userId, inFlightApiCalls, skipTokenRefresh);
 
-      const processMeasurement = this.logService.startMeasurement(
-        PERF_TRACK_GROUP,
-        PERF_TRACK,
-        "processResponse",
-      );
-
-      // The crypto sync handler *MUST* be the first sync handler to run. It reserves
-      // the option to reject a sync, should the data be inconsitent. In this case, it will throw.
-      await this.runCryptoSyncHandler(
-        response.profile.id,
-        response.profile,
-        response.userDecryption,
-      );
-
-      await this.syncProfile(response.profile);
-      await this.syncFolders(response.folders, response.profile.id);
-      await this.syncCollections(response.collections, response.profile.id);
-      await this.syncCiphers(response.ciphers, response.profile.id);
-      await this.syncSends(response.sends, response.profile.id);
-      await this.retryPendingSendDeletions(response.profile.id);
-      await this.syncSettings(response.domains, response.profile.id);
-      await this.syncPolicies(response.policies, response.profile.id);
-      await this.syncNewPolicies(response.policiesNew, response.policies, response.profile.id);
-      processMeasurement.finish([["Ciphers", response.ciphers?.length ?? 0]]);
+      // Overlapping calls share the response, so process it once. Processing clears and then replaces
+      // the ciphers: a second run could clear the decrypted views after the first run's decrypt, then
+      // write unchanged ciphers, which triggers no new decrypt.
+      inFlightApiCalls.processing ??= this.processSyncResponse(response);
+      await inFlightApiCalls.processing;
 
       await this.setLastSync(now, userId);
       syncMeasurement.finish([["Forced", forceSync]]);
@@ -216,7 +196,7 @@ export class DefaultSyncService extends CoreSyncService {
   private getInFlightApiCalls(userId: UserId): InFlightApiCalls {
     let inFlightApiCalls = this.inFlightApiCalls.get(userId);
     if (inFlightApiCalls === undefined) {
-      inFlightApiCalls = { refreshToken: null, sync: null };
+      inFlightApiCalls = { refreshToken: null, sync: null, processing: null };
       this.inFlightApiCalls.set(userId, inFlightApiCalls);
     }
     return inFlightApiCalls;
@@ -253,6 +233,28 @@ export class DefaultSyncService extends CoreSyncService {
     const response = await inFlightApiCalls.sync;
     getSyncMeasurement.finish();
     return response;
+  }
+
+  private async processSyncResponse(response: SyncResponse): Promise<void> {
+    const processMeasurement = this.logService.startMeasurement(
+      PERF_TRACK_GROUP,
+      PERF_TRACK,
+      "processResponse",
+    );
+
+    // The crypto sync handler *MUST* be the first sync handler to run. It reserves
+    // the option to reject a sync, should the data be inconsitent. In this case, it will throw.
+    await this.runCryptoSyncHandler(response.profile.id, response.profile, response.userDecryption);
+
+    await this.syncProfile(response.profile);
+    await this.syncFolders(response.folders, response.profile.id);
+    await this.syncCollections(response.collections, response.profile.id);
+    await this.syncCiphers(response.ciphers, response.profile.id);
+    await this.syncSends(response.sends, response.profile.id);
+    await this.retryPendingSendDeletions(response.profile.id);
+    await this.syncSettings(response.domains, response.profile.id);
+    await this.syncPolicies(response.policiesNew, response.policies, response.profile.id);
+    processMeasurement.finish([["Ciphers", response.ciphers?.length ?? 0]]);
   }
 
   private async needsSyncing(forceSync: boolean, userId: UserId) {
@@ -310,6 +312,7 @@ export class DefaultSyncService extends CoreSyncService {
       response.premiumPersonally,
       response.premiumFromOrganization,
       response.id,
+      this.getPremiumTrial(response),
     );
     await this.keyConnectorService.setUsesKeyConnector(response.usesKeyConnector, response.id);
 
@@ -327,6 +330,22 @@ export class DefaultSyncService extends CoreSyncService {
     if (await firstValueFrom(this.keyConnectorService.convertAccountRequired$)) {
       this.messageSender.send("convertAccountToKeyConnector");
     }
+  }
+
+  private getPremiumTrial(response: ProfileResponse) {
+    const endDate = this.parseDate(response.premiumTrialEndDate);
+    if (endDate == null) {
+      return null;
+    }
+    return { endDate, startDate: this.parseDate(response.creationDate) };
+  }
+
+  private parseDate(value: string | null | undefined): Date | null {
+    if (value == null) {
+      return null;
+    }
+    const date = new Date(value);
+    return isNaN(date.getTime()) ? null : date;
   }
 
   private async setForceSetPasswordReasonIfNeeded(profileResponse: ProfileResponse) {
@@ -450,32 +469,18 @@ export class DefaultSyncService extends CoreSyncService {
     return this.domainSettingsService.setEquivalentDomains(eqDomains, userId);
   }
 
-  private async syncPolicies(response: PolicyResponse[], userId: UserId) {
-    const policies: { [id: string]: PolicyData } = {};
-    if (response != null) {
-      response.forEach((p) => {
-        policies[p.id] = new PolicyData(p);
-      });
-    }
-    return await this.policyService.replace(policies, userId);
-  }
-
-  private async syncNewPolicies(
+  private async syncPolicies(
     response: PolicyResponse[] | undefined,
     fallback: PolicyResponse[] | undefined,
     userId: UserId,
   ) {
-    // Fall back to `policies` when `policiesNew` is absent or empty, so the new service
-    // is always seeded with data on servers that do not send `policiesNew`.
+    // Fall back to `policies` when `policiesNew` is absent or empty.
     const source = response != null && response.length > 0 ? response : fallback;
-    if (source == null) {
-      return;
-    }
     const policies: { [id: string]: PolicyData } = {};
-    source.forEach((p) => {
+    source?.forEach((p) => {
       policies[p.id] = new PolicyData(p);
     });
-    return await this.newPolicyService.replace(policies, userId);
+    return await this.policyService.replace(policies, userId);
   }
 
   /**
@@ -504,10 +509,6 @@ export class DefaultSyncService extends CoreSyncService {
    * Best-effort cleanup: failures are logged and swallowed so they never block or fail the sync.
    */
   private async retryPendingSendDeletions(userId: UserId) {
-    if (!(await this.configService.getFeatureFlag(FeatureFlag.Pm30110SdkSendsApi))) {
-      return;
-    }
-
     try {
       await withPasswordManagerSdk(userId, this.sdkService, (sdk) =>
         sdk.sends().retry_pending_deletions(),

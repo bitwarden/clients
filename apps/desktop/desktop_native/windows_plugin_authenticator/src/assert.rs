@@ -55,9 +55,9 @@ pub fn get_assertion(
     };
 
     tracing::debug!(
-        "Get assertion request - RP: {}, Allowed credentials: {:?}",
+        "Get assertion request - RP: {}, Allowed credentials count: {}",
         rp_id,
-        allowed_credential_ids
+        allowed_credential_ids.len()
     );
     let context = create_context_string(request.transaction_id, request.operation_request_hash());
 
@@ -72,7 +72,13 @@ pub fn get_assertion(
     };
     let passkey_response =
         send_assertion_request(ipc_client, assertion_request, cancellation_token)?;
-    tracing::debug!("Assertion response received: {:?}", passkey_response);
+    tracing::debug!(
+        "Assertion response received - Credential ID: {} bytes, Authenticator data: {} bytes, Signature: {} bytes, User handle: {} bytes",
+        passkey_response.credential_id.len(),
+        passkey_response.authenticator_data.len(),
+        passkey_response.signature.len(),
+        passkey_response.user_handle.len(),
+    );
 
     // Create proper WebAuthn response from passkey_response
     tracing::debug!("Creating WebAuthn get assertion response");
@@ -93,10 +99,10 @@ fn send_assertion_request(
     cancellation_token: Receiver<()>,
 ) -> Result<PasskeyAssertionResponse, Box<dyn std::error::Error>> {
     tracing::debug!(
-        "Assertion request data - RP ID: {}, Client data hash: {} bytes, Allowed credentials: {:?}",
+        "Assertion request data - RP ID: {}, Client data hash: {} bytes, Allowed credentials count: {}",
         request.rp_id,
         request.client_data_hash.len(),
-        request.allowed_credentials,
+        request.allowed_credentials.len(),
     );
 
     let callback = Arc::new(TimedCallback::new());
@@ -161,8 +167,10 @@ fn create_get_assertion_response(
     writer.write_number(5)?;
     writer.write_number(1)?;
 
-    // Encode to CBOR with error handling
-    tracing::debug!("Formatted CBOR assertion response: {:?}", cbor_data);
+    tracing::debug!(
+        "Formatted CBOR assertion response: {} bytes",
+        cbor_data.len()
+    );
     Ok(cbor_data)
 }
 

@@ -67,12 +67,21 @@ export const GLOBAL_FEATURE_FLAG_OVERRIDES = KeyDefinition.record<
   deserializer: (data) => data,
 });
 
-/** The SDK only takes boolean flags. Nullable so an absent config passes straight through. */
-export function toSdkFeatureFlags(config: ServerConfig | null): Map<string, boolean> {
-  return new Map(
-    Object.entries(config?.featureStates ?? {})
-      .filter(([, value]) => typeof value === "boolean")
-      .map(([key, value]) => [key, value] as [string, boolean]),
+/**
+ * The feature flags to give the SDK: the server config's flags with the local overrides applied.
+ * The SDK only takes boolean flags. Nullable so an absent config or override record passes
+ * straight through.
+ */
+export function toSdkFeatureFlags(
+  config: ServerConfig | null,
+  overrides: Partial<Record<FeatureFlag, AllowedFeatureFlagTypes>> | null = null,
+): Map<string, boolean> {
+  return new Map([...booleanEntries(config?.featureStates), ...booleanEntries(overrides)]);
+}
+
+function booleanEntries(flags: Record<string, unknown> | null | undefined): [string, boolean][] {
+  return Object.entries(flags ?? {}).filter(
+    (entry): entry is [string, boolean] => typeof entry[1] === "boolean",
   );
 }
 
@@ -91,6 +100,8 @@ export class DefaultConfigService implements ConfigService {
   serverSettings$: Observable<ServerSettings>;
 
   cloudRegion$: Observable<Region>;
+
+  sdkFeatureFlags$: Observable<Map<string, boolean>>;
 
   private featureFlagOverrides$: Observable<Partial<
     Record<FeatureFlag, AllowedFeatureFlagTypes>
@@ -185,6 +196,10 @@ export class DefaultConfigService implements ConfigService {
     );
 
     this.featureFlagOverrides$ = this.stateProvider.getGlobal(GLOBAL_FEATURE_FLAG_OVERRIDES).state$;
+
+    this.sdkFeatureFlags$ = combineLatest([this.serverConfig$, this.featureFlagOverrides$]).pipe(
+      map(([serverConfig, overrides]) => toSdkFeatureFlags(serverConfig, overrides)),
+    );
   }
 
   getFeatureFlag$<Flag extends FeatureFlag>(key: Flag) {
@@ -220,7 +235,7 @@ export class DefaultConfigService implements ConfigService {
   checkServerMeetsVersionRequirement$(minimumRequiredServerVersion: SemVer) {
     return this.serverConfig$.pipe(
       map((serverConfig) => {
-        if (serverConfig == null) {
+        if (serverConfig == null || serverConfig.version == null) {
           return false;
         }
         const serverVersion = new SemVer(serverConfig.version);
@@ -291,7 +306,8 @@ export class DefaultConfigService implements ConfigService {
         });
       } else {
         // The SDK client must hold the new flags before anything observing the stored config reacts.
-        await this.sdkService.setFlags(userId, toSdkFeatureFlags(newConfig));
+        const overrides = await firstValueFrom(this.featureFlagOverrides$);
+        await this.sdkService.setFlags(userId, toSdkFeatureFlags(newConfig, overrides));
         // update state with new pulled config
         await this.stateProvider.setUserState(USER_SERVER_CONFIG, newConfig, userId);
       }
@@ -319,7 +335,10 @@ export class DefaultConfigService implements ConfigService {
 
     // Emit communication config so subscribers (e.g. ServerCommunicationConfigService) can persist it
     const communicationConfig: ServerCommunicationConfig =
-      bootstrap?.type === "ssoCookieVendor" && vaultUrl != null
+      bootstrap?.type === "ssoCookieVendor" &&
+      vaultUrl != null &&
+      bootstrap.cookieName != null &&
+      bootstrap.cookieDomain != null
         ? {
             bootstrap: {
               type: "ssoCookieVendor",
@@ -331,6 +350,13 @@ export class DefaultConfigService implements ConfigService {
             },
           }
         : { bootstrap: { type: "direct" } };
+
+    if (bootstrap?.type === "ssoCookieVendor" && communicationConfig.bootstrap.type === "direct") {
+      this.logService.warning(
+        "ssoCookieVendor bootstrap is missing required fields; falling back to direct",
+      );
+    }
+
     this.serverCommunicationConfigSubject.next(communicationConfig);
   }
 }

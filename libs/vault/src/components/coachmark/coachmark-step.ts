@@ -22,14 +22,8 @@ export interface CoachmarkStep {
   /** Title displayed in the coachmark popover */
   titleKey: string;
 
-  /** Title key used when the VFO1 shared-folder terminology flag is enabled */
-  titleKeyVfo1?: string;
-
   /** Description/content displayed in the coachmark popover */
   descriptionKey: string;
-
-  /** Description key used when the VFO1 shared-folder terminology flag is enabled */
-  descriptionKeyVfo1?: string;
 
   /** Position of the popover relative to the anchor */
   position: PositionIdentifier;
@@ -45,9 +39,6 @@ export interface CoachmarkStep {
 
   /** Route to navigate to before showing this step */
   route?: string;
-
-  /** Route used instead of {@link route} when the VFO1 flag is on */
-  routeVfo1?: string;
 
   /**
    * Whether this step anchors a side-nav entry. A collapsed rail renders none, so the tour opens

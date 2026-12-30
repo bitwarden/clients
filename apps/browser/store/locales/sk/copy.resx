@@ -121,54 +121,43 @@
     <value>Bitwarden – správca hesiel</value>
   </data>
   <data name="Summary" xml:space="preserve">
-    <value>Bitwarden zabezpečí všetky vaše heslá, prístupové kľúče a citlivé informácie doma, v práci alebo na cestách.</value>
+    <value>Kdekoľvek bezpečne ukladajte, zdieľajte a automaticky vypĺňajte heslá a prístupové kľúče.</value>
   </data>
   <data name="Description" xml:space="preserve">
-    <value>PCMag, WIRED, The Verge, CNET, G2 a ďalšie časopisy ho uznali za najlepšieho správcu hesiel!
+    <value>Bitwarden je osvedčený správca hesiel s otvoreným zdrojovým kódom, ktorý používajú milióny ľudí na ochranu svojich účtov pred hackermi a únikmi údajov. Vytvárajte, ukladajte a automaticky vypĺňajte silné heslá pre každý účet na každom zariadení.
 
-ZABEZPEČTE SVOJ DIGITÁLNY ŽIVOT
-Zabezpečte svoj digitálny život a chráňte sa pred únikmi údajov vytváraním a ukladaním jedinečných, silných hesiel pre každý účet. Všetko uchovávajte v trezore so šifrovaním end-to-end, ku ktorému máte prístup len vy.
+Ocenené portálmi PCMag, WIRED, The Verge, CNET, G2 a ďalšími!
 
-PRÍSTUP K ÚDAJOM KDEKOĽVEK, KEDYKOĽVEK A NA AKOMKOĽVEK ZARIADENÍ
-Jednoducho spravujte, ukladajte, zabezpečujte a zdieľajte neobmedzený počet hesiel v neobmedzenom počte zariadení bez obmedzení.
+JEDNODUCHO GENERUJTE SILNÉ HESLÁ
+Chráňte všetky účty pomocou dlhých, zložitých a jedinečných hesiel. Generujte používateľské mená a e-mailové aliasy pre väčšiu bezpečnosť.
 
-KAŽDÝ BY MAL MAŤ NÁSTROJE NA ZAISTENIE BEZPEČNOSTI ONLINE
-Využívajte Bitwarden zadarmo bez reklám a predaja údajov. Bitwarden verí, že každý by mal mať možnosť zostať v bezpečí online. Prémiové balíky ponúkajú prístup k pokročilým funkciám.
+BEZPEČNÝ TREZOR PRE CITLIVÉ INFORMÁCIE
+Uložte si prístupové kľúče, platobné karty, dôležité poznámky, identifikačné údaje a ďalšie údaje v trezore so šifrovaním end-to-end, ktorý sa synchronizuje na všetkých zariadeniach.
 
-POSILNITE SVOJE TÍMY POMOCOU APLIKÁCIE BITWARDEN
-Plány pre tímy a podniky sú vybavené profesionálnymi obchodnými funkciami. Niektoré príklady zahŕňajú integráciu SSO, vlastný hosting, integráciu adresárov a poskytovanie SCIM, globálne politiky, prístup k API, protokoly udalostí a ďalšie.
+BEZPEČNÉ SYNCHRONIZOVANIE PRÍSTUPOVÝCH KĽÚČOV
+Vytvorte a uložte si prístupové kľúče pre prihlasovacie údaje, ktoré môžete používať na všetkých svojich zariadeniach bez ohľadu na prehliadač, mobilné zariadenie alebo operačný systém počítača.
 
-Použite Bitwarden na zabezpečenie svojich zamestnancov a zdieľanie citlivých informácií s kolegami.
+BEZPEČNÉ ZDIEĽANIE HESIEL
+Zdieľajte prihlasovacie údaje s rodinou alebo priateľmi v spoločnom trezore alebo využite bezpečný odkaz na priame zdieľanie šifrovaného textu, položiek v trezore a súborov v rámci predplatného Prémium, ktoré ponúka silné bezpečnostné opatrenia.
 
-Ďalšie dôvody, prečo si vybrať Bitwarden:
+PRÍSTUP Z AKÉHOKOĽVEK ZARIADENIA
+Používajte Bitwarden na telefóne, tablete aj počítači vo všetkých bežných prehliadačoch. Ukladajte neobmedzený počet hesiel a synchronizujte ich medzi neobmedzeným počtom zariadení.
 
-Šifrovanie na svetovej úrovni
-Heslá sú chránené pokročilým šifrovaním end-to-end (AES-256 bitov, kryptografická soľ a PBKDF2 SHA-256), takže vaše údaje zostanú bezpečné a súkromné.
+BEZPEČNOSŤ, KTORÚ SI MÔŽETE OVERIŤ
+Zdrojový kód Bitwardenu je open source, čo znamená, že si ho môže prezrieť ktokoľvek, aby sa uistil, že funguje bezpečne. Výsledky bezpečnostných auditov vykonaných tretími stranami sa zverejňujú každý rok. Nemáme čo skrývať.
 
-Audity tretích strán
-Bitwarden pravidelne vykonáva komplexné bezpečnostné audity tretími stranami s významnými bezpečnostnými firmami. Tieto ročné audity zahŕňajú posúdenie zdrojového kódu a penetračné testy na IP adresách, serveroch a webových aplikáciách Bitwardenu.
+JEDNOTLIVCI A RODINY
+Bitwarden ponúka balíky pre každého, vrátane základného bezplatného balíka. Prémiové balíky obsahujú ešte viac funkcií, ktoré zjednodušujú zabezpečenie, a rodinný balík poskytuje šiestim používateľom prémiové funkcie a zdieľaný trezor.
 
-Pokročilé 2FA
-Zabezpečte svoje prihlásenie pomocou overovateľa tretej strany, e-mailových kódov alebo poverení FIDO2 WebAuthn, ako je hardvérový bezpečnostný kľúč alebo prístupový kľúč.
+TÍMY A PODNIKY
+Bitwarden zabezpečuje firmy po celom svete. Funkcie ako prihlásenie prostredníctvom SSO, riadenie prístupu na základe rolí, provisioning prostredníctvom SCIM, podnikové pravidlá, vykazovanie a centralizované vlastníctvo zabezpečujú organizácie akejkoľvek veľkosti.
 
-Bitwarden Send
-Prenášajte údaje priamo ostatným pri zachovaní zabezpečenia šifrovaného end-to-end a obmedzení odhalenia.
-
-Zabudovaný generátor
-Vytvárajte dlhé, zložité a odlišné heslá a jedinečné používateľské mená pre každú navštívenú stránku. Integrácia s poskytovateľmi e-mailových aliasov na zabezpečenie dodatočného súkromia.
-
-Globálne preklady
-Preklady Bitwardenu existujú pre viac ako 60 jazykov, ktoré prekladá globálna komunita prostredníctvom Crowdinu.
-
-Multiplatformové aplikácie
-Zabezpečte a zdieľajte citlivé údaje v rámci svojho trezora Bitwarden z akéhokoľvek prehliadača, mobilného zariadenia alebo desktopového operačného systému a ďalších.
-
-Bitwarden zabezpečuje viac ako len heslá
-Riešenia na komplexnú správu šifrovaných poverení od Bitwardenu umožňujú organizáciám zabezpečiť všetko vrátane tajomstiev vývojárov a skúseností s prístupovými kľúčmi. Navštívte Bitwarden.com a dozviete sa viac o Bitwarden Secrets Manager a Bitwarden Passwordless.dev!
+VIAC OD BITWARDENU
+Pre vývojárov a tímy DevOps zabezpečuje Bitwarden Secrets Manager vývojárske tajné údaje, agentov umelej inteligencie a strojové účty a integruje sa so správcom hesiel Bitwarden.
 </value>
   </data>
   <data name="AssetTitle" xml:space="preserve">
-    <value>Bitwarden zabezpečí všetky vaše heslá, prístupové kľúče a citlivé informácie doma, v práci alebo na cestách.</value>
+    <value>Kdekoľvek bezpečne ukladajte, zdieľajte a automaticky vypĺňajte heslá a prístupové kľúče.</value>
   </data>
   <data name="ScreenshotSync" xml:space="preserve">
     <value>Synchronizujte a pristupujte k vášmu trezoru z viacerých zariadení</value>

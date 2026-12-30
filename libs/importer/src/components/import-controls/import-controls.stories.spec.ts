@@ -4,7 +4,8 @@ import { of } from "rxjs";
 import { DialogService, I18nMockService } from "@bitwarden/components";
 
 import { ImportUpgradeServiceAbstraction } from "../../services";
-import { ImportErrorDialogComponent, ImportSuccessDialogComponent } from "../dialog";
+import { ImportErrorDialogComponent } from "../dialog";
+import { ImportConfirmationDialogComponent } from "../import-confirmation";
 
 import { ImportControlsComponent } from "./import-controls.component";
 
@@ -67,6 +68,9 @@ function importTypeFromTemplate(template: string): string {
   }
   return match[1];
 }
+
+// The start of a KeePass database: the signature the step checks before the SDK is asked.
+const kdbxHeader = () => new Uint8Array([0x03, 0xd9, 0xa2, 0x9a, 0x67, 0xfb, 0x4b, 0xb5]).buffer;
 
 describe("import-controls.stories i18n and DI coverage", () => {
   let missedKeys: string[];
@@ -189,6 +193,28 @@ describe("import-controls.stories i18n and DI coverage", () => {
     expect(missedKeys).toEqual([]);
   });
 
+  it("OnePasswordDirect: shows the intro and then the account details without a missing i18n key", async () => {
+    const fixture = await mount(stories.OnePasswordDirect);
+    const component = fixture.componentInstance as any;
+
+    expect(fixture.nativeElement.textContent).toContain("Import your data in minutes");
+    expect(fixture.nativeElement.textContent).toContain(
+      "Your logins, other items, and folders will transfer. Passkeys and attachments may be excluded.",
+    );
+    component.continueFromIntro();
+    fixture.detectChanges();
+    await component.submit();
+    fixture.detectChanges();
+
+    // Empty required fields are marked, and nothing is called or opened.
+    expect(component.formGroup.controls.onePasswordEmail.invalid).toBe(true);
+    expect(fixture.nativeElement.textContent).toContain("Email is required.");
+    expect(fixture.nativeElement.textContent).toContain("Sign-in address is required.");
+    expect(openedDialogs).toEqual([]);
+    expect(calledImportMethods).toEqual([]);
+    expect(missedKeys).toEqual([]);
+  });
+
   it("VendorDirect: submitting with an empty, untouched-until-now email exercises markAllAsTouched() safely", async () => {
     // onContinue() alone can't reach this — submit()'s own invalid-check runs first.
     const fixture = await mount(stories.VendorDirect);
@@ -217,7 +243,7 @@ describe("import-controls.stories i18n and DI coverage", () => {
     await component.submit();
     fixture.detectChanges();
 
-    expect(openedDialogs).toEqual([ImportSuccessDialogComponent]);
+    expect(openedDialogs).toEqual([ImportConfirmationDialogComponent]);
     expect(calledImportMethods).toEqual(["import"]);
     expect(missedKeys).toEqual([]);
   });
@@ -254,7 +280,7 @@ describe("import-controls.stories i18n and DI coverage", () => {
     await component.submit();
     fixture.detectChanges();
 
-    expect(openedDialogs).toEqual([ImportSuccessDialogComponent]);
+    expect(openedDialogs).toEqual([ImportConfirmationDialogComponent]);
     expect(calledImportMethods).toEqual(["import"]);
     expect(missedKeys).toEqual([]);
   });
@@ -271,7 +297,7 @@ describe("import-controls.stories i18n and DI coverage", () => {
     await component.submit();
     fixture.detectChanges();
 
-    expect(openedDialogs).toEqual([ImportSuccessDialogComponent]);
+    expect(openedDialogs).toEqual([ImportConfirmationDialogComponent]);
     expect(calledImportMethods).toEqual(["import"]);
     expect(missedKeys).toEqual([]);
   });
@@ -282,7 +308,7 @@ describe("import-controls.stories i18n and DI coverage", () => {
 
     component.formGroup.controls.file.setValue({
       name: "export.kdbx",
-      arrayBuffer: () => Promise.resolve(new ArrayBuffer(10)),
+      arrayBuffer: () => Promise.resolve(kdbxHeader()),
     } as unknown as File);
     fixture.detectChanges();
     component.addKeyFile();
@@ -293,7 +319,7 @@ describe("import-controls.stories i18n and DI coverage", () => {
     fixture.detectChanges();
 
     // Confirms the real SDK branch fired, not just that the same dialog happened to open.
-    expect(openedDialogs).toEqual([ImportSuccessDialogComponent]);
+    expect(openedDialogs).toEqual([ImportConfirmationDialogComponent]);
     expect(calledImportMethods).toEqual(["importWithSdk"]);
     expect(missedKeys).toEqual([]);
   });
@@ -304,7 +330,7 @@ describe("import-controls.stories i18n and DI coverage", () => {
 
     component.formGroup.controls.file.setValue({
       name: "export.kdbx",
-      arrayBuffer: () => Promise.resolve(new ArrayBuffer(10)),
+      arrayBuffer: () => Promise.resolve(kdbxHeader()),
     } as unknown as File);
     fixture.detectChanges();
     await component.submit();

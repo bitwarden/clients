@@ -36,6 +36,7 @@ describe("V2KeyRotationMigration", () => {
     get_untrusted_organization_public_keys: jest.Mock;
     get_untrusted_emergency_access_public_keys: jest.Mock;
     should_regenerate_public_key_encryption_key_pair: jest.Mock;
+    request_permission_to_migrate_to_v2: jest.Mock;
   };
 
   const mockUserId = "00000000-0000-0000-0000-000000000000" as UserId;
@@ -56,18 +57,20 @@ describe("V2KeyRotationMigration", () => {
   };
 
   /**
-   * Backs the three SDK methods reached via `withPasswordManagerSdk`:
-   * organization-recovery enrollment, granted emergency access, and
-   * corrupted-private-key detection.
+   * Backs the four SDK methods reached via `withPasswordManagerSdk`:
+   * organization-recovery enrollment, granted emergency access,
+   * corrupted-private-key detection, and grace-period permission.
    */
   const arrangeSdkResult = ({
     orgKeys = [] as unknown[],
     emergencyKeys = [] as unknown[],
     shouldRegenerate = false,
+    migrationPermission = "Migrate",
   }: {
     orgKeys?: unknown[];
     emergencyKeys?: unknown[];
     shouldRegenerate?: boolean;
+    migrationPermission?: string;
   } = {}) => {
     mockUserCryptoMgmt = {
       get_untrusted_organization_public_keys: jest.fn().mockResolvedValue(orgKeys),
@@ -75,6 +78,7 @@ describe("V2KeyRotationMigration", () => {
       should_regenerate_public_key_encryption_key_pair: jest
         .fn()
         .mockResolvedValue(shouldRegenerate),
+      request_permission_to_migrate_to_v2: jest.fn().mockResolvedValue(migrationPermission),
     };
     mockSdkService.userClient$.mockReturnValue(
       of({
@@ -171,6 +175,57 @@ describe("V2KeyRotationMigration", () => {
       );
     });
 
+    it("returns 'noMigrationNeeded' when the user is inside the grace period", async () => {
+      arrangeHappyPath();
+      arrangeSdkResult({ migrationPermission: "Wait" });
+
+      const result = await sut.needsMigration(mockUserId);
+
+      expect(result).toBe("noMigrationNeeded");
+      expect(mockUserCryptoMgmt.request_permission_to_migrate_to_v2).toHaveBeenCalled();
+      expect(mockSyncService.fullSync).not.toHaveBeenCalled();
+      expect(mockLogService.info).toHaveBeenCalledWith(
+        `[V2KeyRotationMigration] User ${mockUserId} is inside the v2 migration grace period. Skipping.`,
+      );
+    });
+
+    it("continues past the grace period gate once permission is granted", async () => {
+      arrangeHappyPath();
+      arrangeSdkResult({ migrationPermission: "Migrate" });
+
+      const result = await sut.needsMigration(mockUserId);
+
+      expect(result).toBe("needsMigrationWithMasterPassword");
+      expect(mockUserCryptoMgmt.request_permission_to_migrate_to_v2).toHaveBeenCalled();
+    });
+
+    it("throws on an unrecognized migration permission", async () => {
+      arrangeHappyPath();
+      arrangeSdkResult({ migrationPermission: "Unrecognized" });
+
+      await expect(sut.needsMigration(mockUserId)).rejects.toThrow(
+        "Unhandled migration permission",
+      );
+    });
+
+    it("does not arm the grace period when the feature flag is disabled", async () => {
+      arrangeHappyPath();
+      mockConfigService.getFeatureFlag.mockResolvedValue(false);
+
+      await sut.needsMigration(mockUserId);
+
+      expect(mockUserCryptoMgmt.request_permission_to_migrate_to_v2).not.toHaveBeenCalled();
+    });
+
+    it("does not arm the grace period when the user key is already v2", async () => {
+      arrangeHappyPath();
+      mockKeyService.userKey$.mockReturnValue(of(mockUserKeyV2));
+
+      await sut.needsMigration(mockUserId);
+
+      expect(mockUserCryptoMgmt.request_permission_to_migrate_to_v2).not.toHaveBeenCalled();
+    });
+
     it("returns 'noMigrationNeeded' when user is enrolled in account recovery", async () => {
       arrangeHappyPath();
       arrangeSdkResult({ orgKeys: [{}] });
@@ -201,25 +256,25 @@ describe("V2KeyRotationMigration", () => {
       expect(mockSyncService.fullSync).toHaveBeenCalledWith(false);
     });
 
-    it("returns 'noMigrationNeeded' when user has a corrupted/missing private key", async () => {
+    it("returns 'needsDataRecovery' when user has a corrupted/missing private key", async () => {
       arrangeHappyPath();
       arrangeSdkResult({ shouldRegenerate: true });
 
       const result = await sut.needsMigration(mockUserId);
 
-      expect(result).toBe("noMigrationNeeded");
+      expect(result).toBe("needsDataRecovery");
     });
 
-    it("returns 'noMigrationNeeded' when user has ciphers that failed to decrypt", async () => {
+    it("returns 'needsDataRecovery' when user has ciphers that failed to decrypt", async () => {
       arrangeHappyPath();
       mockCipherService.failedToDecryptCiphers$.mockReturnValue(of([new CipherView()]));
 
       const result = await sut.needsMigration(mockUserId);
 
-      expect(result).toBe("noMigrationNeeded");
+      expect(result).toBe("needsDataRecovery");
     });
 
-    it("returns 'noMigrationNeeded' when user has a v1 attachment (no encrypted key)", async () => {
+    it("returns 'needsDataRecovery' when user has a v1 attachment (no encrypted key)", async () => {
       arrangeHappyPath();
       mockCipherService.cipherViews$.mockReturnValue(
         of([makeCipherWithAttachments([makeAttachment(false)])]),
@@ -227,7 +282,54 @@ describe("V2KeyRotationMigration", () => {
 
       const result = await sut.needsMigration(mockUserId);
 
+      expect(result).toBe("needsDataRecovery");
+    });
+
+    describe("when the user needs data recovery but is otherwise blocked", () => {
+      beforeEach(() => {
+        arrangeHappyPath();
+        mockCipherService.failedToDecryptCiphers$.mockReturnValue(of([new CipherView()]));
+      });
+
+      it("returns 'noMigrationNeeded' when user has no master password", async () => {
+        mockMasterPasswordService.userHasMasterPassword.mockResolvedValue(false);
+
+        const result = await sut.needsMigration(mockUserId);
+
+        expect(result).toBe("noMigrationNeeded");
+      });
+
+      it("returns 'noMigrationNeeded' when user is enrolled in account recovery", async () => {
+        arrangeSdkResult({ orgKeys: [{}] });
+
+        const result = await sut.needsMigration(mockUserId);
+
+        expect(result).toBe("noMigrationNeeded");
+      });
+
+      it("returns 'noMigrationNeeded' when user has granted emergency access", async () => {
+        arrangeSdkResult({ emergencyKeys: [{}] });
+
+        const result = await sut.needsMigration(mockUserId);
+
+        expect(result).toBe("noMigrationNeeded");
+      });
+    });
+
+    it("does not run the data recovery detections when post-sync the user is already on v2", async () => {
+      arrangeHappyPath();
+      mockKeyService.userKey$
+        .mockReturnValueOnce(of(mockUserKey))
+        .mockReturnValueOnce(of(mockUserKeyV2));
+
+      const result = await sut.needsMigration(mockUserId);
+
       expect(result).toBe("noMigrationNeeded");
+      expect(mockCipherService.cipherViews$).not.toHaveBeenCalled();
+      expect(mockCipherService.failedToDecryptCiphers$).not.toHaveBeenCalled();
+      expect(
+        mockUserCryptoMgmt.should_regenerate_public_key_encryption_key_pair,
+      ).not.toHaveBeenCalled();
     });
 
     it("ignores ciphers whose attachments all have an encrypted key", async () => {

@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 const path = require("path");
 
-const concurrently = require("concurrently");
+const { concurrently } = require("concurrently");
 const rimraf = require("rimraf");
 const args = process.argv.splice(2);
 const outputPath = path.resolve(__dirname, "../../../dist/apps/desktop");
