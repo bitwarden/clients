@@ -172,9 +172,12 @@ requester's leasing flow, and the approver's inbox. Gated behind `FeatureFlag.Pa
 
 ## SDK-first
 
-Every PAM call goes through the Rust SDK (`client.commercial().pam()`), never HTTP. The one
-exception left is `access-audit/`: `AuditApiService` reads the audit trail over HTTP because the
-SDK has no audit client yet (see `access-audit/README.md`).
+Every PAM call goes through the Rust SDK (`client.commercial().pam()`), never HTTP. The
+exceptions left are `access-audit/` and `governance/`. `AuditApiService` reads the audit trail over
+HTTP because the SDK has no audit client yet (see `access-audit/README.md`). `GovernanceApiService`
+(`governance/`) is a second deliberate raw-HTTP exception: the Coverage page reads
+`organizations/{orgId}/pam/governance/*` over HTTP because the SDK has no governance client yet.
+Both are replaced by SDK clients when those exist.
 `AccessRuleSdkService`, `AccessRequestSdkService`, `AccessLeaseSdkService`, and
 `ApprovalSdkService` are the abstract contracts; `bit-pam/src/services/*-sdk.service.ts` compose the
 SDK client. `ApprovalSdkService` (`bit-pam/src/services/approvals-sdk.service.ts`) covers the
