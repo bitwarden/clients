@@ -244,6 +244,18 @@ describe("classifyFields", () => {
       expect(fillTypesOf(page)).toEqual(["Card", "Card", "none", "none"]);
     });
 
+    it("offers nothing on the nickname of a card", () => {
+      const page = pageWith([
+        text("Card number"),
+        text("CVV"),
+        text("Nickname", { htmlName: "nickname" }),
+        text("Email", { type: "email" }),
+        text("Zip code"),
+      ]);
+
+      expect(fillTypesOf(page)).toEqual(["Card", "Card", "none", "Identity", "Identity"]);
+    });
+
     it("reads a name whose label also says that an answer is required", () => {
       const page = pageWith([
         text("Your Name Answer required"),

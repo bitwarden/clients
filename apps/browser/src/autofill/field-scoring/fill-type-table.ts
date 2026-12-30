@@ -119,7 +119,8 @@ const fillTypeTable: Record<FormCategory, Record<RoleGroup, FillType>> = {
     password: AccountCreation,
     oneTimeCode: None,
   },
-  "payment-card": personalDetailsRow,
+  // A "nickname" there is the name of the card, not of a person.
+  "payment-card": { ...personalDetailsRow, username: None },
   address: personalDetailsRow,
   identity: personalDetailsRow,
   search: nothingToFillRow,

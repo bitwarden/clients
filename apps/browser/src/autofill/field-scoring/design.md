@@ -136,6 +136,9 @@ A code goes with the login only where a returning user signs in, resets or chang
 form for a new account, personal details, an address or a card, it is a captcha or confirms an email
 or phone, and its fill type is `none`.
 
+A username in a card form leads to `none` as well. It is mostly the nickname of the card, which no
+identity holds.
+
 `explainField` returns this breakdown for any field. In a development build with the dev flag
 `fillAssistDevTools`, the triage page ("Triage Autofill Issues" in the context menu) shows the
 likeliest answers with their breakdown, whatever the feature flags for field scoring say. Its JSON

@@ -76,10 +76,11 @@ const expected: Record<FormCategory, Partial<Record<FillType, FieldRole[]>>> = {
     [Identity]: [...phoneRoles, ...personalRoles],
     [Card]: cardRoles,
   },
+  // A "nickname" there is the name of the card.
   "payment-card": {
     [Login]: ["password"],
     [AccountCreation]: ["newPassword"],
-    [Identity]: ["username", "email", ...phoneRoles, ...personalRoles],
+    [Identity]: ["email", ...phoneRoles, ...personalRoles],
     [Card]: cardRoles,
   },
   address: {
