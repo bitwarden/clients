@@ -32,7 +32,6 @@ export class DefaultRegistrationFinishService implements RegistrationFinishServi
     const ctx = "Could not finish registration.";
     assertTruthy(passwordInputResult.newPassword, "newPassword", ctx);
     assertNonNullish(passwordInputResult.kdfConfig, "kdfConfig", ctx);
-    assertTruthy(passwordInputResult.salt, "salt", ctx);
 
     const sdkClient = await firstValueFrom(this.sdkService.client$);
     if (!sdkClient) {
@@ -41,7 +40,6 @@ export class DefaultRegistrationFinishService implements RegistrationFinishServi
 
     const registerRequest = await this.buildSdkRegisterRequest(
       email,
-      passwordInputResult.salt,
       passwordInputResult.newPassword, // String,
       passwordInputResult.newPasswordHint, // Option<String>,
       emailVerificationToken, // Option<String>,
@@ -64,7 +62,6 @@ export class DefaultRegistrationFinishService implements RegistrationFinishServi
 
   protected async buildSdkRegisterRequest(
     email: string,
-    salt: string,
     masterPassword: string,
     masterPasswordHint?: string,
     emailVerificationToken?: string,
@@ -77,7 +74,6 @@ export class DefaultRegistrationFinishService implements RegistrationFinishServi
   ): Promise<UserMasterPasswordRegistrationRequest> {
     const registerFinishRequest: UserMasterPasswordRegistrationRequest = {
       email: email,
-      salt: salt,
       master_password: masterPassword,
       master_password_hint: masterPasswordHint,
       email_verification_token: emailVerificationToken,

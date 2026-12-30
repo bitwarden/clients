@@ -14,7 +14,6 @@ import {
 
 import { FakeGlobalStateProvider } from "../../../spec";
 import { FeatureFlag } from "../../enums/feature-flag.enum";
-import { MasterPasswordSalt } from "../../key-management/master-password/types/master-password.types";
 import { ConfigService } from "../../platform/abstractions/config/config.service";
 import { RegisterSdkService } from "../../platform/abstractions/sdk/register-sdk.service";
 import { Rc } from "../../platform/misc/reference-counting/rc";
@@ -163,7 +162,7 @@ describe("DefaultSsoJitProvisionFinishService", () => {
         orgSsoIdentifier: "org-sso-id",
         newPassword: "Test@Password123!",
         newPasswordHint: "test-hint",
-        salt: "user@example.com" as MasterPasswordSalt,
+        email: "user@example.com",
         resetPasswordAutoEnroll: true,
       };
       registrationClient.post_keys_for_jit_password_registration.mockResolvedValue(registration);
@@ -181,7 +180,7 @@ describe("DefaultSsoJitProvisionFinishService", () => {
         org_public_key: orgPublicKey,
         master_password: params.newPassword,
         master_password_hint: params.newPasswordHint,
-        salt: params.salt,
+        email: params.email,
         organization_sso_identifier: params.orgSsoIdentifier,
         user_id: userId,
         reset_password_enroll: true,

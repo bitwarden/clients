@@ -91,7 +91,7 @@ describe("DesktopSetInitialPasswordService", () => {
         orgId: "orgId" as OrganizationId,
         resetPasswordAutoEnroll: false,
         newPassword: "newPassword123!",
-        salt: "user@example.com" as MasterPasswordSalt,
+        email: "user@example.com",
       };
       const userId = "userId" as UserId;
 

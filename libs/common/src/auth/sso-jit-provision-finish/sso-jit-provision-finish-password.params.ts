@@ -1,4 +1,3 @@
-import { MasterPasswordSalt } from "../../key-management/master-password/types/master-password.types";
 import { OrganizationId, UserId } from "../../types/guid";
 
 export interface SsoJitProvisionFinishPasswordParams {
@@ -9,7 +8,8 @@ export interface SsoJitProvisionFinishPasswordParams {
   orgSsoIdentifier: string;
   newPassword: string;
   newPasswordHint: string;
-  salt: MasterPasswordSalt;
+  /** The email of the account. The SDK makes the master password salt from it. */
+  email: string;
   /**
    * Whether the SDK enrolls the user in account recovery. The SDK skips enrollment when the
    * service does not accept the invite, because enrollment accepts the invite.

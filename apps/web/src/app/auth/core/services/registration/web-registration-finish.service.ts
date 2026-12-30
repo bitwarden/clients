@@ -27,7 +27,6 @@ export class WebRegistrationFinishService
 
   override async buildSdkRegisterRequest(
     email: string,
-    salt: string,
     masterPassword: string,
     masterPasswordHint?: string,
     emailVerificationToken?: string,
@@ -40,7 +39,6 @@ export class WebRegistrationFinishService
   ): Promise<UserMasterPasswordRegistrationRequest> {
     const registerRequest = await super.buildSdkRegisterRequest(
       email,
-      salt,
       masterPassword,
       masterPasswordHint,
       emailVerificationToken,

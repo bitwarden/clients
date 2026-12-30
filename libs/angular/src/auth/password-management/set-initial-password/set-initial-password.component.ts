@@ -231,7 +231,7 @@ export class SetInitialPasswordComponent implements OnInit {
   private async setInitialPasswordJitMPUserV2Encryption(passwordInputResult: PasswordInputResult) {
     const ctx = "Could not set initial password for SSO JIT master password encryption user.";
     assertTruthy(passwordInputResult.newPassword, "newPassword", ctx);
-    assertTruthy(passwordInputResult.salt, "salt", ctx);
+    assertTruthy(this.email, "email", ctx);
     assertTruthy(this.orgSsoIdentifier, "orgSsoIdentifier", ctx);
     assertTruthy(this.orgId, "orgId", ctx);
     assertTruthy(this.userId, "userId", ctx);
@@ -245,7 +245,7 @@ export class SetInitialPasswordComponent implements OnInit {
         orgId: this.orgId as OrganizationId,
         resetPasswordAutoEnroll: this.resetPasswordAutoEnroll,
         newPassword: passwordInputResult.newPassword,
-        salt: passwordInputResult.salt,
+        email: this.email,
       };
 
       const organizationInviteAccepted =
