@@ -191,6 +191,12 @@ export default {
           useValue: () => {},
         },
         {
+          provide: PremiumUpgradeNudgeService,
+          useValue: {
+            hasPremiumOrShowUpgradeNudge: () => Promise.resolve(false),
+          } as Partial<PremiumUpgradeNudgeService>,
+        },
+        {
           provide: BillingAccountProfileStateService,
           useValue: {
             hasPremiumFromAnySource$: () => new BehaviorSubject(false),

@@ -14,17 +14,14 @@
   </ng-container>
   <ng-container *ngIf="!loading">
     <p bitTypography="body1">
-      {{ "sponsoredFamiliesEligible" | vfo1I18n: "sponsoredFamiliesEligibleV2" }}
+      {{ "sponsoredFamiliesEligibleV2" | i18n }}
     </p>
     <div bitTypography="body1">
-      {{ "sponsoredFamiliesIncludeMessage" | vfo1I18n: "sponsoredFamiliesIncludeMessageV2" }}:
+      {{ "sponsoredFamiliesIncludeMessageV2" | i18n }}:
       <ul class="tw-list-outside">
         <li>{{ "sponsoredFamiliesPremiumAccess" | i18n }}</li>
         <li>
-          {{
-            "sponsoredFamiliesSharedCollectionsForFamilyMembers"
-              | vfo1I18n: "sponsoredFamiliesSharedFoldersForFamilyMembers"
-          }}
+          {{ "sponsoredFamiliesSharedFoldersForFamilyMembers" | i18n }}
         </li>
       </ul>
     </div>

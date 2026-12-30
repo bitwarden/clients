@@ -53,6 +53,21 @@ Example code:
 </button>
 ```
 
+#### Berries
+
+Place a `<bit-berry>` inside the menu item to show it right after the label, before any `slot="end"`
+content. It's hidden while the item is disabled. A status berry has no text, so add its meaning to
+the item's accessible name if it matters.
+
+```html
+<button type="button" bitMenuItem>
+  Edit
+  <bit-berry type="status" variant="premium"></bit-berry>
+</button>
+```
+
+<Canvas of={stories.WithBerry} />
+
 #### Icon tiles
 
 `slot="start"` also accepts a `bit-icon-tile` when the leading visual should carry a color to

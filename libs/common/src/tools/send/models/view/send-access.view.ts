@@ -5,7 +5,6 @@ import { SendAccessView as SdkSendAccessView } from "@bitwarden/sdk-internal";
 import { View } from "../../../../models/view/view";
 import { SendType } from "../../types/send-type";
 import { SEND_TYPE_FROM_SDK } from "../domain/send";
-import { SendAccess } from "../domain/send-access";
 
 import { SendFileView } from "./send-file.view";
 import { SendItemView } from "./send-item.view";
@@ -20,17 +19,6 @@ export class SendAccessView implements View {
   data = new SendItemView();
   expirationDate: Date = null;
   creatorIdentifier: string = null;
-
-  constructor(s?: SendAccess) {
-    if (!s) {
-      return;
-    }
-
-    this.id = s.id;
-    this.type = s.type;
-    this.expirationDate = s.expirationDate;
-    this.creatorIdentifier = s.creatorIdentifier;
-  }
 
   static fromSdk(obj: SdkSendAccessView): SendAccessView {
     const view = new SendAccessView();

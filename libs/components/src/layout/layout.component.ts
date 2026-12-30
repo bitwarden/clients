@@ -16,12 +16,8 @@ import {
   untracked,
   viewChild,
 } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
 import { RouterModule } from "@angular/router";
-import { of } from "rxjs";
 
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { drawerSizeToWidthRem } from "../dialog/dialog/dialog.component";
@@ -63,13 +59,6 @@ export class LayoutComponent {
   private readonly drawerService = inject(DrawerService);
   protected readonly drawerPortal = this.drawerService.portal;
   protected readonly footerPortal = inject(LayoutFooterService).portal;
-  private readonly configService = inject(ConfigService, { optional: true });
-
-  // remove when VFO1 flag is removed
-  protected readonly vfo1Enabled = toSignal(
-    this.configService?.getFeatureFlag$(FeatureFlag.VFO1Foundation) ?? of(false),
-    { initialValue: false },
-  );
 
   /** Bound in the template, so the constants remain the single source of truth for these widths. */
   protected readonly siderailWidthRem = SIDERAIL_WIDTH_REM;

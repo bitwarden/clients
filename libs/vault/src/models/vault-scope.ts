@@ -263,9 +263,17 @@ export function isPersonalOnly(nav: VaultsNavViewModel): boolean {
   return nav.vaults.length === 1 && !nav.organizationDataOwnership;
 }
 
-/** Whether the nav lists several vaults under a "Vaults" header; data ownership lists orgs without one. */
+/**
+ * Whether the nav lists several vaults under a "Vaults" header: whenever the personal vault sits
+ * beside another. Data ownership lists orgs without one, unless personal items still await
+ * migration and keep the personal vault listed.
+ */
 export function showsVaultsSection(nav: VaultsNavViewModel): boolean {
-  return nav.vaults.length > 1 && !nav.organizationDataOwnership;
+  return (
+    nav.vaults.length > 1 &&
+    (!nav.organizationDataOwnership ||
+      nav.vaults.some((vault) => vault.type === VaultNavItemType.Personal))
+  );
 }
 
 /**

@@ -21,6 +21,7 @@ import {
   DefaultEncryptedMigrationsSchedulerService,
   ENCRYPTED_MIGRATION_DISMISSED,
 } from "./encrypted-migrations-scheduler.service";
+import { PromptDataRecoveryComponent } from "./prompt-data-recovery.component";
 import { PromptMigrationPasswordComponent } from "./prompt-migration-password.component";
 
 const SomeUser = "SomeUser" as UserId;
@@ -126,7 +127,7 @@ describe("DefaultEncryptedMigrationsSchedulerService", () => {
 
       expect(mockEncryptedMigrator.needsMigrations).toHaveBeenCalledWith(mockUserId);
       expect(mockLogService.info).toHaveBeenCalledWith(
-        `[EncryptedMigrationsScheduler] User ${mockUserId} needs migrations with master password`,
+        `[EncryptedMigrationsScheduler] User ${mockUserId} needs migrations without master password`,
       );
       expect(mockEncryptedMigrator.runMigrations).toHaveBeenCalledWith(mockUserId, null);
     });
@@ -254,6 +255,67 @@ describe("DefaultEncryptedMigrationsSchedulerService", () => {
         message: "translated_migrationsFailed",
       });
     });
+  });
+
+  describe("promptDataRecovery", () => {
+    beforeEach(() => {
+      mockEncryptedMigrator.needsMigrations.mockResolvedValue("needsDataRecovery");
+      jest
+        .spyOn(PromptDataRecoveryComponent, "open")
+        .mockReturnValue({ closed: of(undefined) } as any);
+    });
+
+    it("opens the data recovery prompt and does not run migrations", async () => {
+      await service.runMigrationsIfNeeded(mockUserId);
+
+      expect(PromptDataRecoveryComponent.open).toHaveBeenCalledWith(mockDialogService);
+      expect(PromptMigrationPasswordComponent.open).not.toHaveBeenCalled();
+      expect(mockEncryptedMigrator.runMigrations).not.toHaveBeenCalled();
+    });
+
+    // The dialog closes with no result for the primary action, "Later" and the close (X) button.
+    it("sets the dismiss date when the prompt closes", async () => {
+      await service.runMigrationsIfNeeded(mockUserId);
+
+      expect(await dismissedDate(mockUserId)).toEqual(expect.any(Date));
+    });
+
+    it("logs, sets the dismiss date and shows no toast when the prompt fails", async () => {
+      const mockError = new Error("Dialog failed");
+      jest.spyOn(PromptDataRecoveryComponent, "open").mockImplementation(() => {
+        throw mockError;
+      });
+
+      await service.runMigrationsIfNeeded(mockUserId);
+
+      expect(mockLogService.error).toHaveBeenCalledWith(
+        "[EncryptedMigrationsScheduler] Error during data recovery prompt",
+        mockError,
+      );
+      expect(mockToastService.showToast).not.toHaveBeenCalled();
+      expect(await dismissedDate(mockUserId)).toEqual(expect.any(Date));
+    });
+
+    it("does not open the prompt again within 24 hours", async () => {
+      await service.runMigrationsIfNeeded(mockUserId);
+      await service.runMigrationsIfNeeded(mockUserId);
+
+      expect(PromptDataRecoveryComponent.open).toHaveBeenCalledTimes(1);
+    });
+
+    it("allows the next check after the prompt closes", async () => {
+      await service.runMigrationsIfNeeded(mockUserId);
+
+      expect(service.isMigrating).toBe(false);
+    });
+  });
+
+  it("clears the migrating state when the migration check throws", async () => {
+    mockEncryptedMigrator.needsMigrations.mockRejectedValue(new Error("Check failed"));
+
+    await expect(service.runMigrationsIfNeeded(mockUserId)).rejects.toThrow("Check failed");
+
+    expect(service.isMigrating).toBe(false);
   });
 
   describe("when the prompt was dismissed less than 24 hours ago", () => {

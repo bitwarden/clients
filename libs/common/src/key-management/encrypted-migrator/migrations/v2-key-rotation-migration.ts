@@ -57,25 +57,6 @@ export class V2KeyRotationMigration implements EncryptedMigration {
     // here before we prompt the user.
     await this.syncService.fullSync(false);
 
-    if (await this.userHasV1Attachments(userId)) {
-      this.logService.info(`[V2KeyRotationMigration] User ${userId} has v1 attachments. Skipping.`);
-      return "noMigrationNeeded";
-    }
-
-    if (await this.userHasCorruptedPrivateKey(userId)) {
-      this.logService.info(
-        `[V2KeyRotationMigration] User ${userId} has a missing or corrupted private key. Skipping.`,
-      );
-      return "noMigrationNeeded";
-    }
-
-    if (await this.userHasCorruptCiphers(userId)) {
-      this.logService.info(
-        `[V2KeyRotationMigration] User ${userId} has corrupt ciphers that cannot be decrypted. Skipping.`,
-      );
-      return "noMigrationNeeded";
-    }
-
     if (!(await this.userKeyIsV1(userId))) {
       this.logService.info(
         `[V2KeyRotationMigration] After syncing, user ${userId} is already on v2. Skipping.`,
@@ -103,6 +84,28 @@ export class V2KeyRotationMigration implements EncryptedMigration {
         `[V2KeyRotationMigration] User ${userId} has granted emergency access. Skipping.`,
       );
       return "noMigrationNeeded";
+    }
+
+    // The user is otherwise eligible, but vault data must be repaired before the rotation can run.
+    if (await this.userHasV1Attachments(userId)) {
+      this.logService.info(
+        `[V2KeyRotationMigration] User ${userId} has v1 attachments. Needs data recovery.`,
+      );
+      return "needsDataRecovery";
+    }
+
+    if (await this.userHasCorruptedPrivateKey(userId)) {
+      this.logService.info(
+        `[V2KeyRotationMigration] User ${userId} has a missing or corrupted private key. Needs data recovery.`,
+      );
+      return "needsDataRecovery";
+    }
+
+    if (await this.userHasCorruptCiphers(userId)) {
+      this.logService.info(
+        `[V2KeyRotationMigration] User ${userId} has corrupt ciphers that cannot be decrypted. Needs data recovery.`,
+      );
+      return "needsDataRecovery";
     }
 
     return "needsMigrationWithMasterPassword";

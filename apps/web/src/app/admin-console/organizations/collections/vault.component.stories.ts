@@ -31,7 +31,6 @@ import {
 } from "@bitwarden/common/platform/abstractions/environment.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { StateProvider } from "@bitwarden/common/platform/state";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { ProviderService } from "@bitwarden/common/provider";
 import { CollectionId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
@@ -54,7 +53,7 @@ import {
 } from "@bitwarden/components";
 import { ConsoleLogService } from "@bitwarden/logging";
 import { MessageListener, MessageSender } from "@bitwarden/messaging";
-import { GlobalStateProvider } from "@bitwarden/state";
+import { StateProvider, GlobalStateProvider } from "@bitwarden/state";
 import { ShareLinkService } from "@bitwarden/tools-share";
 import { LockService } from "@bitwarden/unlock";
 import {
@@ -310,6 +309,10 @@ const mockPremiumUpgradePromptService: Partial<PremiumUpgradePromptService> = {
   promptForPremium: () => Promise.resolve(),
 };
 
+const mockPremiumUpgradeNudgeService: Partial<PremiumUpgradeNudgeService> = {
+  hasPremiumOrShowUpgradeNudge: () => Promise.resolve(false),
+};
+
 const mockBillingAccountProfileStateService: Partial<BillingAccountProfileStateService> = {
   hasPremiumFromAnySource$: () => of(false),
   hasPremiumPersonally$: () => of(false),
@@ -330,7 +333,7 @@ const mockCipherArchiveService: Partial<CipherArchiveService> = {
 /**
  * Mirrors `vault-routing.module.ts` (minus its guard) so the page reads `organizationId` from a
  * real route param. A stubbed `ActivatedRoute` can't build the relative links this page and its
- * children render; see .claude/rules/storybook-routing.md.
+ * children render.
  *
  * VaultFilterServiceAbstraction can't be mocked from here: VaultComponent imports
  * VaultFilterModule, which re-provides that token with its own concrete class at VaultComponent's
@@ -390,6 +393,7 @@ const rootProviders = [
   { provide: AvatarService, useValue: mockAvatarService },
   { provide: TokenService, useValue: mockTokenService },
   { provide: PremiumUpgradePromptService, useValue: mockPremiumUpgradePromptService },
+  { provide: PremiumUpgradeNudgeService, useValue: mockPremiumUpgradeNudgeService },
   { provide: BillingAccountProfileStateService, useValue: mockBillingAccountProfileStateService },
   { provide: ShareLinkService, useValue: mockShareLinkService },
   { provide: TotpService, useValue: {} },

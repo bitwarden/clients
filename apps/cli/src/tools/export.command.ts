@@ -9,8 +9,6 @@ import { PolicyType } from "@bitwarden/common/admin-console/enums";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { EventCollectionService, EventType } from "@bitwarden/common/dirt/event-logs";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { isGuid } from "@bitwarden/guid";
 import {
   ExportFormat,
@@ -29,13 +27,10 @@ export class ExportCommand {
     private policyService: PolicyService,
     private eventCollectionService: EventCollectionService,
     private accountService: AccountService,
-    private configService: ConfigService,
   ) {}
 
   async run(options: OptionValues): Promise<Response> {
-    const vfo1Enabled = await this.configService.getFeatureFlag(FeatureFlag.VFO1Foundation);
-
-    if (vfo1Enabled && options.organizationid && process.env.BW_QUIET !== "true") {
+    if (options.organizationid && process.env.BW_QUIET !== "true") {
       CliUtils.writeLn(
         "--organizationid is deprecated and will be removed in a future CLI release. Use --vaultid instead",
         false,
@@ -43,9 +38,7 @@ export class ExportCommand {
       );
     }
 
-    const organizationId = vfo1Enabled
-      ? (options.vaultid ?? options.organizationid)
-      : options.organizationid;
+    const organizationId = options.vaultid ?? options.organizationid;
 
     const isPersonalExport = organizationId == null;
 

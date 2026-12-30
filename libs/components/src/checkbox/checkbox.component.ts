@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   ElementRef,
   inject,
   input,
@@ -164,6 +165,15 @@ export class CheckboxComponent implements BitFormControlAbstraction {
     }
     return this.inputEl.nativeElement.checked;
   });
+
+  constructor() {
+    const unregister = this.group?.registerCheckedRestorer(() => {
+      if (this.value() !== undefined) {
+        this.inputEl.nativeElement.checked = this.isGroupChecked();
+      }
+    });
+    inject(DestroyRef).onDestroy(() => unregister?.());
+  }
 
   protected onGroupChange() {
     if (this.group && this.value() !== undefined) {

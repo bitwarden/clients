@@ -10,19 +10,15 @@ import {
   input,
   viewChild,
   inject,
-  effect,
 } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { BitIconButtonComponent } from "../icon-button/icon-button.component";
 import { SIDERAIL_WIDTH_REM } from "../shared";
 import { hasScrolledFrom } from "../utils/has-scrolled-from";
 
-import { NavDividerComponent } from "./nav-divider.component";
 import { resizeHandlePercent } from "./side-nav-resize";
 import { media, SideNavService } from "./side-nav.service";
 
@@ -38,7 +34,6 @@ export type SideNavHeaderBorder = "always" | "scrolled";
   imports: [
     CdkTrapFocus,
     CdkScrollable,
-    NavDividerComponent,
     BitIconButtonComponent,
     I18nPipe,
     DragDropModule,
@@ -68,7 +63,7 @@ export class SideNavComponent {
   readonly variant = input<SideNavVariant>("primary");
 
   /**
-   * When to show the line under the vfo1 header's switchers: always, or once rows scroll beneath it.
+   * When to show the line under the header's switchers: always, or once rows scroll beneath it.
    *
    * @default "scrolled"
    */
@@ -80,16 +75,6 @@ export class SideNavComponent {
   private readonly toggleButton = viewChild("toggleButton", { read: ElementRef });
 
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
-
-  private readonly configService = inject(ConfigService);
-
-  /**
-   * Whether the VFO1 Foundation flag is enabled, which selects the v2 side nav layout.
-   */
-  private readonly vfo1Enabled = toSignal(
-    this.configService.getFeatureFlag$(FeatureFlag.VFO1Foundation),
-    { initialValue: false },
-  );
 
   /** Width of the collapsed nav (icon strip / side rail), bound in the template. */
   protected readonly closedWidthRem = SIDERAIL_WIDTH_REM;
@@ -151,11 +136,5 @@ export class SideNavComponent {
     if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
       this.sideNavService.setWidthFromKeys(event.key);
     }
-  }
-
-  constructor() {
-    effect(() => {
-      this.sideNavService.version.set(this.vfo1Enabled() ? "vfo1" : "default");
-    });
   }
 }

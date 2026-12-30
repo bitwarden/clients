@@ -1,7 +1,14 @@
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   extends: ["github>bitwarden/renovate-config"], // Extends our default configuration for pinned dependencies
-  enabledManagers: ["cargo", "github-actions", "npm", "custom.regex"],
+  enabledManagers: [
+    "cargo",
+    "dockerfile",
+    "docker-compose",
+    "github-actions",
+    "npm",
+    "custom.regex",
+  ],
   // Don't install dependencies to node_modules. It causes incomplete
   // lockfile updates, and CI already runs npm ci to assert builds
   skipInstalls: true,
@@ -85,6 +92,13 @@
       matchUpdateTypes: ["minor"],
     },
     {
+      // Group all Docker image minor updates together to reduce PR noise. CODEOWNERS
+      // routes Dockerfile and docker-compose.yml changes to AppSec and Build Tooling.
+      groupName: "Minor Docker updates",
+      matchManagers: ["dockerfile", "docker-compose"],
+      matchUpdateTypes: ["minor"],
+    },
+    {
       // Enable support for Rust toolchain updates.
       matchManagers: ["custom.regex"],
       matchDepNames: ["rust"],
@@ -156,7 +170,6 @@
         "@webcomponents/custom-elements",
         "lit",
         "@lit-labs/signals",
-        "@storybook/web-components-vite",
         "tabbable",
         "tldts",
       ],
@@ -332,6 +345,7 @@
         "@storybook/test-runner",
         "@storybook/addon-themes",
         "@storybook/angular",
+        "@storybook/web-components-vite",
         "@types/react",
         "autoprefixer",
         "bootstrap",
@@ -350,6 +364,7 @@
         "storybook",
         "svgo",
         "tailwindcss",
+        "vite",
         "vite-tsconfig-paths",
         "zone.js",
         "@tailwindcss/container-queries",

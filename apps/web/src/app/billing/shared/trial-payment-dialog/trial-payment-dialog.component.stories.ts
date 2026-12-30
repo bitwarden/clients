@@ -18,7 +18,6 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { BannerModule, DIALOG_DATA, DialogRef, ToastService } from "@bitwarden/components";
 import { Cart, CartSummaryComponent } from "@bitwarden/pricing";
-import { Vfo1I18nPipe, Vfo1TerminologyService } from "@bitwarden/vault";
 import { SubscriberBillingClient } from "@bitwarden/web-vault/app/billing/clients";
 import {
   EnterBillingAddressComponent,
@@ -136,7 +135,6 @@ export default {
         CartSummaryComponent,
         EnterPaymentMethodComponent,
         EnterBillingAddressComponent,
-        Vfo1I18nPipe,
       ],
       providers: [
         { provide: DIALOG_DATA, useValue: mockDialogData },
@@ -170,28 +168,10 @@ type Story = StoryObj<TrialPaymentDialogComponent>;
 
 /**
  * Families trial payment dialog — the plan feature list includes "Create unlimited
- * collections".
+ * shared folders".
  */
 export const Default: Story = {
   render: () => ({
-    template: `<app-trial-payment-dialog></app-trial-payment-dialog>`,
-  }),
-};
-
-/**
- * With the VFO1 terminology flag on — the plan feature list renders "Create unlimited
- * shared folders" instead.
- */
-export const Vfo1Enabled: Story = {
-  render: () => ({
-    moduleMetadata: {
-      providers: [
-        {
-          provide: Vfo1TerminologyService,
-          useValue: { enabled: () => true, iconClass: (icon: string) => icon },
-        },
-      ],
-    },
     template: `<app-trial-payment-dialog></app-trial-payment-dialog>`,
   }),
 };
