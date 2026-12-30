@@ -7338,6 +7338,15 @@
       }
     }
   },
+  "editedOrganizationIdName": {
+    "message": "Edited organization $ID$ name.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "Google"
+      }
+    }
+  },
   "reinvitedUserId": {
     "message": "Re-invited user $ID$.",
     "placeholders": {

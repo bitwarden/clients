@@ -981,6 +981,13 @@ export class EventService {
         }
         break;
       }
+      case EventType.ProviderOrganization_NameChanged:
+        msg = this.i18nService.t("editedOrganizationIdName", this.formatProviderOrganizationId(ev));
+        humanReadableMsg = this.i18nService.t(
+          "editedOrganizationIdName",
+          this.getShortId(ev.providerOrganizationId),
+        );
+        break;
       // Org Domain claiming events
       case EventType.OrganizationDomain_Added:
         msg = humanReadableMsg = this.i18nService.t("addedDomain", this.escapeHtml(ev.domainName));

@@ -324,6 +324,24 @@ describe("EventService organization name personalization", () => {
       expect(info.humanReadableMessage).not.toContain(withNameKey);
     },
   );
+
+  it("renders ProviderOrganization_NameChanged with the short id only, even when the organization name resolves", async () => {
+    const sut = createSut();
+    const options = new EventOptions();
+    options.getOrganizationName = () => orgName;
+
+    const info = await sut.getEventInfo(
+      {
+        type: EventType.ProviderOrganization_NameChanged,
+        providerOrganizationId: "po-1111-2222",
+        providerId: "provider-1",
+      } as EventResponse,
+      options,
+    );
+
+    expect(info.humanReadableMessage).toBe("editedOrganizationIdName|po-1111-|");
+    expect(info.message).not.toContain(orgName);
+  });
 });
 
 describe("EventService shortcode escaping", () => {
