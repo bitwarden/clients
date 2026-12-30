@@ -1822,4 +1822,55 @@ describe("InlineMenuFieldQualificationService", () => {
       expect(inlineMenuFieldQualificationService.hasCurrentPasswordAutocomplete(field)).toBe(false);
     });
   });
+
+  describe("isCurrentPasswordField short-circuiting", () => {
+    it("short-circuits before calling isTotpField for non-password fields", () => {
+      const textField = mock<AutofillField>({
+        type: "text",
+        htmlID: "user-email",
+        htmlName: "user-email",
+        placeholder: "Email",
+        autoCompleteType: "",
+        "label-aria": "",
+        "label-tag": "",
+        "label-top": "",
+      });
+      const emailField = mock<AutofillField>({
+        type: "email",
+        htmlID: "email",
+        htmlName: "email",
+        placeholder: "Email",
+        autoCompleteType: "",
+      });
+      const isTotpSpy = jest.spyOn(inlineMenuFieldQualificationService, "isTotpField");
+
+      expect(inlineMenuFieldQualificationService.isCurrentPasswordField(textField)).toBe(false);
+      expect(inlineMenuFieldQualificationService.isCurrentPasswordField(emailField)).toBe(false);
+      expect(isTotpSpy).not.toHaveBeenCalled();
+    });
+
+    it("still disqualifies password fields with account-creation or TOTP keywords", () => {
+      const createPasswordField = mock<AutofillField>({
+        type: "password",
+        htmlID: "new-password",
+        htmlName: "new-password",
+        placeholder: "Create password",
+        autoCompleteType: "",
+      });
+      const totpPasswordField = mock<AutofillField>({
+        type: "password",
+        htmlID: "totp",
+        htmlName: "totp",
+        placeholder: "2FA code",
+        autoCompleteType: "one-time-code",
+      });
+
+      expect(inlineMenuFieldQualificationService.isCurrentPasswordField(createPasswordField)).toBe(
+        false,
+      );
+      expect(inlineMenuFieldQualificationService.isCurrentPasswordField(totpPasswordField)).toBe(
+        false,
+      );
+    });
+  });
 });

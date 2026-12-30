@@ -1138,12 +1138,12 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
   isCurrentPasswordField = (field: AutofillField): boolean => {
     if (
       this.fieldContainsAutocompleteValues(field, this.newPasswordAutoCompleteValue) ||
-      fieldContainsKeyword(field, AutoFillConstants.AccountCreationFieldKeywords)
+      !this.isPasswordField(field)
     ) {
       return false;
     }
 
-    return this.isPasswordField(field);
+    return !fieldContainsKeyword(field, AutoFillConstants.AccountCreationFieldKeywords);
   };
 
   /**
@@ -1185,6 +1185,10 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
    */
   private isPasswordField = (field: AutofillField): boolean => {
     const isInputPasswordType = field.type === "password";
+    if (!isInputPasswordType && !this.isLikePasswordField(field)) {
+      return false;
+    }
+
     if (
       (!isInputPasswordType &&
         this.isExcludedFieldType(field, this.excludedAutofillFieldTypesSet)) ||
@@ -1194,7 +1198,7 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
       return false;
     }
 
-    return isInputPasswordType || this.isLikePasswordField(field);
+    return true;
   };
 
   /**
