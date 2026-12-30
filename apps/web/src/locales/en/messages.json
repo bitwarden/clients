@@ -7338,6 +7338,15 @@
       }
     }
   },
+  "acceptedInvitationUserId": {
+    "message": "User $ID$ accepted invitation.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "John Smith"
+      }
+    }
+  },
   "device": {
     "message": "Device"
   },

@@ -580,3 +580,36 @@ describe("EventService provider links", () => {
     expect(info.message).toContain(`href="#/providers/${providerId}/clients?search=cccc1111"`);
   });
 });
+
+describe("EventService provider member events", () => {
+  let sut: EventService;
+
+  const i18n = mock<I18nService>();
+  i18n.t.mockImplementation((id: string, p1?: string) => `${id}${p1 ?? ""}`);
+
+  beforeEach(() => {
+    const policyService = mock<PolicyService>();
+    policyService.policies$.mockReturnValue(of([]));
+    const accountService = mock<AccountService>();
+    (accountService as any).activeAccount$ = of({ id: "user-id" });
+
+    sut = new EventService(i18n, policyService, accountService);
+  });
+
+  const providerId = "aaaa1111-2222-3333-4444-555566667777";
+  const providerUserId = "bbbb1111-2222-3333-4444-555566667777";
+
+  it("renders ProviderUser_Accepted with a link to the member and a plain short id for export", async () => {
+    const info = await sut.getEventInfo({
+      type: EventType.ProviderUser_Accepted,
+      providerId,
+      providerUserId,
+    } as EventResponse);
+
+    expect(info.message).toContain("acceptedInvitationUserId");
+    expect(info.message).toContain(
+      `href="#/providers/${providerId}/manage/members?search=bbbb1111&amp;viewEvents=${providerUserId}"`,
+    );
+    expect(info.humanReadableMessage).toBe("acceptedInvitationUserIdbbbb1111");
+  });
+});

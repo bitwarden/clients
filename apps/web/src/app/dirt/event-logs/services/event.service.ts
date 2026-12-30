@@ -879,6 +879,13 @@ export class EventService {
         msg = this.i18nService.t("removedUserId", this.formatProviderUserId(ev));
         humanReadableMsg = this.i18nService.t("removedUserId", this.getShortId(ev.providerUserId));
         break;
+      case EventType.ProviderUser_Accepted:
+        msg = this.i18nService.t("acceptedInvitationUserId", this.formatProviderUserId(ev));
+        humanReadableMsg = this.i18nService.t(
+          "acceptedInvitationUserId",
+          this.getShortId(ev.providerUserId),
+        );
+        break;
       case EventType.ProviderOrganization_Created: {
         const orgName = this.resolveOrgName(ev, options);
         if (orgName != null) {
