@@ -48,6 +48,35 @@ export function matchesType(cipher: CipherViewLike, type: CipherType | null | un
   return type == null || CipherViewLikeUtils.getType(cipher) === type;
 }
 
+/** The Passkeys chip's options. Its unset value, "Any", applies no passkey filtering. */
+export const PASSKEY_FILTER = Object.freeze({
+  /** Logins with at least one passkey stored. */
+  has: "has",
+  /** Logins without a passkey. */
+  none: "none",
+} as const);
+
+/** A {@link PASSKEY_FILTER} value. */
+export type PasskeyFilterValue = (typeof PASSKEY_FILTER)[keyof typeof PASSKEY_FILTER];
+
+/**
+ * Whether the cipher matches the Passkeys filter. Both options apply to logins only, so any other
+ * type matches neither — Type: Card with Has passkey is an empty list, as with any other
+ * combination of filters. `null` and `undefined` mean "no filter, match everything".
+ */
+export function matchesPasskey(
+  cipher: CipherViewLike,
+  passkey: PasskeyFilterValue | null | undefined,
+): boolean {
+  if (passkey == null) {
+    return true;
+  }
+  if (CipherViewLikeUtils.getType(cipher) !== CipherType.Login) {
+    return false;
+  }
+  return CipherViewLikeUtils.hasFido2Credentials(cipher) === (passkey === PASSKEY_FILTER.has);
+}
+
 /**
  * Whether the cipher matches the favorites filter.
  * `false` and `undefined` mean "no filter, match everything".

@@ -1713,6 +1713,9 @@
   "importUnassignedItemsRequireSharedFolder": {
     "message": "File contains unassigned items. To continue, move your file into a shared folder."
   },
+  "importUnassignedItemsNoSharedFolder": {
+    "message": "File contains unassigned items. To proceed, create a shared folder or choose a different vault."
+  },
   "importIntoOrganization": {
     "message": "Items will be imported into $ORGANIZATION$.",
     "placeholders": {
@@ -8868,6 +8871,18 @@
   "upgradeToViewPasswords": {
     "message": "Upgrade to view passwords"
   },
+  "healthUpgradeTitle": {
+    "message": "Find and fix risky passwords",
+    "description": "Title of the Premium upgrade prompt shown over a free user's Health report"
+  },
+  "healthUpgradeDescription": {
+    "message": "Health reports scan your vault and flag the exposed, weak, and reused passwords so you can fix them.",
+    "description": "Body of the Premium upgrade prompt shown over a free user's Health report"
+  },
+  "healthFeatureName": {
+    "message": "Health",
+    "description": "Name of the Health feature, inserted into the message shown while a Premium upgrade is confirmed, e.g. 'Premium features like Health will be available soon'"
+  },
   "categoryHealthy": {
     "message": "No items need attention",
     "description": "Accessible label for the checkmark shown on a risk category with a count of zero."
@@ -9616,6 +9631,12 @@
   "month": {
     "message": "month"
   },
+  "onePasswordLoginSecretKeyAndPasswordDesc": {
+    "message": "Please enter your 1Password secret key and password."
+  },
+  "onePasswordLoginCodeDesc": {
+    "message": "Please enter the verification code below."
+  },
   "excludedFromList": {
     "message": "Excluded from list",
     "description": "Section header for items excluded from vault health reports"
@@ -9674,5 +9695,14 @@
   },
   "premiumTrialEndedArchiveDesc": {
     "message": "To regain access to your archive, upgrade to Premium. If you edit details for an archived item before upgrading, it'll be moved back into your vault."
+  },
+  "any": {
+    "message": "Any"
+  },
+  "hasPasskey": {
+    "message": "Has passkey"
+  },
+  "noPasskey": {
+    "message": "No passkey"
   }
 }
