@@ -3,6 +3,7 @@ import { BrowserWindow, dialog, MenuItemConstructorOptions } from "electron";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 import { UrlType } from "@bitwarden/common/platform/misc/safe-urls";
+import { Utils } from "@bitwarden/common/platform/misc/utils";
 
 import { SafeShell } from "../../platform/main/safe-shell.main";
 import { isMacAppStore, isWindowsStore } from "../platform-utils.main";
@@ -101,7 +102,10 @@ export class AccountMenu implements IMenubarMenu {
         const result = await dialog.showMessageBox(this._window, {
           title: this.localize("twoStepLogin"),
           message: this.localize("twoStepLogin"),
-          detail: this.localize("twoStepLoginConfirmation"),
+          detail: this._i18nService.t(
+            "twoStepLoginConfirmationWithHost",
+            Utils.getHostname(this._webVaultUrl),
+          ),
           buttons: [this.localize("yes"), this.localize("no")],
           cancelId: 1,
           defaultId: 0,

@@ -1,7 +1,8 @@
-import { BrowserWindow } from "electron";
+import { BrowserWindow, dialog } from "electron";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
+import { UrlType } from "@bitwarden/common/platform/misc/safe-urls";
 
 import { SafeShell } from "../../platform/main/safe-shell.main";
 import * as utils from "../platform-utils.main";
@@ -18,15 +19,21 @@ jest.mock("../platform-utils.main", () => ({
   isWindowsStore: jest.fn().mockReturnValue(false),
 }));
 
-function makeMenu(isLocked = false, hasPremium = false): AccountMenu {
-  const i18nService = { t: (s: string) => s } as unknown as I18nService;
+function makeMenu(
+  isLocked = false,
+  hasPremium = false,
+  webVaultUrl = "https://vault.bitwarden.com",
+): AccountMenu {
+  const i18nService = {
+    t: (s: string, p1?: string) => (p1 ? `${s}:${p1}` : s),
+  } as unknown as I18nService;
   const messagingService = { send: jest.fn() } as unknown as MessagingService;
   const window = {} as BrowserWindow;
-  const shell = {} as SafeShell;
+  const shell = { openExternal: jest.fn() } as unknown as SafeShell;
   return new AccountMenu(
     i18nService,
     messagingService,
-    "https://vault.bitwarden.com",
+    webVaultUrl,
     window,
     isLocked,
     true,
@@ -78,6 +85,44 @@ describe("AccountMenu", () => {
       const messagingService = (menu as any)._messagingService as jest.Mocked<MessagingService>;
       (menu as any).premiumMembership.click();
       expect(messagingService.send).toHaveBeenCalledWith("openPremium", undefined);
+    });
+  });
+
+  describe("twoStepLogin", () => {
+    const mockedShowMessageBox = jest.mocked(dialog.showMessageBox);
+
+    beforeEach(() => {
+      mockedShowMessageBox.mockReset();
+      mockedShowMessageBox.mockResolvedValue({ response: 1, checkboxChecked: false });
+    });
+
+    it("names the user's own web vault host in the confirmation text", async () => {
+      const menu = makeMenu(false, false, "https://vault.bitwarden.eu");
+
+      await (menu as any).twoStepLogin.click();
+
+      const options = mockedShowMessageBox.mock.calls[0][1] as Electron.MessageBoxOptions;
+      expect(options.detail).toContain("vault.bitwarden.eu");
+      expect(options.detail).not.toContain("vault.bitwarden.com");
+    });
+
+    it("names a self-hosted web vault host in the confirmation text", async () => {
+      const menu = makeMenu(false, false, "https://bitwarden.example.org:8443");
+
+      await (menu as any).twoStepLogin.click();
+
+      const options = mockedShowMessageBox.mock.calls[0][1] as Electron.MessageBoxOptions;
+      expect(options.detail).toContain("bitwarden.example.org");
+    });
+
+    it("opens the user's own web vault when confirmed", async () => {
+      mockedShowMessageBox.mockResolvedValue({ response: 0, checkboxChecked: false });
+      const menu = makeMenu(false, false, "https://vault.bitwarden.eu");
+      const shell = (menu as any).shell as jest.Mocked<SafeShell>;
+
+      await (menu as any).twoStepLogin.click();
+
+      expect(shell.openExternal).toHaveBeenCalledWith("https://vault.bitwarden.eu", UrlType.WebUrl);
     });
   });
 });
