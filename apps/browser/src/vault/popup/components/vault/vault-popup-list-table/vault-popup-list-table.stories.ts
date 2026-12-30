@@ -39,7 +39,6 @@ import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { CollectionId, OrganizationId } from "@bitwarden/common/types/guid";
 import { CipherArchiveService } from "@bitwarden/common/vault/abstractions/cipher-archive.service";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
@@ -56,12 +55,9 @@ import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/res
 import {
   CalloutModule,
   CompactModeService,
-  DialogService,
   I18nMockService,
   ScrollLayoutService,
-  ToastService,
 } from "@bitwarden/components";
-import { ConsoleLogService, LogService } from "@bitwarden/logging";
 import { StateProvider } from "@bitwarden/state";
 import { ShareLinkService } from "@bitwarden/tools-share";
 import {
@@ -679,7 +675,6 @@ const buildProviders = (args: StoryArgs) => {
             "Archived items will appear here and will be excluded from general search results and autofill suggestions.",
         }),
     },
-    { provide: LogService, useFactory: () => new ConsoleLogService(true) },
     {
       provide: EnvironmentService,
       useValue: { environment$: of({ getIconsUrl: () => "https://icons.bitwarden.net" }) },
@@ -712,8 +707,6 @@ const buildProviders = (args: StoryArgs) => {
     },
     { provide: CipherService, useValue: {} },
     { provide: PasswordRepromptService, useValue: { passwordRepromptCheck: async () => true } },
-    { provide: ToastService, useValue: {} },
-    { provide: DialogService, useValue: {} },
     { provide: OrganizationService, useValue: { hasOrganizations: () => of(false) } },
     {
       provide: CipherAuthorizationService,
@@ -724,10 +717,6 @@ const buildProviders = (args: StoryArgs) => {
     },
     { provide: CollectionService, useValue: { decryptedCollections$: () => of([]) } },
     { provide: CipherArchiveService, useValue: { userCanArchive$: () => of(false) } },
-    {
-      provide: PlatformUtilsService,
-      useValue: {},
-    },
     { provide: EventCollectionService, useValue: {} },
     { provide: TotpService, useValue: {} },
     { provide: CoachmarkService, useValue: mockCoachmarkService },

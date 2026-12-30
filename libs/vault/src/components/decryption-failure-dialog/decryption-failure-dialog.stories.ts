@@ -1,9 +1,8 @@
 import { Meta, moduleMetadata, StoryObj, applicationConfig } from "@storybook/angular";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { CipherId } from "@bitwarden/common/types/guid";
-import { DIALOG_DATA, DialogRef, I18nMockService, ToastService } from "@bitwarden/components";
+import { DIALOG_DATA, DialogRef, I18nMockService } from "@bitwarden/components";
 
 import { DecryptionFailureDialogComponent } from "./decryption-failure-dialog.component";
 
@@ -38,8 +37,6 @@ export default {
       imports: [DecryptionFailureDialogComponent],
       providers: [
         { provide: DialogRef, useValue: { close: () => {} } },
-        { provide: PlatformUtilsService, useValue: { copyToClipboard: () => {} } },
-        { provide: ToastService, useValue: { showToast: () => {} } },
         {
           provide: I18nService,
           useFactory: () =>

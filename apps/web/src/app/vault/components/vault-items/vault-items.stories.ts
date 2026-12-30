@@ -46,16 +46,14 @@ import { LoginView } from "@bitwarden/common/vault/models/view/login.view";
 import { CipherAuthorizationService } from "@bitwarden/common/vault/services/cipher-authorization.service";
 import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
 import { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
-import { LayoutComponent, StorybookGlobalStateProvider, ToastService } from "@bitwarden/components";
+import { LayoutComponent, StorybookGlobalStateProvider } from "@bitwarden/components";
 // eslint-disable-next-line no-restricted-imports
 import { SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
-import { ConsoleLogService, LogService } from "@bitwarden/logging";
 import { GlobalStateProvider } from "@bitwarden/state";
 import { ShareLinkService } from "@bitwarden/tools-share";
 import { PasswordRepromptService, VaultBatchBarService } from "@bitwarden/vault";
 
 import { GroupView } from "../../../admin-console/organizations/core";
-import { PreloadedEnglishI18nModule } from "../../../core/tests";
 
 import { VaultItemsComponent } from "./vault-items.component";
 import { VaultItemsModule } from "./vault-items.module";
@@ -88,7 +86,6 @@ export default {
     moduleMetadata({
       imports: [VaultItemsModule, RouterModule, LayoutComponent],
       providers: [
-        { provide: LogService, useFactory: () => new ConsoleLogService(true) },
         {
           provide: EnvironmentService,
           useValue: {
@@ -234,18 +231,9 @@ export default {
     applicationConfig({
       providers: [
         importProvidersFrom(RouterModule.forRoot([], { useHash: true })),
-        importProvidersFrom(PreloadedEnglishI18nModule),
         {
           provide: GlobalStateProvider,
           useClass: StorybookGlobalStateProvider,
-        },
-        {
-          provide: PlatformUtilsService,
-          useValue: () => {},
-        },
-        {
-          provide: ToastService,
-          useValue: () => {},
         },
         {
           provide: EventCollectionService,

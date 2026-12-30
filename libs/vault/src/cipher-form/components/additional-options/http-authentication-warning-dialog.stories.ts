@@ -2,7 +2,6 @@ import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { DialogRef, I18nMockService } from "@bitwarden/components";
 
 import { HTTPAuthenticationWarningDialogComponent } from "./http-authentication-warning-dialog.component";
@@ -16,7 +15,6 @@ export default {
       imports: [HTTPAuthenticationWarningDialogComponent],
       providers: [
         { provide: DialogRef, useValue: { close: () => {} } },
-        { provide: PlatformUtilsService, useValue: { launchUri: () => {} } },
         {
           provide: I18nService,
           useFactory: () =>

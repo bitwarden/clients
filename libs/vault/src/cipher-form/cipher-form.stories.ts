@@ -31,7 +31,7 @@ import { Cipher } from "@bitwarden/common/vault/models/domain/cipher";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
 import { LoginView } from "@bitwarden/common/vault/models/view/login.view";
-import { AsyncActionsModule, ButtonModule, ItemModule, ToastService } from "@bitwarden/components";
+import { AsyncActionsModule, ButtonModule, ItemModule } from "@bitwarden/components";
 
 import { CipherFormConfig, CipherFormGenerationService, PasswordRepromptService } from "..";
 import { SshImportPromptService } from "../services/ssh-import-prompt.service";
@@ -173,12 +173,6 @@ export default {
         {
           provide: CipherFormService,
           useClass: TestAddEditFormService,
-        },
-        {
-          provide: ToastService,
-          useValue: {
-            showToast: action("showToast"),
-          },
         },
         {
           provide: PasswordRepromptService,

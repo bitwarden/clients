@@ -4,8 +4,6 @@ import { Meta, StoryObj, applicationConfig, moduleMetadata } from "@storybook/an
 
 import { I18nPipe } from "@bitwarden/ui-common";
 
-import { PreloadedEnglishI18nModule } from "../../../core/tests";
-
 import { OnboardingTaskComponent } from "./onboarding-task.component";
 import { OnboardingComponent } from "./onboarding.component";
 
@@ -17,10 +15,7 @@ export default {
       imports: [OnboardingComponent, OnboardingTaskComponent, RouterModule, I18nPipe],
     }),
     applicationConfig({
-      providers: [
-        importProvidersFrom(RouterModule.forRoot([], { useHash: true })),
-        importProvidersFrom(PreloadedEnglishI18nModule),
-      ],
+      providers: [importProvidersFrom(RouterModule.forRoot([], { useHash: true }))],
     }),
   ],
   args: {

@@ -21,12 +21,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { CollectionId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
-import {
-  DialogModule,
-  I18nMockService,
-  LayoutFooterService,
-  ToastService,
-} from "@bitwarden/components";
+import { DialogModule, I18nMockService, LayoutFooterService } from "@bitwarden/components";
 
 import { SHARED_FOLDERS_ROUTE } from "../../models/vault-scope";
 import { PinnedSharedFoldersService } from "../../services/pinned-shared-folders.service";
@@ -282,11 +277,6 @@ export default {
               return Promise.resolve(CollectionDialogOutcome.Canceled);
             },
           },
-        },
-        // The row menu confirms a pin or unpin with a toast; logged here rather than shown.
-        {
-          provide: ToastService,
-          useValue: { showToast: (options: unknown) => action("toast")(options) },
         },
         {
           provide: BULK_DELETE_DIALOG,
