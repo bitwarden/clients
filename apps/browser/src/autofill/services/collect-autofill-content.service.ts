@@ -125,6 +125,21 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
   private readonly attributeSettingsFetched: Promise<void>;
 
   private readonly nonInputFormFieldTags = new Set(["textarea", "select"]);
+  private readonly transitionalElementTagsSet = new Set([
+    "html",
+    "body",
+    "button",
+    "form",
+    "head",
+    "iframe",
+    "input",
+    "option",
+    "script",
+    "select",
+    "style",
+    "table",
+    "textarea",
+  ]);
   private readonly ignoredInputTypes = new Set([
     "hidden",
     "submit",
@@ -1395,23 +1410,9 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
       return true;
     }
 
-    const transitionalElementTagsSet = new Set([
-      "html",
-      "body",
-      "button",
-      "form",
-      "head",
-      "iframe",
-      "input",
-      "option",
-      "script",
-      "select",
-      "table",
-      "textarea",
-    ]);
     return (
       "tagName" in currentElement &&
-      transitionalElementTagsSet.has(currentElement.tagName.toLowerCase())
+      this.transitionalElementTagsSet.has(currentElement.tagName.toLowerCase())
     );
   }
 
