@@ -54,7 +54,7 @@ describe("buildCoverageView", () => {
           labelKey: "pamCoverageGaps",
           value: 2,
           unit: "count",
-          subLabelKey: "pamCoverageAcrossSharedFolderOne",
+          subLabelKey: "pamCoverageAcrossSharedFoldersSingular",
           subLabelArgs: [1],
         },
         {
@@ -62,7 +62,7 @@ describe("buildCoverageView", () => {
           labelKey: "pamCoverageSharedFoldersCovered",
           value: 33,
           unit: "percent",
-          subLabelKey: "pamCoverageSharedFolderCountMany",
+          subLabelKey: "pamCoverageSharedFolderCount",
           subLabelArgs: [1, 3],
         },
         {
@@ -70,7 +70,7 @@ describe("buildCoverageView", () => {
           labelKey: "pamCoverageItemsCovered",
           value: 44,
           unit: "percent",
-          subLabelKey: "pamCoverageItemCountMany",
+          subLabelKey: "pamCoverageItemCount",
           subLabelArgs: [4, 9],
         },
       ],
@@ -85,7 +85,7 @@ describe("buildCoverageView", () => {
       }),
     );
 
-    expect(gaps.subLabelKey).toBe("pamCoverageAcrossSharedFolderOne");
+    expect(gaps.subLabelKey).toBe("pamCoverageAcrossSharedFoldersSingular");
     expect(gaps.subLabelArgs).toEqual([1]);
   });
 
@@ -97,7 +97,7 @@ describe("buildCoverageView", () => {
       }),
     );
 
-    expect(gaps.subLabelKey).toBe("pamCoverageAcrossSharedFolderMany");
+    expect(gaps.subLabelKey).toBe("pamCoverageAcrossSharedFolders");
     expect(gaps.subLabelArgs).toEqual([2]);
   });
 
@@ -123,8 +123,8 @@ describe("buildCoverageView", () => {
       }),
     );
 
-    expect(folders.subLabelKey).toBe("pamCoverageSharedFolderCountOne");
-    expect(items.subLabelKey).toBe("pamCoverageItemCountOne");
+    expect(folders.subLabelKey).toBe("pamCoverageSharedFolderCountSingular");
+    expect(items.subLabelKey).toBe("pamCoverageItemCountSingular");
   });
 
   it("shows the three tiles together, in order", () => {

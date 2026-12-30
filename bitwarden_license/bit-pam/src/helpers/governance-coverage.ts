@@ -1,7 +1,8 @@
 /**
- * `GET /organizations/{orgId}/governance-coverage/summary`. The server says "gated" and "ungated" where
- * the epic says governed and ungoverned and the UI says "covered", and "collections" where the UI
- * says "shared folders". Every count is a non-negative integer.
+ * The governance summary the SDK returns (`GovernanceSummaryView`), kept as a plain type so this
+ * package stays free of runtime SDK imports. The server says "gated" and "ungated" where the epic
+ * says governed and ungoverned and the UI says "covered", and "collections" where the UI says
+ * "shared folders". Every count is a non-negative integer.
  */
 export type GovernanceSummary = {
   collections: { total: number; gated: number; ungated: number };
@@ -63,8 +64,8 @@ export function buildCoverageView(summary: GovernanceSummary): CoverageView {
       subLabelKey: !hasGaps
         ? "pamCoverageAllItemsCovered"
         : collections.gated === 1
-          ? "pamCoverageAcrossSharedFolderOne"
-          : "pamCoverageAcrossSharedFolderMany",
+          ? "pamCoverageAcrossSharedFoldersSingular"
+          : "pamCoverageAcrossSharedFolders",
       subLabelArgs: hasGaps ? [collections.gated] : [],
     },
     {
@@ -74,8 +75,8 @@ export function buildCoverageView(summary: GovernanceSummary): CoverageView {
       unit: "percent",
       subLabelKey:
         collections.total === 1
-          ? "pamCoverageSharedFolderCountOne"
-          : "pamCoverageSharedFolderCountMany",
+          ? "pamCoverageSharedFolderCountSingular"
+          : "pamCoverageSharedFolderCount",
       subLabelArgs: [collections.gated, collections.total],
     },
     {
@@ -83,7 +84,7 @@ export function buildCoverageView(summary: GovernanceSummary): CoverageView {
       labelKey: "pamCoverageItemsCovered",
       value: coveredPercent(items.gated, items.total),
       unit: "percent",
-      subLabelKey: items.total === 1 ? "pamCoverageItemCountOne" : "pamCoverageItemCountMany",
+      subLabelKey: items.total === 1 ? "pamCoverageItemCountSingular" : "pamCoverageItemCount",
       subLabelArgs: [items.gated, items.total],
     },
   ];
