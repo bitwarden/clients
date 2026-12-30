@@ -260,7 +260,10 @@ pub(super) fn build_sign_response(sig: &Signature) -> Vec<u8> {
 /// Returns `Some(namespace)` if the data is an SSHSIG blob, or `None` for
 /// regular SSH authentication data.
 pub(super) fn detect_namespace(data: &[u8]) -> Option<SIGNamespace> {
-    // SSHSIG format: [6-byte magic "SSHSIG"][u32 version][string namespace]...
+    // The data an agent is asked to sign is the SSHSIG "signed data", which has no version field
+    // (only the final signature blob does):
+    // [6-byte magic "SSHSIG"][string namespace][string reserved][string hash_algorithm]
+    // [string H(message)]
     // https://github.com/openssh/openssh-portable/blob/master/PROTOCOL.sshsig
     const SSHSIG_MAGIC: &[u8] = b"SSHSIG";
 
@@ -268,8 +271,7 @@ pub(super) fn detect_namespace(data: &[u8]) -> Option<SIGNamespace> {
         return None;
     }
 
-    // Skip magic (6 bytes) + version uint32 (4 bytes) = 10 bytes
-    let offset = 10;
+    let offset = SSHSIG_MAGIC.len();
     if data.len() < offset + 4 {
         return Some(SIGNamespace::Unsupported);
     }
@@ -279,7 +281,10 @@ pub(super) fn detect_namespace(data: &[u8]) -> Option<SIGNamespace> {
         return Some(SIGNamespace::Unsupported);
     }
 
-    let ns_str = std::str::from_utf8(&data[offset + 4..offset + 4 + ns_len]).ok()?;
+    // A namespace that isn't valid UTF-8 is still an SSHSIG request, just not a known one.
+    let Ok(ns_str) = std::str::from_utf8(&data[offset + 4..offset + 4 + ns_len]) else {
+        return Some(SIGNamespace::Unsupported);
+    };
     match ns_str {
         SSHSIG_NAMESPACE_GIT => Some(SIGNamespace::Git),
         SSHSIG_NAMESPACE_FILE => Some(SIGNamespace::File),
@@ -298,12 +303,8 @@ mod tests {
     const TEST_DATA: &[u8] = b"test data";
 
     fn make_sshsig_blob(namespace: &str) -> Vec<u8> {
-        let mut v = Vec::new();
-        v.extend_from_slice(b"SSHSIG");
-        v.extend_from_slice(&1u32.to_be_bytes()); // version
-        v.extend_from_slice(&(namespace.len() as u32).to_be_bytes());
-        v.extend_from_slice(namespace.as_bytes());
-        v
+        ssh_key::SshSig::signed_data(namespace, ssh_key::HashAlg::Sha512, TEST_DATA)
+            .expect("valid SSHSIG signed data")
     }
 
     #[test]
@@ -561,10 +562,36 @@ mod tests {
     }
 
     #[test]
-    fn detect_namespace_truncated_after_version_returns_unsupported() {
+    fn detect_namespace_truncated_namespace_length_returns_unsupported() {
         let mut data = Vec::new();
         data.extend_from_slice(b"SSHSIG");
-        data.extend_from_slice(&1u32.to_be_bytes()); // version only, no namespace length
+        data.extend_from_slice(&[0, 0]); // namespace length cut short
+        assert_eq!(detect_namespace(&data), Some(SIGNamespace::Unsupported));
+    }
+
+    #[test]
+    fn detect_namespace_truncated_namespace_returns_unsupported() {
+        let mut data = Vec::new();
+        data.extend_from_slice(b"SSHSIG");
+        data.extend_from_slice(&3u32.to_be_bytes());
+        data.extend_from_slice(b"gi"); // shorter than the declared length
+        assert_eq!(detect_namespace(&data), Some(SIGNamespace::Unsupported));
+
+        let mut missing_namespace = Vec::new();
+        missing_namespace.extend_from_slice(b"SSHSIG");
+        missing_namespace.extend_from_slice(&1u32.to_be_bytes()); // length 1, no namespace bytes
+        assert_eq!(
+            detect_namespace(&missing_namespace),
+            Some(SIGNamespace::Unsupported)
+        );
+    }
+
+    #[test]
+    fn detect_namespace_non_utf8_namespace_returns_unsupported() {
+        let mut data = Vec::new();
+        data.extend_from_slice(b"SSHSIG");
+        data.extend_from_slice(&1u32.to_be_bytes());
+        data.push(0xFF);
         assert_eq!(detect_namespace(&data), Some(SIGNamespace::Unsupported));
     }
 
