@@ -855,6 +855,18 @@ export class ImportControlsComponent {
         }
       });
 
+    // Blur from clicking the shared-folders checkbox would show the error and shift it mid-click.
+    this.formGroup.controls.lastPassEmail.events
+      .pipe(
+        filter((event) => event instanceof TouchedChangeEvent && event.touched),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => {
+        if (!this.continueAttempted()) {
+          this.formGroup.controls.lastPassEmail.markAsUntouched();
+        }
+      });
+
     // For a dropdown shown only because an upload collided: first pick keeps a still-valid
     // pre-file answer; replacing a file always resets it. An always-prompt vendor's selection is
     // never touched by an upload.
@@ -1143,6 +1155,7 @@ export class ImportControlsComponent {
     // touched survives disable/enable; clear it to avoid a stale error.
     this.formGroup.controls.keeperEmail.markAsUntouched();
     this.formGroup.controls.lastPassEmail.markAsUntouched();
+    this.continueAttempted.set(false);
     this.directStep.set("credentials");
   }
 
@@ -1632,8 +1645,8 @@ export class ImportControlsComponent {
     this.formGroup.controls.keeperEmail.updateValueAndValidity();
     this.formGroup.controls.lastPassEmail.updateValueAndValidity();
 
+    this.continueAttempted.set(true);
     if (this.formGroup.invalid) {
-      this.continueAttempted.set(true);
       this.formGroup.markAllAsTouched();
       return;
     }
