@@ -40,10 +40,7 @@ import {
   SsoComponentService,
   TwoFactorAuthDuoComponentService,
 } from "@bitwarden/auth/angular";
-import {
-  InternalUserDecryptionOptionsServiceAbstraction,
-  LoginEmailService,
-} from "@bitwarden/auth/common";
+import { LoginEmailService } from "@bitwarden/auth/common";
 import { AutomationCapability, ProcessReloadCapability } from "@bitwarden/automation-driver";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationApiServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/organization/organization-api.service.abstraction";
@@ -69,6 +66,7 @@ import { NoopAuthRequestAnsweringService } from "@bitwarden/common/auth/services
 import { ChangeEmailService } from "@bitwarden/common/auth/services/change-email/change-email.service";
 import { DefaultChangeEmailService } from "@bitwarden/common/auth/services/change-email/default-change-email.service";
 import { SsoJitProvisionFinishService } from "@bitwarden/common/auth/sso-jit-provision-finish";
+import { InternalUserDecryptionOptionsServiceAbstraction } from "@bitwarden/common/auth/user-decryption-options";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { ClientType } from "@bitwarden/common/enums";

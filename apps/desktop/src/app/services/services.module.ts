@@ -30,10 +30,7 @@ import {
   DefaultSsoComponentService,
   TwoFactorAuthDuoComponentService,
 } from "@bitwarden/auth/angular";
-import {
-  InternalUserDecryptionOptionsServiceAbstraction,
-  LoginEmailService,
-} from "@bitwarden/auth/common";
+import { LoginEmailService } from "@bitwarden/auth/common";
 import {
   AutomationCapability,
   BiometricsCapability,
@@ -63,6 +60,7 @@ import { WebAuthnLoginPrfKeyServiceAbstraction } from "@bitwarden/common/auth/ab
 import { PendingAuthRequestsStateService } from "@bitwarden/common/auth/services/auth-request-answering/pending-auth-requests.state";
 import { SsoJitProvisionFinishService } from "@bitwarden/common/auth/sso-jit-provision-finish";
 import { SsoUrlService } from "@bitwarden/common/auth/sso-login";
+import { InternalUserDecryptionOptionsServiceAbstraction } from "@bitwarden/common/auth/user-decryption-options";
 import { AutofillSettingsServiceAbstraction } from "@bitwarden/common/autofill/services/autofill-settings.service";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";

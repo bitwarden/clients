@@ -2,9 +2,6 @@
 // @ts-strict-ignore
 import { combineLatest, filter, firstValueFrom, map, Observable, of, switchMap } from "rxjs";
 
-// This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
-// eslint-disable-next-line no-restricted-imports
-import { InternalUserDecryptionOptionsServiceAbstraction } from "@bitwarden/auth/common";
 // eslint-disable-next-line no-restricted-imports
 import {
   Argon2KdfConfig,
@@ -30,6 +27,7 @@ import {
   SsoJitProvisionFinishService,
   SsoJitProvisionFinishSetKeyConnectorKeyRequest,
 } from "../../../auth/sso-jit-provision-finish";
+import { InternalUserDecryptionOptionsServiceAbstraction } from "../../../auth/user-decryption-options";
 import { FeatureFlag } from "../../../enums/feature-flag.enum";
 import { KeysRequest } from "../../../models/request/keys.request";
 import { ConfigService } from "../../../platform/abstractions/config/config.service";

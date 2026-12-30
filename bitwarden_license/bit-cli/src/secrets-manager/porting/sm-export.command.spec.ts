@@ -5,11 +5,11 @@ import * as path from "path";
 import { mock } from "jest-mock-extended";
 import { of } from "rxjs";
 
-import { UserDecryptionOptionsServiceAbstraction } from "@bitwarden/auth/common";
 import { SecretsManagerPortingApiService } from "@bitwarden/bit-sm";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { UserVerificationService } from "@bitwarden/common/auth/abstractions/user-verification/user-verification.service.abstraction";
 import { VerificationType } from "@bitwarden/common/auth/enums/verification-type";
+import { UserDecryptionOptionsServiceAbstraction } from "@bitwarden/common/auth/user-decryption-options";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 
 import {

@@ -4,11 +4,11 @@ import {
   SingleUserStateProvider,
   USER_DECRYPTION_OPTIONS_DISK,
   UserKeyDefinition,
-} from "@bitwarden/common/platform/state";
-import { UserId } from "@bitwarden/common/types/guid";
+} from "../../platform/state";
+import { UserId } from "../../types/guid";
 
-import { InternalUserDecryptionOptionsServiceAbstraction } from "../../abstractions/user-decryption-options.service.abstraction";
-import { UserDecryptionOptions } from "../../models";
+import { UserDecryptionOptions } from "./user-decryption-options";
+import { InternalUserDecryptionOptionsServiceAbstraction } from "./user-decryption-options.service.abstraction";
 
 export const USER_DECRYPTION_OPTIONS = new UserKeyDefinition<UserDecryptionOptions>(
   USER_DECRYPTION_OPTIONS_DISK,

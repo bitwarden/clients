@@ -1,8 +1,8 @@
 import { Observable } from "rxjs";
 
-import { UserId } from "@bitwarden/common/types/guid";
+import { UserId } from "../../types/guid";
 
-import { UserDecryptionOptions } from "../models";
+import { UserDecryptionOptions } from "./user-decryption-options";
 
 /**
  * Public service for reading user decryption options.

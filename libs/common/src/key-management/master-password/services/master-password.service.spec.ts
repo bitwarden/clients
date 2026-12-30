@@ -2,8 +2,6 @@ import { mock, MockProxy } from "jest-mock-extended";
 import { firstValueFrom } from "rxjs";
 
 // eslint-disable-next-line no-restricted-imports
-import { USER_DECRYPTION_OPTIONS } from "@bitwarden/auth/common";
-// eslint-disable-next-line no-restricted-imports
 import {
   Argon2KdfConfig,
   CryptoFunctionService,
@@ -20,6 +18,7 @@ import {
   mockAccountServiceWith,
 } from "../../../../spec";
 import { ForceSetPasswordReason } from "../../../auth/models/domain/force-set-password-reason";
+import { USER_DECRYPTION_OPTIONS } from "../../../auth/user-decryption-options";
 import { FeatureFlag } from "../../../enums/feature-flag.enum";
 import { ServerConfig } from "../../../platform/abstractions/config/server-config";
 import { SdkLoadService } from "../../../platform/abstractions/sdk/sdk-load.service";

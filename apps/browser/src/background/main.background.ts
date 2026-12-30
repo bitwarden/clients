@@ -31,11 +31,9 @@ import {
 import {
   AuthRequestService,
   AuthRequestServiceAbstraction,
-  InternalUserDecryptionOptionsServiceAbstraction,
   LoginEmailServiceAbstraction,
   DefaultLoginStrategyCacheService,
   DefaultLoginStrategySessionTimeoutService,
-  UserDecryptionOptionsService,
 } from "@bitwarden/auth/common";
 import {
   AutomaticUserConfirmationService,
@@ -82,6 +80,10 @@ import {
   SsoJitProvisionFinishApiService,
   SsoJitProvisionFinishService,
 } from "@bitwarden/common/auth/sso-jit-provision-finish";
+import {
+  InternalUserDecryptionOptionsServiceAbstraction,
+  UserDecryptionOptionsService,
+} from "@bitwarden/common/auth/user-decryption-options";
 import {
   AutofillSettingsService,
   AutofillSettingsServiceAbstraction,
