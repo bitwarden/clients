@@ -9,6 +9,7 @@ import { BadgeSettingsServiceAbstraction } from "@bitwarden/common/autofill/serv
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
 import { AnimationControlService } from "@bitwarden/common/platform/abstractions/animation-control.service";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
@@ -62,6 +63,7 @@ describe("AppearanceComponent", () => {
   const enableCompactMode$ = new BehaviorSubject<boolean>(false);
   const showQuickCopyActions$ = new BehaviorSubject<boolean>(false);
   const hasPremiumFromAnySource$ = new BehaviorSubject<boolean>(false);
+  const clickActionEnabled$ = new BehaviorSubject(false);
   const setSelectedTheme = jest.fn().mockResolvedValue(undefined);
   const setShowFavicons = jest.fn().mockResolvedValue(undefined);
   const setEnableBadgeCounter = jest.fn().mockResolvedValue(undefined);
@@ -69,6 +71,7 @@ describe("AppearanceComponent", () => {
   const setEnableCompactMode = jest.fn().mockResolvedValue(undefined);
   const setShowQuickCopyActions = jest.fn().mockResolvedValue(undefined);
   const setShowAtRiskPasswordNotifications = jest.fn().mockResolvedValue(undefined);
+  const setClickAutofillSuggestionsToView = jest.fn().mockResolvedValue(undefined);
 
   const mockWidthService: Partial<PopupSizeService> = {
     width$: new BehaviorSubject("default"),
@@ -76,6 +79,8 @@ describe("AppearanceComponent", () => {
   };
 
   beforeEach(async () => {
+    clickActionEnabled$.next(false);
+    setClickAutofillSuggestionsToView.mockClear();
     setSelectedTheme.mockClear();
     setShowFavicons.mockClear();
     setEnableBadgeCounter.mockClear();
@@ -85,6 +90,7 @@ describe("AppearanceComponent", () => {
     await TestBed.configureTestingModule({
       imports: [AppearanceComponent],
       providers: [
+        { provide: ConfigService, useValue: { getFeatureFlag$: () => clickActionEnabled$ } },
         { provide: PlatformUtilsService, useValue: mock<PlatformUtilsService>() },
         { provide: MessagingService, useValue: mock<MessagingService>() },
         { provide: I18nService, useValue: { t: (key: string) => key } },
@@ -118,6 +124,8 @@ describe("AppearanceComponent", () => {
           useValue: {
             showAtRiskPasswordNotifications$: of(true),
             setShowAtRiskPasswordNotifications,
+            clickAutofillSuggestionsToView$: of(true),
+            setClickAutofillSuggestionsToView,
           },
         },
         {
@@ -162,9 +170,25 @@ describe("AppearanceComponent", () => {
       theme: ThemeType.Light,
       enableCompactMode: false,
       showQuickCopyActions: false,
+      clickAutofillSuggestionsToView: true,
       width: "default",
       showAtRiskNotifications: true,
     });
+  });
+
+  it("shows the saved click preference when enabled and persists checkbox changes", async () => {
+    const checkbox = () =>
+      fixture.debugElement.query(By.css('input[formControlName="clickAutofillSuggestionsToView"]'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(checkbox()).toBeNull();
+
+    clickActionEnabled$.next(true);
+    fixture.detectChanges();
+    const input = checkbox().nativeElement as HTMLInputElement;
+    expect(input.checked).toBe(true);
+    input.click();
+    expect(setClickAutofillSuggestionsToView).toHaveBeenCalledWith(false);
   });
 
   describe("form changes", () => {

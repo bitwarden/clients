@@ -34,3 +34,12 @@ export const SHOW_AT_RISK_PASSWORD_NOTIFICATIONS = new UserKeyDefinition<boolean
     clearOn: [], // do not clear user settings
   },
 );
+
+export const CLICK_AUTOFILL_SUGGESTIONS_TO_VIEW = new UserKeyDefinition<boolean>(
+  VAULT_SETTINGS_DISK,
+  "clickAutofillSuggestionsToView",
+  {
+    deserializer: (obj) => obj,
+    clearOn: [], // do not clear user settings
+  },
+);

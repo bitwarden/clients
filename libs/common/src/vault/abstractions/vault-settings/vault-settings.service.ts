@@ -25,6 +25,8 @@ export abstract class VaultSettingsService {
    * to users.
    */
   abstract showAtRiskPasswordNotifications$: Observable<boolean>;
+  /** Whether clicking an autofill suggestion opens its details. */
+  abstract clickAutofillSuggestionsToView$: Observable<boolean>;
 
   /**
    * Saves the enable passkeys setting to disk.
@@ -46,4 +48,6 @@ export abstract class VaultSettingsService {
    * @param value The new value for the visibility of at-risk password notifications.
    */
   abstract setShowAtRiskPasswordNotifications(value: boolean): Promise<void>;
+  /** Saves the row-click preference for autofill suggestions. */
+  abstract setClickAutofillSuggestionsToView(value: boolean): Promise<void>;
 }

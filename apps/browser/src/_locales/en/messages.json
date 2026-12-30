@@ -3394,6 +3394,9 @@
   "vaultCustomization": {
     "message": "Vault customization"
   },
+  "clickAutofillSuggestionsToView": {
+    "message": "Click autofill suggestions to view items"
+  },
   "vaultTimeoutAction": {
     "message": "Vault timeout action"
   },

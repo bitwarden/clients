@@ -88,6 +88,7 @@ export enum FeatureFlag {
   AccessIntelligencePerformanceAtScale = "pm-43231-access-intelligence-performance-at-scale",
 
   /* Vault */
+  AutofillSuggestionClickAction = "autofill-suggestion-click-action",
   PM32009NewItemTypes = "pm-32009-new-item-types",
   PM29438_DialogWithExtensionPromptAccountAge = "pm-29438-dialog-with-extension-prompt-account-age",
   PM32180PremiumUpsellAccountAge = "pm-32180-premium-upsell-account-age",
@@ -174,6 +175,7 @@ export const DefaultFeatureFlagValue = {
   [FeatureFlag.AccessIntelligencePerformanceAtScale]: FALSE,
 
   /* Vault */
+  [FeatureFlag.AutofillSuggestionClickAction]: FALSE,
   [FeatureFlag.PM32009NewItemTypes]: FALSE,
   [FeatureFlag.PM29438_DialogWithExtensionPromptAccountAge]: 5,
   [FeatureFlag.PM32180PremiumUpsellAccountAge]: 7,

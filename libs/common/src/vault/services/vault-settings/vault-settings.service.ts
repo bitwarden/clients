@@ -4,6 +4,7 @@ import { ActiveUserState, GlobalState, StateProvider } from "../../../platform/s
 import { VaultSettingsService as VaultSettingsServiceAbstraction } from "../../abstractions/vault-settings/vault-settings.service";
 import { CipherType } from "../../enums";
 import {
+  CLICK_AUTOFILL_SUGGESTIONS_TO_VIEW,
   SHOW_CARDS_CURRENT_TAB,
   SHOW_IDENTITIES_CURRENT_TAB,
   USER_ENABLE_PASSKEYS,
@@ -57,6 +58,13 @@ export class VaultSettingsService implements VaultSettingsServiceAbstraction {
   readonly showAtRiskPasswordNotifications$: Observable<boolean> =
     this.showAtRiskPasswordNotificationsState.state$.pipe(map((x) => x ?? true));
 
+  private readonly clickAutofillSuggestionsToViewState = this.stateProvider.getActive(
+    CLICK_AUTOFILL_SUGGESTIONS_TO_VIEW,
+  );
+  readonly clickAutofillSuggestionsToView$ = this.clickAutofillSuggestionsToViewState.state$.pipe(
+    map((value) => value ?? false),
+  );
+
   constructor(
     private stateProvider: StateProvider,
     private restrictedItemTypesService: RestrictedItemTypesService,
@@ -88,5 +96,9 @@ export class VaultSettingsService implements VaultSettingsServiceAbstraction {
    */
   async setShowAtRiskPasswordNotifications(value: boolean): Promise<void> {
     await this.showAtRiskPasswordNotificationsState.update(() => value);
+  }
+
+  async setClickAutofillSuggestionsToView(value: boolean): Promise<void> {
+    await this.clickAutofillSuggestionsToViewState.update(() => value);
   }
 }

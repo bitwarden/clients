@@ -197,14 +197,18 @@
         </div>
       </button>
       <div slot="end" class="tw-flex tw-items-center tw-shrink-0 tw-relative tw-z-10">
-        @if (row.actions.showFillOnHover) {
+        @if (row.actions.hoverAction; as action) {
           <button
             type="button"
-            (click)="doAutofill(row.cipher)"
-            class="tw-text-primary-600 tw-font-semibold tw-px-2 tw-bg-transparent tw-border-0 tw-opacity-0 group-hover/row:tw-opacity-100 group-focus-within/row:tw-opacity-100"
+            bitHoverReveal
+            (click)="runRowAction(row.cipher, action)"
+            [appA11yTitle]="
+              (action === 'fill' ? 'autofillTitle' : 'viewItemTitle') | i18n: row.cipher.name
+            "
+            class="tw-text-primary-600 tw-font-semibold tw-px-2 tw-bg-transparent tw-border-0"
             bitTypography="body2"
           >
-            {{ "fill" | i18n }}
+            {{ action | i18n }}
           </button>
         }
         @if (row.actions.showLaunch && CipherViewLikeUtils.canLaunch(row.cipher)) {

@@ -12,7 +12,9 @@ import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { BadgeSettingsServiceAbstraction } from "@bitwarden/common/autofill/services/badge-settings.service";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { AnimationControlService } from "@bitwarden/common/platform/abstractions/animation-control.service";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 import { Theme, ThemeTypes } from "@bitwarden/common/platform/enums";
@@ -65,6 +67,11 @@ export class AppearanceComponent implements OnInit {
   private accountService = inject(AccountService);
   private billingAccountProfileService = inject(BillingAccountProfileStateService);
 
+  protected readonly showAutofillSuggestionClickAction = toSignal(
+    inject(ConfigService).getFeatureFlag$(FeatureFlag.AutofillSuggestionClickAction),
+    { initialValue: false },
+  );
+
   protected readonly isPremiumUser = toSignal(
     this.accountService.activeAccount$.pipe(
       getUserId,
@@ -79,6 +86,7 @@ export class AppearanceComponent implements OnInit {
     enableAnimations: true,
     enableCompactMode: false,
     showQuickCopyActions: false,
+    clickAutofillSuggestionsToView: this.formBuilder.nonNullable.control(false),
     width: "default" as PopupWidthOption,
     showAtRiskNotifications: true,
   });
@@ -129,6 +137,9 @@ export class AppearanceComponent implements OnInit {
     const showAtRiskNotifications = await firstValueFrom(
       this.vaultSettingsService.showAtRiskPasswordNotifications$,
     );
+    const clickAutofillSuggestionsToView = await firstValueFrom(
+      this.vaultSettingsService.clickAutofillSuggestionsToView$,
+    );
 
     // Set initial values for the form
     this.appearanceForm.setValue({
@@ -138,6 +149,7 @@ export class AppearanceComponent implements OnInit {
       enableAnimations,
       enableCompactMode,
       showQuickCopyActions,
+      clickAutofillSuggestionsToView,
       width,
       showAtRiskNotifications,
     });
@@ -190,6 +202,12 @@ export class AppearanceComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((showAtRiskNotifications) => {
         void this.updateShowAtRiskNotifications(showAtRiskNotifications);
+      });
+
+    this.appearanceForm.controls.clickAutofillSuggestionsToView.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((viewOnClick) => {
+        void this.vaultSettingsService.setClickAutofillSuggestionsToView(viewOnClick);
       });
   }
 

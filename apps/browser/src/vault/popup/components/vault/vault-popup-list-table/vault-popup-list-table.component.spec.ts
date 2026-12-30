@@ -18,6 +18,7 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { EventCollectionService } from "@bitwarden/common/dirt/event-logs";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -27,6 +28,7 @@ import { CipherArchiveService } from "@bitwarden/common/vault/abstractions/ciphe
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { RevealedCipherService } from "@bitwarden/common/vault/abstractions/revealed-cipher.service";
 import { TotpService } from "@bitwarden/common/vault/abstractions/totp.service";
+import { VaultSettingsService } from "@bitwarden/common/vault/abstractions/vault-settings/vault-settings.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
 import { CipherAuthorizationService } from "@bitwarden/common/vault/services/cipher-authorization.service";
@@ -122,10 +124,14 @@ describe("VaultPopupListTableComponent", () => {
   const emptyVault$ = new BehaviorSubject<boolean>(false);
   const hasFilterApplied$ = new BehaviorSubject<boolean>(false);
   const autofillAllowed$ = new BehaviorSubject<boolean>(true);
+  const clickActionEnabled$ = new BehaviorSubject(false);
+  const clickAutofillSuggestionsToView$ = new BehaviorSubject(false);
   const liveAnnouncer = mock<LiveAnnouncer>();
 
   const configService = {
-    getFeatureFlag$: jest.fn().mockReturnValue(of(false)),
+    getFeatureFlag$: jest.fn((flag: FeatureFlag) =>
+      flag === FeatureFlag.AutofillSuggestionClickAction ? clickActionEnabled$ : of(false),
+    ),
     getFeatureFlag: jest.fn().mockResolvedValue(false),
   };
 
@@ -250,6 +256,8 @@ describe("VaultPopupListTableComponent", () => {
     vaultPopupSectionService.getOpenDisplayStateForSection.mockReturnValue(() => true);
     configService.getFeatureFlag.mockResolvedValue(false);
     currentTabIsOnBlocklist$.next(false);
+    clickActionEnabled$.next(false);
+    clickAutofillSuggestionsToView$.next(false);
     autoFillCiphers$.next([]);
     favoriteCiphers$.next([]);
     filteredCiphers$.next([]);
@@ -299,6 +307,7 @@ describe("VaultPopupListTableComponent", () => {
           },
         },
         { provide: ConfigService, useValue: configService },
+        { provide: VaultSettingsService, useValue: { clickAutofillSuggestionsToView$ } },
         { provide: VAULT_ITEM_FILTER, useFactory: () => itemFilter },
         { provide: VAULT_ROW_ICON, useFactory: () => rowIcon },
         { provide: ImportUpgradeNavigationService, useValue: importUpgradeNavigationService },
@@ -1558,6 +1567,42 @@ describe("VaultPopupListTableComponent", () => {
       expect(doAutofill).not.toHaveBeenCalled();
     });
   });
+
+  it.each([false, true])(
+    "dispatches the other action from a separate focusable button when View on click is %s",
+    async (viewOnClick) => {
+      const fill = jest.spyOn(listTableSvc, "doAutofill").mockResolvedValue();
+      const view = jest.spyOn(listTableSvc, "viewCipher").mockResolvedValue();
+      const [primaryAction, secondaryAction] = viewOnClick ? [view, fill] : [fill, view];
+      const cipher = makeCipher();
+      clickActionEnabled$.next(true);
+      clickAutofillSuggestionsToView$.next(viewOnClick);
+      autoFillCiphers$.next([cipher]);
+
+      const host: HTMLElement = fixture.nativeElement;
+      host.style.height = "600px";
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      const primaryButton = host.querySelector<HTMLButtonElement>("button[data-fvw-target]")!;
+      const secondaryTitle = viewOnClick ? "autofillTitle" : "viewItemTitle";
+      const secondaryButton = host.querySelector<HTMLButtonElement>(
+        `button[aria-label="${secondaryTitle}"]`,
+      )!;
+      expect(secondaryButton.textContent?.trim()).toBe(viewOnClick ? "fill" : "view");
+
+      primaryButton.click();
+      expect(primaryAction).toHaveBeenCalledWith(cipher);
+      expect(secondaryAction).not.toHaveBeenCalled();
+
+      secondaryButton.focus();
+      expect(document.activeElement).toBe(secondaryButton);
+      secondaryButton.click();
+      expect(primaryAction).toHaveBeenCalledTimes(1);
+      expect(secondaryAction).toHaveBeenCalledTimes(1);
+      expect(secondaryAction).toHaveBeenCalledWith(cipher);
+    },
+  );
 
   describe("navigateToImport", () => {
     it("navigates to the internal import route when the import upgrade flag is off", async () => {

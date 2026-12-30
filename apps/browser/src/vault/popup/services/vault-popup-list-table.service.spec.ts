@@ -1,11 +1,13 @@
 import { TestBed, fakeAsync, tick } from "@angular/core/testing";
 import { Router } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject, firstValueFrom, map, of, Subject } from "rxjs";
+import { BehaviorSubject, filter, firstValueFrom, map, of, Subject } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import { VaultSettingsService } from "@bitwarden/common/vault/abstractions/vault-settings/vault-settings.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { SearchTextDebounceInterval } from "@bitwarden/common/vault/services/search.service";
 import { CipherViewLikeUtils } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
@@ -45,6 +47,8 @@ describe("VaultPopupListTableService", () => {
   const applyScopedFilter = jest.fn();
 
   const currentTabIsOnBlocklist$ = new BehaviorSubject<boolean>(false);
+  const clickActionEnabled$ = new BehaviorSubject<boolean | null>(false);
+  const clickAutofillSuggestionsToView$ = new BehaviorSubject(false);
   /** The chip selection, as the table's `filterValues` reports it. */
   const selectedFilters$ = new BehaviorSubject<{
     cipherType: CipherType | null;
@@ -70,6 +74,8 @@ describe("VaultPopupListTableService", () => {
     hasFilterApplied$.next(false);
     autofillAllowed$.next(true);
     currentTabIsOnBlocklist$.next(false);
+    clickActionEnabled$.next(false);
+    clickAutofillSuggestionsToView$.next(false);
     selectedFilters$.next({ cipherType: null, organization: [], collection: [], folder: [] });
     memberOrganizations$.next([]);
 
@@ -86,6 +92,13 @@ describe("VaultPopupListTableService", () => {
     TestBed.configureTestingModule({
       providers: [
         VaultPopupListTableService,
+        {
+          provide: ConfigService,
+          useValue: {
+            getFeatureFlag$: () => clickActionEnabled$.pipe(filter((flag) => flag != null)),
+          },
+        },
+        { provide: VaultSettingsService, useValue: { clickAutofillSuggestionsToView$ } },
         {
           provide: VaultPopupItemsService,
           useValue: {
@@ -405,6 +418,7 @@ describe("VaultPopupListTableService", () => {
     });
 
     it("folds to a single all-items section of filtered ciphers when searching", async () => {
+      clickActionEnabled$.next(true);
       autoFillCiphers$.next([makeCipher({ id: "a", name: "Autofill" })]);
       favoriteCiphers$.next([makeCipher({ id: "f", name: "Favorite" })]);
       filteredCiphers$.next([
@@ -418,6 +432,9 @@ describe("VaultPopupListTableService", () => {
       expect(rows).toHaveLength(2);
       expect(rows.every((r) => r._section === "allItems")).toBe(true);
       expect(rows.map((r) => r.cipher.name)).toEqual(["Match 1", "Match 2"]);
+      expect(rows.every((r) => !r.actions.primaryAutofill && r.actions.hoverAction === null)).toBe(
+        true,
+      );
     });
 
     it("is empty when there are no ciphers", async () => {
@@ -455,29 +472,49 @@ describe("VaultPopupListTableService", () => {
     };
 
     describe("resolved actions", () => {
-      it("fills autofill-section rows on click and offers View (not Autofill) in the menu", async () => {
+      it("keeps the current actions when the click-action feature is disabled", () => {
+        clickAutofillSuggestionsToView$.next(true);
         expect(autofillRow()).toMatchObject({
           primaryAutofill: true,
-          showFillOnHover: true,
+          hoverAction: "fill",
           showLaunch: false,
           showAutofillInMenu: false,
           showViewInMenu: true,
         });
       });
 
-      it("views favorites/all-items rows on click and offers Autofill (not View) in the menu", async () => {
-        expect(sectionRow("favorites")).toMatchObject({
+      it.each([
+        { viewOnClick: false, primaryAutofill: true, hoverAction: "view" },
+        { viewOnClick: true, primaryAutofill: false, hoverAction: "fill" },
+      ])("offers $hoverAction on hover when View on click is $viewOnClick", (testCase) => {
+        const { viewOnClick, primaryAutofill, hoverAction } = testCase;
+        clickActionEnabled$.next(true);
+        clickAutofillSuggestionsToView$.next(viewOnClick);
+        expect(autofillRow()).toMatchObject({ primaryAutofill, hoverAction });
+      });
+
+      it("honors a saved View preference while the flag is loading", () => {
+        clickActionEnabled$.next(null);
+        clickAutofillSuggestionsToView$.next(true);
+        expect(autofillRow()).toMatchObject({ primaryAutofill: false, hoverAction: "fill" });
+      });
+
+      it.each(["favorites", "allItems"] as const)("views %s rows on click", (section) => {
+        clickActionEnabled$.next(true);
+        expect(sectionRow(section)).toMatchObject({
           primaryAutofill: false,
-          showFillOnHover: false,
+          hoverAction: null,
           showLaunch: true,
           showAutofillInMenu: true,
           showViewInMenu: false,
         });
       });
 
-      it("never fills on click when the current URI is blocked", async () => {
+      it("offers no row fill action when the current URI is blocked", () => {
+        clickActionEnabled$.next(true);
+        clickAutofillSuggestionsToView$.next(true);
         currentTabIsOnBlocklist$.next(true);
-        expect(autofillRow()).toMatchObject({ primaryAutofill: false, showFillOnHover: false });
+        expect(autofillRow()).toMatchObject({ primaryAutofill: false, hoverAction: null });
       });
     });
 
@@ -492,12 +529,13 @@ describe("VaultPopupListTableService", () => {
       };
 
       it("never autofills, even in the autofill section where a normal row would", async () => {
+        clickActionEnabled$.next(true);
         currentTabIsOnBlocklist$.next(false);
 
         expect(autofillRow()).toMatchObject({ primaryAutofill: true });
         expect(gatedAutofillRow()).toMatchObject({
           primaryAutofill: false,
-          showFillOnHover: false,
+          hoverAction: null,
           showAutofillInMenu: false,
           titleKey: expect.stringMatching(/^viewItemTitle/),
         });

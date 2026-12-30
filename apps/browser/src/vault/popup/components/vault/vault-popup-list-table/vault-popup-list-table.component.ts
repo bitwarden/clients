@@ -52,6 +52,7 @@ import {
   defineTable,
   FilterMenuModule,
   FilterOptionNode,
+  HoverRevealDirective,
   IconButtonModule,
   IconComponent,
   IconTileOptions,
@@ -157,6 +158,7 @@ function contributedFilter(filter: VaultItemFilter | null): VaultItemFilter | nu
     ScrollCollapseSourceDirective,
     CollapseOnScrollDirective,
     FilterMenuModule,
+    HoverRevealDirective,
     IconButtonModule,
     IconComponent,
     SearchModule,
@@ -793,21 +795,18 @@ export class VaultPopupListTableComponent {
     await this.router.navigate(["/import"]);
   }
 
-  /**
-   * Primary click action for a row: autofill for autofill-section rows, otherwise navigate to view.
-   */
   onCipherSelect(row: VaultTableRow) {
-    return row.actions.primaryAutofill
-      ? this.listTableService.doAutofill(row.cipher)
-      : this.listTableService.viewCipher(row.cipher);
+    return this.runRowAction(row.cipher, row.actions.primaryAutofill ? "fill" : "view");
   }
 
   launchCipher(cipher: CipherViewLike) {
     return this.listTableService.launchCipher(cipher);
   }
 
-  doAutofill(cipher: PopupCipherViewLike) {
-    return this.listTableService.doAutofill(cipher);
+  protected runRowAction(cipher: PopupCipherViewLike, action: "fill" | "view") {
+    return action === "fill"
+      ? this.listTableService.doAutofill(cipher)
+      : this.listTableService.viewCipher(cipher);
   }
 
   /** Refreshes the current tab so the autofill suggestions repopulate. */
