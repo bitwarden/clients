@@ -879,6 +879,13 @@ export class EventService {
         msg = this.i18nService.t("removedUserId", this.formatProviderUserId(ev));
         humanReadableMsg = this.i18nService.t("removedUserId", this.getShortId(ev.providerUserId));
         break;
+      case EventType.ProviderUser_Reinvited:
+        msg = this.i18nService.t("reinvitedUserId", this.formatProviderUserId(ev));
+        humanReadableMsg = this.i18nService.t(
+          "reinvitedUserId",
+          this.getShortId(ev.providerUserId),
+        );
+        break;
       case EventType.ProviderUser_Accepted:
         msg = this.i18nService.t("acceptedInvitationUserId", this.formatProviderUserId(ev));
         humanReadableMsg = this.i18nService.t(

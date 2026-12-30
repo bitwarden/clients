@@ -126,6 +126,7 @@ export enum EventType {
   ProviderUser_Confirmed = 1801,
   ProviderUser_Updated = 1802,
   ProviderUser_Removed = 1803,
+  ProviderUser_Reinvited = 1806,
   ProviderUser_Accepted = 1807,
 
   ProviderOrganization_Created = 1900,

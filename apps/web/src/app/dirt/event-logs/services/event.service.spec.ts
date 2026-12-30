@@ -612,4 +612,18 @@ describe("EventService provider member events", () => {
     );
     expect(info.humanReadableMessage).toBe("acceptedInvitationUserIdbbbb1111");
   });
+
+  it("renders ProviderUser_Reinvited with a link to the member and a plain short id for export", async () => {
+    const info = await sut.getEventInfo({
+      type: EventType.ProviderUser_Reinvited,
+      providerId,
+      providerUserId,
+    } as EventResponse);
+
+    expect(info.message).toContain("reinvitedUserId");
+    expect(info.message).toContain(
+      `href="#/providers/${providerId}/manage/members?search=bbbb1111&amp;viewEvents=${providerUserId}"`,
+    );
+    expect(info.humanReadableMessage).toBe("reinvitedUserIdbbbb1111");
+  });
 });

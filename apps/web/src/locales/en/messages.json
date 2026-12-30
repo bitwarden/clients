@@ -7338,6 +7338,15 @@
       }
     }
   },
+  "reinvitedUserId": {
+    "message": "Re-invited user $ID$.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "John Smith"
+      }
+    }
+  },
   "acceptedInvitationUserId": {
     "message": "User $ID$ accepted invitation.",
     "placeholders": {
