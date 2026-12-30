@@ -9,6 +9,7 @@ import { getNestedFolderTree } from "@bitwarden/common/vault/utils/folder-utils"
 /** A row of the My folders table: a top-level folder. */
 export type FolderTableRow = {
   id: string;
+  icon?: string;
 
   /** The folder's own name, without its parent path. */
   name: string;
@@ -49,6 +50,7 @@ export function buildFolderRows(
   return [
     ...roots.map((root) => ({
       id: root.node.id,
+      icon: root.node.icon,
       name: root.node.name,
       displayName: root.node.name.trim() ? root.node.name : EMPTY_NAME_PLACEHOLDER,
       itemCount: itemCounts.get(root.node.id) ?? 0,
@@ -56,6 +58,7 @@ export function buildFolderRows(
     })),
     ...unnamed.map((folder) => ({
       id: folder.id,
+      icon: folder.icon,
       name: "",
       displayName: EMPTY_NAME_PLACEHOLDER,
       itemCount: itemCounts.get(folder.id) ?? 0,

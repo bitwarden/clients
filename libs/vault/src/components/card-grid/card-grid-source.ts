@@ -10,6 +10,7 @@ import { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-like-u
 import { getNestedFolderTree } from "@bitwarden/common/vault/utils/folder-utils";
 import { BitwardenIcon } from "@bitwarden/components";
 
+import { resolveFolderIcon } from "../../models/folder-icon";
 import { myFolderItemCounts, subtreeIds } from "../../models/folder-table-row";
 import {
   folderCommands,
@@ -180,7 +181,7 @@ function myFolderSource(
       id: child.id,
       name: sharedFolderName(child),
       commands: folderCommands(child.id),
-      icon: "bwi-folder",
+      icon: resolveFolderIcon(child.icon),
       nestedCount: children.length,
       itemCount: itemCounts.get(child.id) ?? 0,
     })),

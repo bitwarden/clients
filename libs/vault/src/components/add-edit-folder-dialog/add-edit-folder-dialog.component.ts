@@ -14,10 +14,13 @@ import { firstValueFrom, map, of, shareReplay, switchMap } from "rxjs";
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { NudgesService, NudgeType } from "@bitwarden/angular/vault";
+import { ClientType } from "@bitwarden/client-type";
 import { NestingDelimiter } from "@bitwarden/common/admin-console/models/collections";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { FolderApiServiceAbstraction } from "@bitwarden/common/vault/abstractions/folder/folder-api.service.abstraction";
 import { FolderService } from "@bitwarden/common/vault/abstractions/folder/folder.service.abstraction";
 import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
@@ -39,6 +42,8 @@ import {
   ToastService,
 } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
+
+import { PERSONAL_FOLDER_ICONS } from "../../models/folder-icon";
 
 export const AddEditFolderDialogResult = {
   Created: "created",
@@ -75,13 +80,25 @@ export type AddEditFolderDialogData = {
   ],
 })
 export class AddEditFolderDialogComponent implements AfterViewInit, OnInit {
+  private readonly configService = inject(ConfigService);
   private readonly nudgesService = inject(NudgesService);
+  private readonly platformUtilsService = inject(PlatformUtilsService);
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-signals
   @ViewChild(BitSubmitDirective) private bitSubmit?: BitSubmitDirective;
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-signals
   @ViewChild("submitBtn") private submitBtn?: ButtonComponent;
+
+  protected readonly folderIcons = PERSONAL_FOLDER_ICONS;
+  protected readonly showFolderIcons = toSignal(
+    this.platformUtilsService.getClientType() === ClientType.Desktop
+      ? this.configService.serverConfig$.pipe(
+          map((config) => config?.featureStates?.folderIcons === true),
+        )
+      : of(false),
+    { initialValue: false },
+  );
 
   folder: FolderView = new FolderView();
 
@@ -106,6 +123,7 @@ export class AddEditFolderDialogComponent implements AfterViewInit, OnInit {
 
   folderForm = this.formBuilder.group({
     name: ["", this.nameValidator],
+    icon: [null as string | null],
     /** Full path of the folder to nest under, `null` for none. */
     parent: [null as string | null],
   });
@@ -170,7 +188,9 @@ export class AddEditFolderDialogComponent implements AfterViewInit, OnInit {
     if (this.data?.editFolderConfig) {
       this.variant = "edit";
       this.folderForm.controls.name.setValue(this.data.editFolderConfig.folder.name);
-      this.folder = this.data.editFolderConfig.folder;
+      this.folder = Object.assign(new FolderView(), this.data.editFolderConfig.folder);
+      const icon = this.folderIcons.find((option) => option.id === this.folder.icon);
+      this.folderForm.controls.icon.setValue(icon?.id ?? null);
     } else {
       // Create a new folder view
       this.folder = new FolderView();
@@ -216,7 +236,10 @@ export class AddEditFolderDialogComponent implements AfterViewInit, OnInit {
     try {
       const activeUserId = await firstValueFrom(this.activeUserId$);
       const userKey = (await firstValueFrom(this.keyService.userKey$(activeUserId!)))!;
-      const folder = await this.folderService.encrypt(this.folder, userKey);
+      const iconControl = this.folderForm.controls.icon;
+      const folder = this.showFolderIcons() && iconControl.dirty
+        ? await this.folderService.encrypt(this.folder, userKey, iconControl.value)
+        : await this.folderService.encrypt(this.folder, userKey);
       await this.folderApiService.save(folder, activeUserId!);
 
       this.toastService.showToast({
