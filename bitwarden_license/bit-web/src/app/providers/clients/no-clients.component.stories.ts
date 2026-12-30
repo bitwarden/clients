@@ -1,8 +1,5 @@
-import { importProvidersFrom } from "@angular/core";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { action } from "storybook/actions";
-
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { NoClientsComponent } from "./no-clients.component";
 
@@ -12,9 +9,6 @@ export default {
   decorators: [
     moduleMetadata({
       imports: [NoClientsComponent],
-    }),
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
     }),
   ],
   args: {

@@ -1,7 +1,6 @@
 import { CommonModule } from "@angular/common";
-import { importProvidersFrom } from "@angular/core";
 import { ReactiveFormsModule } from "@angular/forms";
-import { applicationConfig, Meta, StoryObj } from "@storybook/angular";
+import { Meta, StoryObj } from "@storybook/angular";
 import { action } from "storybook/actions";
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
@@ -18,9 +17,7 @@ import {
   FormFieldModule,
   IconButtonModule,
   RadioButtonModule,
-  ToastService,
 } from "@bitwarden/components";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import {
   AddEditMemberDialogComponent,
@@ -66,7 +63,6 @@ function storyMeta(dialogParams: AddEditMemberDialogParams) {
           provide: DialogService,
           useValue: { openSimpleDialog: async () => true },
         },
-        { provide: ToastService, useValue: { showToast: action("ToastService.showToast") } },
         UserNamePipe,
       ],
     },
@@ -77,11 +73,7 @@ function storyMeta(dialogParams: AddEditMemberDialogParams) {
 export default {
   title: "Admin Console/Providers/Manage/Dialogs/Add Edit Member Dialog",
   component: AddEditMemberDialogComponent,
-  decorators: [
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
-    }),
-  ],
+  decorators: [],
 } satisfies Meta<AddEditMemberDialogComponent>;
 
 type Story = StoryObj<AddEditMemberDialogComponent>;

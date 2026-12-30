@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, importProvidersFrom } from "@angular/core";
+import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { provideRouter, RouterOutlet, Routes, withHashLocation } from "@angular/router";
 import { applicationConfig, Decorator, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
@@ -12,7 +12,6 @@ import { LogoutService } from "@bitwarden/common/auth/logout";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
 import { VaultTimeoutSettingsService } from "@bitwarden/common/key-management/vault-timeout";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import {
   ProviderService,
@@ -25,7 +24,6 @@ import { UserId } from "@bitwarden/common/types/guid";
 import { DialogService, StorybookGlobalStateProvider } from "@bitwarden/components";
 import { GlobalStateProvider, StateProvider } from "@bitwarden/state";
 import { LockService } from "@bitwarden/unlock";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { ProviderWarningsService } from "../billing/providers/warnings/services";
 
@@ -108,7 +106,6 @@ export default {
     }),
     applicationConfig({
       providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
         provideRouter(routes, withHashLocation()),
         { provide: GlobalStateProvider, useClass: StorybookGlobalStateProvider },
         {
@@ -145,10 +142,6 @@ export default {
           useValue: { open: (): undefined => undefined, openSimpleDialog: async () => true },
         },
         { provide: OrganizationService, useValue: { organizations$: () => of([]) } },
-        {
-          provide: PlatformUtilsService,
-          useValue: { isSelfHost: () => false, copyToClipboard: () => {} },
-        },
         {
           provide: SyncService,
           useValue: { fullSync: async () => true, getLastSync: async () => new Date() },

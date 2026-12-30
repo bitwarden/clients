@@ -1,5 +1,4 @@
-import { importProvidersFrom } from "@angular/core";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
 import { action } from "storybook/actions";
 
@@ -8,8 +7,7 @@ import { BillingApiServiceAbstraction } from "@bitwarden/common/billing/abstract
 import { PlanType, ProductTierType } from "@bitwarden/common/billing/enums";
 import { PlanResponse } from "@bitwarden/common/billing/models/response/plan.response";
 import { ProviderSubscriptionResponse } from "@bitwarden/common/billing/models/response/provider-subscription-response";
-import { DIALOG_DATA, DialogRef, ToastService } from "@bitwarden/components";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
+import { DIALOG_DATA, DialogRef } from "@bitwarden/components";
 
 import { WebProviderService } from "../services/web-provider.service";
 
@@ -72,7 +70,6 @@ export default {
       providers: [
         { provide: DIALOG_DATA, useValue: { providerId: "provider-story-1", plans } },
         { provide: DialogRef, useValue: { close: action("DialogRef.close") } },
-        { provide: ToastService, useValue: { showToast: action("ToastService.showToast") } },
         {
           provide: WebProviderService,
           useValue: {
@@ -81,9 +78,6 @@ export default {
         },
         { provide: AccountService, useValue: { activeAccount$: of({ id: "user-story-1" }) } },
       ],
-    }),
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
     }),
   ],
 } satisfies Meta<CreateClientDialogComponent>;

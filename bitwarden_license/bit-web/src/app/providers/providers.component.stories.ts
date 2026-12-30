@@ -1,4 +1,3 @@
-import { importProvidersFrom } from "@angular/core";
 import { provideRouter, RouterOutlet, Routes, withHashLocation } from "@angular/router";
 import { applicationConfig, Decorator, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
@@ -14,7 +13,6 @@ import {
   Provider,
 } from "@bitwarden/common/provider";
 import { UserId } from "@bitwarden/common/types/guid";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { ProvidersComponent } from "./providers.component";
 
@@ -85,10 +83,7 @@ export default {
       ],
     }),
     applicationConfig({
-      providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
-        provideRouter(routes, withHashLocation()),
-      ],
+      providers: [provideRouter(routes, withHashLocation())],
     }),
   ],
 } satisfies Meta<ProvidersComponent>;

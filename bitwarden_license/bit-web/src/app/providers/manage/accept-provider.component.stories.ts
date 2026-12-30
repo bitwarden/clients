@@ -1,5 +1,4 @@
 import { CommonModule } from "@angular/common";
-import { importProvidersFrom } from "@angular/core";
 import { provideRouter, RouterModule, Routes, withHashLocation } from "@angular/router";
 import { applicationConfig, Decorator, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
@@ -8,9 +7,7 @@ import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { ButtonModule, SvgModule, TypographyModule } from "@bitwarden/components";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { AcceptProviderComponent } from "./accept-provider.component";
 
@@ -33,10 +30,6 @@ function storyProviders(authStatus: AuthenticationStatus) {
       provide: ApiService,
       useValue: { postProviderUserAccept: async (): Promise<void> => undefined },
     },
-    {
-      provide: PlatformUtilsService,
-      useValue: { showToast: () => {} },
-    },
   ];
 }
 
@@ -57,10 +50,7 @@ export default {
       ],
     }),
     applicationConfig({
-      providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
-        provideRouter(routes, withHashLocation()),
-      ],
+      providers: [provideRouter(routes, withHashLocation())],
     }),
   ],
 } satisfies Meta<AcceptProviderComponent>;
