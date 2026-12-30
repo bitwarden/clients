@@ -1847,6 +1847,69 @@ export const GroupedDescription: Story = {
   }),
 };
 
+/**
+ * The same table at four text sizes, as under a browser's font size setting; CSS scales the
+ * `tw-text-*` sizes here. Rows, group headers and descriptions grow with larger text and keep their
+ * set heights with smaller text.
+ */
+export const VirtualizedEnlargedText: Story = {
+  render: () => ({
+    props: {
+      sizes: [
+        { label: "Smaller (×0.75)", scale: 0.75 },
+        { label: "Default", scale: 1 },
+        { label: "Large (×1.25)", scale: 1.25 },
+        { label: "Very large (×1.5)", scale: 1.5 },
+      ],
+      table: groupedTable,
+      trackBy: (_: number, item: GroupedRow) => item.id,
+      isLoginOrCard: (row: GroupedRow) => row.type !== "note",
+      isCard: (row: GroupedRow) => row.type === "card",
+      isNote: (row: GroupedRow) => row.type === "note",
+    },
+    styles: [
+      `
+      [data-text-scale] ::ng-deep .tw-text-xs { font-size: calc(0.75rem * var(--text-scale)); }
+      [data-text-scale] ::ng-deep .tw-text-sm { font-size: calc(0.875rem * var(--text-scale)); }
+      `,
+    ],
+    template: `
+      <div class="tw-grid tw-grid-cols-4 tw-gap-4">
+        @for (size of sizes; track size.scale) {
+          <div>
+            <h2 class="tw-mb-2 tw-text-base tw-font-bold">{{ size.label }}</h2>
+            <bit-table-v2
+              data-text-scale
+              [style.--text-scale]="size.scale"
+              [tableDef]="table"
+              presentation="list"
+              [virtualRowHeight]="64"
+              [trackBy]="trackBy"
+              [height]="6"
+            >
+              <bit-column>
+                <bit-header-cell>Name</bit-header-cell>
+                <bit-cell *bitCellDef="table.columns.name; let row">
+                  <div class="tw-flex tw-flex-col">
+                    <span class="tw-text-sm">{{ row.name }}</span>
+                    <span class="tw-text-xs tw-text-fg-body-subtle">{{ row.type }}</span>
+                  </div>
+                </bit-cell>
+              </bit-column>
+
+              <bit-row-group [match]="isLoginOrCard" description="Items this site can autofill">
+                Suggestions
+                <bit-row-group [match]="isCard">Cards</bit-row-group>
+              </bit-row-group>
+              <bit-row-group [match]="isNote">Notes</bit-row-group>
+            </bit-table-v2>
+          </div>
+        }
+      </div>
+    `,
+  }),
+};
+
 type WideRow = {
   id: number;
   name: string;
