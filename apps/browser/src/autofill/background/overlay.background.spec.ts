@@ -1,5 +1,5 @@
 import { mock, MockProxy, mockReset } from "jest-mock-extended";
-import { BehaviorSubject, of, Subject } from "rxjs";
+import { BehaviorSubject, config as rxjsConfig, of, Subject } from "rxjs";
 import { map } from "rxjs/operators";
 
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
@@ -1136,6 +1136,62 @@ describe("OverlayBackground", () => {
         { command: "closeAutofillInlineMenu", overlayElement: undefined },
         { frameId: 0 },
       );
+    });
+
+    // https://github.com/bitwarden/clients/issues/12193
+    describe("when an update runs into an error", () => {
+      let unhandledErrors: unknown[];
+
+      beforeEach(() => {
+        unhandledErrors = [];
+        rxjsConfig.onUnhandledError = (error) => unhandledErrors.push(error);
+        jest.useFakeTimers();
+        cipherService.getAllDecryptedForUrl.mockResolvedValue([loginCipher1]);
+        cipherService.sortCiphersByLastUsedThenName.mockReturnValue(-1);
+      });
+
+      afterEach(() => {
+        rxjsConfig.onUnhandledError = null;
+        jest.useRealTimers();
+      });
+
+      /** Runs an update, then leaves the throttle window and lets RxJS report what it could not deliver. */
+      async function runUpdate(updateAllCipherTypes = true) {
+        getTabFromCurrentWindowIdSpy.mockResolvedValueOnce(tab);
+        await overlayBackground.updateOverlayCiphers(updateAllCipherTypes);
+        await flushPromises();
+        jest.advanceTimersByTime(150);
+      }
+
+      it("updates the ciphers for the current tab when the focused field's tab no longer exists", async () => {
+        // The focused field's tab was discarded, replaced or closed, so under MV3 looking it up throws.
+        overlayBackground["focusedFieldData"] = createFocusedFieldDataMock({ tabId: 999 });
+        getTabSpy.mockRejectedValueOnce(new Error("No tab with id: 999."));
+
+        await runUpdate();
+
+        expect(unhandledErrors).toEqual([]);
+        expect(overlayBackground["inlineMenuCiphers"]).toStrictEqual(
+          new Map([["inline-menu-cipher-0", loginCipher1]]),
+        );
+      });
+
+      it("keeps updating the inline menu ciphers after an update fails", async () => {
+        const error = new Error("Failed to decrypt the ciphers");
+        cipherService.getAllDecryptedForUrl.mockRejectedValueOnce(error);
+
+        await runUpdate();
+        await runUpdate(false);
+
+        expect(logService.error).toHaveBeenCalledWith(
+          "Failed to update the inline menu ciphers",
+          error,
+        );
+        expect(unhandledErrors).toEqual([]);
+        expect(overlayBackground["inlineMenuCiphers"]).toStrictEqual(
+          new Map([["inline-menu-cipher-0", loginCipher1]]),
+        );
+      });
     });
 
     it("queries all cipher types, sorts them by last used, and formats them for usage in the overlay", async () => {
