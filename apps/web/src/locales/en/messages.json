@@ -19681,6 +19681,15 @@
   "pamCoverageLoadFailedDescription": {
     "message": "An error occurred. Please try again."
   },
+  "pamCoverageNoRulesTitle": {
+    "message": "No access rules yet"
+  },
+  "pamCoverageNoRulesDescription": {
+    "message": "Access rules help you control who can request access to sensitive credentials."
+  },
+  "pamCoverageCreateAccessRule": {
+    "message": "Create access rule"
+  },
   "pamCoverageNoGapsTitle": {
     "message": "No coverage gaps"
   },

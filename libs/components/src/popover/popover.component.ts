@@ -37,8 +37,12 @@ export class PopoverComponent {
   /** Where `PopoverService` renders the content by default. */
   readonly viewContainerRef = inject(ViewContainerRef);
 
-  /** Title displayed in the popover header */
+  /** Title displayed in the popover header. Leave it empty for a popover with no heading. */
   readonly title = input("");
+  /**
+   * Screen-reader name for the popover dialog. Defaults to `title`; set it when `title` is empty.
+   */
+  readonly accessibleName = input("");
   /** Emitted when the close button is clicked */
   readonly closed = output();
 

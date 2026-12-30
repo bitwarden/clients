@@ -93,6 +93,25 @@ describe("CoverageFolderChipsComponent", () => {
     expect(more()?.className).toContain("tw-bg-bg-accent-tertiary-soft");
   });
 
+  it("opens the rest in a popover with no heading, named for the column", async () => {
+    await create(
+      [
+        { id: "f-1", name: "Engineering" },
+        { id: "f-2", name: "Contractors" },
+      ],
+      "controlled",
+    );
+
+    more()?.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const dialog = document.querySelector<HTMLElement>('[role="dialog"]');
+    expect(dialog?.getAttribute("aria-label")).toBe("pamCoverageColumnControlledIn");
+    expect(dialog?.querySelector('[data-testid="bit-popover-title"]')).toBeNull();
+    expect(dialog?.textContent).toContain("Contractors");
+  });
+
   it("emits the folder when its chip is activated", async () => {
     await create([{ id: "f-1", name: "Engineering" }]);
     const selected: CoverageFolder[] = [];

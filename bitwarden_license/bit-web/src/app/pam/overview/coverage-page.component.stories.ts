@@ -83,8 +83,15 @@ const ROWS: CoverageGapRow[] = [
   ),
 ];
 
-const withGaps = (loadGaps: () => Promise<CoverageGapRow[]>) =>
-  applicationConfig({ providers: [{ provide: CoverageService, useValue: { loadGaps } }] });
+const withGaps = (loadGaps: () => Promise<CoverageGapRow[]>, hasAccessRules = true) =>
+  applicationConfig({
+    providers: [
+      {
+        provide: CoverageService,
+        useValue: { loadGaps, hasAccessRules: async () => hasAccessRules },
+      },
+    ],
+  });
 
 export default {
   title: "Web/PAM/Coverage Insights",
@@ -134,6 +141,11 @@ export const Loading: Story = {
 /** Nothing bypasses an access rule. */
 export const NoGaps: Story = {
   decorators: [withGaps(async () => [])],
+};
+
+/** The organization has no access rule yet, so there is nothing to gate. */
+export const NoAccessRules: Story = {
+  decorators: [withGaps(async () => [], false)],
 };
 
 /** The read failed; Try again reads once more. */

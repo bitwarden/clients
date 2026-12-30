@@ -3,7 +3,7 @@ import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, of, throwError } from "rxjs";
 
 import { CollectionAdminService } from "@bitwarden/admin-console/common";
-import { GatingGapView, GovernanceSdkService } from "@bitwarden/bit-pam";
+import { AccessRuleSdkService, GatingGapView, GovernanceSdkService } from "@bitwarden/bit-pam";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { OrganizationUserType } from "@bitwarden/common/admin-console/enums";
 import { PermissionsApi } from "@bitwarden/common/admin-console/models/api/permissions.api";
@@ -48,6 +48,7 @@ const GAPS = [
 
 describe("CoverageService", () => {
   let data: MockProxy<GovernanceSdkService>;
+  let accessRules: MockProxy<AccessRuleSdkService>;
   let resolver: MockProxy<AccessNameResolverService>;
   let cipherService: MockProxy<CipherService>;
   let collectionAdminService: MockProxy<CollectionAdminService>;
@@ -64,6 +65,7 @@ describe("CoverageService", () => {
       providers: [
         CoverageService,
         { provide: GovernanceSdkService, useValue: data },
+        { provide: AccessRuleSdkService, useValue: accessRules },
         { provide: AccessNameResolverService, useValue: resolver },
         {
           provide: AccountService,
@@ -83,6 +85,7 @@ describe("CoverageService", () => {
   beforeEach(() => {
     data = mock<GovernanceSdkService>();
     data.listGatingGaps.mockResolvedValue(GAPS);
+    accessRules = mock<AccessRuleSdkService>();
     resolver = mock<AccessNameResolverService>();
     resolver.resolveNames.mockResolvedValue(synced());
     cipherService = mock<CipherService>();
@@ -158,6 +161,21 @@ describe("CoverageService", () => {
     expect(rows.every((row) => row.cipherName == null)).toBe(true);
   });
 
+  describe("hasAccessRules", () => {
+    it("is true when the organization has any rule", async () => {
+      accessRules.listAccessRules.mockResolvedValue([{}] as never);
+
+      await expect(service().hasAccessRules(ORG_ID)).resolves.toBe(true);
+      expect(accessRules.listAccessRules).toHaveBeenCalledWith(ORG_ID);
+    });
+
+    it("is false when it has none", async () => {
+      accessRules.listAccessRules.mockResolvedValue([]);
+
+      await expect(service().hasAccessRules(ORG_ID)).resolves.toBe(false);
+    });
+  });
+
   it("fails when the gaps themselves cannot be read", async () => {
     data.listGatingGaps.mockRejectedValue(new Error("server down"));
 
@@ -216,6 +234,7 @@ describe("CoverageService names by role and access", () => {
     const organization = organizationFor(viewer);
     const data = mock<GovernanceSdkService>();
     data.listGatingGaps.mockResolvedValue(MATRIX_GAPS);
+    const accessRules = mock<AccessRuleSdkService>();
     const resolver = mock<AccessNameResolverService>();
     // Sync holds only what the viewer is a member of.
     resolver.resolveNames.mockResolvedValue({
@@ -241,6 +260,7 @@ describe("CoverageService names by role and access", () => {
       providers: [
         CoverageService,
         { provide: GovernanceSdkService, useValue: data },
+        { provide: AccessRuleSdkService, useValue: accessRules },
         { provide: AccessNameResolverService, useValue: resolver },
         {
           provide: AccountService,

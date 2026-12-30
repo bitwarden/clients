@@ -62,7 +62,7 @@ type LoadState = "loading" | "loaded" | "error";
 type CoverageColumn = "ungatedFolders" | "gatedFolders";
 
 /** Which message the table shows when no rows render. */
-export type CoverageEmptyState = "error" | "no-gaps" | "no-search" | "no-filter";
+export type CoverageEmptyState = "error" | "no-rules" | "no-gaps" | "no-search" | "no-filter";
 
 /**
  * The Admin Console's Coverage page, labelled "Overview", at `overview`: every item an enabled
@@ -113,6 +113,8 @@ export class CoveragePageComponent implements OnInit {
 
   protected readonly state = signal<LoadState>("loading");
   protected readonly rows = signal<CoverageGapRow[]>([]);
+  /** True once a read with no gaps finds the organization has no access rule at all. */
+  private readonly noRules = signal(false);
 
   protected readonly table = defineTable<CoverageGapRow, CoverageColumn>(this.rows);
   private readonly tableRef =
@@ -152,7 +154,7 @@ export class CoveragePageComponent implements OnInit {
       return "error";
     }
     if (this.rows().length === 0) {
-      return "no-gaps";
+      return this.noRules() ? "no-rules" : "no-gaps";
     }
     const folders = this.tableRef()?.filterValues().folders ?? [];
     return folders.length > 0 ? "no-filter" : "no-search";
@@ -166,6 +168,7 @@ export class CoveragePageComponent implements OnInit {
     this.state.set("loading");
     try {
       const rows = await this.coverage.loadGaps(this.organizationId());
+      this.noRules.set(rows.length === 0 && !(await this.hasAccessRules()));
       this.rows.set(rows);
       this.state.set("loaded");
     } catch {
@@ -174,6 +177,19 @@ export class CoveragePageComponent implements OnInit {
       this.state.set("error");
     }
   };
+
+  /**
+   * No gaps can mean no rules at all. A failed check reads as "has rules", so the page falls back to
+   * the plain "No coverage gaps" message rather than failing.
+   */
+  private async hasAccessRules(): Promise<boolean> {
+    try {
+      return await this.coverage.hasAccessRules(this.organizationId());
+    } catch {
+      // Dropped on purpose, like a failed gaps read.
+      return true;
+    }
+  }
 
   /** A stable function, so the folder chips' input does not change on every pass. */
   protected readonly folderLabel = (folder: CoverageFolder): string =>

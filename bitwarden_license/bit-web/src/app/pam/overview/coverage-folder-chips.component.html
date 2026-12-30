@@ -27,14 +27,15 @@
       ></button>
       <bit-popover
         #morePopover
-        [title]="
+        [accessibleName]="
           (kind() === 'accessible'
             ? 'pamCoverageColumnAccessibleIn'
             : 'pamCoverageColumnControlledIn'
           ) | i18n
         "
       >
-        <ul class="tw-m-0 tw-flex tw-list-none tw-flex-col tw-items-start tw-gap-2 tw-p-0">
+        <!-- No heading, so the end padding keeps the chips clear of the close button. -->
+        <ul class="tw-m-0 tw-flex tw-list-none tw-flex-col tw-items-start tw-gap-2 tw-p-0 tw-pe-7">
           @for (folder of rest(); track folder.id) {
             <li class="tw-max-w-full">
               <button

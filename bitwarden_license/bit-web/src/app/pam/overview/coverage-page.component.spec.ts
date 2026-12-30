@@ -73,6 +73,7 @@ const ROWS: CoverageGapRow[] = [
 describe("CoveragePageComponent", () => {
   let fixture: ComponentFixture<CoveragePageComponent>;
   let loadGaps: jest.Mock;
+  let hasAccessRules: jest.Mock;
 
   const settle = async () => {
     for (let i = 0; i < 3; i++) {
@@ -87,7 +88,7 @@ describe("CoveragePageComponent", () => {
       providers: [
         provideRouter([]),
         { provide: ActivatedRoute, useValue: { params: of({ organizationId: "org-1" }) } },
-        { provide: CoverageService, useValue: { loadGaps } },
+        { provide: CoverageService, useValue: { loadGaps, hasAccessRules } },
         {
           provide: I18nService,
           useValue: {
@@ -111,6 +112,7 @@ describe("CoveragePageComponent", () => {
 
   beforeEach(() => {
     loadGaps = jest.fn().mockResolvedValue(ROWS);
+    hasAccessRules = jest.fn().mockResolvedValue(true);
   });
 
   const root = () => fixture.nativeElement as HTMLElement;
@@ -300,7 +302,40 @@ describe("CoveragePageComponent", () => {
     await create();
 
     expect(query("coverage-no-gaps")?.textContent).toContain("pamCoverageNoGapsTitle");
+    expect(query("coverage-no-rules")).toBeNull();
     expect(itemNames()).toHaveLength(0);
+  });
+
+  it("checks for access rules only when there are no gaps", async () => {
+    await create();
+
+    expect(hasAccessRules).not.toHaveBeenCalled();
+  });
+
+  describe("with no access rules", () => {
+    beforeEach(() => {
+      loadGaps = jest.fn().mockResolvedValue([]);
+      hasAccessRules = jest.fn().mockResolvedValue(false);
+    });
+
+    it("says there are no rules yet, with a Create access rule button", async () => {
+      await create();
+
+      const lockup = query("coverage-no-rules");
+      expect(hasAccessRules).toHaveBeenCalledWith("org-1");
+      expect(lockup?.textContent).toContain("pamCoverageNoRulesTitle");
+      expect(lockup?.textContent).toContain("pamCoverageNoRulesDescription");
+      expect(query("coverage-create-rule")?.textContent).toContain("pamCoverageCreateAccessRule");
+      expect(query("coverage-no-gaps")).toBeNull();
+    });
+
+    it("falls back to the no-gaps state when the rules cannot be read", async () => {
+      hasAccessRules.mockRejectedValue(new Error("boom"));
+      await create();
+
+      expect(query("coverage-no-gaps")).not.toBeNull();
+      expect(query("coverage-no-rules")).toBeNull();
+    });
   });
 
   describe("when the read fails", () => {

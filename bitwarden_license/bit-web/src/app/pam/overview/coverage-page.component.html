@@ -63,6 +63,23 @@
               </button>
             </bit-status-lockup>
           }
+          @case ("no-rules") {
+            <bit-status-lockup data-testid="coverage-no-rules">
+              <span slot="title">{{ "pamCoverageNoRulesTitle" | i18n }}</span>
+              <span slot="description">{{ "pamCoverageNoRulesDescription" | i18n }}</span>
+              <!-- No action yet: creating a rule from here comes later. -->
+              <button
+                slot="button"
+                type="button"
+                bitButton
+                buttonType="primary"
+                id="coverage_button_create-rule"
+                data-testid="coverage-create-rule"
+              >
+                {{ "pamCoverageCreateAccessRule" | i18n }}
+              </button>
+            </bit-status-lockup>
+          }
           @case ("no-gaps") {
             <bit-status-lockup data-testid="coverage-no-gaps">
               <bit-svg slot="graphic" [content]="partySvg" />

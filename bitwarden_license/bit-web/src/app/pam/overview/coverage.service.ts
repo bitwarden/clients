@@ -2,7 +2,7 @@ import { Injectable, inject } from "@angular/core";
 import { firstValueFrom } from "rxjs";
 
 import { CollectionAdminService } from "@bitwarden/admin-console/common";
-import { GatingGapView, GovernanceSdkService } from "@bitwarden/bit-pam";
+import { AccessRuleSdkService, GatingGapView, GovernanceSdkService } from "@bitwarden/bit-pam";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -48,6 +48,7 @@ type Names = {
 @Injectable()
 export class CoverageService {
   private readonly governance = inject(GovernanceSdkService);
+  private readonly accessRules = inject(AccessRuleSdkService);
   private readonly resolver = inject(AccessNameResolverService);
   private readonly accountService = inject(AccountService);
   private readonly organizationService = inject(OrganizationService);
@@ -71,6 +72,14 @@ export class CoverageService {
         gatedFolders: gap.gatedCollectionIds.map(folder),
       };
     });
+  }
+
+  /**
+   * Whether the organization has any access rule, enabled or not. With none, the page offers to
+   * create one rather than reporting no gaps. Errors reach the caller.
+   */
+  async hasAccessRules(organizationId: OrganizationId): Promise<boolean> {
+    return (await this.accessRules.listAccessRules(organizationId)).length > 0;
   }
 
   private async resolveNames(organizationId: OrganizationId, gaps: CoverageGap[]): Promise<Names> {
