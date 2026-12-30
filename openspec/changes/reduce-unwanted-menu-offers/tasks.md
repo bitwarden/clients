@@ -4,7 +4,7 @@
 
 ## 1. Rules
 
-- [ ] 1.1 Test then leave out the words of list rows in `signals.ts`; verify the scenarios of "Rows of a list" and score it
+- [x] 1.1 Test then leave out the words of list rows in `signals.ts`; verify the scenarios of "Rows of a list" and score it
 - [ ] 1.2 Test then give a username in a card form the fill type none in `fill-type-table.ts`; verify the scenario of "Username in a card form" and score it
 - [ ] 1.3 Test then add customer service and support to the words of `none` in `vocabulary.ts`; verify the scenario of "Contacts of a company" and score it
 - [ ] 1.4 Describe each rule in `design.md` of the module

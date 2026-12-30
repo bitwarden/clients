@@ -255,6 +255,55 @@ describe("classifyFields", () => {
     });
   });
 
+  describe("rows of a list", () => {
+    const person = [text("Name"), text("Street address"), text("Email", { type: "email" })];
+    const offersOnRow = (labels: string[], htmlName: string) => {
+      const row = labels.map((label) => text(label, { htmlName }));
+      return fillTypesOf(pageWith([...person, ...row])).slice(person.length);
+    };
+
+    it("offers nothing on fields that share the name of a list", () => {
+      const labels = ["Name, Row 1", "Address, Row 1", "Email, Row 1"];
+
+      expect(offersOnRow(labels, "input_11[]")).toEqual(["none", "none", "none"]);
+    });
+
+    it("keeps the offers on the form's other fields", () => {
+      const row = ["Name", "Address", "Email"].map((label) => text(label, { htmlName: "rows[]" }));
+
+      expect(fillTypesOf(pageWith([...person, ...row])).slice(0, 3)).toEqual([
+        "Identity",
+        "Identity",
+        "Identity",
+      ]);
+    });
+
+    it.each<[string, string[], string]>([
+      ["only two fields share the name", ["Address", "Email"], "input_11[]"],
+      ["the name is of no list", ["Name", "Address", "Email"], "field"],
+      ["the name says what they hold", ["Email", "Work email", "Other email"], "email[]"],
+    ])("offers identities where %s", (_, labels, htmlName) => {
+      expect(new Set(offersOnRow(labels, htmlName))).toEqual(new Set(["Identity"]));
+    });
+
+    it("offers an identity where autocomplete says what the fields hold", () => {
+      const row = ["name", "street-address", "email"].map((autoCompleteType) =>
+        text("", { htmlName: "rows[]", autoCompleteType }),
+      );
+
+      expect(fillTypesOf(pageWith(row))).toEqual(["Identity", "Identity", "Identity"]);
+    });
+
+    it.each(["code[]", "digits[]"])(
+      "offers a login on a code split over inputs named %s",
+      (name) => {
+        const digits = Array.from({ length: 6 }, () => text("One-time code", { htmlName: name }));
+
+        expect(new Set(fillTypesOf(pageWith(digits)))).toEqual(new Set(["Login"]));
+      },
+    );
+  });
+
   describe("words read in context", () => {
     const rolesOn = (page: AutofillPageDetails) => answers(page).map(({ role }) => role);
 

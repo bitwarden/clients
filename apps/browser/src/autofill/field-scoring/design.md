@@ -76,6 +76,9 @@ A few words are read with care, because they mean something else more often than
   it is part of an order number or a number of guests.
 - **A card number nearby** strengthens the card roles that a field's own words or `autocomplete`
   speak for. It says nothing about the other fields of a card form.
+- **Rows of a list** want nothing. Three or more text fields with the same name that ends in "[]", such
+  as "guests[]", ask about other people or things, so their words do not count. They do if the name
+  says what the field holds, as in "email[]", or if they name a one-time code.
 - **A word of up to three letters**, such as "cc" or "zip", has to be one word in the text as well.
   Longer words and phrases match however the text splits them.
 

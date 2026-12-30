@@ -43,6 +43,8 @@ const MostWordsAboutCode = 12;
 const ShortWord = 3;
 /** A group with more text fields than this has "many". */
 const ManyTextFields = 4;
+/** This many text fields with the name of a list are a row of it. */
+const FewestInListRow = 3;
 
 const cardRoles: ReadonlySet<FieldRole> = new Set<FieldRole>([
   "cardholderName",
@@ -510,7 +512,7 @@ function isSearchBox(field: AutofillField): boolean {
  * login screens may hide its password.
  */
 export function extractSignals({ form, pageAddress, fields }: FieldGroup): GroupSignals {
-  const read = fields.map((field) => [field, readField(field)] as const);
+  const read = withoutListRows(fields.map((field) => [field, readField(field)] as const));
   const hasCardFields = read.some(([, found]) => plainlyNamesCard(found));
   const evidence = new Map(
     hasCardFields ? read : read.map(([field, found]) => [field, withoutLoneNumber(found)]),
@@ -555,6 +557,30 @@ export function extractSignals({ form, pageAddress, fields }: FieldGroup): Group
         : []),
     ]),
   };
+}
+
+/**
+ * Takes the words from the rows of a list, whose fields share a name such as "guests[]". They ask
+ * about other people or things: "Email, Row 1" is not the user's email. A name or `autocomplete`
+ * that says what the field holds still counts, and so does a code split over several inputs.
+ */
+function withoutListRows(
+  read: (readonly [AutofillField, FieldEvidence])[],
+): (readonly [AutofillField, FieldEvidence])[] {
+  const sizes = new Map<string, number>();
+  for (const [field] of read) {
+    if (isTextInput(field) && field.htmlName?.endsWith("[]")) {
+      sizes.set(field.htmlName, (sizes.get(field.htmlName) ?? 0) + 1);
+    }
+  }
+  return read.map(([field, found]) => {
+    const isInListRow =
+      isTextInput(field) &&
+      (sizes.get(field.htmlName ?? "") ?? 0) >= FewestInListRow &&
+      !found.nameOrId.size &&
+      !found.named.has("oneTimeCode");
+    return [field, isInListRow ? withoutWords(found, () => true) : found] as const;
+  });
 }
 
 /**
