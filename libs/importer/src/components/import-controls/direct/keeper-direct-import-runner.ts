@@ -6,7 +6,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { DialogService } from "@bitwarden/components";
 
-import { KeeperRegion } from "../../../importers/keeper/access";
+import { KeeperRegion } from "../../../importers/keeper/access/enums";
 import { ImportRecordError, ImportResult } from "../../../models";
 import { keeperImportGate, shouldSubmitAfterDialog } from "../../keeper/keeper-import-gate";
 import { keeperValidationErrorI18nKey } from "../../keeper/keeper-validation-error";

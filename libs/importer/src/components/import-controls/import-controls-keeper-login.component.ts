@@ -35,7 +35,7 @@ import {
   DnaMethod,
   DuoMethod,
   TwoFactorMethod,
-} from "../../importers/keeper/access";
+} from "../../importers/keeper/access/enums";
 
 import { KeeperInlineAuthUi, KeeperInlineScreen } from "./direct/keeper/keeper-inline-auth-ui";
 import { ImportControlsKeeperCodeFieldComponent } from "./import-controls-keeper-code-field.component";

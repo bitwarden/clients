@@ -14,7 +14,10 @@ import { ImportResult } from "../../models";
 import { ImportRecordError, ImportRecordErrorReason } from "../../models/import-record-error";
 import { BaseImporter } from "../base-importer";
 
-import { Vault, VaultField, VaultItem, VaultRecordError, VaultRecordErrorReason } from "./access";
+import { VaultRecordError, VaultRecordErrorReason } from "./access/models/vault-error";
+import { VaultField } from "./access/models/vault-field";
+import { VaultItem } from "./access/models/vault-item";
+import type { Vault } from "./access/vault";
 
 type Reference = {
   id: string;

@@ -5,7 +5,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { DialogService, ToastService } from "@bitwarden/components";
 
-import { TwoFactorMethod } from "../../../../importers/keeper/access";
+import { TwoFactorMethod } from "../../../../importers/keeper/access/enums";
 import { KEEPER_SSO_TAB_MONITOR } from "../../../keeper/services/keeper-sso-tab-monitor";
 
 import { KeeperAuthSession, KeeperInlineStage } from "./keeper-auth-session";
