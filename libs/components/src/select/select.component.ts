@@ -16,6 +16,7 @@ import {
   signal,
   untracked,
   viewChild,
+  ViewEncapsulation,
 } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import {
@@ -72,6 +73,10 @@ function sameOptions<T>(a: Option<T>[] | undefined, b: Option<T>[]): boolean {
 
 @Component({
   selector: "bit-select",
+  // Unencapsulated because the ng-select dropdown is appended to `body`, outside this view.
+  // Shared with `MultiSelectComponent`.
+  styleUrl: "../multi-select/scss/bw.theme.scss",
+  encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: "select.component.html",
   hostDirectives: [

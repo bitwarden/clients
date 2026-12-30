@@ -7,6 +7,7 @@ import {
   Signal,
   TemplateRef,
   viewChild,
+  ViewEncapsulation,
 } from "@angular/core";
 
 import { TooltipPosition } from "./tooltip-positions";
@@ -25,6 +26,10 @@ export const TOOLTIP_DATA = new InjectionToken<TooltipData>("TOOLTIP_DATA");
  */
 @Component({
   selector: "bit-tooltip",
+  // Unencapsulated because the arrow placement classes (`bit-tooltip-above-center` etc.) and the
+  // `:has()` rule target the CDK overlay pane, outside this component's view.
+  styleUrl: "./tooltip.component.css",
+  encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: "./tooltip.component.html",
   imports: [CommonModule],

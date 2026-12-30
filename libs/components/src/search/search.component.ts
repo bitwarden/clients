@@ -9,6 +9,7 @@ import {
   signal,
   untracked,
   viewChild,
+  ViewEncapsulation,
 } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import {
@@ -39,6 +40,9 @@ let nextId = 0;
  */
 @Component({
   selector: "bit-search",
+  // Unencapsulated to keep the existing global selectors (`bit-search input[type="search"]`) working as-is.
+  styleUrl: "./search.component.css",
+  encapsulation: ViewEncapsulation.None,
   templateUrl: "./search.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
