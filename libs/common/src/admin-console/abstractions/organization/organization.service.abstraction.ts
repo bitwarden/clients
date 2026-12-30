@@ -1,9 +1,10 @@
 import { combineLatest, map, Observable } from "rxjs";
 
 import { UserId } from "../../../types/guid";
-import { PolicyType } from "../../enums";
+import { OrganizationUserStatusType, PolicyType } from "../../enums";
 import { OrganizationData } from "../../models/data/organization.data";
 import { Organization } from "../../models/domain/organization";
+import { Policy } from "../../models/domain/policy";
 import { PolicyService } from "../policy/policy.service.abstraction";
 
 export function canAccessVaultTab(org: Organization): boolean {
@@ -58,6 +59,23 @@ export function canAccessBillingTab(org: Organization): boolean {
  */
 export function canAccessAccessIntelligence(org: Organization): boolean {
   return org.canUseAccessIntelligence && org.canAccessReports;
+}
+
+export function isConfirmedEnabledMemberOrg(org: Organization): boolean {
+  return org.isMember && org.enabled && org.status === OrganizationUserStatusType.Confirmed;
+}
+
+/**
+ * Returns the subset of `orgs` enforcing {@link PolicyType.OrganizationDataOwnership} when at
+ * least one organization matches an active policy; otherwise returns `orgs` unchanged.
+ */
+export function filterOrganizationsByOwnershipPolicy(
+  orgs: Organization[],
+  policies: Pick<Policy, "organizationId">[],
+): Organization[] {
+  const policyOrgIds = new Set(policies.map((p) => p.organizationId));
+  const policyOrgs = orgs.filter((o) => policyOrgIds.has(o.id));
+  return policyOrgs.length > 0 ? policyOrgs : orgs;
 }
 
 export function canAccessOrgAdmin(org: Organization): boolean {

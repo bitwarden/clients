@@ -1,0 +1,47 @@
+<ng-template #fields>
+  <div [formGroup]="state.form">
+    <bit-form-field [id]="ownerFieldId()">
+      <bit-label>{{ "defaultItemOwner" | i18n }}</bit-label>
+      <bit-select formControlName="organizationId">
+        @if (state.allowPersonalOwnership()) {
+          <bit-option
+            [value]="null"
+            [label]="'myVault' | i18n"
+            [iconTile]="state.personalVaultTile()"
+          ></bit-option>
+        }
+        @for (org of state.organizations(); track org.id) {
+          <bit-option
+            [value]="org.id"
+            [label]="org.name"
+            [iconTile]="state.orgIconTiles().get(org.id)"
+          ></bit-option>
+        }
+      </bit-select>
+      <bit-hint>{{ "defaultItemOwnerDesc" | i18n }}</bit-hint>
+    </bit-form-field>
+
+    @if (state.selectedOrganizationId()) {
+      <bit-form-field [id]="collectionFieldId()" [disableMargin]="showCard()">
+        <bit-label>{{ "defaultItemCollection" | i18n }}</bit-label>
+        <bit-select formControlName="collectionId">
+          <bit-option [value]="null" [label]="'noDefaultCollection' | i18n"></bit-option>
+          @for (collection of state.collectionOptions(); track collection.id) {
+            <bit-option [value]="collection.id" [label]="collection.name"></bit-option>
+          }
+        </bit-select>
+        <bit-hint>{{ "defaultItemCollectionDesc" | i18n }}</bit-hint>
+      </bit-form-field>
+    }
+  </div>
+</ng-template>
+
+@if (state.organizations().length > 0) {
+  @if (showCard()) {
+    <bit-card>
+      <ng-container *ngTemplateOutlet="fields"></ng-container>
+    </bit-card>
+  } @else {
+    <ng-container *ngTemplateOutlet="fields"></ng-container>
+  }
+}

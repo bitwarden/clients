@@ -4,13 +4,16 @@ import { firstValueFrom, of } from "rxjs";
 import { newGuid } from "@bitwarden/guid";
 
 import { UserId } from "../../../types/guid";
-import { PolicyType } from "../../enums";
+import { OrganizationUserStatusType, PolicyType } from "../../enums";
 import { Organization } from "../../models/domain/organization";
+import { Policy } from "../../models/domain/policy";
 import { PolicyService } from "../policy/policy.service.abstraction";
 
 import {
   canAccessAccessIntelligence,
   canAccessOrgAdmin,
+  filterOrganizationsByOwnershipPolicy,
+  isConfirmedEnabledMemberOrg,
   singleOrganizationPolicyApplies$,
 } from "./organization.service.abstraction";
 
@@ -131,5 +134,69 @@ describe("canAccessOrgAdmin", () => {
     const org = { ...none, enabled: false, canManageAccessRules: true } as Organization;
 
     expect(canAccessOrgAdmin(org)).toBe(false);
+  });
+});
+
+describe("isConfirmedEnabledMemberOrg", () => {
+  it.each([
+    {
+      name: "returns true for a confirmed enabled member organization",
+      org: {
+        isMember: true,
+        enabled: true,
+        status: OrganizationUserStatusType.Confirmed,
+      } as Organization,
+      expected: true,
+    },
+    {
+      name: "returns false for a disabled organization",
+      org: {
+        isMember: true,
+        enabled: false,
+        status: OrganizationUserStatusType.Confirmed,
+      } as Organization,
+      expected: false,
+    },
+    {
+      name: "returns false for an unconfirmed organization",
+      org: {
+        isMember: true,
+        enabled: true,
+        status: OrganizationUserStatusType.Invited,
+      } as Organization,
+      expected: false,
+    },
+    {
+      name: "returns false for a non-member organization",
+      org: {
+        isMember: false,
+        enabled: true,
+        status: OrganizationUserStatusType.Confirmed,
+      } as Organization,
+      expected: false,
+    },
+  ])("$name", ({ org, expected }) => {
+    expect(isConfirmedEnabledMemberOrg(org)).toBe(expected);
+  });
+});
+
+describe("filterOrganizationsByOwnershipPolicy", () => {
+  const alpha = { id: "org-alpha", name: "Alpha" } as Organization;
+  const zebra = { id: "org-zebra", name: "Zebra" } as Organization;
+
+  it("returns only policy-enforcing organizations when at least one matches", () => {
+    const policies = [{ organizationId: "org-zebra" } as Policy];
+
+    expect(filterOrganizationsByOwnershipPolicy([alpha, zebra], policies)).toEqual([zebra]);
+  });
+
+  it("returns all organizations when no ownership policies apply", () => {
+    expect(filterOrganizationsByOwnershipPolicy([alpha, zebra], [])).toEqual([alpha, zebra]);
+  });
+
+  it("returns all organizations when policies only reference organizations outside the list", () => {
+    const policies = [{ organizationId: "org-other" } as Policy];
+
+    expect(filterOrganizationsByOwnershipPolicy([alpha, zebra], policies)).toEqual([alpha, zebra]);
   });
 });

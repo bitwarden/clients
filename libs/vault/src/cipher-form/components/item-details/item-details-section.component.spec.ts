@@ -20,8 +20,11 @@ import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { CollectionId, OrganizationId } from "@bitwarden/common/types/guid";
+import { SyncService } from "@bitwarden/common/platform/sync";
+import { mockAccountServiceWith } from "@bitwarden/common/spec";
+import { CollectionId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { CipherArchiveService } from "@bitwarden/common/vault/abstractions/cipher-archive.service";
+import { VaultSettingsService } from "@bitwarden/common/vault/abstractions/vault-settings/vault-settings.service";
 import { Cipher } from "@bitwarden/common/vault/models/domain/cipher";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { Option, SelectComponent } from "@bitwarden/components";
@@ -72,8 +75,13 @@ describe("ItemDetailsSectionComponent", () => {
   let mockPlatformUtilsService: MockProxy<PlatformUtilsService>;
   let mockCipherArchiveService: MockProxy<CipherArchiveService>;
   let mockAvatarService: MockProxy<AvatarService>;
+  let mockSyncService: MockProxy<SyncService>;
+  let mockVaultSettingsService: MockProxy<VaultSettingsService>;
+  let lastSync$: BehaviorSubject<Date | null>;
+  let defaultItemOrganizationId$: BehaviorSubject<OrganizationId | null>;
+  let defaultItemCollectionId$: BehaviorSubject<CollectionId | null>;
 
-  const activeAccount$ = new BehaviorSubject<{ email: string }>({ email: "test@example.com" });
+  const userId = "user-1" as UserId;
   const getInitialCipherView = jest.fn<CipherView | null, []>(() => null);
   const initializedWithCachedCipher = jest.fn(() => false);
   const disableFormFields = jest.fn();
@@ -105,18 +113,35 @@ describe("ItemDetailsSectionComponent", () => {
     mockCipherArchiveService = mock<CipherArchiveService>();
     mockAvatarService = mock<AvatarService>();
     mockAvatarService.getUserAvatarColor$.mockReturnValue(of("#175ddc"));
+    lastSync$ = new BehaviorSubject<Date | null>(new Date("2026-01-01T00:00:00.000Z"));
+    mockSyncService = mock<SyncService>();
+    mockSyncService.lastSync$.mockReturnValue(lastSync$);
+    defaultItemOrganizationId$ = new BehaviorSubject<OrganizationId | null>(null);
+    defaultItemCollectionId$ = new BehaviorSubject<CollectionId | null>(null);
+    mockVaultSettingsService = mock<VaultSettingsService>();
+    Object.assign(mockVaultSettingsService, {
+      defaultItemOrganizationId$,
+      defaultItemCollectionId$,
+    });
+    mockVaultSettingsService.setDefaultItemOrganizationId.mockResolvedValue();
+    mockVaultSettingsService.setDefaultItemCollectionId.mockResolvedValue();
 
     await TestBed.configureTestingModule({
       imports: [ItemDetailsSectionComponent, CommonModule, ReactiveFormsModule],
       providers: [
         { provide: CipherFormContainer, useValue: cipherFormProvider },
         { provide: I18nService, useValue: i18nService },
-        { provide: AccountService, useValue: { activeAccount$ } },
+        {
+          provide: AccountService,
+          useValue: mockAccountServiceWith(userId, { email: "test@example.com" }),
+        },
         { provide: AvatarService, useValue: mockAvatarService },
         { provide: ConfigService, useValue: mockConfigService },
         { provide: PolicyService, useValue: mockPolicyService },
         { provide: PlatformUtilsService, useValue: mockPlatformUtilsService },
         { provide: CipherArchiveService, useValue: mockCipherArchiveService },
+        { provide: SyncService, useValue: mockSyncService },
+        { provide: VaultSettingsService, useValue: mockVaultSettingsService },
       ],
     }).compileComponents();
 
@@ -686,7 +711,7 @@ describe("ItemDetailsSectionComponent", () => {
   });
 
   describe("getDefaultCollectionId", () => {
-    it("returns matching default when flag & policy match", async () => {
+    it("returns matching default when flag & policy match without re-querying policyService", async () => {
       const def = createMockCollection("def1", "Def", "orgA");
       component.config.collections = [def] as CollectionView[];
       component.config.organizationDataOwnershipDisabled = false;
@@ -694,8 +719,10 @@ describe("ItemDetailsSectionComponent", () => {
       mockConfigService.getFeatureFlag.mockResolvedValue(true);
       mockPolicyService.policiesByType$.mockReturnValue(of([{ organizationId: "orgA" } as Policy]));
 
-      const id = await (component as any).getDefaultCollectionId("orgA");
+      await component.ngOnInit();
+      const id = (component as any).getDefaultCollectionId("orgA");
       expect(id).toEqual("def1");
+      expect(mockPolicyService.policiesByType$).toHaveBeenCalledTimes(1);
     });
 
     it("returns undefined when no default found", async () => {
@@ -704,8 +731,10 @@ describe("ItemDetailsSectionComponent", () => {
       mockConfigService.getFeatureFlag.mockResolvedValue(true);
       mockPolicyService.policiesByType$.mockReturnValue(of([{ organizationId: "orgA" } as Policy]));
 
-      const result = await (component as any).getDefaultCollectionId("orgA");
+      await component.ngOnInit();
+      const result = (component as any).getDefaultCollectionId("orgA");
       expect(result).toBeUndefined();
+      expect(mockPolicyService.policiesByType$).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -1016,5 +1045,441 @@ describe("ItemDetailsSectionComponent", () => {
         expect(orgItem.iconTile).toEqual({ icon, variant, emphasis: "bold" });
       },
     );
+  });
+
+  describe("default item owner & collection preferences", () => {
+    const org1 = { id: "org-1", name: "Family" } as Organization;
+    const org2 = { id: "org-2", name: "Work" } as Organization;
+
+    beforeEach(() => {
+      getInitialCipherView.mockReturnValue(null);
+      component.config = {
+        mode: "add",
+        organizationDataOwnershipDisabled: true,
+        isAdminConsole: false,
+        organizations: [org1, org2],
+        collections: [
+          createMockCollection(
+            "col-1",
+            "Shared",
+            "org-1",
+            false,
+            true,
+            CollectionTypes.SharedCollection,
+          ),
+          createMockCollection(
+            "col-2",
+            "Bills",
+            "org-1",
+            false,
+            true,
+            CollectionTypes.SharedCollection,
+          ),
+          createMockCollection(
+            "col-ro",
+            "ReadOnly",
+            "org-1",
+            true,
+            false,
+            CollectionTypes.SharedCollection,
+          ),
+        ],
+        folders: [],
+      } as CipherFormConfig;
+    });
+
+    it("applies saved default organization and collection in add mode", async () => {
+      defaultItemOrganizationId$.next("org-1" as OrganizationId);
+      defaultItemCollectionId$.next("col-2" as CollectionId);
+
+      await component.ngOnInit();
+
+      expect(component.itemDetailsForm.controls.organizationId.value).toBe("org-1");
+      expect(
+        (component.itemDetailsForm.controls.collectionIds.value as Array<{ id: string }>).map(
+          (c) => c.id,
+        ),
+      ).toEqual(["col-2"]);
+    });
+
+    it("prefers explicit initialValues over saved defaults", async () => {
+      defaultItemOrganizationId$.next("org-1" as OrganizationId);
+      defaultItemCollectionId$.next("col-2" as CollectionId);
+      component.config.initialValues = {
+        organizationId: "org-1" as OrganizationId,
+        collectionIds: ["col-1" as CollectionId],
+      };
+
+      await component.ngOnInit();
+
+      expect(component.itemDetailsForm.controls.organizationId.value).toBe("org-1");
+      expect(
+        (component.itemDetailsForm.controls.collectionIds.value as Array<{ id: string }>).map(
+          (c) => c.id,
+        ),
+      ).toEqual(["col-1"]);
+    });
+
+    it("respects explicit null initialValues.organizationId as personal scope over saved default org", async () => {
+      defaultItemOrganizationId$.next("org-1" as OrganizationId);
+      defaultItemCollectionId$.next("col-2" as CollectionId);
+      component.config.initialValues = {
+        organizationId: null,
+      };
+
+      await component.ngOnInit();
+
+      expect(component.itemDetailsForm.controls.organizationId.value).toBeNull();
+    });
+
+    it("ignores explicit null initialValues.organizationId when personal ownership is disabled and falls back to preferred default owner", async () => {
+      component.config.organizationDataOwnershipDisabled = false;
+      defaultItemOrganizationId$.next("org-2" as OrganizationId);
+      component.config.initialValues = {
+        organizationId: null,
+      };
+
+      await component.ngOnInit();
+
+      expect(component.itemDetailsForm.controls.organizationId.value).toBe("org-2");
+    });
+
+    it("does not overwrite a cached prefillCipher draft in add mode with saved default collection", async () => {
+      defaultItemOrganizationId$.next("org-1" as OrganizationId);
+      defaultItemCollectionId$.next("col-2" as CollectionId);
+      const cachedDraft = {
+        name: "Cached Draft",
+        organizationId: "org-1",
+        folderId: null,
+        collectionIds: [],
+        favorite: false,
+      } as unknown as CipherView;
+      getInitialCipherView.mockReturnValueOnce(cachedDraft);
+      initializedWithCachedCipher.mockReturnValueOnce(true);
+
+      await component.ngOnInit();
+
+      expect(component.itemDetailsForm.controls.organizationId.value).toBe("org-1");
+      expect(component.itemDetailsForm.controls.collectionIds.value).toBeNull();
+      expect(mockVaultSettingsService.setDefaultItemCollectionId).not.toHaveBeenCalled();
+    });
+
+    it("does not apply saved default collection when savedOrgId does not match the selected organization", async () => {
+      defaultItemOrganizationId$.next("org-2" as OrganizationId);
+      defaultItemCollectionId$.next("col-1" as CollectionId);
+      component.config.initialValues = {
+        organizationId: "org-1" as OrganizationId,
+      };
+
+      await component.ngOnInit();
+
+      expect(component.itemDetailsForm.controls.organizationId.value).toBe("org-1");
+      expect(component.itemDetailsForm.controls.collectionIds.value).toBeNull();
+      expect(mockVaultSettingsService.setDefaultItemCollectionId).not.toHaveBeenCalled();
+    });
+
+    it("skips reading saved default collection when startingSelection already has a valid collection", async () => {
+      let collectionReadCount = 0;
+      Object.defineProperty(mockVaultSettingsService, "defaultItemCollectionId$", {
+        get: () => {
+          collectionReadCount++;
+          return defaultItemCollectionId$;
+        },
+        configurable: true,
+      });
+      defaultItemOrganizationId$.next("org-1" as OrganizationId);
+      defaultItemCollectionId$.next("col-ro" as CollectionId);
+      component.config.initialValues = {
+        organizationId: "org-1" as OrganizationId,
+        collectionIds: ["col-1" as CollectionId],
+      };
+
+      await component.ngOnInit();
+
+      expect(
+        (component.itemDetailsForm.controls.collectionIds.value as Array<{ id: string }>).map(
+          (c) => c.id,
+        ),
+      ).toEqual(["col-1"]);
+      expect(collectionReadCount).toBe(0);
+      expect(mockVaultSettingsService.setDefaultItemCollectionId).not.toHaveBeenCalled();
+    });
+
+    it("does not auto-reset stored organization before initial sync completes", async () => {
+      lastSync$.next(null);
+      defaultItemOrganizationId$.next("deleted-org" as OrganizationId);
+
+      await component.ngOnInit();
+
+      expect(component.itemDetailsForm.controls.organizationId.value).toBeNull();
+      expect(mockVaultSettingsService.setDefaultItemOrganizationId).not.toHaveBeenCalled();
+    });
+
+    it("falls back to personal vault and resets stored org after sync when saved default organization no longer exists", async () => {
+      defaultItemOrganizationId$.next("deleted-org" as OrganizationId);
+
+      await component.ngOnInit();
+
+      expect(component.itemDetailsForm.controls.organizationId.value).toBeNull();
+      expect(mockVaultSettingsService.setDefaultItemOrganizationId).toHaveBeenCalledWith(
+        null,
+        userId,
+      );
+    });
+
+    it("does not auto-reset stale saved default collection before initial sync completes", async () => {
+      lastSync$.next(null);
+      defaultItemOrganizationId$.next("org-1" as OrganizationId);
+      defaultItemCollectionId$.next("col-ro" as CollectionId);
+
+      await component.ngOnInit();
+
+      expect(component.itemDetailsForm.controls.organizationId.value).toBe("org-1");
+      expect(component.itemDetailsForm.controls.collectionIds.value).toBeNull();
+      expect(mockVaultSettingsService.setDefaultItemCollectionId).not.toHaveBeenCalled();
+    });
+
+    it("ignores and resets read-only saved default collection after sync", async () => {
+      defaultItemOrganizationId$.next("org-1" as OrganizationId);
+      defaultItemCollectionId$.next("col-ro" as CollectionId);
+
+      await component.ngOnInit();
+
+      expect(component.itemDetailsForm.controls.organizationId.value).toBe("org-1");
+      expect(component.itemDetailsForm.controls.collectionIds.value).toBeNull();
+      expect(mockVaultSettingsService.setDefaultItemCollectionId).toHaveBeenCalledWith(
+        null,
+        userId,
+      );
+    });
+
+    it("skips reading or resetting saved default collection when only one writable collection remains", async () => {
+      component.config.collections = [
+        createMockCollection(
+          "col-1",
+          "Shared",
+          "org-1",
+          false,
+          true,
+          CollectionTypes.SharedCollection,
+        ),
+        createMockCollection(
+          "col-ro",
+          "ReadOnly",
+          "org-1",
+          true,
+          false,
+          CollectionTypes.SharedCollection,
+        ),
+      ];
+      defaultItemOrganizationId$.next("org-1" as OrganizationId);
+      defaultItemCollectionId$.next("col-ro" as CollectionId);
+
+      await component.ngOnInit();
+
+      expect(
+        (component.itemDetailsForm.controls.collectionIds.value as Array<{ id: string }>).map(
+          (c) => c.id,
+        ),
+      ).toEqual(["col-1"]);
+      expect(mockVaultSettingsService.setDefaultItemCollectionId).not.toHaveBeenCalled();
+    });
+
+    it("matches saved default collection by id when multiple collections share the same name", async () => {
+      component.config.collections = [
+        createMockCollection(
+          "col-a",
+          "Shared",
+          "org-1",
+          false,
+          true,
+          CollectionTypes.SharedCollection,
+        ),
+        createMockCollection(
+          "col-b",
+          "Shared",
+          "org-1",
+          false,
+          true,
+          CollectionTypes.SharedCollection,
+        ),
+      ];
+      defaultItemOrganizationId$.next("org-1" as OrganizationId);
+      defaultItemCollectionId$.next("col-b" as CollectionId);
+
+      await component.ngOnInit();
+
+      expect(
+        (component.itemDetailsForm.controls.collectionIds.value as Array<{ id: string }>).map(
+          (c) => c.id,
+        ),
+      ).toEqual(["col-b"]);
+    });
+
+    it("falls back to DefaultUserCollection under OrganizationDataOwnership policy when no saved collection applies", async () => {
+      component.config.organizationDataOwnershipDisabled = false;
+      component.config.collections = [
+        createMockCollection(
+          "col-shared",
+          "Shared",
+          "org-1",
+          false,
+          true,
+          CollectionTypes.SharedCollection,
+        ),
+        createMockCollection(
+          "col-default",
+          "My items",
+          "org-1",
+          false,
+          true,
+          CollectionTypes.DefaultUserCollection,
+        ),
+      ];
+      mockPolicyService.policiesByType$.mockReturnValue(
+        of([{ organizationId: "org-1" } as Policy]),
+      );
+      defaultItemOrganizationId$.next("org-1" as OrganizationId);
+      defaultItemCollectionId$.next(null);
+
+      await component.ngOnInit();
+
+      expect(
+        (component.itemDetailsForm.controls.collectionIds.value as Array<{ id: string }>).map(
+          (c) => c.id,
+        ),
+      ).toEqual(["col-default"]);
+    });
+
+    it("prefers policy-enforcing org over saved non-policy org without clearing storage and gates DefaultUserCollection to the policy org", fakeAsync(() => {
+      const alpha = { id: "org-alpha", name: "Alpha" } as Organization;
+      const zebra = { id: "org-zebra", name: "Zebra" } as Organization;
+      component.config.organizationDataOwnershipDisabled = false;
+      component.config.organizations = [alpha, zebra];
+      component.config.collections = [
+        createMockCollection(
+          "col-alpha-default",
+          "My items",
+          "org-alpha",
+          false,
+          true,
+          CollectionTypes.DefaultUserCollection,
+        ),
+        createMockCollection(
+          "col-alpha-shared",
+          "Alpha Shared",
+          "org-alpha",
+          false,
+          true,
+          CollectionTypes.SharedCollection,
+        ),
+        createMockCollection(
+          "col-zebra-default",
+          "My items",
+          "org-zebra",
+          false,
+          true,
+          CollectionTypes.DefaultUserCollection,
+        ),
+        createMockCollection(
+          "col-zebra-shared",
+          "Zebra Shared",
+          "org-zebra",
+          false,
+          true,
+          CollectionTypes.SharedCollection,
+        ),
+      ];
+      mockPolicyService.policiesByType$.mockReturnValue(
+        of([{ organizationId: "org-zebra" } as Policy]),
+      );
+      defaultItemOrganizationId$.next("org-alpha" as OrganizationId);
+      defaultItemCollectionId$.next("col-alpha-shared" as CollectionId);
+
+      void component.ngOnInit();
+      tick();
+
+      expect(component.itemDetailsForm.controls.organizationId.value).toBe("org-zebra");
+      expect(
+        (component.itemDetailsForm.controls.collectionIds.value as Array<{ id: string }>).map(
+          (c) => c.id,
+        ),
+      ).toEqual(["col-zebra-default"]);
+      expect(mockVaultSettingsService.setDefaultItemOrganizationId).not.toHaveBeenCalled();
+      expect(mockVaultSettingsService.setDefaultItemCollectionId).not.toHaveBeenCalled();
+
+      // Switching manually to non-policy Alpha preserves Alpha's saved collection.
+      component.itemDetailsForm.controls.organizationId.setValue("org-alpha");
+      tick();
+      expect(
+        (component.itemDetailsForm.controls.collectionIds.value as Array<{ id: string }>).map(
+          (c) => c.id,
+        ),
+      ).toEqual(["col-alpha-shared"]);
+
+      // Switching back to Zebra and then to Alpha with no saved collection must not auto-select
+      // Alpha's DefaultUserCollection.
+      defaultItemCollectionId$.next(null);
+      component.itemDetailsForm.controls.organizationId.setValue("org-zebra");
+      tick();
+      expect(
+        (component.itemDetailsForm.controls.collectionIds.value as Array<{ id: string }>).map(
+          (c) => c.id,
+        ),
+      ).toEqual(["col-zebra-default"]);
+      component.itemDetailsForm.controls.organizationId.setValue("org-alpha");
+      tick();
+      expect(component.itemDetailsForm.controls.collectionIds.value).toBeNull();
+    }));
+
+    it("does not apply saved defaults in edit mode", async () => {
+      component.config.mode = "edit";
+      defaultItemOrganizationId$.next("org-1" as OrganizationId);
+      defaultItemCollectionId$.next("col-2" as CollectionId);
+      const existing = {
+        id: "cipher-1",
+        name: "Existing",
+        organizationId: null,
+        folderId: null,
+        collectionIds: [],
+        favorite: false,
+      } as CipherView;
+      getInitialCipherView.mockReturnValue(existing);
+      fixture.componentRef.setInput("originalCipherView", existing);
+
+      await component.ngOnInit();
+
+      expect(component.itemDetailsForm.controls.organizationId.value).toBeNull();
+    });
+
+    it("does not apply saved defaults in clone mode", async () => {
+      component.config.mode = "clone";
+      defaultItemOrganizationId$.next("org-1" as OrganizationId);
+      defaultItemCollectionId$.next("col-2" as CollectionId);
+      const existing = {
+        id: "cipher-1",
+        name: "Existing",
+        organizationId: null,
+        folderId: null,
+        collectionIds: [],
+        favorite: false,
+      } as CipherView;
+      getInitialCipherView.mockReturnValue(existing);
+      fixture.componentRef.setInput("originalCipherView", existing);
+
+      await component.ngOnInit();
+
+      expect(component.itemDetailsForm.controls.organizationId.value).toBeNull();
+    });
+
+    it("does not apply saved defaults in admin console mode", async () => {
+      component.config.isAdminConsole = true;
+      defaultItemOrganizationId$.next("org-1" as OrganizationId);
+      defaultItemCollectionId$.next("col-2" as CollectionId);
+
+      await component.ngOnInit();
+
+      expect(component.itemDetailsForm.controls.organizationId.value).toBeNull();
+    });
   });
 });

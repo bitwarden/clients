@@ -16,6 +16,7 @@ import { CipherArchiveService } from "@bitwarden/common/vault/abstractions/ciphe
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { ToastService } from "@bitwarden/components";
+import { DefaultItemOwnerSettingsComponent } from "@bitwarden/vault";
 
 import { PopOutComponent } from "../../../platform/popup/components/pop-out.component";
 import { PopupHeaderComponent } from "../../../platform/popup/layout/popup-header.component";
@@ -48,6 +49,15 @@ class MockPopupPageComponent {}
 })
 class MockPopOutComponent {
   readonly show = input(true);
+}
+
+@Component({
+  selector: "vault-default-item-owner-settings",
+  template: "",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class MockDefaultItemOwnerSettingsComponent {
+  readonly showCard = input<boolean>(false);
 }
 
 describe("VaultSettingsComponent", () => {
@@ -124,10 +134,20 @@ describe("VaultSettingsComponent", () => {
     })
       .overrideComponent(VaultSettingsComponent, {
         remove: {
-          imports: [PopupHeaderComponent, PopupPageComponent, PopOutComponent],
+          imports: [
+            PopupHeaderComponent,
+            PopupPageComponent,
+            PopOutComponent,
+            DefaultItemOwnerSettingsComponent,
+          ],
         },
         add: {
-          imports: [MockPopupHeaderComponent, MockPopupPageComponent, MockPopOutComponent],
+          imports: [
+            MockPopupHeaderComponent,
+            MockPopupPageComponent,
+            MockPopOutComponent,
+            MockDefaultItemOwnerSettingsComponent,
+          ],
         },
       })
       .compileComponents();

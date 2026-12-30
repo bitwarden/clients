@@ -2,16 +2,18 @@ import { CommonModule } from "@angular/common";
 import { Component, computed, inject, OnInit } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { RouterModule } from "@angular/router";
-import { map, Observable, switchMap } from "rxjs";
+import { map, Observable, of, switchMap } from "rxjs";
 
 import { PasswordManagerLogo } from "@bitwarden/assets/svg";
 import {
   canAccessEmergencyAccess,
+  isConfirmedEnabledMemberOrg,
+  OrganizationService,
   singleOrganizationPolicyApplies$,
 } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { getUserId } from "@bitwarden/common/auth/services/account.service";
+import { getOptionalUserId, getUserId } from "@bitwarden/common/auth/services/account.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { PopoverModule, SvgModule } from "@bitwarden/components";
 import { SendPolicyService } from "@bitwarden/send-ui";
@@ -59,6 +61,7 @@ import { WebLayoutModule } from "./web-layout.module";
 export class UserLayoutComponent implements OnInit {
   private readonly syncService = inject(SyncService);
   private readonly accountService = inject(AccountService);
+  private readonly organizationService = inject(OrganizationService);
   private readonly policyService = inject(PolicyService);
   private readonly sendPolicyService = inject(SendPolicyService);
   private readonly premiumSubscriptionRoutingService = inject(PremiumSubscriptionRoutingService);
@@ -83,6 +86,20 @@ export class UserLayoutComponent implements OnInit {
       switchMap((userId) => singleOrganizationPolicyApplies$(userId, this.policyService)),
     ),
     { initialValue: true },
+  );
+
+  protected readonly hasOrganizations = toSignal(
+    this.accountService.activeAccount$.pipe(
+      getOptionalUserId,
+      switchMap((userId) =>
+        userId
+          ? this.organizationService
+              .organizations$(userId)
+              .pipe(map((orgs) => orgs.some(isConfirmedEnabledMemberOrg)))
+          : of(false),
+      ),
+    ),
+    { initialValue: false },
   );
 
   protected readonly reportsCoachmarkOpen = computed(

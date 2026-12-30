@@ -219,3 +219,5 @@ export { VAULT_RENDERED_MARK } from "./utils/vault-performance";
 export { VaultTourCalloutComponent } from "./components/vault-tour-callout/vault-tour-callout.component";
 export { Vfo1TourCalloutService } from "./services/vfo1-tour-callout.service";
 export { ARCHIVE_NUDGE_OPTIONS, ATTACHMENTS_NUDGE_OPTIONS } from "./premium-upgrade-nudge-options";
+export { DefaultItemOwnerSettingsComponent } from "./components/default-item-owner-settings/default-item-owner-settings.component";
+export { DefaultItemOwnerSettingsState } from "./components/default-item-owner-settings/default-item-owner-settings-state";
