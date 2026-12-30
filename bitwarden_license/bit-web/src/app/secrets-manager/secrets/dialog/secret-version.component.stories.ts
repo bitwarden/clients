@@ -1,4 +1,3 @@
-import { importProvidersFrom } from "@angular/core";
 import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { provideRouter } from "@angular/router";
 import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
@@ -10,11 +9,7 @@ import {
   SecretVersionService,
   SecretVersionView,
 } from "@bitwarden/bit-sm";
-import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
-import { DIALOG_DATA, DialogRef, ToastService } from "@bitwarden/components";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
+import { DIALOG_DATA, DialogRef } from "@bitwarden/components";
 
 import {
   SecretVersionDialogComponent,
@@ -93,26 +88,12 @@ export default {
   component: SecretVersionDialogComponent,
   decorators: [
     applicationConfig({
-      providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
-        provideRouter([]),
-        provideNoopAnimations(),
-      ],
+      providers: [provideRouter([]), provideNoopAnimations()],
     }),
     moduleMetadata({
       imports: [SecretVersionDialogComponent],
       providers: [
         { provide: DialogRef, useValue: { close: action("DialogRef.close") } },
-        { provide: ToastService, useValue: { showToast: action("ToastService.showToast") } },
-        {
-          provide: PlatformUtilsService,
-          useValue: { copyToClipboard: action("PlatformUtilsService.copyToClipboard") },
-        },
-        { provide: LogService, useValue: { error: action("LogService.error") } },
-        {
-          provide: ValidationService,
-          useValue: { showError: action("ValidationService.showError") },
-        },
         {
           provide: SecretService,
           useValue: {
