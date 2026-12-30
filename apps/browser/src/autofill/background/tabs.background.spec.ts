@@ -220,6 +220,20 @@ describe("TabsBackground", () => {
         expect(notificationBackground.checkNotificationQueue).not.toHaveBeenCalled();
       });
 
+      it("removes the cached overlay page details of the replaced tab", () => {
+        triggerTabOnReplacedEvent(10, 20);
+
+        expect(overlayBackground.removePageDetails).toHaveBeenCalledWith(20);
+      });
+
+      it("removes the cached overlay page details of the replaced tab if the `onReplacedRan` property is set to `true`", () => {
+        mainBackground.onReplacedRan = true;
+
+        triggerTabOnReplacedEvent(10, 20);
+
+        expect(overlayBackground.removePageDetails).toHaveBeenCalledWith(20);
+      });
+
       it("checks the notification queue", () => {
         triggerTabOnReplacedEvent(10, 20);
 
