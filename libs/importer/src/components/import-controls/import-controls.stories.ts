@@ -368,6 +368,7 @@ function decoratorsFor(
               lastPassLoginEmailInvalid: "Enter a valid email address.",
               lastPassEmail: "Email",
               includeSharedFolders: "Include shared folders",
+              includeLastPassSharedFolders: "Include LastPass shared folders",
               importManuallyInstead: "Import manually instead",
               directlyImportInstead: "Directly import instead",
               importDataTitle: "Import your data",

@@ -195,7 +195,7 @@ describe("ImportControlsComponent: LastPass login in the card", () => {
 
       expect(text()).toContain("email");
       expect(text()).not.toContain("lastPassEmail");
-      expect(text()).toContain("includeSharedFolders");
+      expect(text()).toContain("includeLastPassSharedFolders");
     });
 
     it("focuses the Email field when the credentials step appears", async () => {
