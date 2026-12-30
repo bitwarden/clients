@@ -11,7 +11,7 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { ServiceContainer } from "../service-container";
 
 import { SmProgram } from "./sm.program";
-import { mockSmOrganization, smOrgId } from "./spec/sm-test-utils";
+import { mockSmOrganization, smOrgId, smUserId } from "./spec/sm-test-utils";
 
 describe("SmProgram", () => {
   const configService = mock<ConfigService>();
@@ -41,8 +41,9 @@ describe("SmProgram", () => {
     probe.mockReset();
     projectService.getProjects.mockReset();
     mockSmOrganization(accountService, organizationService);
-    configService.getFeatureFlag$.mockReturnValue(of(true));
+    configService.userCachedFeatureFlag$.mockReturnValue(of(true));
     jest.spyOn(SmProgram.prototype as any, "exitIfLocked").mockResolvedValue(undefined);
+    jest.spyOn(SmProgram.prototype as any, "exitIfNotAuthed").mockResolvedValue(smUserId);
     exitSpy = jest.spyOn(process, "exit").mockImplementation((code) => {
       throw new Error("process.exit(" + code + ")");
     });
@@ -58,23 +59,48 @@ describe("SmProgram", () => {
   });
 
   it("exits before running a subcommand when the SmCli flag is off", async () => {
-    configService.getFeatureFlag$.mockReturnValue(of(false));
+    configService.userCachedFeatureFlag$.mockReturnValue(of(false));
 
     await expect(program.parseAsync(["node", "bw", "sm", "probe"])).rejects.toThrow(
       "process.exit(1)",
     );
 
-    expect(configService.getFeatureFlag$).toHaveBeenCalledWith(FeatureFlag.SmCli);
+    expect(configService.userCachedFeatureFlag$).toHaveBeenCalledWith(FeatureFlag.SmCli, smUserId);
     expect(probe).not.toHaveBeenCalled();
   });
 
   it("runs the subcommand when the SmCli flag is on", async () => {
-    configService.getFeatureFlag$.mockReturnValue(of(true));
+    configService.userCachedFeatureFlag$.mockReturnValue(of(true));
 
     await program.parseAsync(["node", "bw", "sm", "probe"]);
 
     expect(exitSpy).not.toHaveBeenCalled();
     expect(probe).toHaveBeenCalled();
+  });
+
+  it("unlocks the vault before reading the SmCli flag", async () => {
+    const order: string[] = [];
+    jest.spyOn(SmProgram.prototype as any, "exitIfLocked").mockImplementation(async () => {
+      order.push("unlock");
+    });
+    configService.userCachedFeatureFlag$.mockImplementation(() => {
+      order.push("flag");
+      return of(true);
+    });
+
+    await program.parseAsync(["node", "bw", "sm", "probe"]);
+
+    expect(order).toEqual(["unlock", "flag"]);
+  });
+
+  it("does not unlock the vault for the template command", async () => {
+    const exitIfLocked = jest.spyOn(SmProgram.prototype as any, "exitIfLocked");
+    exitIfLocked.mockClear();
+
+    await program.parseAsync(["node", "bw", "sm", "template", "sm-project"]);
+
+    expect(exitIfLocked).not.toHaveBeenCalled();
+    expect(configService.userCachedFeatureFlag$).toHaveBeenCalledWith(FeatureFlag.SmCli, smUserId);
   });
 
   describe("organization validation", () => {

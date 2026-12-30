@@ -80,7 +80,12 @@ export class SmProgram extends BaseProgram {
       .description(
         "Manage Secrets Manager projects, secrets, and machine accounts in an organization.",
       )
-      .hook("preAction", () => this.exitIfFeatureFlagDisabled(FeatureFlag.SmCli))
+      .hook("preAction", async (_thisCommand, actionCommand) => {
+        if (actionCommand.name() !== "template") {
+          await this.exitIfLocked();
+        }
+        await this.exitIfFeatureFlagDisabled(FeatureFlag.SmCli);
+      })
       .addCommand(this.projectCommand())
       .addCommand(this.secretCommand())
       .addCommand(this.machineAccountCommand())
