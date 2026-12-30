@@ -21,17 +21,19 @@
 } @else {
   <form [bitSubmit]="submit" [formGroup]="setShortcutForm" bit-dialog>
     <div class="tw-font-medium" bitDialogTitle>
-      {{ "typeShortcut" | i18n }}
+      {{ "editShortcut" | i18n }}
     </div>
     <div bitDialogContent>
       <p>
-        {{ "editAutotypeKeyboardModifiersDescription" | i18n }}
+        {{ "editAutotypeShortcutDescription" | i18n }}
       </p>
       <bit-form-field>
-        <bit-label>{{ "typeShortcut" | i18n }}</bit-label>
+        <bit-label>{{ "keyboardShortcut" | i18n }}</bit-label>
         <input
+          id="autotype-shortcut_input_dialog-keyboard-shortcut"
           class="tw-font-mono"
           bitInput
+          appAutofocus
           type="text"
           formControlName="shortcut"
           (keydown)="onShortcutKeydown($event)"
@@ -41,6 +43,7 @@
           autocorrect="off"
           autocapitalize="off"
         />
+        <bit-hint>{{ "autotypeShortcutHint" | i18n }}</bit-hint>
       </bit-form-field>
     </div>
     <ng-container bitDialogFooter>

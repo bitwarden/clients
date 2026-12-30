@@ -17,6 +17,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import {
   AsyncActionsModule,
+  AutofocusDirective,
   ButtonModule,
   DialogModule,
   DialogRef,
@@ -90,6 +91,7 @@ export function captureAutotypeShortcut(event: KeyboardEvent): string[] | null {
     ReactiveFormsModule,
     AsyncActionsModule,
     FormFieldModule,
+    AutofocusDirective,
   ],
 })
 export class AutotypeShortcutComponent {
@@ -122,6 +124,7 @@ export class AutotypeShortcutComponent {
 
   submit = async () => {
     const shortcutFormControl = this.setShortcutForm.controls.shortcut;
+    this.setShortcutForm.markAllAsTouched();
 
     if (Utils.isNullOrWhitespace(shortcutFormControl.value) || shortcutFormControl.invalid) {
       return;
@@ -135,7 +138,8 @@ export class AutotypeShortcutComponent {
   }
 
   onShortcutKeydown(event: KeyboardEvent): void {
-    if (this.inline() && (event.key === "Tab" || event.key === "Escape")) {
+    // Leave Tab and Escape to the browser so keyboard users can move focus out or close the dialog.
+    if (event.key === "Tab" || event.key === "Escape") {
       return;
     }
 
