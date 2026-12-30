@@ -178,6 +178,22 @@ describe("menuOffersFor", () => {
       ]);
     });
 
+    it("offers the login on a login form that holds hidden fields for a new password", () => {
+      const hidden = { type: "password", viewable: false };
+      const page = pageWith([
+        ...loginFields,
+        { ...hidden, "label-tag": "New password" },
+        { ...hidden, "label-tag": "Confirm password" },
+      ]);
+
+      const offers = menuOffersFor(page);
+
+      expect(page.fields.slice(0, 2).map((field) => offers.get(field)?.offer)).toEqual([
+        MenuOffers.Login,
+        MenuOffers.Login,
+      ]);
+    });
+
     it("classifies the page details of one collection once", () => {
       const page = pageWith(loginFields);
 

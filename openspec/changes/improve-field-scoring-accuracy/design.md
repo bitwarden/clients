@@ -61,10 +61,10 @@ A dropdown with fewer than five options is not judged. It may be filled only onc
 
 ### 3. Weak words need context
 
-- **"Code" and "pin"** name a one-time code only if every other word of the text is filler, such as "enter" or "your". "Class code" is then no code.
+- **"Code" and "pin"** name a one-time code only if every other word of the text is filler, such as "enter" or "your". "Class code" is then no code. In a label of more than twelve words the others may be about anything, so only the word before the code has to be filler.
 - **A label that starts with "search" or "find"** speaks for a search box only. The field's name can still outvote it, which address lookups in a checkout rely on.
 - **`autocomplete="new-password"`** counts on password inputs only. Elsewhere sites use it to suppress browser autofill.
-- **A password input that names a code**, and no password, wants nothing. A saved password does not belong there. "PIN" is an exception, because many logins ask for a PIN in place of a password. Today's heuristics offer a login there too.
+- **A password input that names a code**, and no password, wants nothing. A saved password does not belong there. "PIN" is an exception, because many logins ask for a PIN in place of a password. Today's heuristics offer a login there too. This holds whatever words are beside it, as in "Access PIN" or "PIN code".
 
 The first rule must ship with Decision 5. Alone, it loses a login field labelled "Customer code".
 
@@ -74,6 +74,8 @@ The first rule must ship with Decision 5. Alone, it loses a login field labelled
 - If no password field is visible, all fields count. A hidden password is good evidence for the first screen of a two-step login.
 - A search box outside any form is a group of its own.
 - A formless group with one visible text field reads the page address, as a form without an action already does. With more fields, the address said more about the page than about the group.
+
+The same goes for telling a login from a form that changes a password. A new password that is hidden beside a visible password does not count there. A hidden _current_ password still does, or the saved password could end up in the new password's field.
 
 _Alternative: count visible fields always._ Rejected: it lost two fields on two-step forms.
 
@@ -86,13 +88,17 @@ The page address fixes two T0 logins only because the test pages have "login" in
 - **The only visible text field beside a single visible password** speaks for the username, if the field has any label. This reaches names no list will hold, such as a student or registration number.
 - **"Create a password" or "Create an account"** in a field's own words speaks for account creation.
 
-Both need weights, as does the signal for dropdown options in Decision 2. The starting values are 4 for the username, 3 for the new account and 4 for options. The table above was measured with 2 for the new account, which left the email of a plain "Create a password" form a login. With 3 it is right, and no score changes. `weights.ts` has to hold every signal, so they are added there as starting values, not as overrides.
+Both need weights, as does the signal for dropdown options in Decision 2. The starting values are 4 for the username, 3 for the new account and 4 for options. The table above was measured with 2 for the new account, which left the email of a plain "Create a password" form a login. With 3 it is right, and no score changes. `weights.ts` has to hold every signal, so they are added there as starting values, not as overrides. So is the signal of Decision 6.
 
 ### 6. No login offer for a code on other forms
 
 `fill-type-table.ts` gives a code on contact, address, card and sign-up forms the fill type none. The code there is a captcha or confirms an email or phone, and no saved login holds it.
 
-This makes a second login step more fragile. A lone "Verification code" was already a close call (Login 0.39, none 0.36), and with this rule alone it gets nothing. The weight of a code field for `account-login` therefore goes from 2 to 3.5 in `weight-overrides.ts`, which gives Login 0.43 against 0.29. No corpus score changes with it, but the corpus could not have shown the problem: T2 and T3 hold a single real one-time code field. Hand-written tests have to guard this.
+This makes a second login step more fragile. A lone "Verification code" was already a close call (Login 0.39, none 0.36), and with this rule alone it gets nothing. A form signal for a code where no password and no text area is visible therefore adds 1.5 to the 2 of a code field for `account-login`, which gives Login 0.43 against 0.29. No corpus score changes with it, but the corpus could not have shown the problem: T2 and T3 hold a single real one-time code field. Hand-written tests have to guard this.
+
+_Alternatives:_ A weight of 3.5 for every code field was tried first. It turned a sign-up form with "Create a password" and a code, or a contact form with an email, a message and a code, into a login. Giving the extra weight only to a code that is alone loses the second steps that also show the email or phone.
+
+A form with an email, a code and two new passwords, and no telling heading, now gets no login. It was a near tie before (0.36 against 0.35). With a heading such as "Reset your password" it does.
 
 ### 7. Score each form once
 
@@ -144,6 +150,8 @@ Scored on `train` and `dev` after each group of tasks, uncommitted changes inclu
 | Right values filled, T2 / T3        | 259/250  | 261/254  | 261/255   | 262/256 | 262/256 | 262/256 |
 | Card values filled, of 48           | 42       | 45       | 46        | 46      | 46      | 46      |
 | Login filled automatically, of 165  | 116      | 116      | 116       | 116     | 121     | 121     |
+
+Four fixes followed after the change was verified against its specs (tasks, group 9): "PIN" with a word beside it, codes on sign-up and contact forms, hidden new passwords beside a login, and codes in long labels. Each was scored on its own and changed no answer and no fill, so the last column still holds. No answer or fill in the corpus depends on them, which is why it did not show the mistakes. Hand-written tests cover them.
 
 Speed (Decision 7), in Node on one form of 200 fields: 7.5 ms before, 1.9 ms after, of which 1.3 ms
 is reading the signals. No answer or fill changed.
@@ -199,13 +207,23 @@ Checked in headless Chromium with an invented account, both flags off and both o
 
 The check found one page that worked with the flags off and not with them on: a login that asks for a PIN. "PIN" named a code, so the password input got nothing. It now stands for the password there, and both fields are offered the login and filled. This changes no answer on `train` and `dev`.
 
+After the four later fixes, checked the same way with both flags on:
+
+| Page                                             | Before the fixes                                              | After                                                                 |
+| ------------------------------------------------ | ------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Login with hidden fields for a new password      | Choosing the login on the password left the email empty       | Both filled, no hidden field                                          |
+| Login with "Access PIN"                          | A generated password on the PIN                               | The login on both fields, both filled                                 |
+| "Create a password" and a code, without heading  | The login on the email, a verification code on the code       | Identity or login on the email, a generated password, nothing on code |
+| Email, message and a code                        | The login on the email, which also filled a verification code | The identity on the email, nothing on the code                        |
+| Second login step, code alone or beside an email | Not checked again                                             | The verification code                                                 |
+
 Both flags off give the same answers and fills as `main` on `train` and `dev`: no difference.
 
 ## Risks / Trade-offs
 
 - **Overfitting.** → General rules first, rules resting on one page last, and one final score on `test`.
-- **A login form read as something else loses its code offer.** → The higher weight of Decision 6, and tests of the second screen of a two-step login with and without a form. More such pages in form-corpus would help.
-- **A masked one-time or device PIN gets a login offer.** → Accepted. A PIN in place of a password is more common, and the heuristics offer one too.
+- **A login form read as something else loses its code offer.** → The extra weight of Decision 6, and tests of the second screen of a two-step login with and without a form. More such pages in form-corpus would help.
+- **A masked one-time or device PIN gets a login offer**, "One-time PIN" included. → Accepted. A PIN in place of a password is more common, and the heuristics offer one too.
 - **Masked inputs for one-time codes get no offer.** → Accepted. Today's heuristics offer nothing there either.
 - **An offer changes while a page is open**, when fields appear. → Intended, and tested with a login dialog that opens.
 - **Starting weights for new signals are guesses.** → The generator replaces them.

@@ -31,11 +31,12 @@ None.
 ### Modified Capabilities
 
 - `field-classification`: which fields and page details count as form context, more words with a second meaning, dropdown options and field position as evidence, and when `autocomplete="new-password"` counts.
-- `inline-menu-field-offers`: no login offer for a code on forms that want personal details or a new account, and offers that follow a field's visibility.
+- `inline-menu-field-offers`: no login offer for a code on forms that want personal details or a new account, and offers that follow a field's visibility. New passwords that are hidden beside a visible login do not make it a form that changes a password.
+- `autofill-field-selection`: the same rule for hidden new passwords when a login is filled.
 
 ## Impact
 
-- **Changed code**: `signals.ts`, `vocabulary.ts`, `types.ts`, `classifier.ts`, `fill-type-table.ts`, `menu-offers.ts` and `weights.ts` (starting values for the new signals only) and `weight-overrides.ts` in `apps/browser/src/autofill/field-scoring/`, and the place where the collector updates a field's visibility.
+- **Changed code**: `signals.ts`, `vocabulary.ts`, `types.ts`, `classifier.ts`, `fill-type-table.ts`, `menu-offers.ts`, `classified-groups.ts` and `weights.ts` (starting values for the new signals only) and the new `dropdown-options.ts` and `words.ts` in `apps/browser/src/autofill/field-scoring/`. Also the place where the collector updates a field's visibility, and `autofill-overlay-content.service.ts`, which then updates the menus.
 - **Documentation**: `field-scoring/design.md`, and `field-scoring.allium` where a menu rule changes.
 - **form-corpus**: five labels to review. New signals need weights, so its generator has to include them.
 - **Users**: no change while the flags are off.

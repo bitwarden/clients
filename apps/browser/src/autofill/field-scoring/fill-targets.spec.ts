@@ -280,6 +280,27 @@ describe("loginTargets", () => {
       },
     );
 
+    it("stays out of the new passwords when the current one is hidden", () => {
+      const type = "password";
+      const { passwords } = loginOn([
+        inLogin("password", { type, viewable: false }),
+        inLogin("newPassword", { type }),
+      ]);
+
+      expect(passwords).toEqual([]);
+    });
+
+    it("is no matter of new passwords that are hidden beside a visible login", () => {
+      const type = "password";
+      const { passwords } = loginOn([
+        inLogin("password", { opid: "first", type }),
+        inLogin("password", { opid: "second", type }),
+        inLogin("newPassword", { type, viewable: false }),
+      ]);
+
+      expect(passwords).toEqual(["first", "second"]);
+    });
+
     it("stays out of the new password when the form was taken for a login form", () => {
       const { passwords } = loginOn([inLogin("password"), inLogin("newPassword")]);
 

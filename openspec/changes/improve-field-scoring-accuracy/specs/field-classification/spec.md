@@ -77,11 +77,16 @@ A word SHALL NOT count for its role where it is part of a longer phrase that nam
 
 ### Requirement: Codes in context
 
-"Code" or "pin" on its own SHALL count as a one-time code only when the rest of the text does not say what kind of code it is.
+"Code" or "pin" on its own SHALL count as a one-time code only when the rest of the text does not say what kind of code it is. In a text of more than twelve words, only the word before it SHALL be judged.
 
 #### Scenario: Code of something else
 
 - **WHEN** a form has a field labelled "Class code"
+- **THEN** the most probable fill type of that field is none
+
+#### Scenario: Code of something else in a long label
+
+- **WHEN** a form has a field labelled "Enter the class code that your teacher gave you at the start of the school year"
 - **THEN** the most probable fill type of that field is none
 
 #### Scenario: Plain code
@@ -171,7 +176,7 @@ A field whose own words ask to create an account or a password SHALL count as ev
 
 ### Requirement: Password input for a code
 
-A password input whose words name a code and no password SHALL count as a field that wants nothing, unless its form asks for a card. On a password input, "PIN" SHALL count as the name of the password, unless something else on the field names a code.
+A password input whose words name a code and no password SHALL count as a field that wants nothing, unless its form asks for a card. On a password input, "PIN" SHALL count as the name of the password whatever words stand beside it, unless another text of the field names a code.
 
 #### Scenario: Masked device code
 
@@ -182,6 +187,11 @@ A password input whose words name a code and no password SHALL count as a field 
 
 - **WHEN** a login form has a text field labelled "Customer number" and a password input labelled "PIN"
 - **THEN** the most probable fill type of both is Login
+
+#### Scenario: PIN with a word beside it
+
+- **WHEN** a login form has a text field and a password input labelled "Access PIN", "One-time PIN" or "PIN code"
+- **THEN** the most probable fill type of the password input is Login
 
 #### Scenario: Masked card security code
 

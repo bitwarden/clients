@@ -328,7 +328,7 @@ describe("extractSignals", () => {
       ]);
     });
 
-    it.each(["PIN", "Enter your PIN"])(
+    it.each(["PIN", "Enter your PIN", "Access PIN", "One-time PIN", "PIN code"])(
       "reads a password input labelled %j as a password",
       (label) => {
         const field = { type: "password", "label-tag": label };
@@ -376,6 +376,15 @@ describe("extractSignals", () => {
         expect(rolesOf("nameOrId", { htmlName })).toContain("oneTimeCode");
       },
     );
+
+    // Few words of a long text are about the code, so only the one before it counts there.
+    it.each<[string, boolean]>([
+      ["Enter the class code that your teacher gave you at the start of the school year", false],
+      ["To keep your account safe we have sent a code to the address ending in 42", true],
+      ["We have just sent a 6-digit code to the address that belongs to your account", true],
+    ])("is judged by the word before it in %j", (label, isOneTimeCode) => {
+      expect(rolesOf("label", { "label-tag": label }).includes("oneTimeCode")).toBe(isOneTimeCode);
+    });
 
     it("is judged by each text on its own", () => {
       const field = { "label-tag": "Class code", htmlName: "code" };
@@ -615,6 +624,30 @@ describe("extractSignals", () => {
       const fields = [{ "label-tag": "Card number" }, { "label-tag": "Security code" }];
 
       expect(formSignals(fields)).not.toContain("hasCodeField");
+    });
+
+    describe("a code as the step of a login", () => {
+      const code = { "label-tag": "Verification code" };
+      const hidden = { viewable: false };
+
+      it.each<[string, Partial<AutofillField>[]]>([
+        ["alone", [code]],
+        ["split over several fields", [{ htmlName: "code" }, { htmlName: "code" }]],
+        ["beside the email it belongs to", [{ "label-tag": "Email" }, code]],
+        ["beside a hidden password", [{ ...password, ...hidden }, code]],
+        ["beside a hidden text area", [{ type: "textarea", tagName: "textarea", ...hidden }, code]],
+      ])("is seen %s", (_, fields) => {
+        expect(formSignals(fields)).toContain("hasCodeStep");
+      });
+
+      it.each<[string, Partial<AutofillField>[]]>([
+        ["beside a visible password", [password, code]],
+        ["beside a text area", [{ type: "textarea", tagName: "textarea" }, code]],
+        ["on a card form", [{ "label-tag": "Card number" }, code]],
+        ["without a code", [{ "label-tag": "Email" }]],
+      ])("is not seen %s", (_, fields) => {
+        expect(formSignals(fields)).not.toContain("hasCodeStep");
+      });
     });
 
     it("sees an email only when it stands alone", () => {

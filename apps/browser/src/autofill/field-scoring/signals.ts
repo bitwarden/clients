@@ -37,7 +37,7 @@ export type GroupSignals = {
 
 /** Labels can hold whole paragraphs. Words after this many are not read. */
 const MaxWords = 60;
-/** The longest text of which every word counts as being about the code it names. */
+/** In a longer text, only the word before a code is about the code. */
 const MostWordsAboutCode = 12;
 /** A word this short turns up by chance where a text falls apart into pieces, as an id does. */
 const ShortWord = 3;
@@ -142,13 +142,8 @@ type Found<Name> = { name: Name; phrase: string; first: number; last: number };
  * Prepares a vocabulary for searching. A phrase matches when it starts and ends where words of the
  * text do, however the text splits it: "first name", "firstName" and "firstname" are the same. Only a
  * short word has to be one word in the text too, so that "size__c-c41" does not hold "cc".
- *
- * @param keep - Chooses which of the phrases found in a text count.
  */
-function createFinder<Name extends string>(
-  vocabulary: Record<Name, RoleVocabulary>,
-  keep: (found: Found<Name>[], words: readonly string[]) => Found<Name>[] = (found) => found,
-) {
+function createFinder<Name extends string>(vocabulary: Record<Name, RoleVocabulary>) {
   const namesOfPhrase = new Map<string, Set<Name>>();
   const namesOfShortWord = new Map<string, Set<Name>>();
   const insideWords: [string, Name][] = [];
@@ -168,7 +163,11 @@ function createFinder<Name extends string>(
     }
   }
 
-  return (texts: readonly unknown[]): Matches<Name> => {
+  /** `keep` chooses which of the phrases found in a text count. */
+  return (
+    texts: readonly unknown[],
+    keep: (found: Found<Name>[], words: readonly string[]) => Found<Name>[] = (found) => found,
+  ): Matches<Name> => {
     const matches: Matches<Name> = new Map();
     for (const text of texts) {
       // Collected page details are not always what their type says.
@@ -203,21 +202,42 @@ function createFinder<Name extends string>(
   };
 }
 
-/** Chooses the phrases of a field's text that say what the field holds. */
-function readInContext(found: Found<FieldRole>[], words: readonly string[]): Found<FieldRole>[] {
-  const kept = readAttribute(found, words);
-  return asksToSearch(words) ? kept.filter(({ name }) => rolesOfSearchText.has(name)) : kept;
+/** Finds the roles that a field's texts name. */
+function findRoles({ type }: AutofillField, texts: readonly unknown[]): Matches<FieldRole> {
+  return findInVocabulary(texts, (found, words) => {
+    const kept = readInContext(found, words, type === "password");
+    return asksToSearch(words) ? kept.filter(({ name }) => rolesOfSearchText.has(name)) : kept;
+  });
 }
 
 /**
- * Chooses the phrases of a name or an id. They are not sentences: "search_address1" is as likely an
- * address as a search.
+ * Finds the roles that a field's names and ids name. They are not sentences: "search_address1" is as
+ * likely an address as a search.
  */
-function readAttribute(found: Found<FieldRole>[], words: readonly string[]): Found<FieldRole>[] {
+function findRolesInAttributes(
+  { type }: AutofillField,
+  texts: readonly unknown[],
+): Matches<FieldRole> {
+  return findInVocabulary(texts, (found, words) =>
+    readInContext(found, words, type === "password"),
+  );
+}
+
+/** Chooses the phrases of a text that say what the field holds. */
+function readInContext(
+  found: Found<FieldRole>[],
+  words: readonly string[],
+  isPasswordInput: boolean,
+): Found<FieldRole>[] {
   const kept = outsideLongerPhrases(found);
-  return isCodeOfSomethingElse(words)
-    ? kept.filter(({ name, phrase }) => name !== "oneTimeCode" || !weakCodePhrases.has(phrase))
-    : kept;
+  const without = (phrases: ReadonlySet<string>) =>
+    kept.filter(({ name, phrase }) => name !== "oneTimeCode" || !phrases.has(phrase));
+
+  // There, a PIN is the password whatever it is for, and the "code" of "PIN code" is the PIN.
+  if (isPasswordInput && words.includes(pin)) {
+    return without(codeOnly);
+  }
+  return isCodeOfSomethingElse(words) ? without(weakCodePhrases) : kept;
 }
 
 /**
@@ -238,14 +258,14 @@ function outsideLongerPhrases(found: Found<FieldRole>[]): Found<FieldRole>[] {
 }
 
 /**
- * True if a "code" in the text is one for something else, as in "class code". In a long text the
- * other words are no longer about the code alone.
+ * True if a "code" in the text is one for something else, as in "class code". In a long text only
+ * the word before the code counts, since the others may be about anything.
  */
 function isCodeOfSomethingElse(words: readonly string[]): boolean {
-  return (
-    words.length <= MostWordsAboutCode &&
-    !words.every((word) => wordsBesideCode.has(word) || /^\d+$/.test(word))
-  );
+  const saysNothing = (word: string) => wordsBesideCode.has(word) || /^\d+$/.test(word);
+  return words.length <= MostWordsAboutCode
+    ? !words.every(saysNothing)
+    : !words.some((word, i) => weakCodePhrases.has(word) && (i === 0 || saysNothing(words[i - 1])));
 }
 
 /** "Search by name or email" names what to search for, not what the field holds. */
@@ -254,12 +274,13 @@ function asksToSearch([firstWord]: readonly string[]): boolean {
 }
 
 const wordsBesideCode: ReadonlySet<string> = new Set(WordsBesideCode.flatMap(toWords));
-const weakCodePhrases: ReadonlySet<string> = new Set(["code", "pin"]);
+const pin = "pin";
+const codeOnly: ReadonlySet<string> = new Set(["code"]);
+const weakCodePhrases: ReadonlySet<string> = new Set([...codeOnly, pin]);
 const searchVerbs: ReadonlySet<string> = new Set(SearchVerbs.flatMap(toWords));
 const rolesOfSearchText: ReadonlySet<FieldRole> = new Set<FieldRole>(["searchTerm", "none"]);
 
-const findRoles = createFinder(Vocabulary, readInContext);
-const findRolesInAttributes = createFinder(Vocabulary, readAttribute);
+const findInVocabulary = createFinder(Vocabulary);
 const findTopics = createFinder(FormVocabulary);
 const findNewAccount = createFinder({ newAccount: { words: [...NewAccountWords] } });
 
@@ -289,12 +310,22 @@ type FieldEvidence = FieldWords & {
 };
 
 function readField(field: AutofillField): FieldEvidence {
-  const ownLabels = findRoles([field["label-tag"], field["label-aria"], field["label-data"]]);
+  const ownLabels = findRoles(field, [
+    field["label-tag"],
+    field["label-aria"],
+    field["label-data"],
+  ]);
   const hasOwnLabel = !!(field["label-tag"] || field["label-aria"] || field["label-data"]);
   // Text around a field may belong to another one, so it counts only without a real label.
-  const label = hasOwnLabel ? ownLabels : findRoles([field["label-left"], field["label-top"]]);
-  const nameOrId = findRolesInAttributes([field.htmlName, field.htmlID, field["data-stripe"]]);
-  const placeholderOrTitle = findRoles([field.placeholder, field.title]);
+  const label = hasOwnLabel
+    ? ownLabels
+    : findRoles(field, [field["label-left"], field["label-top"]]);
+  const nameOrId = findRolesInAttributes(field, [
+    field.htmlName,
+    field.htmlID,
+    field["data-stripe"],
+  ]);
+  const placeholderOrTitle = findRoles(field, [field.placeholder, field.title]);
 
   const evidence = withoutGeneralCardWords(
     withPinAsPassword(
@@ -352,7 +383,7 @@ function withPinAsPassword({ type }: AutofillField, evidence: FieldEvidence): Fi
   if (
     type !== "password" ||
     !codePhrases.length ||
-    codePhrases.some((phrase) => phrase !== "pin") ||
+    codePhrases.some((phrase) => phrase !== pin) ||
     evidence.autocomplete.has("oneTimeCode")
   ) {
     return evidence;
@@ -640,6 +671,11 @@ function signalsFromFields(
   const isEmail = (field: AutofillField) =>
     field.type === "email" || !!evidence.get(field)?.named.has("email");
 
+  const hasCodeField = !hasCardFields && all.some(({ named }) => named.has("oneTimeCode"));
+  const showsPasswordOrTextArea = fields.some(
+    (field) => field.viewable && (field.type === "password" || isTextArea(field)),
+  );
+
   const present: Partial<Record<FormSignal, boolean>> = {
     [FormSignals.NoPassword]: passwords === 0,
     [FormSignals.OnePassword]: passwords === 1,
@@ -647,16 +683,15 @@ function signalsFromFields(
     [FormSignals.SingleTextField]: textFieldCount === 1,
     [FormSignals.ManyTextFields]: textFieldCount > ManyTextFields,
     [FormSignals.HasUsernameField]: textFields.some((f) => evidence.get(f)?.named.has("username")),
-    [FormSignals.HasCodeField]: !hasCardFields && all.some(({ named }) => named.has("oneTimeCode")),
+    [FormSignals.HasCodeField]: hasCodeField,
+    [FormSignals.HasCodeStep]: hasCodeField && !showsPasswordOrTextArea,
     [FormSignals.HasLoneEmail]:
       passwords === 0 && textFields.length === 1 && isEmail(textFields[0]),
     [FormSignals.HasNameFields]: names(nameRoles),
     [FormSignals.HasAddressFields]: names(addressRoles),
     [FormSignals.HasCardFields]: hasCardFields,
     [FormSignals.HasSearchField]: all.some(({ named }) => isOnly(named, "searchTerm")),
-    [FormSignals.HasTextArea]: fields.some(
-      (f) => f.type === "textarea" || f.tagName === "textarea",
-    ),
+    [FormSignals.HasTextArea]: fields.some(isTextArea),
     [FormSignals.DeclaresNewPassword]: declares("newPassword"),
     [FormSignals.DeclaresCurrentPassword]: declares("password") || all.some(namesCurrentPassword),
     [FormSignals.AsksForNewAccount]: fields.some(asksForNewAccount),
@@ -677,6 +712,10 @@ function asksForNewAccount(field: AutofillField): boolean {
 
 function isTextInput({ tagName, type }: AutofillField): boolean {
   return (tagName ?? "input") === "input" && (!type || textInputTypes.has(type));
+}
+
+function isTextArea({ tagName, type }: AutofillField): boolean {
+  return type === "textarea" || tagName === "textarea";
 }
 
 function signalsFromWords(form: AutofillForm): FormSignal[] {

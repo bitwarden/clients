@@ -41,9 +41,8 @@ are in [field-scoring.allium](./field-scoring.allium).
    except that each search box among them is a group of its own.
 2. **Read the signals** ([signals.ts](./signals.ts)). A _field signal_ speaks for one or more roles:
    the label holds a word for "city", the input type is `email`, or a dropdown lists twelve months.
-   A _form signal_ is present or
-   not: one password field, a heading that says "Log in". Words come from
-   [vocabulary.ts](./vocabulary.ts).
+   A _form signal_ is present or not: one password field, a heading that says "Log in". Words come
+   from [vocabulary.ts](./vocabulary.ts).
 3. **Add up the weights** ([classifier.ts](./classifier.ts)). A role's score is its starting value
    plus the weight of every signal that speaks for it. A category's score is the sum of its weights
    for the form signals that are present.
@@ -65,10 +64,12 @@ A few words are read with care, because they mean something else more often than
   so an address lookup in a checkout keeps its role.
 - **"Code" or "pin" on its own** is a one-time code only if every other word of the text is filler, as
   in "enter your code". A class code or a customer code is something else. In a text of more than
-  twelve words it always counts, since the other words are no longer about the code alone.
+  twelve words only the word before it has to be filler, since the others may be about anything.
 - **A password input that names a code**, and no password, wants nothing, except in a card form. No
-  saved password belongs there. "PIN" stands for the password
-  here, unless something else on the field names a code: many logins ask for a PIN in its place.
+  saved password belongs there.
+- **"PIN" on a password input** stands for the password, whatever words are beside it: "Access PIN",
+  "PIN code". Many logins ask for a PIN in its place. It does not if another text of the field names a
+  code, such as a name of "verification_code".
 - **`autocomplete="new-password"`** counts on password inputs only. On other fields, sites use it to
   keep the browser from suggesting values.
 - **"Number" on its own** is a card number only if another field of the form names a card. Elsewhere
@@ -84,6 +85,10 @@ count as a text field here.
 
 **A code that is split over several fields** counts as one text field in the form signals for a single
 or for many text fields, so it does not make a login step look like a long form.
+
+**A code where no password and no text area is visible** is a step of a login, often with the email or
+phone number beside it. It speaks for a login more strongly than a code elsewhere, which may be a
+captcha or confirm a new account.
 
 **Wording that asks for a new account**, such as "Create a password" or "Create an account", on a text
 or password field is a form signal for account creation. "New password" is not among these words,
@@ -145,6 +150,11 @@ report holds all of them.
 - **The background** (`OverlayBackground`) picks the fields for a current password, a generated
   password and a split verification code. It does not read the flag. The focused field's data says
   which way its frame went, so both sides agree even if the flag changes while a page is open.
+
+A form that holds a current and a new password changes a password, so the menu offers the saved one
+on the current password only, and autofill keeps it out of the new one. New passwords that are hidden
+beside a visible password do not count: they belong to a sign-up or reset form that the page keeps
+beside its login.
 
 Offers are kept with the page details they were decided for, until a new collection brings new page
 details or a hidden field becomes visible. A login dialog that opens is an example. The collector

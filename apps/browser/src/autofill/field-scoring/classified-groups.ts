@@ -19,7 +19,8 @@ export type ClassifiedGroup = {
   /**
    * Whether the form changes or resets an existing password. The saved password is the old one
    * there. A current password next to a new one says so too, because the category can be a close
-   * call.
+   * call. New passwords that are hidden beside a visible password do not count: pages keep a sign-up
+   * or reset form hidden beside their login.
    */
   changesPassword: boolean;
   /** In page order. */
@@ -49,9 +50,13 @@ function changesPassword(category: FormCategory, fields: ClassifiedField[]): boo
   if (category === FormCategories.AccountUpdate || category === FormCategories.AccountRecovery) {
     return true;
   }
+  const showsPassword = fields.some(({ field }) => field.viewable && field.type === "password");
   return (
     category !== FormCategories.AccountCreation &&
+    // A hidden current password counts, so that the saved one stays out of the new password's field.
     fields.some(({ role }) => role === FieldRoles.password) &&
-    fields.some(({ role }) => role === FieldRoles.newPassword)
+    fields.some(
+      ({ role, field }) => role === FieldRoles.newPassword && (field.viewable || !showsPassword),
+    )
   );
 }

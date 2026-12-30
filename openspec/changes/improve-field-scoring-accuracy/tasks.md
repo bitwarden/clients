@@ -65,6 +65,16 @@ Tests come before the code they cover: each test must fail first. Write test cas
 - [x] 8.4 Verify that clients has no reference to form-corpus in code, scripts, package files or workflows, and that no test holds a site name or captured content
 - [x] 8.5 Run `pnpm run lint:fix`, `pnpm run prettier`, `pnpm run test:types` and `pnpm test`; verify that all pass
 
+## 9. Findings of the verification
+
+- [x] 9.1 Test then keep "PIN" as the password on a password input whatever words are beside it; verify the scenario "PIN with a word beside it"
+- [x] 9.2 Test then add the form signal for a code where no password and no text area is visible, with a starting weight of 1.5 for `account-login`, in place of the override of 5.4; verify the scenarios of "Codes on other forms", and that second login steps with an email or phone number keep the code
+- [x] 9.3 Update `changes_password` in `field-scoring.allium`, then test and leave out new passwords that are hidden beside a visible password in `classified-groups.ts`; verify the scenarios of "Forms that change a password" and "Login that holds hidden sign-up fields"
+- [x] 9.4 Test then judge a code in a long text by the word before it; verify the scenario "Code of something else in a long label"
+- [x] 9.5 Score each of them; verify that no field gets a worse answer and that both flags off still give the same answers
+- [x] 9.6 Check the affected pages in a built extension with both flags on
+- [x] 9.7 Run `pnpm run lint:fix`, `pnpm run prettier`, `pnpm run test:types` and `pnpm test`; verify that all pass
+
 ## Workflow follow-up
 
 These happen outside this change:

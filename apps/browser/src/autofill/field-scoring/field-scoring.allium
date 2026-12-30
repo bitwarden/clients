@@ -121,6 +121,8 @@ external entity FieldGroup {
     current_password_fields: fields where role = password
     new_password_fields: fields where role = new_password
 
+    shows_password: fields.any(f => f.visible and f.is_password_input)
+
     -- A field the user cannot see does not count. Many pages carry a hidden login dialog
     -- beside a visible sign-up form, which is then the form to fill.
     wants_login: fields.any(f => f.visible and f.fill_type = login)
@@ -129,11 +131,13 @@ external entity FieldGroup {
     -- here, so it must stay out of the new password's field. A current password beside a
     -- new one says so as well, because the category can be a close call and a wrong one would put
     -- the saved password in the new password's field.
+    -- New passwords that are hidden beside a visible password do not count: they belong to a
+    -- sign-up or reset form that the page keeps beside its login.
     changes_password:
         category in {account_update, account_recovery}
         or (category != account_creation
             and current_password_fields.count > 0
-            and new_password_fields.count > 0)
+            and new_password_fields.any(f => f.visible or not shows_password))
 }
 
 external entity Field {
@@ -145,6 +149,8 @@ external entity Field {
     read_only: Boolean
     disabled: Boolean
     is_empty: Boolean
+    -- Its input type is password, whatever it is classified as.
+    is_password_input: Boolean
     -- An input type the menu never appears on, such as a checkbox or a text area.
     menu_ignores_input_type: Boolean
     -- An input type a fill never writes to, such as a button or a file input.

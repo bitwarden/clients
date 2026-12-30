@@ -330,8 +330,39 @@ describe("classifyFields", () => {
       expect(new Set(fillTypesOf(pageWith(digits)))).toEqual(new Set(["Login"]));
     });
 
-    it("offers nothing on a code of something else", () => {
-      expect(fillTypesOf(pageWith([text("Class code")]))).toEqual(["none"]);
+    it.each([
+      "Class code",
+      "Enter the class code that your teacher gave you at the start of the school year",
+    ])("offers nothing on %j", (label) => {
+      expect(fillTypesOf(pageWith([text(label)]))).toEqual(["none"]);
+    });
+
+    it.each<[string, Partial<AutofillField>]>([
+      ["the email", text("Email", { type: "email" })],
+      ["a hidden email", text("Email", { type: "email", viewable: false })],
+      ["the phone number", text("Phone", { type: "tel" })],
+    ])("offers a login on a second step that also shows %s", (_, field) => {
+      expect(fillTypesOf(pageWith([field, text("Verification code")]))[1]).toBe("Login");
+    });
+
+    it("offers a login on a code beside a username and password", () => {
+      const page = pageWith([text("Username"), password(), text("Verification code")]);
+
+      expect(fillTypesOf(page)).toEqual(["Login", "Login", "Login"]);
+    });
+
+    it("does not take a sign-up form for a login because of its code", () => {
+      const email = text("Email", { type: "email" });
+      const page = pageWith([email, password("Create a password"), text("Verification code")]);
+
+      expect(fillTypesOf(page)).toEqual(["AccountCreation", "AccountCreation", "none"]);
+    });
+
+    it("does not take a contact form for a login because of its code", () => {
+      const message = { type: "textarea", tagName: "textarea", "label-tag": "Message" };
+      const page = pageWith([text("Email", { type: "email" }), message, text("Verification code")]);
+
+      expect(fillTypesOf(page)).toEqual(["Identity", "none", "none"]);
     });
 
     it.each<[string, AutofillPageDetails]>([
@@ -363,12 +394,15 @@ describe("classifyFields", () => {
       expect(fillTypesOf(pageWith([password("Verification code")]))).toEqual(["none"]);
     });
 
-    it("offers a login on a password input for a PIN", () => {
-      const page = pageWith([text("Customer number"), password("PIN")]);
+    it.each(["PIN", "Access PIN", "One-time PIN", "PIN code"])(
+      "offers a login on a password input labelled %j",
+      (label) => {
+        const page = pageWith([text("Customer number"), password(label)]);
 
-      expect(fillTypesOf(page)).toEqual(["Login", "Login"]);
-      expect(answers(page)[1].role).toBe("password");
-    });
+        expect(fillTypesOf(page)).toEqual(["Login", "Login"]);
+        expect(answers(page)[1].role).toBe("password");
+      },
+    );
 
     it("offers a card on a password input for the code of a card", () => {
       const page = pageWith([text("Card number"), text("Expiry date"), password("Security code")]);
