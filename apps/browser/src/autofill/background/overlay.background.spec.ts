@@ -56,6 +56,7 @@ import {
   AutofillOverlayElement,
   AutofillOverlayPort,
   InlineMenuAccountCreationFieldType,
+  InlineMenuFillConfirmationCommand,
   InlineMenuFillTypes,
   MAX_SUB_FRAME_DEPTH,
   RedirectFocusDirection,
@@ -4185,9 +4186,9 @@ describe("OverlayBackground", () => {
       });
 
       it("autofills the selected cipher and moves it to the top of the front of the ciphers map", async () => {
-        const cipher1 = mock<CipherView>({ id: "inline-menu-cipher-1" });
-        const cipher2 = mock<CipherView>({ id: "inline-menu-cipher-2" });
-        const cipher3 = mock<CipherView>({ id: "inline-menu-cipher-3" });
+        const cipher1 = mock<CipherView>({ id: "inline-menu-cipher-1", type: CipherType.Login });
+        const cipher2 = mock<CipherView>({ id: "inline-menu-cipher-2", type: CipherType.Login });
+        const cipher3 = mock<CipherView>({ id: "inline-menu-cipher-3", type: CipherType.Login });
         overlayBackground["inlineMenuCiphers"] = new Map([
           ["inline-menu-cipher-1", cipher1],
           ["inline-menu-cipher-2", cipher2],
@@ -4239,9 +4240,9 @@ describe("OverlayBackground", () => {
       });
 
       it("does not record last-used (reorder the ciphers map) when no fill occurs", async () => {
-        const cipher1 = mock<CipherView>({ id: "inline-menu-cipher-1" });
-        const cipher2 = mock<CipherView>({ id: "inline-menu-cipher-2" });
-        const cipher3 = mock<CipherView>({ id: "inline-menu-cipher-3" });
+        const cipher1 = mock<CipherView>({ id: "inline-menu-cipher-1", type: CipherType.Login });
+        const cipher2 = mock<CipherView>({ id: "inline-menu-cipher-2", type: CipherType.Login });
+        const cipher3 = mock<CipherView>({ id: "inline-menu-cipher-3", type: CipherType.Login });
         overlayBackground["inlineMenuCiphers"] = new Map([
           ["inline-menu-cipher-1", cipher1],
           ["inline-menu-cipher-2", cipher2],
@@ -4272,7 +4273,7 @@ describe("OverlayBackground", () => {
       });
 
       it("copies the cipher's totp code to the clipboard after filling", async () => {
-        const cipher2 = mock<CipherView>({ id: "inline-menu-cipher-2" });
+        const cipher2 = mock<CipherView>({ id: "inline-menu-cipher-2", type: CipherType.Login });
         overlayBackground["inlineMenuCiphers"] = new Map([["inline-menu-cipher-2", cipher2]]);
         overlayBackground["pageDetailsForTab"][sender.tab.id] = new Map([
           [sender.frameId, { frameId: sender.frameId, tab: sender.tab, details: pageDetails }],
@@ -4298,7 +4299,7 @@ describe("OverlayBackground", () => {
       });
 
       it("mitigates an absent fill by copying the cipher's totp code", async () => {
-        const cipher2 = mock<CipherView>({ id: "inline-menu-cipher-2" });
+        const cipher2 = mock<CipherView>({ id: "inline-menu-cipher-2", type: CipherType.Login });
         overlayBackground["inlineMenuCiphers"] = new Map([["inline-menu-cipher-2", cipher2]]);
         overlayBackground["pageDetailsForTab"][sender.tab.id] = new Map([
           [sender.frameId, { frameId: sender.frameId, tab: sender.tab, details: pageDetails }],
@@ -4332,7 +4333,7 @@ describe("OverlayBackground", () => {
       });
 
       it("copies nothing when the user's preference withholds auto-copy", async () => {
-        const cipher2 = mock<CipherView>({ id: "inline-menu-cipher-2" });
+        const cipher2 = mock<CipherView>({ id: "inline-menu-cipher-2", type: CipherType.Login });
         overlayBackground["inlineMenuCiphers"] = new Map([["inline-menu-cipher-2", cipher2]]);
         overlayBackground["pageDetailsForTab"][sender.tab.id] = new Map([
           [sender.frameId, { frameId: sender.frameId, tab: sender.tab, details: pageDetails }],
@@ -4360,7 +4361,7 @@ describe("OverlayBackground", () => {
       });
 
       it("security: copies nothing when the orchestrator denies the fill", async () => {
-        const cipher2 = mock<CipherView>({ id: "inline-menu-cipher-2" });
+        const cipher2 = mock<CipherView>({ id: "inline-menu-cipher-2", type: CipherType.Login });
         overlayBackground["inlineMenuCiphers"] = new Map([["inline-menu-cipher-2", cipher2]]);
         overlayBackground["pageDetailsForTab"][sender.tab.id] = new Map([
           [sender.frameId, { frameId: sender.frameId, tab: sender.tab, details: pageDetails }],
@@ -4389,7 +4390,7 @@ describe("OverlayBackground", () => {
       });
 
       it("copies nothing when the attempt released no totp", async () => {
-        const cipher2 = mock<CipherView>({ id: "inline-menu-cipher-2" });
+        const cipher2 = mock<CipherView>({ id: "inline-menu-cipher-2", type: CipherType.Login });
         overlayBackground["inlineMenuCiphers"] = new Map([["inline-menu-cipher-2", cipher2]]);
         overlayBackground["pageDetailsForTab"][sender.tab.id] = new Map([
           [sender.frameId, { frameId: sender.frameId, tab: sender.tab, details: pageDetails }],
@@ -4417,6 +4418,7 @@ describe("OverlayBackground", () => {
           const fido2Credential = mock<Fido2CredentialView>({ credentialId: "credential-id" });
           cipher1 = mock<CipherView>({
             id: "inline-menu-cipher-1",
+            type: CipherType.Login,
             login: {
               username: "username1",
               password: "password1",
@@ -4535,7 +4537,7 @@ describe("OverlayBackground", () => {
         const pageDetails = createAutofillPageDetailsMock({
           fields: [currentPasswordField, newPasswordField, confirmNewPasswordField],
         });
-        const cipher2 = mock<CipherView>({ id: "inline-menu-cipher-2" });
+        const cipher2 = mock<CipherView>({ id: "inline-menu-cipher-2", type: CipherType.Login });
         overlayBackground["inlineMenuCiphers"] = new Map([["inline-menu-cipher-2", cipher2]]);
         overlayBackground["pageDetailsForTab"][sender.tab.id] = new Map([
           [sender.frameId, { frameId: sender.frameId, tab: sender.tab, details: pageDetails }],
@@ -4553,6 +4555,455 @@ describe("OverlayBackground", () => {
           expect.objectContaining({
             pageDetails: [expect.objectContaining({ details: pageDetails })],
           }),
+        );
+      });
+    });
+
+    describe("inline menu fill confirmation", () => {
+      const pageDetails = createAutofillPageDetailsMock({
+        login: { username: "username1", password: "password1" },
+      });
+      const inlineMenuCipherId = "inline-menu-cipher-1";
+      const deliberateResponseMilliseconds = 1000;
+      let gatedCipher: CipherView;
+
+      function setInlineMenuCipher(cipher: CipherView) {
+        overlayBackground["inlineMenuCiphers"] = new Map([[inlineMenuCipherId, cipher]]);
+      }
+
+      async function selectInlineMenuCipher() {
+        sendPortMessage(listMessageConnectorSpy, {
+          command: "fillAutofillInlineMenuCipher",
+          inlineMenuCipherId,
+          portKey,
+        });
+        await flushPromises();
+      }
+
+      function getConfirmationRequests() {
+        return (buttonMessageConnectorSpy.postMessage as jest.Mock).mock.calls
+          .map(([message]) => message)
+          .filter((message) => message?.command === InlineMenuFillConfirmationCommand.Request);
+      }
+
+      async function answerConfirmation({
+        confirmed,
+        elapsedMilliseconds = deliberateResponseMilliseconds,
+        requestId = getConfirmationRequests()[0]?.requestId,
+        port = buttonMessageConnectorSpy,
+        messagePortKey = portKey,
+      }: {
+        confirmed: boolean;
+        elapsedMilliseconds?: number;
+        requestId?: string;
+        port?: chrome.runtime.Port;
+        messagePortKey?: string;
+      }) {
+        sendPortMessage(port, {
+          command: InlineMenuFillConfirmationCommand.Response,
+          requestId,
+          confirmed,
+          elapsedMilliseconds,
+          portKey: messagePortKey,
+        });
+        await flushPromises();
+      }
+
+      beforeEach(() => {
+        buttonMessageConnectorSpy.sender = sender;
+        gatedCipher = mock<CipherView>({
+          id: "card-cipher",
+          type: CipherType.Card,
+          reprompt: CipherRepromptType.None,
+        });
+        setInlineMenuCipher(gatedCipher);
+        overlayBackground["pageDetailsForTab"][sender.tab.id] = new Map([
+          [sender.frameId, { frameId: sender.frameId, tab: sender.tab, details: pageDetails }],
+        ]);
+        autofillService.isPasswordRepromptRequired.mockResolvedValue(false);
+        i18nService.t.mockImplementation((key: string) => key);
+      });
+
+      it.each([
+        [CipherType.Card, "inlineMenuConfirmFillCard"],
+        [CipherType.Identity, "inlineMenuConfirmFillIdentity"],
+        [CipherType.SshKey, "inlineMenuConfirmFillSshKey"],
+        [CipherType.BankAccount, "inlineMenuConfirmFillItem"],
+      ])(
+        "closes the list, then requests confirmation from the button for cipher type %s",
+        async (cipherType, confirmationTextKey) => {
+          setInlineMenuCipher(mock<CipherView>({ id: "gated-cipher", type: cipherType }));
+
+          await selectInlineMenuCipher();
+
+          expect(tabsSendMessageSpy).toHaveBeenCalledWith(
+            sender.tab,
+            { command: "closeAutofillInlineMenu", overlayElement: AutofillOverlayElement.List },
+            { frameId: 0 },
+          );
+          expect(getConfirmationRequests()).toEqual([
+            {
+              command: InlineMenuFillConfirmationCommand.Request,
+              requestId: expect.any(String),
+              confirmationText: confirmationTextKey,
+            },
+          ]);
+          expect(autofillOrchestrator.collectPageDetails).not.toHaveBeenCalled();
+          expect(autofillOrchestrator.fillCipher).not.toHaveBeenCalled();
+        },
+      );
+
+      it("fills the cipher and records it as last used after a deliberate confirmation", async () => {
+        await selectInlineMenuCipher();
+        await answerConfirmation({ confirmed: true });
+
+        expect(autofillOrchestrator.collectPageDetails).toHaveBeenCalled();
+        expect(autofillOrchestrator.fillCipher).toHaveBeenCalledWith(
+          expect.objectContaining({ cipher: gatedCipher }),
+        );
+        expect(overlayBackground["pendingInlineMenuFillConfirmation"]).toBeNull();
+        expect(logService.error).not.toHaveBeenCalled();
+      });
+
+      it("abandons the fill and closes the inline menu when the user rejects the dialog", async () => {
+        const otherCipher = mock<CipherView>({ id: "other-cipher", type: CipherType.Card });
+        overlayBackground["inlineMenuCiphers"] = new Map([
+          ["inline-menu-cipher-0", otherCipher],
+          [inlineMenuCipherId, gatedCipher],
+        ]);
+
+        await selectInlineMenuCipher();
+        await answerConfirmation({ confirmed: false });
+
+        expect(autofillOrchestrator.collectPageDetails).not.toHaveBeenCalled();
+        expect(autofillOrchestrator.fillCipher).not.toHaveBeenCalled();
+        expect(Array.from(overlayBackground["inlineMenuCiphers"].keys())).toEqual([
+          "inline-menu-cipher-0",
+          inlineMenuCipherId,
+        ]);
+        expect(tabsSendMessageSpy).toHaveBeenCalledWith(
+          sender.tab,
+          { command: "closeAutofillInlineMenu", overlayElement: undefined },
+          { frameId: 0 },
+        );
+        expect(logService.error).not.toHaveBeenCalled();
+      });
+
+      it("abandons the fill and logs when a confirmation arrives faster than a deliberate response", async () => {
+        await selectInlineMenuCipher();
+        await answerConfirmation({ confirmed: true, elapsedMilliseconds: 249 });
+
+        expect(autofillOrchestrator.fillCipher).not.toHaveBeenCalled();
+        expect(logService.error).toHaveBeenCalledWith(
+          `Inline menu fill confirmation failed closed (too-fast) for cipher type ${CipherType.Card}`,
+        );
+      });
+
+      it("abandons the fill and logs when the dialog appears to have been suppressed", async () => {
+        await selectInlineMenuCipher();
+        await answerConfirmation({ confirmed: false, elapsedMilliseconds: 2 });
+
+        expect(autofillOrchestrator.fillCipher).not.toHaveBeenCalled();
+        expect(logService.error).toHaveBeenCalledWith(
+          `Inline menu fill confirmation failed closed (suppressed) for cipher type ${CipherType.Card}`,
+        );
+      });
+
+      it("never includes cipher name or id in the log", async () => {
+        await selectInlineMenuCipher();
+        await answerConfirmation({ confirmed: false, elapsedMilliseconds: 2 });
+
+        const loggedText = logService.error.mock.calls.flat().join(" ");
+        expect(loggedText).not.toContain(gatedCipher.id);
+        expect(loggedText).not.toContain(inlineMenuCipherId);
+      });
+
+      it("abandons the fill when the button connector port disconnects while pending", async () => {
+        await selectInlineMenuCipher();
+        triggerPortOnDisconnectEvent(buttonMessageConnectorSpy);
+        await flushPromises();
+
+        expect(autofillOrchestrator.fillCipher).not.toHaveBeenCalled();
+        expect(overlayBackground["pendingInlineMenuFillConfirmation"]).toBeNull();
+        expect(logService.error).toHaveBeenCalledWith(
+          `Inline menu fill confirmation failed closed (disconnected) for cipher type ${CipherType.Card}`,
+        );
+      });
+
+      it("abandons the fill when a new button connector port replaces the pending one", async () => {
+        await selectInlineMenuCipher();
+        triggerPortOnConnectEvent(createPortSpyMock(AutofillOverlayPort.ButtonMessageConnector));
+        await flushPromises();
+
+        expect(autofillOrchestrator.fillCipher).not.toHaveBeenCalled();
+        expect(overlayBackground["pendingInlineMenuFillConfirmation"]).toBeNull();
+        expect(logService.error).toHaveBeenCalledWith(
+          `Inline menu fill confirmation failed closed (disconnected) for cipher type ${CipherType.Card}`,
+        );
+      });
+
+      it("abandons the fill when the inline menu button port disconnects while pending", async () => {
+        await selectInlineMenuCipher();
+        triggerPortOnDisconnectEvent(buttonPortSpy);
+        await flushPromises();
+
+        expect(autofillOrchestrator.fillCipher).not.toHaveBeenCalled();
+        expect(overlayBackground["pendingInlineMenuFillConfirmation"]).toBeNull();
+        expect(logService.error).toHaveBeenCalledWith(
+          `Inline menu fill confirmation failed closed (disconnected) for cipher type ${CipherType.Card}`,
+        );
+      });
+
+      it("abandons the fill when the confirmation times out", async () => {
+        jest.useFakeTimers();
+
+        try {
+          sendPortMessage(listMessageConnectorSpy, {
+            command: "fillAutofillInlineMenuCipher",
+            inlineMenuCipherId,
+            portKey,
+          });
+          await jest.advanceTimersByTimeAsync(120000);
+
+          expect(autofillOrchestrator.fillCipher).not.toHaveBeenCalled();
+          expect(overlayBackground["pendingInlineMenuFillConfirmation"]).toBeNull();
+          expect(logService.error).toHaveBeenCalledWith(
+            `Inline menu fill confirmation failed closed (timeout) for cipher type ${CipherType.Card}`,
+          );
+        } finally {
+          jest.useRealTimers();
+        }
+      });
+
+      it("abandons the fill when there is no inline menu button to host the dialog", async () => {
+        overlayBackground["inlineMenuButtonMessageConnectorPort"] = null;
+
+        await selectInlineMenuCipher();
+
+        expect(buttonMessageConnectorSpy.postMessage).not.toHaveBeenCalledWith(
+          expect.objectContaining({ command: InlineMenuFillConfirmationCommand.Request }),
+        );
+        expect(autofillOrchestrator.fillCipher).not.toHaveBeenCalled();
+        expect(logService.error).toHaveBeenCalledWith(
+          `Inline menu fill confirmation failed closed (button-unavailable) for cipher type ${CipherType.Card}`,
+        );
+      });
+
+      it("abandons the fill when the vault locks while the dialog is open", async () => {
+        await selectInlineMenuCipher();
+        activeAccountStatusMock$.next(AuthenticationStatus.Locked);
+        await answerConfirmation({ confirmed: true });
+
+        expect(autofillOrchestrator.collectPageDetails).not.toHaveBeenCalled();
+        expect(autofillOrchestrator.fillCipher).not.toHaveBeenCalled();
+        expect(logService.error).toHaveBeenCalledWith(
+          `Inline menu fill confirmation failed closed (session-ended) for cipher type ${CipherType.Card}`,
+        );
+      });
+
+      it("abandons the fill when the active account changes while the dialog is open", async () => {
+        await selectInlineMenuCipher();
+        accountService.activeAccountSubject.next({
+          id: "other-user-id" as UserId,
+          email: "other@example.com",
+          emailVerified: true,
+          name: "Other User",
+          creationDate: undefined,
+        });
+        await answerConfirmation({ confirmed: true });
+
+        expect(autofillOrchestrator.fillCipher).not.toHaveBeenCalled();
+        expect(logService.error).toHaveBeenCalledWith(
+          `Inline menu fill confirmation failed closed (session-ended) for cipher type ${CipherType.Card}`,
+        );
+      });
+
+      it("fills the confirmed cipher even when the inline menu list is rebuilt while the dialog is open", async () => {
+        await selectInlineMenuCipher();
+        setInlineMenuCipher(mock<CipherView>({ id: "replacement-cipher", type: CipherType.Card }));
+        await answerConfirmation({ confirmed: true });
+
+        expect(autofillOrchestrator.fillCipher).toHaveBeenCalledWith(
+          expect.objectContaining({ cipher: gatedCipher }),
+        );
+      });
+
+      it("does not fill a selection that resolves to no cipher, even if one appears at its id later", async () => {
+        overlayBackground["inlineMenuCiphers"] = new Map();
+        autofillOrchestrator.collectPageDetails.mockImplementation(async () => {
+          setInlineMenuCipher(gatedCipher);
+          return [];
+        });
+
+        await selectInlineMenuCipher();
+
+        expect(getConfirmationRequests()).toHaveLength(0);
+        expect(autofillOrchestrator.collectPageDetails).not.toHaveBeenCalled();
+        expect(autofillOrchestrator.fillCipher).not.toHaveBeenCalled();
+      });
+
+      it("fills the cipher resolved at selection when the list changes during page detail collection", async () => {
+        const loginCipher = mock<CipherView>({ id: "login-cipher", type: CipherType.Login });
+        setInlineMenuCipher(loginCipher);
+        autofillOrchestrator.collectPageDetails.mockImplementation(async () => {
+          setInlineMenuCipher(gatedCipher);
+          return [];
+        });
+
+        await selectInlineMenuCipher();
+
+        expect(getConfirmationRequests()).toHaveLength(0);
+        expect(autofillOrchestrator.fillCipher).toHaveBeenCalledWith(
+          expect.objectContaining({ cipher: loginCipher }),
+        );
+        expect(autofillOrchestrator.fillCipher).not.toHaveBeenCalledWith(
+          expect.objectContaining({ cipher: gatedCipher }),
+        );
+      });
+
+      it.each([
+        ["a mismatched request id", { requestId: "not-the-request-id" }],
+        ["a reply with an invalid port key", { messagePortKey: "invalid-port-key" }],
+      ])("ignores %s", async (_description, overrides) => {
+        await selectInlineMenuCipher();
+        await answerConfirmation({ confirmed: true, ...overrides });
+
+        expect(autofillOrchestrator.fillCipher).not.toHaveBeenCalled();
+        expect(overlayBackground["pendingInlineMenuFillConfirmation"]).not.toBeNull();
+      });
+
+      it("ignores a reply sent on the list connector port", async () => {
+        await selectInlineMenuCipher();
+        await answerConfirmation({ confirmed: true, port: listMessageConnectorSpy });
+
+        expect(autofillOrchestrator.fillCipher).not.toHaveBeenCalled();
+        expect(overlayBackground["pendingInlineMenuFillConfirmation"]).not.toBeNull();
+      });
+
+      it("requests a single confirmation when two selections arrive together", async () => {
+        sendPortMessage(listMessageConnectorSpy, {
+          command: "fillAutofillInlineMenuCipher",
+          inlineMenuCipherId,
+          portKey,
+        });
+        sendPortMessage(listMessageConnectorSpy, {
+          command: "fillAutofillInlineMenuCipher",
+          inlineMenuCipherId,
+          portKey,
+        });
+        await flushPromises();
+
+        expect(getConfirmationRequests()).toHaveLength(1);
+
+        await answerConfirmation({ confirmed: true });
+
+        expect(autofillOrchestrator.fillCipher).toHaveBeenCalledTimes(1);
+        expect(overlayBackground["inlineMenuFillConfirmationInFlight"]).toBe(false);
+      });
+
+      it("ignores a second selection while a confirmation is pending", async () => {
+        await selectInlineMenuCipher();
+        await selectInlineMenuCipher();
+
+        expect(getConfirmationRequests()).toHaveLength(1);
+        expect(tabsSendMessageSpy).not.toHaveBeenCalledWith(
+          sender.tab,
+          { command: "closeAutofillInlineMenu", overlayElement: undefined },
+          { frameId: 0 },
+        );
+      });
+
+      it("keeps the inline menu open on forced closure while a confirmation is pending", async () => {
+        await selectInlineMenuCipher();
+        tabsSendMessageSpy.mockClear();
+
+        sendMockExtensionMessage(
+          { command: "closeAutofillInlineMenu", forceCloseInlineMenu: true },
+          sender,
+        );
+        await flushPromises();
+
+        expect(tabsSendMessageSpy).not.toHaveBeenCalled();
+        expect(overlayBackground["pendingInlineMenuFillConfirmation"]).not.toBeNull();
+      });
+
+      it("closes the inline menu in another tab while a confirmation is pending", async () => {
+        await selectInlineMenuCipher();
+        tabsSendMessageSpy.mockClear();
+        const otherTabSender = mock<chrome.runtime.MessageSender>({
+          tab: createChromeTabMock({ id: 2, url: "https://example.org" }),
+        });
+
+        sendMockExtensionMessage(
+          { command: "closeAutofillInlineMenu", forceCloseInlineMenu: true },
+          otherTabSender,
+        );
+        await flushPromises();
+
+        expect(tabsSendMessageSpy).toHaveBeenCalledWith(
+          otherTabSender.tab,
+          { command: "closeAutofillInlineMenu", overlayElement: undefined },
+          { frameId: 0 },
+        );
+      });
+
+      it("keeps the inline menu open on non-forced closure while a confirmation is pending", async () => {
+        await selectInlineMenuCipher();
+        tabsSendMessageSpy.mockClear();
+
+        sendMockExtensionMessage({ command: "closeAutofillInlineMenu" }, sender);
+        await flushPromises();
+
+        expect(tabsSendMessageSpy).not.toHaveBeenCalled();
+      });
+
+      it("skips the confirmation when a master password reprompt is required", async () => {
+        autofillService.isPasswordRepromptRequired.mockResolvedValue(true);
+
+        await selectInlineMenuCipher();
+
+        expect(autofillService.isPasswordRepromptRequired).toHaveBeenCalledWith(
+          gatedCipher,
+          sender.tab,
+        );
+        expect(getConfirmationRequests()).toHaveLength(0);
+        expect(autofillOrchestrator.fillCipher).not.toHaveBeenCalled();
+      });
+
+      it("requests confirmation for a reprompt-flagged cipher when no reprompt applies", async () => {
+        setInlineMenuCipher(
+          mock<CipherView>({
+            id: "card-cipher",
+            type: CipherType.Card,
+            reprompt: CipherRepromptType.Password,
+          }),
+        );
+
+        await selectInlineMenuCipher();
+
+        expect(getConfirmationRequests()).toHaveLength(1);
+      });
+
+      it("fills login ciphers without requesting confirmation", async () => {
+        const loginCipher = mock<CipherView>({ id: "login-cipher", type: CipherType.Login });
+        setInlineMenuCipher(loginCipher);
+
+        await selectInlineMenuCipher();
+
+        expect(getConfirmationRequests()).toHaveLength(0);
+        expect(autofillOrchestrator.fillCipher).toHaveBeenCalledWith(
+          expect.objectContaining({ cipher: loginCipher }),
+        );
+      });
+
+      it("fills without requesting confirmation when the feature flag is off", async () => {
+        overlayBackground["inlineMenuFillConfirmationEnabled$"] = of(false);
+
+        await selectInlineMenuCipher();
+
+        expect(getConfirmationRequests()).toHaveLength(0);
+        expect(autofillOrchestrator.fillCipher).toHaveBeenCalledWith(
+          expect.objectContaining({ cipher: gatedCipher }),
         );
       });
     });

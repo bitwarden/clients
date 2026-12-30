@@ -9679,5 +9679,21 @@
   "archiveFeatureName": {
     "message": "archive",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "inlineMenuConfirmFillCard": {
+    "message": "Bitwarden: Fill card details into this page?",
+    "description": "Native browser confirmation dialog shown before filling a card selected in the inline menu."
+  },
+  "inlineMenuConfirmFillIdentity": {
+    "message": "Bitwarden: Fill identity details into this page?",
+    "description": "Native browser confirmation dialog shown before filling an identity selected in the inline menu."
+  },
+  "inlineMenuConfirmFillSshKey": {
+    "message": "Bitwarden: Fill SSH key into this page?",
+    "description": "Native browser confirmation dialog shown before filling an SSH key selected in the inline menu."
+  },
+  "inlineMenuConfirmFillItem": {
+    "message": "Bitwarden: Fill item details into this page?",
+    "description": "Native browser confirmation dialog shown before filling a non-login item selected in the inline menu."
   }
 }

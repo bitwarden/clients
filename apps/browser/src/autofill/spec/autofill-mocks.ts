@@ -284,6 +284,7 @@ export function createPortSpyMock(name: string) {
     },
     onDisconnect: {
       addListener: jest.fn(),
+      removeListener: jest.fn(),
     },
     postMessage: jest.fn(),
     disconnect: jest.fn(),

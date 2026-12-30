@@ -15,6 +15,18 @@ export const AutofillOverlayPort = {
   ListMessageConnector: "autofill-inline-menu-list-message-connector",
 } as const;
 
+/**
+ * Port commands for the native confirmation shown before an inline menu fill of a cipher
+ * without a URI matching strategy. The request travels from the background to the inline menu
+ * button container frame, and the response travels back over that frame's own port.
+ */
+export const InlineMenuFillConfirmationCommand = Object.freeze({
+  /** The background asks the inline menu button container frame to confirm a fill. */
+  Request: "confirmAutofillInlineMenuCipherFill",
+  /** The inline menu button container frame answers a confirmation request. */
+  Response: "autofillInlineMenuCipherFillConfirmationResponse",
+} as const);
+
 export const RedirectFocusDirection = {
   Current: "current",
   Previous: "previous",

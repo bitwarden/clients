@@ -33,6 +33,7 @@ export enum FeatureFlag {
   DefaultPasswordManagerPrompt = "pm-39071-default-password-manager-prompt",
   LitInlineMenuComponents = "lit-inline-menu-components",
   EnableInlineMenuFiltering = "enable-inline-menu-filtering",
+  EnableInlineNonAuthFillConfirm = "enable-inline-non-auth-fill-confirm",
   // Note: This flag gates security risks and should not be turned on without
   // changes to the underlying experience
   EnableBasicAuthResponse = "enable-basic-auth-response",
@@ -142,6 +143,7 @@ export const DefaultFeatureFlagValue = {
   [FeatureFlag.DefaultPasswordManagerPrompt]: FALSE,
   [FeatureFlag.LitInlineMenuComponents]: FALSE,
   [FeatureFlag.EnableInlineMenuFiltering]: FALSE,
+  [FeatureFlag.EnableInlineNonAuthFillConfirm]: FALSE,
   [FeatureFlag.EnableBasicAuthResponse]: FALSE,
 
   /* Desktop Native */
