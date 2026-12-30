@@ -12,13 +12,16 @@ export interface DomQueryService {
     root: Document | ShadowRoot | Element,
     treeWalkerFilter: (element: Element) => boolean,
     mutationObserver?: MutationObserver,
-  ): { elements: T[]; unresolvedHosts: Set<Element> };
+    trustRecentMisses?: boolean,
+  ): { elements: T[]; unresolvedHosts: Set<Element>; skippedRootless: boolean };
   updatePageContainsShadowDom(): boolean;
   refreshShadowDomStateForUserRequest(): void;
+  forgetRootlessElements(): void;
   checkMutationsInShadowRoots(mutations: MutationRecord[]): boolean;
   checkForNewShadowRoots(
     addedElements?: Element[],
     mutationObserver?: MutationObserver,
+    retryHosts?: Element[],
   ): ShadowRootScanResult;
   setOwnedShadowHostPredicate(predicate: (host: Element) => boolean): void;
   resetObservedShadowRoots(): void;

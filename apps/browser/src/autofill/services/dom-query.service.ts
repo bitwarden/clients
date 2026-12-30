@@ -15,6 +15,14 @@ import {
 // Per-scan cap; the persistent cap lives in ShadowHostHydrationTracker.
 const MAX_UNRESOLVED_SHADOW_HOSTS = 256;
 
+// How long a passive page walk trusts that a plain element has no closed root, doubling per
+// confirmed miss up to the tracker's own host lifetime.
+const MIN_ROOTLESS_RECHECK_MS = 2000;
+const MAX_ROOTLESS_RECHECK_MS = 30000;
+
+/** One walk's view of the rootless cache; `skipped` tells the caller its result may be incomplete. */
+type RootlessTrust = { now: number; skipped: boolean };
+
 // Shared so the observe sites can't drift apart.
 const SHADOW_ROOT_OBSERVE_OPTIONS: MutationObserverInit = {
   attributes: true,
@@ -39,6 +47,14 @@ export class DomQueryService implements DomQueryServiceInterface {
   // Stale entries (roots whose hosts left the DOM) are harmless — querying them
   // returns an empty NodeList. Cleared on `resetObservedShadowRoots` (navigation).
   private knownShadowRoots = new Set<ShadowRoot>();
+  // A host keeps its root for its lifetime. A miss can become a hit after hydration.
+  private readonly closedRoots = new WeakMap<Element, ShadowRoot>();
+  /**
+   * Plain elements a passive walk confirmed to have no root, with the time it may ask again.
+   * Advisory: `attachShadow` emits no mutation, so misses expire, and only walks that opt in honor
+   * them. Custom elements are never entered; their hydration is `ShadowHostHydrationTracker`'s job.
+   */
+  private rootlessElements = new WeakMap<Element, { recheckAt: number; delay: number }>();
   private isOwnedShadowHost: (host: Element) => boolean = () => false;
   private ignoredTreeWalkerNodes = new Set([
     "svg",
@@ -96,14 +112,23 @@ export class DomQueryService implements DomQueryServiceInterface {
     }
   }
 
-  /** {@link query} plus the un-hydrated custom-element hosts seen along the way. */
+  /**
+   * {@link query} plus the un-hydrated custom-element hosts seen along the way.
+   *
+   * @param trustRecentMisses - Skip plain elements that recently had no closed root. Only for
+   * repeated passive walks whose caller follows up when `skippedRootless` is true.
+   */
   queryWithUnresolvedShadowHosts<T>(
     root: Document | ShadowRoot | Element,
     treeWalkerFilter: (element: Element) => boolean,
     mutationObserver?: MutationObserver,
-  ): { elements: T[]; unresolvedHosts: Set<Element> } {
+    trustRecentMisses = false,
+  ): { elements: T[]; unresolvedHosts: Set<Element>; skippedRootless: boolean } {
     const elements: T[] = [];
     const unresolvedHosts = new Set<Element>();
+    const trust: RootlessTrust | null = trustRecentMisses
+      ? { now: performance.now(), skipped: false }
+      : null;
 
     this.buildTreeWalkerNodesQueryResults(
       root,
@@ -111,9 +136,10 @@ export class DomQueryService implements DomQueryServiceInterface {
       treeWalkerFilter,
       mutationObserver,
       unresolvedHosts,
+      trust,
     );
 
-    return { elements, unresolvedHosts };
+    return { elements, unresolvedHosts, skippedRootless: trust?.skipped ?? false };
   }
 
   /**
@@ -132,6 +158,11 @@ export class DomQueryService implements DomQueryServiceInterface {
     if (!this.pageContainsShadowDom) {
       this.updatePageContainsShadowDom();
     }
+  };
+
+  /** Makes the next passive walk ask about every element again. */
+  forgetRootlessElements = (): void => {
+    this.rootlessElements = new WeakMap();
   };
 
   /**
@@ -160,19 +191,23 @@ export class DomQueryService implements DomQueryServiceInterface {
 
   /** Also collects still-shadow-less hosts, so the caller can re-scan them after hydration. */
   checkForNewShadowRoots = (
-    addedElements?: Element[],
+    addedElements: Element[] = [],
     mutationObserver?: MutationObserver,
+    retryHosts: Element[] = [],
   ): ShadowRootScanResult => {
     const scan: ShadowScanContext = {
       unresolvedHosts: new Set(),
       discoveredRoots: new Set(),
       observer: mutationObserver,
     };
-    // No batch ⇒ short-circuit; never a full-document walk (O(document), re-pierces roots).
-    if (!addedElements?.length) {
-      return { foundNewRoot: false, unresolvedHosts: scan.unresolvedHosts };
-    }
     this.findNewShadowRootInBatch(addedElements, scan);
+    // A hydration retry looks for a root on the host itself. New light DOM has its
+    // own mutation batch; visitShadowHostCandidate descends into any root we find.
+    for (const host of retryHosts) {
+      if (!addedElements.some((element) => element.contains(host))) {
+        this.visitShadowHostCandidate(host, 0, scan);
+      }
+    }
     const foundNewRoot = scan.discoveredRoots.size > 0;
     if (foundNewRoot && !this.pageContainsShadowDom) {
       this.markShadowDomPresent();
@@ -219,6 +254,7 @@ export class DomQueryService implements DomQueryServiceInterface {
    */
   resetObservedShadowRoots = (): void => {
     this.knownShadowRoots.clear();
+    this.forgetRootlessElements();
   };
 
   // `ShadowRoot.host` is non-nullable per spec; persists after host removal from document.
@@ -483,9 +519,9 @@ export class DomQueryService implements DomQueryServiceInterface {
       throw new Error("Max recursion depth reached");
     }
 
-    let shadowRoots = this.queryShadowRoots(root);
-    for (let index = 0; index < shadowRoots.length; index++) {
-      const shadowRoot = shadowRoots[index];
+    const directRoots = this.queryShadowRoots(root);
+    let shadowRoots = directRoots;
+    for (const shadowRoot of directRoots) {
       shadowRoots = shadowRoots.concat(this.recursivelyQueryShadowRoots(shadowRoot, depth + 1));
     }
 
@@ -522,14 +558,12 @@ export class DomQueryService implements DomQueryServiceInterface {
   }
 
   /**
-   * Attempts to get the ShadowRoot of the passed node. If support for the
-   * extension based openOrClosedShadowRoot API is available, it will be used.
-   * Will return null if the node is not an HTMLElement or if the node has
-   * child nodes.
+   * Looks up open or closed roots, excluding the extension's own hosts.
    *
    * @param {Node} node
+   * @param trust - Set by passive walks, which record misses so they can skip them next time.
    */
-  private getShadowRoot(node: Node): ShadowRoot | null {
+  private getShadowRoot(node: Node, trust: RootlessTrust | null = null): ShadowRoot | null {
     if (!nodeIsElement(node)) {
       return null;
     }
@@ -555,8 +589,19 @@ export class DomQueryService implements DomQueryServiceInterface {
     // roots — the expensive cross-boundary call — on any host element, since
     // closed roots can be (and are) attached to plain HTML hosts in the wild.
     if ((chrome as any).dom?.openOrClosedShadowRoot) {
+      const known = this.closedRoots.get(node);
+      if (known) {
+        return known;
+      }
       try {
-        return (chrome as any).dom.openOrClosedShadowRoot(node);
+        const root: ShadowRoot | null = (chrome as any).dom.openOrClosedShadowRoot(node);
+        if (root) {
+          this.closedRoots.set(node, root);
+          this.rootlessElements.delete(node);
+        } else if (trust) {
+          this.noteRootlessElement(node, trust.now);
+        }
+        return root;
       } catch {
         return null;
       }
@@ -564,6 +609,27 @@ export class DomQueryService implements DomQueryServiceInterface {
 
     // Firefox-specific equivalent of `openOrClosedShadowRoot`
     return (node as any).openOrClosedShadowRoot;
+  }
+
+  private noteRootlessElement(element: Element, now: number): void {
+    if (element.nodeName.includes("-")) {
+      return;
+    }
+    const miss = this.rootlessElements.get(element);
+    if (miss) {
+      miss.delay = Math.min(miss.delay * 2, MAX_ROOTLESS_RECHECK_MS);
+      miss.recheckAt = now + miss.delay;
+      return;
+    }
+    this.rootlessElements.set(element, {
+      recheckAt: now + MIN_ROOTLESS_RECHECK_MS,
+      delay: MIN_ROOTLESS_RECHECK_MS,
+    });
+  }
+
+  private isKnownRootless(element: Element, now: number): boolean {
+    const miss = this.rootlessElements.get(element);
+    return miss !== undefined && now < miss.recheckAt;
   }
 
   /**
@@ -576,6 +642,7 @@ export class DomQueryService implements DomQueryServiceInterface {
     filterCallback: (element: Element) => boolean,
     mutationObserver: MutationObserver | undefined,
     unresolvedHosts: Set<Element>,
+    trust: RootlessTrust | null,
   ) {
     const treeWalker = document?.createTreeWalker(rootNode, NodeFilter.SHOW_ELEMENT, (node) =>
       this.ignoredTreeWalkerNodes.has(node.nodeName?.toLowerCase())
@@ -605,7 +672,14 @@ export class DomQueryService implements DomQueryServiceInterface {
       // latch is false, which is when no probe happens at all.
       let nodeShadowRoot: ShadowRoot | null = null;
       if (this.pageContainsShadowDom) {
-        nodeShadowRoot = currentElement.shadowRoot ?? this.getShadowRoot(currentElement);
+        nodeShadowRoot = currentElement.shadowRoot;
+        if (!nodeShadowRoot) {
+          if (trust && this.isKnownRootless(currentElement, trust.now)) {
+            trust.skipped = true;
+          } else {
+            nodeShadowRoot = this.getShadowRoot(currentElement, trust);
+          }
+        }
       }
       if (nodeShadowRoot) {
         if (mutationObserver) {
@@ -618,6 +692,7 @@ export class DomQueryService implements DomQueryServiceInterface {
           filterCallback,
           mutationObserver,
           unresolvedHosts,
+          trust,
         );
       } else {
         this.sinkUnresolvedHost(currentElement, unresolvedHosts);

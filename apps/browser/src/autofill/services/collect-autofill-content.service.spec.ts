@@ -93,6 +93,7 @@ describe("CollectAutofillContentService", () => {
   });
 
   afterEach(() => {
+    collectAutofillContentService.stopMonitoring();
     jest.clearAllMocks();
     jest.restoreAllMocks();
     jest.clearAllTimers();
@@ -3671,6 +3672,79 @@ describe("CollectAutofillContentService", () => {
 
         expect(domQueryService.refreshShadowDomStateForUserRequest).not.toHaveBeenCalled();
         expect(collectAutofillContentService["domRecentlyMutated"]).toBe(false);
+      });
+
+      describe("closed root attached to an element the last walk skipped", () => {
+        const originalChrome = globalThis.chrome;
+        let host: HTMLElement;
+        let root: ShadowRoot | null;
+        const ids = async () =>
+          (await collectAutofillContentService.getPageDetails()).fields.map((f) => f.htmlID);
+
+        beforeEach(async () => {
+          jest.useFakeTimers();
+          document.body.innerHTML = `<input id="cached" type="text"><div id="late"></div>`;
+          jest
+            .spyOn(collectAutofillContentService as any, "sendExtensionMessage")
+            .mockResolvedValue({ result: null });
+          host = document.getElementById("late")!;
+          root = null;
+          globalThis.chrome = {
+            ...originalChrome,
+            dom: { openOrClosedShadowRoot: (el: Element) => (el === host ? root : null) },
+          } as typeof chrome;
+          domQueryService["pageContainsShadowDom"] = true;
+          collectAutofillContentService.startMonitoring();
+          collectAutofillContentService["domRecentlyMutated"] = true;
+          expect(await ids()).toEqual(["cached"]);
+          root = host.attachShadow({ mode: "closed" });
+          root.appendChild(Object.assign(document.createElement("input"), { id: "login" }));
+          // An unrelated walk inside the wait skips the host and settles the cache.
+          collectAutofillContentService["domRecentlyMutated"] = true;
+          expect(await ids()).toEqual(["cached"]);
+          expect(collectAutofillContentService["domRecentlyMutated"]).toBe(false);
+        });
+
+        afterEach(() => {
+          collectAutofillContentService.stopMonitoring();
+          globalThis.chrome = originalChrome;
+          jest.useRealTimers();
+        });
+
+        it("is found when the user asks for autofill, even with other fields cached", async () => {
+          collectAutofillContentService.prepareForExplicitCollection();
+          expect(await ids()).toEqual(["cached", "login"]);
+        });
+
+        it("is found when a walk was already due and the last one skipped nothing", async () => {
+          collectAutofillContentService["walkSkippedRootless"] = false;
+          collectAutofillContentService["domRecentlyMutated"] = true;
+          collectAutofillContentService.prepareForExplicitCollection();
+          expect(await ids()).toEqual(["cached", "login"]);
+        });
+
+        it("is found after monitoring restarts within the wait", async () => {
+          collectAutofillContentService.stopMonitoring();
+          collectAutofillContentService.startMonitoring();
+          expect(await ids()).toEqual(["cached", "login"]);
+        });
+
+        it("is found without a request once the page goes quiet", async () => {
+          await jest.advanceTimersByTimeAsync(4000);
+          expect(
+            Array.from(
+              collectAutofillContentService["autofillFieldElements"].keys(),
+              (el) => el.id,
+            ),
+          ).toEqual(["cached", "login"]);
+          expect(collectAutofillContentService["rootlessRecheckTimeout"]).toBeNull();
+        });
+
+        it("cancels the follow-up walk when monitoring stops", () => {
+          expect(collectAutofillContentService["rootlessRecheckTimeout"]).not.toBeNull();
+          collectAutofillContentService.stopMonitoring();
+          expect(collectAutofillContentService["rootlessRecheckTimeout"]).toBeNull();
+        });
       });
 
       it("forces a fresh query on explicit collection while shadow hosts are unresolved", () => {

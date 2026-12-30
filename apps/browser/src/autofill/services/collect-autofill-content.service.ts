@@ -114,6 +114,12 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
   private mutationBurstCount = 0;
   private readonly mutationCooldownMs = 500;
   private readonly maxMutationWaitMs = 5000;
+  /** The last collection walk skipped elements it recently saw without a closed root. */
+  private walkSkippedRootless = false;
+  private rootlessRecheckTimeout: number | NodeJS.Timeout | null = null;
+  private lastRootlessRecheckAt = -Infinity;
+  private readonly rootlessRecheckQuietMs = 2000;
+  private readonly rootlessRecheckIntervalMs = 30000;
   private formFieldQueryString;
   /**
    * Opt-in state for the page-controlled `data-bwignore` and `data-bwautofill`
@@ -252,6 +258,9 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
     }
     this.pendingOverlaySetup.forEach((timeout) => globalThis.clearTimeout(timeout));
     this.pendingOverlaySetup.clear();
+    this.cancelRootlessRecheck();
+    this.walkSkippedRootless = false;
+    this.domQueryService.forgetRootlessElements();
     this.mutationObserver.disconnect();
     document.removeEventListener("transitionend", this.handleOpacityTransitionEnd, true);
     this.clearFieldCache();
@@ -266,10 +275,16 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
     return this._autofillFormElements;
   }
 
-  // Only refresh the latch when a fresh walk will consume it. Both arms are load-bearing; see
+  // Only refresh the latch when a fresh walk will consume it. Every arm is load-bearing; see
   // ShadowHostHydrationTracker.hasHostsAwaitingShadowRoot for why parked hosts don't count.
   prepareForExplicitCollection = () => {
-    if (this.noFieldsFound || this.shadowTracker.hasHostsAwaitingShadowRoot()) {
+    // Unconditional: a walk may already be due without any arm below matching.
+    this.domQueryService.forgetRootlessElements();
+    if (
+      this.noFieldsFound ||
+      this.walkSkippedRootless ||
+      this.shadowTracker.hasHostsAwaitingShadowRoot()
+    ) {
       this.domQueryService.refreshShadowDomStateForUserRequest();
       this.noFieldsFound = false;
       this.domRecentlyMutated = true;
@@ -412,6 +427,7 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
     }
     this.autofillFieldElements.clear();
     this.autofillFieldsByOpid.clear();
+    this.domQueryService.forgetRootlessElements();
     return this.runHeuristicCollection();
   }
 
@@ -1604,26 +1620,32 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
     const formFieldElements: FormFieldElement[] = [];
 
     // The collection walk is the only enrollment path for hosts that predate the observer.
-    const { elements: queriedElements, unresolvedHosts } =
-      this.domQueryService.queryWithUnresolvedShadowHosts<HTMLElement>(
-        globalThis.document.documentElement,
-        (element: Element) => {
-          if (elementIsFormElement(element)) {
-            formElements.push(element);
-            return true;
-          }
+    const {
+      elements: queriedElements,
+      unresolvedHosts,
+      skippedRootless,
+    } = this.domQueryService.queryWithUnresolvedShadowHosts<HTMLElement>(
+      globalThis.document.documentElement,
+      (element: Element) => {
+        if (elementIsFormElement(element)) {
+          formElements.push(element);
+          return true;
+        }
 
-          if (this.isElementFormFieldElement(element)) {
-            formFieldElements.push(element as FormFieldElement);
-            return true;
-          }
+        if (this.isElementFormFieldElement(element)) {
+          formFieldElements.push(element as FormFieldElement);
+          return true;
+        }
 
-          return false;
-        },
-        this.mutationObserver,
-      );
+        return false;
+      },
+      this.mutationObserver,
+      true,
+    );
 
     this.shadowTracker.reconcileFromScan(unresolvedHosts);
+    this.walkSkippedRootless = skippedRootless;
+    this.scheduleRootlessRecheck();
 
     if (formElements.length || formFieldElements.length) {
       return { formElements, formFieldElements };
@@ -1642,6 +1664,35 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
     }
 
     return { formElements, formFieldElements };
+  }
+
+  /**
+   * A walk that skipped elements is followed by one complete walk after the page settles, so a
+   * closed root attached meanwhile is not lost once mutations stop. Each walk pushes it back.
+   */
+  private scheduleRootlessRecheck(): void {
+    this.cancelRootlessRecheck();
+    if (!this.walkSkippedRootless || !this.isMonitoring) {
+      return;
+    }
+    const delay = Math.max(
+      this.rootlessRecheckQuietMs,
+      this.lastRootlessRecheckAt + this.rootlessRecheckIntervalMs - performance.now(),
+    );
+    this.rootlessRecheckTimeout = setTimeout(() => {
+      this.rootlessRecheckTimeout = null;
+      this.lastRootlessRecheckAt = performance.now();
+      this.domQueryService.forgetRootlessElements();
+      this.requirePageDetailsUpdate();
+      this.updateAutofillElementsAfterMutation();
+    }, delay);
+  }
+
+  private cancelRootlessRecheck(): void {
+    if (this.rootlessRecheckTimeout !== null) {
+      globalThis.clearTimeout(this.rootlessRecheckTimeout);
+      this.rootlessRecheckTimeout = null;
+    }
   }
 
   /**
