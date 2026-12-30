@@ -165,7 +165,7 @@ describe("VaultBatchBarService", () => {
   });
 
   describe("without the routed filter services", () => {
-    // VFO1 hosts provide neither service; the bar must fall back to the config alone.
+    // Hosts that call setConfig() provide neither service; the bar must fall back to the config alone.
     beforeEach(() => {
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({

@@ -215,7 +215,9 @@ export abstract class KeyService {
   abstract userPublicKey$(userId: UserId): Observable<Uint8Array | null>;
 
   /**
-   * Validates that a userkey is correct for a given user
+   * Validates that a userkey is correct for a given user.
+   * After a V1 to V2 upgrade, a V1 user key is correct if it unwraps the V2 user key from the
+   * V2 upgrade token.
    * @param key The key to validate
    * @param userId The user id for the key
    */

@@ -99,6 +99,16 @@ export class ToggleGroupComponent<TValue = unknown> {
     let naturalWidth = 0;
     let observerStarted = false;
 
+    // Measure at max-content for the unconstrained width. Math.floor avoids a
+    // sub-pixel loop with ResizeObserver's borderBoxSize.
+    const measureNaturalWidth = () => {
+      el.style.width = "max-content";
+      el.style.maxWidth = "none";
+      naturalWidth = Math.floor(el.getBoundingClientRect().width);
+      el.style.maxWidth = "";
+      el.style.width = "";
+    };
+
     afterRenderEffect(() => {
       // Re-measure whenever projected toggles change — consumers typically render
       // them via `| async`, so children arrive after the first paint.
@@ -110,14 +120,7 @@ export class ToggleGroupComponent<TValue = unknown> {
         return;
       }
 
-      // Force max-content to measure the unconstrained width. Math.floor avoids a
-      // sub-pixel oscillation loop between getBoundingClientRect and ResizeObserver's
-      // borderBoxSize inside transformed/padded containers.
-      el.style.width = "max-content";
-      el.style.maxWidth = "none";
-      naturalWidth = Math.floor(el.getBoundingClientRect().width);
-      el.style.maxWidth = "";
-      el.style.width = "";
+      measureNaturalWidth();
 
       // ResizeObserver won't fire on the initial size if it matches, so handle
       // already-too-narrow containers explicitly.
@@ -137,13 +140,17 @@ export class ToggleGroupComponent<TValue = unknown> {
         const currentWidth = Math.floor(entries[0].borderBoxSize[0].inlineSize);
         const mode = this.displayMode();
 
-        if (currentWidth < naturalWidth && (mode === "inline" || mode === "full-width")) {
-          this.toggleOptions.set(this.buildToggleOptions());
-          this.displayMode.set("dropdown");
+        if (mode !== "dropdown") {
+          // Content can resize without the toggle count changing (e.g. a berry hiding).
+          measureNaturalWidth();
+          if (currentWidth < naturalWidth) {
+            this.toggleOptions.set(this.buildToggleOptions());
+            this.displayMode.set("dropdown");
+          }
           return;
         }
 
-        if (currentWidth >= naturalWidth && mode === "dropdown") {
+        if (currentWidth >= naturalWidth) {
           this.toggleOptions.set([]);
           this.displayMode.set(this.fullWidth() ? "full-width" : "inline");
         }

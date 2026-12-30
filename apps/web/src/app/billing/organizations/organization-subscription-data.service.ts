@@ -1,5 +1,14 @@
 import { inject, Injectable } from "@angular/core";
-import { Observable, catchError, distinctUntilChanged, from, map, of, switchMap } from "rxjs";
+import {
+  Observable,
+  catchError,
+  combineLatest,
+  distinctUntilChanged,
+  from,
+  map,
+  of,
+  switchMap,
+} from "rxjs";
 
 import { OrganizationUserApiService } from "@bitwarden/admin-console/common";
 import { OrganizationApiServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/organization/organization-api.service.abstraction";
@@ -9,6 +18,7 @@ import { Organization } from "@bitwarden/common/admin-console/models/domain/orga
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { OrganizationSubscriptionResponse } from "@bitwarden/common/billing/models/response/organization-subscription.response";
+import { GovModeService } from "@bitwarden/common/platform/abstractions/gov-mode.service";
 import { OrganizationUserStatusType } from "@bitwarden/sdk-internal";
 import { SubscriptionPreview } from "@bitwarden/subscription";
 
@@ -28,6 +38,16 @@ export class OrganizationSubscriptionDataService {
   private readonly organizationUserApiService = inject(OrganizationUserApiService);
   private readonly subscriptionPreviewService = inject(SubscriptionPreviewService);
   private readonly accountService = inject(AccountService);
+  private readonly govModeService = inject(GovModeService);
+
+  /**
+   * Whether the active user is in the FedRAMP (Gov) environment, where the payment processor is
+   * unavailable and the server refuses subscription and license requests.
+   */
+  readonly govMode$: Observable<boolean> = getUserId(this.accountService.activeAccount$).pipe(
+    switchMap((userId) => this.govModeService.isGovMode$(userId)),
+    distinctUntilChanged(),
+  );
 
   /**
    * Returns the organization information for the given organization ID.
@@ -44,14 +64,15 @@ export class OrganizationSubscriptionDataService {
   };
 
   /**
-   * Returns the subscription information for the given organization.
+   * Returns the subscription information for the given organization, or null when the user may not
+   * retrieve it or the environment is Gov (the server refuses the request without a payment processor).
    */
   readonly organizationSubscription$ = (
     organizationId: string,
   ): Observable<OrganizationSubscriptionResponse | null> => {
-    return this.organization$(organizationId).pipe(
-      switchMap((org) =>
-        org && canRetrieveSubscription(org)
+    return combineLatest([this.organization$(organizationId), this.govMode$]).pipe(
+      switchMap(([org, govMode]) =>
+        org && !govMode && canRetrieveSubscription(org)
           ? this.organizationApiService.getSubscription(org.id)
           : of(null),
       ),
@@ -77,9 +98,12 @@ export class OrganizationSubscriptionDataService {
   };
 
   /**
-   * Returns the number of reseller seats remaining for the given organization.
+   * Returns the number of seats remaining for a resold organization (one under a reseller provider),
+   * or null when the organization is not resold or its members cannot be loaded.
    */
-  readonly resellerSeatsRemaining$ = (organizationId: string): Observable<number | null> => {
+  readonly resoldOrganizationSeatsRemaining$ = (
+    organizationId: string,
+  ): Observable<number | null> => {
     return this.organization$(organizationId).pipe(
       switchMap((org) =>
         org && org.hasReseller

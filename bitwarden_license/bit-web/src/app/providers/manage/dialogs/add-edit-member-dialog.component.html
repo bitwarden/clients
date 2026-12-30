@@ -1,9 +1,12 @@
-<form [formGroup]="formGroup" [bitSubmit]="submit" bit-dialog dialogSize="large">
+<form
+  [formGroup]="formGroup"
+  [bitSubmit]="submit"
+  bit-dialog
+  [subtitle]="dialogParams.user?.name"
+  dialogSize="large"
+>
   <span bitDialogTitle>
     {{ title | uppercase }}
-    @if (dialogParams.user; as user) {
-      <small class="tw-text-muted">{{ user.name }}</small>
-    }
   </span>
   <div bitDialogContent>
     @if (!editing) {

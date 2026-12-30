@@ -3,7 +3,6 @@ import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, of } from "rxjs";
 
 import { NudgesService, NudgeType } from "@bitwarden/angular/vault";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { ServerSettings } from "@bitwarden/common/platform/models/domain/server-settings";
 import { UserId } from "@bitwarden/common/types/guid";
@@ -39,9 +38,6 @@ describe("NewExperienceDialogService", () => {
     tourCalloutService = mock<Vfo1TourCalloutService>();
     serverSettings$ = new BehaviorSubject(new ServerSettings());
 
-    configService.getFeatureFlag$.mockImplementation((flag) =>
-      of(flag === FeatureFlag.VFO1Foundation),
-    );
     Object.defineProperty(configService, "serverSettings$", { value: serverSettings$ });
     nudgesService.showNudgeSpotlight$.mockReturnValue(of(true));
 
@@ -120,12 +116,6 @@ describe("NewExperienceDialogService", () => {
       expect(openSpy).not.toHaveBeenCalled();
       expect(nudgesService.dismissNudge).not.toHaveBeenCalled();
     };
-
-    it("skips it when the vfo1-foundation flag is off", async () => {
-      configService.getFeatureFlag$.mockReturnValue(of(false));
-
-      await expectSkipped();
-    });
 
     it("skips it when the server suppresses onboarding interstitials", async () => {
       serverSettings$.next(new ServerSettings({ suppressOnboardingInterstitials: true }));

@@ -379,8 +379,9 @@ export const testData: ProtonPassJsonFile = {
             type: "sshKey",
             content: {
               privateKey:
-                "-----BEGIN PRIVATE KEY-----\nPRIVATEKEYCONTENT\n-----END PRIVATE KEY-----\n",
-              publicKey: "ssh-ed25519 AAAAPUBLICKEY",
+                "-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW\nQyNTUxOQAAACCkomekupMcyJ0mjWXIJEML4d5mECZSImfoLDncxc/pHQAAAIhRrSlqUa0p\nagAAAAtzc2gtZWQyNTUxOQAAACCkomekupMcyJ0mjWXIJEML4d5mECZSImfoLDncxc/pHQ\nAAAEBKmWgTOPKz/Hj+aae+BeEBQ3us7SE9JIzPHVOE0aRBdKSiZ6S6kxzInSaNZcgkQwvh\n3mYQJlIiZ+gsOdzFz+kdAAAAAAECAwQF\n-----END OPENSSH PRIVATE KEY-----\n",
+              publicKey:
+                "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKSiZ6S6kxzInSaNZcgkQwvh3mYQJlIiZ+gsOdzFz+kd",
               sections: [],
             },
           },

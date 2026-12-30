@@ -1,5 +1,5 @@
-import { computed, inject, Injectable, NgZone } from "@angular/core";
-import { takeUntilDestroyed, toObservable, toSignal } from "@angular/core/rxjs-interop";
+import { inject, Injectable, NgZone } from "@angular/core";
+import { toObservable } from "@angular/core/rxjs-interop";
 import {
   combineLatest,
   debounceTime,
@@ -11,7 +11,6 @@ import {
   Observable,
   of,
   shareReplay,
-  skip,
   startWith,
   Subject,
   switchMap,
@@ -24,8 +23,6 @@ import { OrganizationService } from "@bitwarden/common/admin-console/abstraction
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { CipherId, CollectionId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
@@ -42,12 +39,10 @@ import {
 import { RestrictedCipherPolicy } from "@bitwarden/common/vault/utils/restricted-cipher-policy";
 
 import { runInsideAngular } from "../../../platform/browser/run-inside-angular.operator";
-import { PopupViewCacheService } from "../../../platform/popup/view-cache/popup-view-cache.service";
 import { waitUntil } from "../../util";
 import { PopupCipherViewLike } from "../views/popup-cipher.view";
 
 import { VaultPopupAutofillService } from "./vault-popup-autofill.service";
-import { MY_VAULT_ID, VaultPopupListFiltersService } from "./vault-popup-list-filters.service";
 import { VaultPopupListTableFiltersService } from "./vault-popup-list-table-filters.service";
 
 /**
@@ -59,29 +54,8 @@ import { VaultPopupListTableFiltersService } from "./vault-popup-list-table-filt
 export class VaultPopupItemsService {
   private readonly revealedCipherService = inject(RevealedCipherService);
 
-  /** The legacy (VFO1 off) search text. It lives in the popup view cache, never on disk. */
-  private cachedSearchText = inject(PopupViewCacheService).signal<string>({
-    key: "vault-search-text",
-    initialValue: "",
-    persistNavigation: true,
-  });
-
-  private readonly vfo1Enabled = toSignal(
-    this.configService.getFeatureFlag$(FeatureFlag.VFO1Foundation),
-    {
-      initialValue: false,
-    },
-  );
-
-  /**
-   * The search text in view. With VFO1 it is the active user's per-vault search text, otherwise
-   * the legacy view-cached text.
-   */
-  readonly searchText = computed(() =>
-    this.vfo1Enabled()
-      ? this.vaultPopupListTableFiltersService.searchText()
-      : this.cachedSearchText(),
-  );
+  /** The search text in view: the active user's per-vault search text. */
+  readonly searchText = this.vaultPopupListTableFiltersService.searchText;
 
   readonly searchText$ = toObservable(this.searchText);
 
@@ -207,17 +181,8 @@ export class VaultPopupItemsService {
   private _filteredCipherList$: Observable<PopupCipherViewLike[]> = combineLatest([
     this._activeCipherList$,
     this._effectiveSearchText$,
-    this.vaultPopupListFiltersService.filterFunction$,
     getUserId(this.accountService.activeAccount$),
-    this.configService.getFeatureFlag$(FeatureFlag.VFO1Foundation),
   ]).pipe(
-    map(
-      ([ciphers, searchText, filterFunction, userId, vfo1Enabled]): [
-        PopupCipherViewLike[],
-        string,
-        UserId,
-      ] => [vfo1Enabled ? ciphers : filterFunction(ciphers), searchText, userId],
-    ),
     // Revealed views replace their rows after the search, so search sees only what the row shows.
     switchMap(([ciphers, searchText, userId]) =>
       combineLatest([
@@ -293,16 +258,9 @@ export class VaultPopupItemsService {
    */
   hasFilterApplied$ = combineLatest([
     this._hasSearchText,
-    this.vaultPopupListFiltersService.filters$,
     this.vaultPopupListTableFiltersService.hasFilterApplied$,
-    this.configService.getFeatureFlag$(FeatureFlag.VFO1Foundation),
   ]).pipe(
-    map(([hasSearchText, filters, tableFilterApplied, vfo1Enabled]) => {
-      const filterApplied = vfo1Enabled
-        ? tableFilterApplied
-        : Object.values(filters).some((f) => f !== null);
-      return hasSearchText || filterApplied;
-    }),
+    map(([hasSearchText, tableFilterApplied]) => hasSearchText || tableFilterApplied),
     shareReplay({ bufferSize: 1, refCount: true }),
   );
 
@@ -314,47 +272,10 @@ export class VaultPopupItemsService {
   );
 
   /**
-   * Observable that contains the count of ciphers in the active filtered list.
-   */
-  cipherCount$: Observable<number> = this._activeCipherList$.pipe(map((ciphers) => ciphers.length));
-
-  /**
    * Every active cipher, before the search and chips narrow it — the chip options describe what
    * the vault holds, not what the search matches.
    */
   activeCiphers$: Observable<PopupCipherViewLike[]> = this._activeCipherList$;
-
-  /**
-   * Observable that indicates whether there are no ciphers to show with the current filter.
-   */
-  noFilteredResults$: Observable<boolean> = this._filteredCipherList$.pipe(
-    map((ciphers) => !ciphers.length),
-  );
-
-  /**
-   * Observable that indicates when the user should see the deactivated org state, i.e. when the
-   * selected organization filter is suspended.
-   */
-  showDeactivatedOrg$: Observable<boolean> = combineLatest([
-    this.vaultPopupListFiltersService.filters$.pipe(
-      distinctUntilChanged(
-        (previous, current) => previous.organization?.id === current.organization?.id,
-      ),
-    ),
-    this.organizations$,
-  ]).pipe(
-    map(([filters, orgs]) => {
-      const selectedOrg = filters.organization;
-
-      // "My vault" is not an organization and can never be suspended.
-      if (!selectedOrg || selectedOrg.id === MY_VAULT_ID) {
-        return false;
-      }
-
-      const org = orgs.find((o) => o.id === selectedOrg.id);
-      return org ? !org.enabled : false;
-    }),
-  );
 
   /**
    * Observable that contains the list of ciphers that have been deleted.
@@ -387,7 +308,6 @@ export class VaultPopupItemsService {
   constructor(
     private cipherService: CipherService,
     private vaultSettingsService: VaultSettingsService,
-    private vaultPopupListFiltersService: VaultPopupListFiltersService,
     private organizationService: OrganizationService,
     private searchService: SearchService,
     private collectionService: CollectionService,
@@ -396,23 +316,10 @@ export class VaultPopupItemsService {
     private accountService: AccountService,
     private ngZone: NgZone,
     private restrictedItemTypesService: RestrictedItemTypesService,
-    private configService: ConfigService,
     private vaultPopupListTableFiltersService: VaultPopupListTableFiltersService,
-  ) {
-    // Switching the active account must always clear the legacy search text. This service is
-    // `providedIn: "root"` and lives through the switch, so manual clearing is necessary.
-    // The VFO1 search text is stored per user, so it needs no clearing.
-    this.activeUserId$
-      .pipe(distinctUntilChanged(), skip(1), takeUntilDestroyed())
-      .subscribe(() => this.cachedSearchText.set(""));
-  }
+  ) {}
 
-  /** Sets the legacy search text, which is held in the popup view cache. */
-  applyFilter(newSearchText: string) {
-    this.cachedSearchText.set(newSearchText);
-  }
-
-  /** Sets the search text for the vault in view, stored per user and vault (VFO1). */
+  /** Sets the search text for the vault in view, stored per user and vault. */
   applyScopedFilter(newSearchText: string) {
     void this.vaultPopupListTableFiltersService.setSearchText(newSearchText);
   }

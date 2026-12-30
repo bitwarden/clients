@@ -14,6 +14,7 @@ import { DialogService, ToastService } from "@bitwarden/components";
 
 import { EntityEventsComponent } from "../../../../../dirt/event-logs";
 import { OrganizationUserView } from "../../../core/views/organization-user.view";
+import { BulkAddToProductDialogComponent } from "../../bulk-actions/dialogs/bulk-add-to-product-dialog.component";
 import { MemberActionConfirmDialogComponent } from "../../bulk-actions/dialogs/member-action-confirm-dialog.component";
 import { AccountRecoveryDialogComponent } from "../../components/account-recovery/account-recovery-dialog.component";
 import { BulkConfirmDialogComponent } from "../../components/bulk/bulk-confirm-dialog.component";
@@ -118,6 +119,7 @@ describe("MemberDialogManagerService", () => {
             allOrganizationUsers: allUsers,
             occupiedSeatCount: 10,
             isOnSecretsManagerStandalone: false,
+            subscriptionChangesBlocked: false,
             showCoachMarks: false,
           },
         }),
@@ -146,7 +148,29 @@ describe("MemberDialogManagerService", () => {
           data: expect.objectContaining({
             occupiedSeatCount: 0,
             isOnSecretsManagerStandalone: false,
+            subscriptionChangesBlocked: false,
           }),
+        }),
+      );
+    });
+
+    it("passes the subscription changes blocked flag from billing metadata", async () => {
+      const mockDialogRef = { closed: of(MemberDialogResult.Saved) };
+      dialogService.open.mockReturnValue(mockDialogRef as any);
+
+      await service.openInviteDialog(
+        mockOrganization,
+        {
+          ...mockBillingMetadata,
+          subscriptionChangesBlocked: true,
+        } as OrganizationBillingMetadataResponse,
+        [],
+      );
+
+      expect(dialogService.open).toHaveBeenCalledWith(
+        InviteMembersDialogComponent,
+        expect.objectContaining({
+          data: expect.objectContaining({ subscriptionChangesBlocked: true }),
         }),
       );
     });
@@ -290,6 +314,30 @@ describe("MemberDialogManagerService", () => {
       dialogService.open.mockReturnValue({ closed: of(closedWith) } as any);
 
       await expect(service.openBulkConfirmFingerprintDialog(rows())).resolves.toBe(false);
+    });
+  });
+
+  describe("openBulkAddToProductDialog", () => {
+    it("opens the dialog with the product and members and resolves true on Add members", async () => {
+      dialogService.open.mockReturnValue({ closed: of(true) } as any);
+
+      const approved = await service.openBulkAddToProductDialog({
+        product: "secretsManager",
+        members: [mockUser],
+      });
+
+      expect(dialogService.open).toHaveBeenCalledWith(BulkAddToProductDialogComponent, {
+        data: { product: "secretsManager", members: [mockUser] },
+      });
+      expect(approved).toBe(true);
+    });
+
+    it.each([false, undefined])("resolves false when closed with %s", async (closedWith) => {
+      dialogService.open.mockReturnValue({ closed: of(closedWith) } as any);
+
+      await expect(
+        service.openBulkAddToProductDialog({ product: "privilegedControls", members: [mockUser] }),
+      ).resolves.toBe(false);
     });
   });
 
@@ -442,6 +490,39 @@ describe("MemberDialogManagerService", () => {
       );
       const { data } = dialogService.open.mock.calls[0][1] as any;
       await expect(data.request).resolves.toEqual(failed);
+    });
+
+    it("should offer the retry button and report whether the admin chose it", async () => {
+      dialogService.open.mockReturnValue({ closed: of(true) } as any);
+
+      const retry = await service.openBulkActionFailureDialog(
+        [mockUser],
+        [{ id: mockUser.id, error: "Mail failed" }],
+        "1 invite didn't send",
+        { failed: "1 invite didn't send", succeeded: "0 invites sent" },
+        "Try sending again",
+      );
+
+      expect(retry).toBe(true);
+      expect(dialogService.open).toHaveBeenCalledWith(
+        BulkStatusComponent,
+        expect.objectContaining({
+          data: expect.objectContaining({ retryLabel: "Try sending again" }),
+        }),
+      );
+    });
+
+    it("should report no retry when the admin closes the dialog", async () => {
+      dialogService.open.mockReturnValue({ closed: of(undefined) } as any);
+
+      const retry = await service.openBulkActionFailureDialog(
+        [mockUser],
+        [{ id: mockUser.id, error: "Mail failed" }],
+        "1 invite didn't send",
+        { failed: "1 invite didn't send", succeeded: "0 invites sent" },
+      );
+
+      expect(retry).toBe(false);
     });
   });
 

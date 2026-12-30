@@ -3,6 +3,8 @@ import { createManagementProfile, ManagedSettingsService } from "@bitwarden/mana
 
 import { BrowserApi } from "../browser/browser-api";
 
+const INITIAL_READ_TIMEOUT_MS = 5_000;
+
 /**
  * Acquires this extension's Unified Endpoint Management (UEM/MDM) profile from the browser's
  * managed storage area and pushes it into {@link ManagedSettingsService}.
@@ -16,14 +18,17 @@ import { BrowserApi } from "../browser/browser-api";
  * self-hosted infrastructure; only key names and counts are written.
  */
 export class BrowserManagedConfigReader {
+  private readsStarted = 0;
+  private latestReadApplied = 0;
+
   constructor(
     private readonly managedSettingsService: ManagedSettingsService,
     private readonly logService: LogService,
   ) {}
 
   async init(): Promise<void> {
-    await this.read();
-
+    // Subscribe before the initial read so a policy deployed while that read is still
+    // outstanding is not missed.
     BrowserApi.storageChangeListener((_changes, area) => {
       if (area !== "managed") {
         return;
@@ -31,11 +36,36 @@ export class BrowserManagedConfigReader {
 
       void this.read();
     });
+
+    // This timeout block tries to guard against a call to spuriously-unresponsive browser managed
+    // storage, causing the browser extention to appear unresponsive during init.
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    const timedOut = await Promise.race([
+      this.read().then(() => false),
+      new Promise<boolean>((resolve) => {
+        timeoutId = setTimeout(() => resolve(true), INITIAL_READ_TIMEOUT_MS);
+      }),
+    ]);
+    clearTimeout(timeoutId);
+
+    if (timedOut) {
+      this.logService.info(
+        `Managed configuration: initial read did not answer within ${INITIAL_READ_TIMEOUT_MS}ms`,
+      );
+    }
   }
 
   private async read(): Promise<void> {
+    const generation = ++this.readsStarted;
     try {
       const managed = await BrowserApi.getManagedStorage();
+
+      // Because reads can race, a read must be dropped if this read finished after a different
+      // read started.
+      if (generation < this.latestReadApplied) {
+        return;
+      }
+      this.latestReadApplied = generation;
 
       // A browser with no managed storage area can never gain a policy, so there is nothing to
       // clear and nothing that can go stale.

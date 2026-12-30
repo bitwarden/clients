@@ -16,6 +16,11 @@ export class ProfileResponse extends BaseResponse {
   emailVerified: boolean;
   premiumPersonally: boolean;
   premiumFromOrganization: boolean;
+  /**
+   * When the user's reverse Premium trial ends or ended. Absent unless the user was given a trial
+   * and has no premium personally or from an organization.
+   */
+  premiumTrialEndDate?: string;
   culture: string;
   twoFactorEnabled: boolean;
   key?: EncString;
@@ -48,6 +53,7 @@ export class ProfileResponse extends BaseResponse {
     this.emailVerified = this.getResponseProperty("EmailVerified");
     this.premiumPersonally = this.getResponseProperty("Premium");
     this.premiumFromOrganization = this.getResponseProperty("PremiumFromOrganization");
+    this.premiumTrialEndDate = this.getResponseProperty("PremiumTrialEndDate") ?? undefined;
     this.culture = this.getResponseProperty("Culture");
     this.twoFactorEnabled = this.getResponseProperty("TwoFactorEnabled");
 

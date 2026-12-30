@@ -1919,7 +1919,7 @@ describe("ImportDestinationComponent", () => {
         await submit();
 
         expect(toastService.showToast).toHaveBeenCalledWith(
-          expect.objectContaining({ variant: "error", message: "importEncryptionKeyMismatch" }),
+          expect.objectContaining({ variant: "error", message: "importAccountMismatchError" }),
         );
         expect(dialogService.open).not.toHaveBeenCalled();
         expect(importService.importImportResult).not.toHaveBeenCalled();

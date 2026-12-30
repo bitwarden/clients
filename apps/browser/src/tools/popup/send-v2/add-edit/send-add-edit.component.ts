@@ -1,13 +1,20 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
 import { CommonModule, Location } from "@angular/common";
-import { Component, inject, signal, viewChild } from "@angular/core";
+import { Component, DestroyRef, inject, signal, viewChild } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute, Params, Router } from "@angular/router";
 import { firstValueFrom, map, switchMap } from "rxjs";
 
+import {
+  PremiumUpgradeNudgeOptions,
+  PremiumUpgradeNudgeService,
+} from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { SendDisabledReason } from "@bitwarden/common/tools/models/send-disabled-reason";
 import { WhoCanAccessType } from "@bitwarden/common/tools/models/send-who-can-access-type";
 import { SendView } from "@bitwarden/common/tools/send/models/view/send.view";
@@ -74,6 +81,14 @@ class QueryParams {
 
 export type AddEditQueryParams = Partial<Record<keyof QueryParams, string>>;
 
+// The extension shows this nudge as a bottom sheet, which has no unlock list. That is the only
+// difference from FILE_SEND_NUDGE_OPTIONS in @bitwarden/send-ui.
+const FILE_SEND_EXTENSION_NUDGE_OPTIONS: PremiumUpgradeNudgeOptions = {
+  titleKey: "fileSendUpgradeTitle",
+  descriptionKey: "fileSendUpgradeDescription",
+  checkoutFeatureNameKey: "fileSendFeatureName",
+};
+
 /**
  * Component for adding or editing a send item.
  */
@@ -118,6 +133,10 @@ export class SendAddEditComponent {
   protected readonly editing = signal(false);
 
   private sendFormGenerationService = inject(SendFormGenerationService);
+  private readonly configService = inject(ConfigService);
+  private readonly premiumUpgradeNudgeService = inject(PremiumUpgradeNudgeService);
+  private readonly logService = inject(LogService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly sendFormComponent = viewChild(SendFormComponent);
   readonly submitBtn = viewChild<ButtonComponent>("submitBtn");
 
@@ -231,7 +250,49 @@ export class SendAddEditComponent {
         void this.setSendDisabledConfig();
         this.editing.set(config.mode === "add");
         this.headerText = this.getHeaderText(config.mode, config.sendType);
+        if (config.mode === "add" && config.sendType === SendType.File) {
+          void this.showFileSendUpgradeNudge();
+        }
       });
+  }
+
+  /**
+   * Shows the Premium upgrade nudge over New file Send to a user without Premium. "Not now"
+   * returns them to the Send list.
+   */
+  private async showFileSendUpgradeNudge(): Promise<void> {
+    try {
+      const upgradePathsEnabled = await this.configService.getFeatureFlag(
+        FeatureFlag.PM42214_FeatureBasedUpgradePaths,
+      );
+      if (!upgradePathsEnabled || this.destroyRef.destroyed) {
+        return;
+      }
+      await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(
+        FILE_SEND_EXTENSION_NUDGE_OPTIONS,
+        () => void this.navigateToSendListFromNudge(),
+      );
+    } catch (error: unknown) {
+      this.logService.error("Failed to show the File Send upgrade nudge", error);
+      this.toastService.showToast({
+        variant: "error",
+        message: this.i18nService.t("unexpectedError"),
+      });
+    }
+  }
+
+  private async navigateToSendListFromNudge(): Promise<void> {
+    if (this.destroyRef.destroyed) {
+      return;
+    }
+    try {
+      await this.navigateToSendList();
+    } catch (error: unknown) {
+      this.logService.error(
+        "Failed to return to the Send list from the File Send upgrade nudge",
+        error,
+      );
+    }
   }
 
   async setSendDisabledConfig() {

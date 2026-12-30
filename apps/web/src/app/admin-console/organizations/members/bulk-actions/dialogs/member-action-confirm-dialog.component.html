@@ -1,9 +1,11 @@
-@if (layout === "simple") {
+@if (layout() === "simple") {
   <bit-simple-dialog>
-    <bit-icon bitDialogIcon [name]="icon.name" class="tw-text-3xl" [class]="icon.className" />
-    <span bitDialogTitle>{{ title }}</span>
+    <bit-icon bitDialogIcon [name]="icon().name" class="tw-text-3xl" [class]="icon().className" />
+    <span bitDialogTitle>{{ title() }}</span>
     <div bitDialogContent>
-      <p bitTypography="body1" [class.tw-mb-0]="!params.selfExcluded">{{ body }}</p>
+      <p bitTypography="body1" [class.tw-mb-0]="!params.selfExcluded">
+        {{ body() }}
+      </p>
       @if (params.selfExcluded) {
         <p
           bitTypography="helper"
@@ -12,7 +14,7 @@
           data-testid="member-action-confirm-self-excluded"
         >
           <bit-icon name="bwi-info-circle" />
-          {{ selfExcludedMessage | i18n }}
+          {{ selfExcludedMessage() }}
         </p>
       }
     </div>
@@ -24,7 +26,7 @@
         buttonType="danger"
         (click)="confirm()"
       >
-        {{ buttonLabel | i18n }}
+        {{ buttonLabel() }}
       </button>
       <button
         id="member-action-confirm-dialog_button_cancel"
@@ -38,9 +40,9 @@
     </ng-container>
   </bit-simple-dialog>
 } @else {
-  <bit-dialog dialogSize="large" [title]="title">
+  <bit-dialog [dialogSize]="layout() === 'full' ? 'large' : 'default'" [title]="title()">
     <div bitDialogContent>
-      <p bitTypography="body1">{{ body }}</p>
+      <p bitTypography="body1">{{ body() }}</p>
       @if (params.selfExcluded) {
         <p
           bitTypography="helper"
@@ -48,7 +50,7 @@
           data-testid="member-action-confirm-self-excluded"
         >
           <bit-icon name="bwi-info-circle" />
-          {{ selfExcludedMessage | i18n }}
+          {{ selfExcludedMessage() }}
         </p>
       }
       <bit-callout
@@ -56,32 +58,34 @@
         [title]="null"
         data-testid="member-action-confirm-no-master-password-warning"
       >
-        {{ noMasterPasswordWarning }}
+        {{ noMasterPasswordWarning() }}
       </bit-callout>
-      <bit-table-v2 [tableDef]="table">
-        <bit-column>
-          <bit-header-cell>{{ "member" | i18n }}</bit-header-cell>
-          <bit-cell *bitCellDef="table.columns.member; let member">
-            <bit-avatar
-              slot="start"
-              size="sm"
-              [text]="member | userName"
-              [id]="member | avatarId"
-              [color]="member.avatarColor"
-            ></bit-avatar>
-            {{ member.name ?? member.email }}
-            @if (member.name) {
-              <span slot="secondary">{{ member.email }}</span>
-            }
-          </bit-cell>
-        </bit-column>
-        <bit-column>
-          <bit-header-cell>{{ "details" | i18n }}</bit-header-cell>
-          <bit-cell *bitCellDef="table.columns.details">
-            {{ "noMasterPassword" | i18n }}
-          </bit-cell>
-        </bit-column>
-      </bit-table-v2>
+      @if (layout() === "full") {
+        <bit-table-v2 [tableDef]="table">
+          <bit-column>
+            <bit-header-cell>{{ "member" | i18n }}</bit-header-cell>
+            <bit-cell *bitCellDef="table.columns.member; let member">
+              <bit-avatar
+                slot="start"
+                size="sm"
+                [text]="member | userName"
+                [id]="member | avatarId"
+                [color]="member.avatarColor"
+              ></bit-avatar>
+              {{ member.name ?? member.email }}
+              @if (member.name) {
+                <span slot="secondary">{{ member.email }}</span>
+              }
+            </bit-cell>
+          </bit-column>
+          <bit-column>
+            <bit-header-cell>{{ "details" | i18n }}</bit-header-cell>
+            <bit-cell *bitCellDef="table.columns.details">
+              {{ "noMasterPassword" | i18n }}
+            </bit-cell>
+          </bit-column>
+        </bit-table-v2>
+      }
     </div>
     <ng-container bitDialogFooter>
       <button
@@ -91,7 +95,7 @@
         buttonType="danger"
         (click)="confirm()"
       >
-        {{ buttonLabel | i18n }}
+        {{ buttonLabel() }}
       </button>
       <button
         id="member-action-confirm-dialog_button_cancel"

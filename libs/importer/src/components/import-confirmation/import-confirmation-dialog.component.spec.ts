@@ -37,13 +37,13 @@ describe("ImportConfirmationDialogComponent", () => {
     fixture.detectChanges();
   };
 
-  it("has a single Ok button that closes the dialog", async () => {
+  it("has a single Close button that closes the dialog", async () => {
     await create({ summary: { total: 1, rows: [] } });
 
     const buttons = fixture.debugElement.queryAll(By.css("button"));
     const ok = fixture.debugElement.query(By.css("#import-confirmation-dialog_button_ok"));
 
-    expect(ok.nativeElement.textContent.trim()).toBe("ok");
+    expect(ok.nativeElement.textContent.trim()).toBe("close");
     ok.nativeElement.click();
     expect(dialogRef.close).toHaveBeenCalled();
     expect(buttons.map((b) => b.nativeElement.textContent.trim())).not.toContain(
@@ -51,7 +51,7 @@ describe("ImportConfirmationDialogComponent", () => {
     );
   });
 
-  it("focuses the Ok button when it opens", async () => {
+  it("focuses the Close button when it opens", async () => {
     await create({ summary: { total: 1, rows: [] } });
 
     const ok = fixture.debugElement.query(By.css("#import-confirmation-dialog_button_ok"));

@@ -1,0 +1,54 @@
+<bit-dialog dialogSize="small" [title]="'updateEncryptionSettingsTitle' | i18n">
+  <ng-container bitDialogContent>
+    <bit-svg [content]="LockIcon" class="tw-mb-4 tw-h-20"></bit-svg>
+    <p bitTypography="body1" class="tw-text-center">
+      {{ "dataRecoveryRequiredDesc" | i18n }}
+      <a
+        bitLink
+        linkType="default"
+        [href]="DATA_RECOVERY_HELP_URL"
+        target="_blank"
+        rel="noopener noreferrer"
+        endIcon="bwi-external-link"
+      >
+        {{ "learnMore" | i18n }}
+      </a>
+    </p>
+    <bit-callout type="warning" [title]="null">
+      {{ "dataRecoveryRequiredWarning" | i18n }}
+    </bit-callout>
+  </ng-container>
+  <ng-container bitDialogFooter>
+    @if (isWeb) {
+      <button
+        id="prompt-data-recovery_button_run-diagnostics"
+        type="button"
+        bitButton
+        buttonType="primary"
+        [bitAction]="primaryAction"
+      >
+        {{ "runDiagnosticsAction" | i18n }}
+      </button>
+    } @else {
+      <button
+        id="prompt-data-recovery_button_open-web-app"
+        type="button"
+        bitButton
+        buttonType="primary"
+        endIcon="bwi-external-link"
+        [bitAction]="primaryAction"
+      >
+        {{ "openWebApp" | i18n }}
+      </button>
+    }
+    <button
+      id="prompt-data-recovery_button_later"
+      type="button"
+      bitLink
+      linkType="default"
+      bitDialogClose
+    >
+      {{ "later" | i18n }}
+    </button>
+  </ng-container>
+</bit-dialog>

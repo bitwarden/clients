@@ -119,7 +119,6 @@ describe("VaultPopupListTableComponent", () => {
   const loading$ = new BehaviorSubject<boolean>(false);
   const searchText = signal("");
   const hasSearchText$ = new BehaviorSubject<boolean>(false);
-  const showDeactivatedOrg$ = new BehaviorSubject<boolean>(false);
   const emptyVault$ = new BehaviorSubject<boolean>(false);
   const hasFilterApplied$ = new BehaviorSubject<boolean>(false);
   const autofillAllowed$ = new BehaviorSubject<boolean>(true);
@@ -149,7 +148,6 @@ describe("VaultPopupListTableComponent", () => {
     loading$: loading$.asObservable(),
     searchText,
     hasSearchText$: hasSearchText$.asObservable(),
-    showDeactivatedOrg$: showDeactivatedOrg$.asObservable(),
     emptyVault$: emptyVault$.asObservable(),
     hasFilterApplied$: hasFilterApplied$.asObservable(),
     applyScopedFilter: jest.fn(),
@@ -259,7 +257,6 @@ describe("VaultPopupListTableComponent", () => {
     loading$.next(false);
     searchText.set("");
     hasSearchText$.next(false);
-    showDeactivatedOrg$.next(false);
     hasFilterApplied$.next(false);
     autofillAllowed$.next(true);
     compactModeEnabled$.next(false);

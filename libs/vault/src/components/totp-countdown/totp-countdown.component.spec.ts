@@ -3,26 +3,16 @@ import { mock } from "jest-mock-extended";
 import { of } from "rxjs";
 
 import { TotpService } from "@bitwarden/common/vault/abstractions/totp.service";
-import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 
 import { BitTotpCountdownComponent } from "./totp-countdown.component";
 
 describe("BitTotpCountdownComponent", () => {
-  let component: BitTotpCountdownComponent;
   let fixture: ComponentFixture<BitTotpCountdownComponent>;
   let totpService: jest.Mocked<TotpService>;
+  let sendCopyCode: jest.Mock;
 
-  const mockCipher1 = {
-    id: "cipher-id",
-    name: "Test Cipher",
-    login: { totp: "totp-secret" },
-  } as CipherView;
-
-  const mockCipher2 = {
-    id: "cipher-id-2",
-    name: "Test Cipher 2",
-    login: { totp: "totp-secret-2" },
-  } as CipherView;
+  const totp1 = "totp-secret";
+  const totp2 = "totp-secret-2";
 
   const mockTotpResponse1 = {
     code: "123456",
@@ -34,10 +24,17 @@ describe("BitTotpCountdownComponent", () => {
     period: 10,
   };
 
+  const setTotp = (totpKey: string | undefined) => {
+    fixture.componentRef.setInput("totpKey", totpKey);
+    fixture.detectChanges();
+  };
+
+  const totpInfo = () => (fixture.componentInstance as any).totpInfo();
+
   beforeEach(async () => {
     totpService = mock<TotpService>({
       getCode$: jest.fn().mockImplementation((totp) => {
-        if (totp === mockCipher1.login.totp) {
+        if (totp === totp1) {
           return of(mockTotpResponse1);
         }
 
@@ -50,46 +47,56 @@ describe("BitTotpCountdownComponent", () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(BitTotpCountdownComponent);
-    component = fixture.componentInstance;
-    component.cipher = mockCipher1;
-    fixture.detectChanges();
+    sendCopyCode = jest.fn();
+    fixture.componentInstance.sendCopyCode.subscribe(sendCopyCode);
   });
 
-  it("initializes totpInfo$ observable", (done) => {
-    component.totpInfo$?.subscribe((info) => {
-      expect(info.totpCode).toBe(mockTotpResponse1.code);
-      expect(info.totpCodeFormatted).toBe("123 456");
-      done();
+  it("shows no countdown and emits nothing for an empty key", () => {
+    setTotp("");
+
+    expect(totpInfo()).toBeUndefined();
+    expect(totpService.getCode$).not.toHaveBeenCalled();
+    expect(sendCopyCode).not.toHaveBeenCalled();
+  });
+
+  it("shows no countdown when the key is undefined", () => {
+    setTotp(undefined);
+
+    expect(totpInfo()).toBeUndefined();
+    expect(totpService.getCode$).not.toHaveBeenCalled();
+  });
+
+  it("sets totpInfo and emits sendCopyCode for a valid key", () => {
+    setTotp(totp1);
+
+    expect(totpService.getCode$).toHaveBeenCalledWith(totp1);
+    expect(totpInfo().totpCode).toBe(mockTotpResponse1.code);
+    expect(totpInfo().totpCodeFormatted).toBe("123 456");
+    expect(sendCopyCode).toHaveBeenCalledWith({
+      totpCode: "123456",
+      totpCodeFormatted: "123 456",
     });
   });
 
-  it("emits sendCopyCode when TOTP code is available", (done) => {
-    const emitter = jest.spyOn(component.sendCopyCode, "emit");
+  it("updates totpInfo and emits the new code when the key changes", () => {
+    setTotp(totp1);
+    sendCopyCode.mockClear();
 
-    component.totpInfo$?.subscribe((info) => {
-      expect(emitter).toHaveBeenCalledWith({
-        totpCode: info.totpCode,
-        totpCodeFormatted: info.totpCodeFormatted,
-      });
-      done();
+    setTotp(totp2);
+
+    expect(totpInfo().totpCode).toBe(mockTotpResponse2.code);
+    expect(totpInfo().totpCodeFormatted).toBe("987 654");
+    expect(sendCopyCode).toHaveBeenCalledWith({
+      totpCode: "987654",
+      totpCodeFormatted: "987 654",
     });
   });
 
-  it("updates totpInfo$ when cipher changes", (done) => {
-    component.cipher = mockCipher2;
-    component.ngOnChanges({
-      cipher: {
-        currentValue: mockCipher2,
-        previousValue: mockCipher1,
-        firstChange: false,
-        isFirstChange: () => false,
-      },
-    });
+  it("clears totpInfo when the key is cleared", () => {
+    setTotp(totp1);
 
-    component.totpInfo$?.subscribe((info) => {
-      expect(info.totpCode).toBe(mockTotpResponse2.code);
-      expect(info.totpCodeFormatted).toBe("987 654");
-      done();
-    });
+    setTotp("");
+
+    expect(totpInfo()).toBeUndefined();
   });
 });

@@ -23,6 +23,7 @@ export class OrganizationSubscriptionResponse extends OrganizationResponse {
   occupiedPamSeats?: number;
   maxAutoscalePamSeats?: number;
   isOnPamSalesInitiatedTrial?: boolean;
+  subscriptionChangesBlocked: boolean;
 
   constructor(response: any) {
     super(response);
@@ -50,6 +51,8 @@ export class OrganizationSubscriptionResponse extends OrganizationResponse {
     this.maxAutoscalePamSeats = this.getResponseProperty("MaxAutoscalePamSeats") ?? undefined;
     this.isOnPamSalesInitiatedTrial =
       this.getResponseProperty("IsOnPamSalesInitiatedTrial") ?? undefined;
+    this.subscriptionChangesBlocked =
+      this.getResponseProperty("SubscriptionChangesBlocked") ?? false;
   }
 }
 

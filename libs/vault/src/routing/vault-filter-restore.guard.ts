@@ -13,8 +13,7 @@ import { hasFilterParams, vaultScopeOf } from "./vault-filter-scope";
  * `redirectGuard`, and a bookmark skips the app's chrome entirely.
  *
  * Register it after `vaultFilterLegacyRedirectGuard`, whose rewrite produces namespaced params and
- * so takes precedence over the memory on its own. Register it only on routes that render the VFO1
- * vault — it doesn't check `VFO1Foundation` itself, because the route it hangs off already does.
+ * so takes precedence over the memory on its own.
  *
  * A user clears the memory by clearing the filters: the bare URL that leaves behind is recorded
  * like any other, after which there is nothing here to restore.

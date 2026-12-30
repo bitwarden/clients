@@ -231,10 +231,16 @@ export class AccessRuleEditComponent implements HasUnsavedChangesDialog {
   });
 
   /**
-   * Condition kinds this client doesn't model, carried through `submit()` unchanged so saving the
-   * rule doesn't drop them.
+   * Condition kinds this client doesn't model. The server only accepts kinds it knows, so a rule
+   * holding one can't be saved from here.
    */
   private readonly unknownConditions = signal<AccessCondition[]>([]);
+
+  /**
+   * Whether the rule holds a condition this client can't edit. The editor says so and withholds
+   * Save, rather than sending the rule into a certain server rejection.
+   */
+  protected readonly hasUnknownConditions = computed(() => this.unknownConditions().length > 0);
 
   private readonly allCollections = signal<{ id: string; name: string }[]>([]);
   private readonly allCollectionsLoading = signal(true);
@@ -503,6 +509,9 @@ export class AccessRuleEditComponent implements HasUnsavedChangesDialog {
 
   protected readonly submit = async (): Promise<void> => {
     this.saveError.set(null);
+    if (this.hasUnknownConditions()) {
+      return;
+    }
     this.formGroup.markAllAsTouched();
     if (this.formGroup.invalid) {
       return;

@@ -140,8 +140,17 @@ describe("SendTableComponent", () => {
 
     const items = openMenuItems();
 
-    expect(items).toContain("copySendLink");
+    expect(items).toContain("delete");
     expect(items).not.toContain("removePassword");
+  });
+
+  it("hides the copy link option for Sends that don't comply with policy", async () => {
+    await renderWithSend(createSend({ disabled: true }));
+
+    const items = openMenuItems();
+
+    expect(items).toContain("delete");
+    expect(items).not.toContain("copySendLink");
   });
 
   it("emits removeAuth with the Send when the remove option is clicked", async () => {

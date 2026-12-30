@@ -265,6 +265,7 @@ const makeRender =
             organizationId: "org-1",
             isOnSecretsManagerStandalone: false,
             occupiedSeatCount: args.occupiedSeatCount,
+            subscriptionChangesBlocked: false,
             allOrganizationUsers: [] as OrganizationUserView[],
           } as InviteMembersDialogParams,
         },
@@ -291,6 +292,7 @@ const makeRender =
           provide: ConfigService,
           useValue: {
             getFeatureFlag$: (flag: FeatureFlag) => of(flag === FeatureFlag.InviteLinkAutoConfirm),
+            getFeatureFlag: () => Promise.resolve(false),
           },
         },
         {

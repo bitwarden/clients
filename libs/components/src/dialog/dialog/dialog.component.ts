@@ -8,6 +8,7 @@ import {
   Component,
   computed,
   contentChild,
+  contentChildren,
   effect,
   ElementRef,
   inject,
@@ -29,6 +30,8 @@ import { hasScrollableContent$ } from "../../utils/";
 import { hasScrolledFrom } from "../../utils/has-scrolled-from";
 import { DialogRef } from "../dialog-ref";
 import { DialogCloseDirective } from "../directives/dialog-close.directive";
+import { DialogHeaderIconTileDirective } from "../directives/dialog-header-icon-tile.directive";
+import { DialogHeaderImageDirective } from "../directives/dialog-header-image.directive";
 import { DialogTitleContainerDirective } from "../directives/dialog-title-container.directive";
 import { DrawerService } from "../drawer.service";
 import { DialogFooterDirective } from "../simple-dialog/simple-dialog.component";
@@ -82,6 +85,10 @@ export class DialogComponent implements AfterViewInit {
 
   constructor() {
     effect(() => {
+      const size = this.subtitle() ? "lg" : "base";
+      this.headerIconTiles().forEach(({ iconTile }) => iconTile.size.set(size));
+    });
+    effect(() => {
       if (!this.dialogRef?.isDrawer) {
         return;
       }
@@ -91,8 +98,16 @@ export class DialogComponent implements AfterViewInit {
     });
   }
 
-  private readonly dialogHeader =
-    viewChild.required<ElementRef<HTMLHeadingElement>>("dialogHeader");
+  private readonly headerTitle = viewChild<ElementRef<HTMLElement>>("dialogHeader");
+  private readonly contentTitle = contentChild(DialogTitleContainerDirective, { read: ElementRef });
+  /** Image headers have no title, so the consumer's heading in the content takes its place. */
+  private readonly titleElement = computed(() => this.headerTitle() ?? this.contentTitle());
+
+  protected readonly headerImage = contentChild(DialogHeaderImageDirective, { descendants: false });
+  /** Direct children only, so tiles inside the dialog content keep their own size. */
+  private readonly headerIconTiles = contentChildren(DialogHeaderIconTileDirective, {
+    descendants: false,
+  });
   private readonly scrollableBody = viewChild.required(CdkScrollable);
 
   /**
@@ -216,24 +231,18 @@ export class DialogComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
-    /**
-     * Ensure that the user's focus is in the dialog by setting an autofocus fallback element (i.e.
-     * a fallback for when no other elements in the dialog are set to autofocus). Best practice is
-     * to autofocus the first interactive element. We can't safely assume what will be the first
-     * interactive element or the most appropriate place for focus given the variety of UIs that can
-     * be present in a dialog. Therefore, as a fallback, we choose the header since it is always
-     * present and will provide brief context on the dialog.
-     */
-    this.autofocusFallback.bitAutofocusFallback.set(this.dialogHeader());
+    // When nothing in the dialog is autofocused, focus the title: the best first interactive
+    // element can't be assumed across dialogs, and the title gives brief context.
+    this.autofocusFallback.bitAutofocusFallback.set(this.titleElement());
   }
 
   /**
-   * Manually focus the dialog header.
+   * Manually focus the dialog title.
    *
    * Useful in situations where you may be moving between dialogs and the user's focus will
    * otherwise be lost.
    */
   focusHeader() {
-    this.dialogHeader().nativeElement.focus();
+    this.titleElement()?.nativeElement.focus();
   }
 }
