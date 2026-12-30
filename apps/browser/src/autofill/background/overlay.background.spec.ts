@@ -1138,6 +1138,36 @@ describe("OverlayBackground", () => {
       );
     });
 
+    it("updates the inline menu ciphers when the focused field's tab no longer exists", async () => {
+      getTabFromCurrentWindowIdSpy.mockResolvedValueOnce(tab);
+      cipherService.getAllDecryptedForUrl.mockResolvedValue([loginCipher1, cardCipher]);
+      cipherService.sortCiphersByLastUsedThenName.mockReturnValue(-1);
+      overlayBackground["focusedFieldData"] = createFocusedFieldDataMock({ tabId: 15 });
+      getTabSpy.mockRejectedValueOnce(new Error("No tab with id: 15."));
+
+      await overlayBackground.updateOverlayCiphers();
+      await flushPromises();
+
+      expect(logService.error).not.toHaveBeenCalled();
+      expect(overlayBackground["inlineMenuCiphers"]).toStrictEqual(
+        new Map([
+          ["inline-menu-cipher-0", cardCipher],
+          ["inline-menu-cipher-1", loginCipher1],
+        ]),
+      );
+    });
+
+    it("keeps listening for cipher updates after an update fails", async () => {
+      const error = new Error("update failed");
+      getTabFromCurrentWindowIdSpy.mockRejectedValueOnce(error);
+
+      await overlayBackground.updateOverlayCiphers();
+      await flushPromises();
+
+      expect(logService.error).toHaveBeenCalledWith(error);
+      expect(overlayBackground["updateOverlayCiphers$"].observed).toBe(true);
+    });
+
     it("queries all cipher types, sorts them by last used, and formats them for usage in the overlay", async () => {
       getTabFromCurrentWindowIdSpy.mockResolvedValueOnce(tab);
       cipherService.getAllDecryptedForUrl.mockResolvedValue([loginCipher1, cardCipher]);
