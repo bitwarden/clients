@@ -1,0 +1,29 @@
+<bit-simple-dialog>
+  <!-- Takes the initial focus, so a user who is typing does not press a button. -->
+  <span bitDialogTitle appAutofocus tabindex="-1" class="tw-outline-none">{{
+    "syncReplayWarningTitle" | i18n
+  }}</span>
+  <span bitDialogContent>{{ "syncReplayWarningDesc" | i18n }}</span>
+  <ng-container bitDialogFooter>
+    <button
+      type="button"
+      id="sync-replay-warning_button_log-out"
+      bitButton
+      buttonType="primary"
+      data-testid="sync-replay-warning-log-out-button"
+      (click)="close(Result.LogOut)"
+    >
+      {{ "logOut" | i18n }}
+    </button>
+    <button
+      type="button"
+      id="sync-replay-warning_button_ignore"
+      bitButton
+      buttonType="secondary"
+      data-testid="sync-replay-warning-ignore-button"
+      (click)="close(Result.Ignore)"
+    >
+      {{ "ignore" | i18n }}
+    </button>
+  </ng-container>
+</bit-simple-dialog>

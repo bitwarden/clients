@@ -1,5 +1,5 @@
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject, Observable, of, Subject } from "rxjs";
+import { BehaviorSubject, firstValueFrom, Observable, of, Subject } from "rxjs";
 
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
 // eslint-disable-next-line no-restricted-imports
@@ -16,6 +16,7 @@ import { KeyService } from "@bitwarden/key-management";
 import { Measurement } from "@bitwarden/logging";
 import { CryptoSyncData } from "@bitwarden/sdk-internal";
 
+import { FakeSingleUserState } from "../../../spec/fake-state";
 import { Matrix } from "../../../spec/matrix";
 import { ApiService } from "../../abstractions/api.service";
 import { InternalOrganizationServiceAbstraction } from "../../admin-console/abstractions/organization/organization.service.abstraction";
@@ -33,6 +34,7 @@ import { BillingAccountProfileStateService } from "../../billing/abstractions";
 import { FeatureFlag } from "../../enums/feature-flag.enum";
 import { KeyConnectorService } from "../../key-management/key-connector/abstractions/key-connector.service";
 import { InternalMasterPasswordServiceAbstraction } from "../../key-management/master-password/abstractions/master-password.service.abstraction";
+import { SYNC_REPLAY_WARNING, SyncReplayWarning } from "../../key-management/state-definitions";
 import {
   SyncCipherNotification,
   SyncCipherUserFieldsNotification,
@@ -324,6 +326,47 @@ describe("DefaultSyncService", () => {
 
         expect(folderService.replace).not.toHaveBeenCalled();
         expect(policyService.replace).not.toHaveBeenCalled();
+      });
+
+      describe("replay warning", () => {
+        const refusedReplay = Object.assign(new Error("Refused"), {
+          name: "CryptoSyncError",
+          variant: "RefusedReplay",
+        });
+        let warningState: FakeSingleUserState<SyncReplayWarning>;
+
+        beforeEach(() => {
+          warningState = new FakeSingleUserState<SyncReplayWarning>(user1);
+          Matrix.autoMockMethod(stateProvider.getUser, ([, keyDefinition]) =>
+            (keyDefinition as unknown) === SYNC_REPLAY_WARNING ? warningState : mock(),
+          );
+        });
+
+        it("requests the warning and fails the sync when the handler refuses a replay", async () => {
+          cryptoSyncHandler.on_sync.mockRejectedValue(refusedReplay);
+
+          await expect(sut.fullSync(true)).resolves.toBe(false);
+
+          expect(await firstValueFrom(warningState.state$)).toBe(SyncReplayWarning.Pending);
+          expect(folderService.replace).not.toHaveBeenCalled();
+        });
+
+        it("does not request the warning again once the user ignored it", async () => {
+          warningState.nextState(SyncReplayWarning.Ignored);
+          cryptoSyncHandler.on_sync.mockRejectedValue(refusedReplay);
+
+          await expect(sut.fullSync(true)).resolves.toBe(false);
+
+          expect(await firstValueFrom(warningState.state$)).toBe(SyncReplayWarning.Ignored);
+        });
+
+        it("does not request the warning for other errors", async () => {
+          cryptoSyncHandler.on_sync.mockRejectedValue(new Error("boom"));
+
+          await sut.fullSync(true);
+
+          expect(warningState.nextMock).not.toHaveBeenCalled();
+        });
       });
 
       it("throws when the handler rejects the sync and allowThrowOnError is set", async () => {

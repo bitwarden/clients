@@ -198,3 +198,25 @@ export const V2_ENCRYPTED_MIGRATIONS_GRACE_PERIOD_START = new UserKeyDefinition<
     cleanupDelayMs: 0, // Prevents the state from caching and rxjs observable becoming hot observable.
   },
 );
+
+/** The user's response to a sync that the SDK refused as a replay. */
+export const SyncReplayWarning = Object.freeze({
+  /** The user has not responded yet. */
+  Pending: "pending",
+  /** The user chose to ignore it. Later refusals do not warn again. */
+  Ignored: "ignored",
+} as const);
+export type SyncReplayWarning = (typeof SyncReplayWarning)[keyof typeof SyncReplayWarning];
+
+/**
+ * Set once a sync was refused as a replay. In memory, so ignoring the warning lasts until the
+ * client reloads or the user logs out.
+ */
+export const SYNC_REPLAY_WARNING = new UserKeyDefinition<SyncReplayWarning>(
+  CRYPTO_MEMORY,
+  "syncReplayWarning",
+  {
+    deserializer: (jsonValue) => jsonValue,
+    clearOn: ["logout"],
+  },
+);
