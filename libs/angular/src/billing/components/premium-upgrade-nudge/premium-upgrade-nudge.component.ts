@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { catchError, map, of } from "rxjs";
 
+import { BitSvg } from "@bitwarden/assets/svg";
 import { ClientType } from "@bitwarden/client-type";
 import {
   PremiumUpgradeNudgeImage,
@@ -19,22 +20,17 @@ import {
   DialogRef,
   DialogService,
   IconModule,
+  SvgModule,
   TypographyModule,
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
-import { DarkImageSourceDirective } from "../../../directives/dark-image-source.directive";
 import { PremiumPillComponent } from "../premium-pill";
 
-type NudgeImage = { light: string; dark: string; width: number; height: number };
+import { PremiumUpgradeNudgeTotpIllustration } from "./premium-upgrade-nudge-totp.illustration";
 
-const NUDGE_IMAGES: Record<PremiumUpgradeNudgeImage, NudgeImage> = {
-  totp: {
-    light: "images/premium/premium-nudge-totp-light.png",
-    dark: "images/premium/premium-nudge-totp-dark.png",
-    width: 339,
-    height: 138,
-  },
+const NUDGE_IMAGES: Record<PremiumUpgradeNudgeImage, BitSvg> = {
+  totp: PremiumUpgradeNudgeTotpIllustration,
 };
 
 export type PremiumUpgradeNudgeDialogData = {
@@ -53,9 +49,9 @@ export type PremiumUpgradeNudgeDialogData = {
     ButtonModule,
     DialogModule,
     IconModule,
+    SvgModule,
     TypographyModule,
     I18nPipe,
-    DarkImageSourceDirective,
     PremiumPillComponent,
   ],
 })
