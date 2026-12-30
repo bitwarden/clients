@@ -52,7 +52,7 @@ const routes: Routes = [
           { path: "access-rules", component: BlankComponent },
           { path: "audit", component: BlankComponent },
           { path: "rotation", component: BlankComponent },
-          { path: "access-coverage", component: BlankComponent },
+          { path: "overview", component: BlankComponent },
         ],
       },
       { path: "vault", component: BlankComponent },
@@ -109,9 +109,9 @@ describe("the PAM index route", () => {
     );
   });
 
-  it("sends a member holding only AccessReports to Coverage insights while its flag is on", async () => {
+  it("sends a member holding only AccessReports to Overview while its flag is on", async () => {
     expect(await navigate(member({ accessReports: true }), true)).toBe(
-      "/organizations/org-id/pam/access-coverage",
+      "/organizations/org-id/pam/overview",
     );
   });
 

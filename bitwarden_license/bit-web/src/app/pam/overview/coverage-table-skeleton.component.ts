@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { CardComponent, SkeletonComponent, SkeletonTextComponent } from "@bitwarden/components";
 
 /**
- * Placeholder for a Coverage insights table card: the search and export controls above four rows
+ * Placeholder for a Coverage table card: the search and export controls above four rows
  * of four columns. Stands in until the real table replaces it.
  */
 @Component({

@@ -65,8 +65,8 @@ type CoverageColumn = "ungatedFolders" | "gatedFolders";
 export type CoverageEmptyState = "error" | "no-gaps" | "no-search" | "no-filter";
 
 /**
- * The Admin Console's Coverage insights page, at `access-coverage`: every item an enabled access
- * rule governs in one shared folder that members can still open, without a request, through
+ * The Admin Console's Coverage page, labelled "Overview", at `overview`: every item an enabled
+ * access rule governs in one shared folder that members can still open, without a request, through
  * another. Search, a shared folder filter and an alphabetical sort narrow the list. The page reads
  * once when it opens and never on its own after that.
  */

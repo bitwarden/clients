@@ -131,11 +131,11 @@ describe("CoveragePageComponent", () => {
     await settle();
   };
 
-  it("titles the page Coverage insights, with its subtitle", async () => {
+  it("titles the page Overview, with its subtitle", async () => {
     await create();
     const header = fixture.debugElement.query(By.css("app-header"));
 
-    expect(header.properties["title"]).toBe("pamCoverageInsights");
+    expect(header.properties["title"]).toBe("pamCoverageOverview");
     expect(header.nativeElement.textContent.trim()).toBe("pamCoverageSubtitle");
   });
 

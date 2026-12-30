@@ -64,7 +64,7 @@ describe("PamOrgNavSlotComponent", () => {
             pamAccessRules: "Access rules",
             pamAuditLog: "Audit log",
             pamRotation: "Rotation",
-            pamCoverageInsights: "Coverage insights",
+            pamCoverageOverview: "Overview",
           }),
         },
       ],
@@ -191,7 +191,7 @@ describe("PamOrgNavSlotComponent", () => {
     });
   });
 
-  describe("coverage insights", () => {
+  describe("overview", () => {
     // An Owner/Admin, or a Custom member holding AccessReports, without any other PAM item.
     const reportsReader = () => org(false, false, false, true);
 
@@ -203,17 +203,17 @@ describe("PamOrgNavSlotComponent", () => {
 
       coverageEnabled$.next(true);
       fixture.detectChanges();
-      expect(navItemRoutes()).toEqual(["pam/access-coverage"]);
+      expect(navItemRoutes()).toEqual(["pam/overview"]);
     });
 
-    it("hides Coverage insights when its flag is off", () => {
+    it("hides Overview when its flag is off", () => {
       coverageEnabled$.next(false);
       fixture.componentRef.setInput("organization", org(true, true, true, true));
       fixture.detectChanges();
-      expect(navItemRoutes()).not.toContain("pam/access-coverage");
+      expect(navItemRoutes()).not.toContain("pam/overview");
     });
 
-    it("hides Coverage insights when the PAM flag is off, even with its own flag on", () => {
+    it("hides Overview when the PAM flag is off, even with its own flag on", () => {
       pamEnabled$.next(false);
       coverageEnabled$.next(true);
       fixture.componentRef.setInput("organization", reportsReader());
@@ -221,7 +221,7 @@ describe("PamOrgNavSlotComponent", () => {
       expect(navGroup()).toBeNull();
     });
 
-    it("hides Coverage insights when the org cannot access coverage", () => {
+    it("hides Overview when the org cannot access coverage", () => {
       coverageEnabled$.next(true);
       fixture.componentRef.setInput("organization", org(true, false, false, false));
       fixture.detectChanges();
@@ -235,21 +235,21 @@ describe("PamOrgNavSlotComponent", () => {
       expect(navGroup()).toBeNull();
     });
 
-    it("shows the PAM group from Coverage insights alone", () => {
+    it("shows the PAM group from Overview alone", () => {
       coverageEnabled$.next(true);
       fixture.componentRef.setInput("organization", reportsReader());
       fixture.detectChanges();
       expect(navGroup()).not.toBeNull();
-      expect(navItemRoutes()).toEqual(["pam/access-coverage"]);
+      expect(navItemRoutes()).toEqual(["pam/overview"]);
     });
 
-    it("lists Coverage insights first, ahead of the other PAM items", () => {
+    it("lists Overview first, ahead of the other PAM items", () => {
       coverageEnabled$.next(true);
       rotationEnabled$.next(true);
       fixture.componentRef.setInput("organization", org(true, true, true, true));
       fixture.detectChanges();
       expect(navItemRoutes()).toEqual([
-        "pam/access-coverage",
+        "pam/overview",
         "pam/access-rules",
         "pam/audit",
         "pam/rotation",
@@ -263,22 +263,22 @@ describe("PamOrgNavSlotComponent", () => {
 
       beforeEach(() => coverageEnabled$.next(true));
 
-      it("shows Coverage insights to an admin", () => {
+      it("shows Overview to an admin", () => {
         fixture.componentRef.setInput("organization", member({ type: OrganizationUserType.Admin }));
         fixture.detectChanges();
-        expect(navItemRoutes()).toContain("pam/access-coverage");
+        expect(navItemRoutes()).toContain("pam/overview");
       });
 
-      it("shows Coverage insights to a custom member holding AccessReports", () => {
+      it("shows Overview to a custom member holding AccessReports", () => {
         fixture.componentRef.setInput(
           "organization",
           member({ type: OrganizationUserType.Custom, permissions: { accessReports: true } }),
         );
         fixture.detectChanges();
-        expect(navItemRoutes()).toEqual(["pam/access-coverage"]);
+        expect(navItemRoutes()).toEqual(["pam/overview"]);
       });
 
-      it("hides Coverage insights from a custom member without AccessReports", () => {
+      it("hides Overview from a custom member without AccessReports", () => {
         fixture.componentRef.setInput(
           "organization",
           member({ type: OrganizationUserType.Custom, permissions: { manageAccessRules: true } }),
@@ -287,16 +287,16 @@ describe("PamOrgNavSlotComponent", () => {
         expect(navItemRoutes()).toEqual(["pam/access-rules"]);
       });
 
-      it("hides Coverage insights from a provider user, whom isAdmin counts as an Owner", () => {
+      it("hides Overview from a provider user, whom isAdmin counts as an Owner", () => {
         fixture.componentRef.setInput(
           "organization",
           member({ type: OrganizationUserType.Owner, isProviderUser: true }),
         );
         fixture.detectChanges();
-        expect(navItemRoutes()).not.toContain("pam/access-coverage");
+        expect(navItemRoutes()).not.toContain("pam/overview");
       });
 
-      it("hides Coverage insights in an organization without PAM", () => {
+      it("hides Overview in an organization without PAM", () => {
         fixture.componentRef.setInput(
           "organization",
           member({ type: OrganizationUserType.Admin, usePam: false }),

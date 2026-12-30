@@ -19600,14 +19600,14 @@
   "pamAccessRules": {
     "message": "Access rules"
   },
-  "pamCoverageInsights": {
-    "message": "Coverage insights"
+  "pamCoverageOverview": {
+    "message": "Overview"
   },
   "pamCoverageSubtitle": {
     "message": "Review access rule coverage across shared folders and items, and close any gaps."
   },
   "pamCoverageLoading": {
-    "message": "Loading coverage insights"
+    "message": "Loading overview"
   },
   "pamCoverageSearchPlaceholder": {
     "message": "Search items and shared folders"

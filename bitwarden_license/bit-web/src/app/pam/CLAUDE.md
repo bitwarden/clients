@@ -65,19 +65,19 @@ requester's leasing flow, and the approver's inbox. Gated behind `FeatureFlag.Pa
 - `rotation/`, the Admin Console's rotation pages at `rotation` (access connectors and
   managed credentials), lazy-loaded from `rotation.routes.ts` behind
   `FeatureFlag.PamAccessConnector`.
-- `access-coverage/`, the Admin Console's Coverage insights page at `access-coverage`, titled
-  "Coverage insights" like its side nav item and tab (the Figma frames read "Overview"; the name is
-  still open with design). Behind `FeatureFlag.PamGovernanceCoverage` and `Organization.canAccessCoverage`
-  (`usePam` + `canAccessReports`, never a provider user), so a Custom member holding only
-  `AccessReports` reaches it. Lazy-loaded through `coverage.routes.ts`, whose route provides the
-  page's services so stories and specs can stand in their own. It lists the coverage gaps (items an
-  enabled rule governs in one shared folder that stay reachable, ungoverned, through another) in a
-  `bit-table-v2` with search, a shared folder filter and an alphabetical sort; it never reloads on
-  its own. Each row shows the item's icon and subtitle (the username, for a login) the way the vault
-  table does, and each folder column shows its first shared folder as an action chip with the rest
-  behind a "+N" popover (`coverage-folder-chips`); activating a folder filters the table to it.
-  Controlled folders use the chip's `accent-tertiary` (purple) variant, added to the component
-  library for this page. The server sends ids only
+- `overview/`, the Admin Console's Coverage page at `overview`, labelled "Overview"
+  in its page title, side nav item and tab, as in the Figma frames (one string,
+  `pamCoverageOverview`). Behind `FeatureFlag.PamGovernanceCoverage` and
+  `Organization.canAccessCoverage` (`usePam` + `canAccessReports`, never a provider user), so a
+  Custom member holding only `AccessReports` reaches it. Lazy-loaded through `coverage.routes.ts`,
+  whose route provides the page's services so stories and specs can stand in their own. It lists
+  the coverage gaps (items an enabled rule governs in one shared folder that stay reachable,
+  ungoverned, through another) in a `bit-table-v2` with search, a shared folder filter and an
+  alphabetical sort; it never reloads on its own. Each row shows the item's icon and subtitle (the
+  username, for a login) the way the vault table does, and each folder column shows its first
+  shared folder as an action chip with the rest behind a "+N" popover (`coverage-folder-chips`);
+  activating a folder filters the table to it. Controlled folders use the chip's `accent-tertiary`
+  (purple) variant, added to the component library for this page. The server sends ids only
   (`CoverageDataService`), so `CoverageService` names them from local state: the synced vault
   through `AccessNameResolverService` first, then, for a viewer allowed to read the whole
   organization, `getAllFromApiForOrganization` and `collectionAdminViews$`. An unresolved name
@@ -387,7 +387,7 @@ bind `NoopRevealedCipherService`, and `provide-pam.ts` overrides it with `PamRev
 `organizationPermissionsGuard((org) => org.canManageAccessRules)`, `audit`
 `organizationPermissionsGuard((org) => org.usePam && org.canAccessEventLogs && !org.isProviderUser)`,
 `rotation` both `canAccessFeature(FeatureFlag.PamAccessConnector)` and
-`organizationPermissionsGuard((org) => org.canManageRotation)`, and `access-coverage` both
+`organizationPermissionsGuard((org) => org.canManageRotation)`, and `overview` both
 `canAccessFeature(FeatureFlag.PamGovernanceCoverage)` and
 `organizationPermissionsGuard((org) => org.canAccessCoverage)`.
 
@@ -421,12 +421,12 @@ because OSS builds do not mount these pages, which is why `organizationRedirectG
 callback inside an injection context.
 
 That lands them on `pam` itself, which is not a page: `pam-landing-route.ts` picks the section
-from there, in the side nav's order except for Coverage insights (see below), and the index route
+from there, in the side nav's order except for Coverage (see below), and the index route
 runs it through `pamLandingGuard` (`pam-landing.guard.ts`), a thin wrapper over the same
 `organizationRedirectGuard`. It replaced a static redirect to `access-rules`, which sent every
 member to the one section only the rule permission opens.
 
-Coverage insights is first in the side nav but LAST in `pamLandingRoute`, on purpose: leading with
+Coverage ("Overview" in the nav) is first in the side nav but LAST in `pamLandingRoute`, on purpose: leading with
 it would send every member to Coverage rather than to the section they use most. As the last arm it
 catches only a member who can open nothing else (`AccessReports` alone). `pamLandingRoute` is
 synchronous and cannot read a feature flag, so `pamLandingGuard` reads `PamGovernanceCoverage` and

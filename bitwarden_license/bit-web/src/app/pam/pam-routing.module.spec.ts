@@ -94,9 +94,9 @@ describe("PamRoutingModule", () => {
     expect(router.createUrlTree).toHaveBeenCalledWith(["/organizations", "org-id"]);
   });
 
-  describe("access-coverage", () => {
-    const activateFlag = () => activate("access-coverage", 0);
-    const activatePermission = () => activate("access-coverage", 1);
+  describe("overview", () => {
+    const activateFlag = () => activate("overview", 0);
+    const activatePermission = () => activate("overview", 1);
 
     function member(overrides: Partial<Organization>): Organization {
       return buildTestOrganization({

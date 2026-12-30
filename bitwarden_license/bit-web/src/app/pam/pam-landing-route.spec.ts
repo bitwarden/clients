@@ -59,8 +59,8 @@ describe("pamLandingRoute", () => {
   });
 
   describe("with the Coverage flag on", () => {
-    it("lands a member holding only AccessReports on Coverage insights", () => {
-      expect(pamLandingRoute(member({ accessReports: true }), true)).toBe("access-coverage");
+    it("lands a member holding only AccessReports on Overview", () => {
+      expect(pamLandingRoute(member({ accessReports: true }), true)).toBe("overview");
     });
 
     it("lands an AccessReports member nowhere when the organization does not use PAM", () => {
@@ -69,7 +69,7 @@ describe("pamLandingRoute", () => {
       expect(pamLandingRoute(reader, true)).toBeUndefined();
     });
 
-    it("keeps Coverage insights behind every other section", () => {
+    it("keeps Overview behind every other section", () => {
       expect(pamLandingRoute(member({ accessReports: true, accessEventLogs: true }), true)).toBe(
         "audit",
       );
