@@ -48,6 +48,7 @@ import { TotpService } from "@bitwarden/common/vault/abstractions/totp.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { AttachmentView } from "@bitwarden/common/vault/models/view/attachment.view";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
+import { Fido2CredentialView } from "@bitwarden/common/vault/models/view/fido2-credential.view";
 import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
 import { LoginUriView } from "@bitwarden/common/vault/models/view/login-uri.view";
 import { CipherAuthorizationService } from "@bitwarden/common/vault/services/cipher-authorization.service";
@@ -68,6 +69,8 @@ import {
   CoachmarkService,
   MY_VAULT,
   orgIconTile,
+  PASSKEY_FILTER,
+  type PasskeyFilterValue,
   PasswordRepromptService,
   personalIconTile,
   VAULT_BASE_ROUTE,
@@ -217,6 +220,12 @@ const withAttachment = (cipher: CipherView): CipherView => {
   return cipher;
 };
 
+/** Give a login a passkey so the passkey icon renders and the Passkey type option counts it. */
+const withPasskey = (cipher: CipherView): CipherView => {
+  cipher.login.fido2Credentials = [new Fido2CredentialView()];
+  return cipher;
+};
+
 /** Tag a cipher as organization-owned and attach the popup's org/collection decorations. */
 const inOrganization = (
   cipher: CipherView,
@@ -264,6 +273,10 @@ const ALL_ITEM_CIPHERS: PopupCipherViewLike[] = [
   inOrganization(makeLogin(), ProductTierType.Enterprise, ["Engineering", "Marketing"]),
   // In an organization within a single shared folder: the org icon tooltip reads that folder's name.
   inOrganization(makeLogin(), ProductTierType.Families, ["Engineering"]),
+  // Has a passkey: the passkey icon renders with its `typePasskey` accessible title.
+  withPasskey(makeLogin()),
+  // Org, passkey and attachment together, so the icon order (org, passkey, attachment) shows.
+  inOrganization(withAttachment(withPasskey(makeLogin())), ProductTierType.Teams, ["Engineering"]),
 ];
 
 type StoryArgs = {
@@ -278,6 +291,7 @@ type StoryArgs = {
   /** Filters to restore into the chips on story load — ids, matching what `restoreFilters$` emits. */
   appliedFilters?: {
     cipherType?: CipherType | null;
+    passkey?: PasskeyFilterValue | null;
     organization?: string[];
     collection?: string[];
     folder?: string[];
@@ -475,6 +489,7 @@ const buildProviders = (args: StoryArgs) => {
         suspended$: () => of(false),
         selectedFilters$: of({
           cipherType: null,
+          passkey: null,
           organization: [] as string[],
           collection: [] as string[],
           folder: [] as string[],
@@ -579,6 +594,7 @@ const buildProviders = (args: StoryArgs) => {
           favorites: "Favorites",
           allItems: "All items",
           typeLogin: "Login",
+          typePasskey: "Passkey",
           typeCard: "Card",
           typeIdentity: "Identity",
           fill: "Fill",
@@ -632,6 +648,10 @@ const buildProviders = (args: StoryArgs) => {
           // Toolbar filter chips (and the responsive filter dialog they collapse into)
           all: "All",
           type: "Type",
+          passkeys: "Passkeys",
+          any: "Any",
+          hasPasskey: "Has passkey",
+          noPasskey: "No passkey",
           vault: "Vault",
           vaults: "Vaults",
           collection: "Collection",
@@ -973,6 +993,25 @@ export const ActiveFilters: Story = {
       viewports: [PopupWidthOptions.narrow, PopupWidthOptions.default, 1280],
     },
   },
+};
+
+// Has passkey is selected, so the list narrows to logins with a passkey and the Passkeys chip
+// reads "Passkeys: Has passkey" with its clear button.
+export const PasskeyFilter: Story = {
+  decorators: [
+    applicationConfig({
+      providers: buildProviders({
+        autoFillCiphers: [],
+        favoriteCiphers: [],
+        filteredCiphers: ALL_ITEM_CIPHERS,
+        loading: false,
+        appliedFilters: { passkey: PASSKEY_FILTER.has },
+      }),
+    }),
+  ],
+  render: () => ({
+    template: `<div class="tw-flex tw-flex-col" style="height: 500px"><app-vault-popup-list-table></app-vault-popup-list-table></div>`,
+  }),
 };
 
 // Both collapsible sections start closed, so only their headers render. The autofill section isn't
