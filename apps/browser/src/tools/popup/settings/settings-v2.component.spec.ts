@@ -5,6 +5,7 @@ import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, firstValueFrom, of, Subject } from "rxjs";
 
 import { PremiumUpgradeDialogComponent } from "@bitwarden/angular/billing/components";
+import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { NudgesService, NudgeType } from "@bitwarden/angular/vault";
 import { AutomaticUserConfirmationService } from "@bitwarden/auto-confirm";
 import { AutofillBrowserSettingsService } from "@bitwarden/browser/autofill/services/autofill-browser-settings.service";
@@ -92,6 +93,8 @@ describe("SettingsV2Component", () => {
         { provide: BillingAccountProfileStateService, useValue: mockBillingState },
         // The trial chip in the header gets this from the app's root injector.
         { provide: PremiumUpgradePromptService, useValue: { promptForPremium: jest.fn() } },
+        // The trial chip in the header asks this whether it has anything to show.
+        { provide: PremiumTrialEndPromptService, useValue: { chipVisible$: () => of(false) } },
         { provide: NudgesService, useValue: mockNudges },
         { provide: AutofillBrowserSettingsService, useValue: mockAutofillSettings },
         { provide: AutomaticUserConfirmationService, useValue: mockAutoConfirmService },

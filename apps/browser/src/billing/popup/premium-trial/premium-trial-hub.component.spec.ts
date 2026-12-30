@@ -122,9 +122,7 @@ describe("PremiumTrialHubComponent", () => {
     [29, 2],
     [25, 6],
     [3, 28],
-    [1, 30],
     [31, 1],
-    [-1, 30],
   ])("shows the day of the trial: %i days remaining is day %i of 30", async (days, day) => {
     trial$.next(trialWith(days));
 
@@ -132,6 +130,47 @@ describe("PremiumTrialHubComponent", () => {
 
     expect(byTestId("bit-dialog-title").nativeElement.textContent).toContain(
       `premiumTrialHubSubtitle:${day}:30`,
+    );
+  });
+
+  it("keeps its usual title while more than two days are left", async () => {
+    trial$.next(trialWith(3));
+
+    await render();
+
+    expect(fixture.nativeElement.textContent).toContain("premiumTrialHubTitle");
+    expect(fixture.nativeElement.textContent).not.toContain("premiumTrialAlmostOverTitle");
+  });
+
+  it("says the trial is almost over with two days left", async () => {
+    trial$.next(trialWith(2));
+
+    await render();
+
+    expect(fixture.nativeElement.textContent).toContain("premiumTrialAlmostOverTitle");
+    expect(byTestId("bit-dialog-title").nativeElement.textContent).toContain(
+      "premiumTrialAlmostOverSubtitle:29:30:2",
+    );
+  });
+
+  it("uses the one-day wording on the last day", async () => {
+    trial$.next(trialWith(1));
+
+    await render();
+
+    expect(fixture.nativeElement.textContent).toContain("premiumTrialAlmostOverTitle");
+    expect(byTestId("bit-dialog-title").nativeElement.textContent).toContain(
+      "premiumTrialAlmostOverSubtitleOneDay:30:30",
+    );
+  });
+
+  it("never counts past the trial's last day", async () => {
+    trial$.next(trialWith(-1));
+
+    await render();
+
+    expect(byTestId("bit-dialog-title").nativeElement.textContent).toContain(
+      "premiumTrialAlmostOverSubtitleOneDay:30:30",
     );
   });
 
