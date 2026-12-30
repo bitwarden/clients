@@ -565,7 +565,7 @@ export class ImportDestinationComponent {
   }
 
   // With the box checked, the inline error goes on the dropdown, which is focused. Otherwise the
-  // checkbox is optional, or the org has no shared folder to choose, so the refusal is a toast.
+  // refusal is a toast, worded for whether the user has a shared folder to move the file into.
   private requireSharedFolder(): void {
     if (this.showSharedFolder()) {
       this.sharedFolderControl.markAsTouched();
@@ -575,7 +575,11 @@ export class ImportDestinationComponent {
     this.toastService.showToast({
       variant: "error",
       title: undefined,
-      message: this.i18nService.t("importUnassignedItemsRequireSharedFolder"),
+      message: this.i18nService.t(
+        this.showMoveToSharedFolder()
+          ? "importUnassignedItemsRequireSharedFolder"
+          : "importUnassignedItemsNoSharedFolder",
+      ),
     });
   }
 
