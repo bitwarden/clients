@@ -1568,14 +1568,18 @@ describe("VaultPopupListTableComponent", () => {
     });
   });
 
-  it.each([false, true])(
-    "dispatches the other action from a separate focusable button when View on click is %s",
-    async (viewOnClick) => {
+  it.each([
+    { flagEnabled: true, viewOnClick: false },
+    { flagEnabled: true, viewOnClick: true },
+    { flagEnabled: false, viewOnClick: true },
+  ])(
+    "dispatches row and button clicks with flag value $flagEnabled and View on click $viewOnClick",
+    async ({ flagEnabled, viewOnClick }) => {
       const fill = jest.spyOn(listTableSvc, "doAutofill").mockResolvedValue();
       const view = jest.spyOn(listTableSvc, "viewCipher").mockResolvedValue();
       const [primaryAction, secondaryAction] = viewOnClick ? [view, fill] : [fill, view];
       const cipher = makeCipher();
-      clickActionEnabled$.next(true);
+      clickActionEnabled$.next(flagEnabled);
       clickAutofillSuggestionsToView$.next(viewOnClick);
       autoFillCiphers$.next([cipher]);
 

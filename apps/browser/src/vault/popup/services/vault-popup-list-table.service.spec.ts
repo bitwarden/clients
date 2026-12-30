@@ -472,8 +472,7 @@ describe("VaultPopupListTableService", () => {
     };
 
     describe("resolved actions", () => {
-      it("keeps the current actions when the click-action feature is disabled", () => {
-        clickAutofillSuggestionsToView$.next(true);
+      it("keeps the default actions with the flag off and no saved View preference", () => {
         expect(autofillRow()).toMatchObject({
           primaryAutofill: true,
           hoverAction: "fill",
@@ -493,8 +492,8 @@ describe("VaultPopupListTableService", () => {
         expect(autofillRow()).toMatchObject({ primaryAutofill, hoverAction });
       });
 
-      it("honors a saved View preference while the flag is loading", () => {
-        clickActionEnabled$.next(null);
+      it.each([null, false])("honors a saved View choice with flag value %s", (flag) => {
+        clickActionEnabled$.next(flag);
         clickAutofillSuggestionsToView$.next(true);
         expect(autofillRow()).toMatchObject({ primaryAutofill: false, hoverAction: "fill" });
       });

@@ -67,7 +67,7 @@ export class AppearanceComponent implements OnInit {
   private accountService = inject(AccountService);
   private billingAccountProfileService = inject(BillingAccountProfileStateService);
 
-  protected readonly showAutofillSuggestionClickAction = toSignal(
+  protected readonly autofillSuggestionClickActionEnabled = toSignal(
     inject(ConfigService).getFeatureFlag$(FeatureFlag.AutofillSuggestionClickAction),
     { initialValue: false },
   );

@@ -89,7 +89,7 @@ export type VaultTableRow = {
 /** Inputs that decide a row's action affordances. */
 interface RowActionContext {
   currentUriIsBlocked: boolean;
-  clickActionEnabled: boolean | null;
+  clickActionEnabled: boolean;
   clickAutofillSuggestionsToView: boolean;
 }
 
@@ -180,7 +180,7 @@ export class VaultPopupListTableService {
     ),
     clickActionEnabled: this.configService
       .getFeatureFlag$(FeatureFlag.AutofillSuggestionClickAction)
-      .pipe(startWith(null)),
+      .pipe(startWith(false)),
     clickAutofillSuggestionsToView: this.vaultSettingsService.clickAutofillSuggestionsToView$,
   });
 
@@ -307,9 +307,7 @@ export class VaultPopupListTableService {
     const gated = RestrictedCipherPolicy.isRestricted(cipher as CipherViewLike);
 
     const canAutofill = !gated && isAutofill && !currentUriIsBlocked;
-    // Honor a saved View preference while the flag is loading to avoid an unexpected fill.
-    const viewOnClick = clickActionEnabled !== false && clickAutofillSuggestionsToView;
-    const primaryAutofill = canAutofill && !viewOnClick;
+    const primaryAutofill = canAutofill && !clickAutofillSuggestionsToView;
     const hoverAction = clickActionEnabled && primaryAutofill ? "view" : "fill";
 
     const login = CipherViewLikeUtils.getLogin(cipher as CipherViewLike);

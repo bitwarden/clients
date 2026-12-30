@@ -176,20 +176,25 @@ describe("AppearanceComponent", () => {
     });
   });
 
-  it("shows the saved click preference when enabled and persists checkbox changes", async () => {
-    const checkbox = () =>
-      fixture.debugElement.query(By.css('input[formControlName="clickAutofillSuggestionsToView"]'));
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(checkbox()).toBeNull();
+  it.each([false, true])(
+    "lets users clear a saved View preference with flag value %s",
+    async (flagEnabled) => {
+      const checkbox = () =>
+        fixture.debugElement.query(
+          By.css('input[formControlName="clickAutofillSuggestionsToView"]'),
+        );
+      clickActionEnabled$.next(flagEnabled);
+      await fixture.whenStable();
+      fixture.detectChanges();
 
-    clickActionEnabled$.next(true);
-    fixture.detectChanges();
-    const input = checkbox().nativeElement as HTMLInputElement;
-    expect(input.checked).toBe(true);
-    input.click();
-    expect(setClickAutofillSuggestionsToView).toHaveBeenCalledWith(false);
-  });
+      const input = checkbox().nativeElement as HTMLInputElement;
+      expect(input.checked).toBe(true);
+      input.click();
+      expect(setClickAutofillSuggestionsToView).toHaveBeenCalledWith(false);
+      fixture.detectChanges();
+      expect(checkbox() !== null).toBe(flagEnabled);
+    },
+  );
 
   describe("form changes", () => {
     it("updates the users theme", () => {

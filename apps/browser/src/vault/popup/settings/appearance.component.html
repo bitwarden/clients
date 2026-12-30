@@ -47,7 +47,10 @@
           <vault-permit-cipher-details-popover></vault-permit-cipher-details-popover>
         </bit-label>
       </bit-form-control>
-      @if (showAutofillSuggestionClickAction()) {
+      @if (
+        autofillSuggestionClickActionEnabled() ||
+        appearanceForm.controls.clickAutofillSuggestionsToView.value
+      ) {
         <bit-form-control>
           <input bitCheckbox formControlName="clickAutofillSuggestionsToView" type="checkbox" />
           <bit-label>{{ "clickAutofillSuggestionsToView" | i18n }}</bit-label>
