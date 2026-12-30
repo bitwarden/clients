@@ -1281,7 +1281,7 @@ describe("ImportDestinationComponent", () => {
       const unassignedItemsToast: { variant: string; title: undefined; message: string } = {
         variant: "error",
         title: undefined,
-        message: "importUnassignedItemsRequireSharedFolder",
+        message: "importUnassignedItemsNoSharedFolder",
       };
       const selectOrg = () => {
         component().destinationControl.setValue("organization:n");

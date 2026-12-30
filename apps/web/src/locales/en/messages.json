@@ -3895,6 +3895,9 @@
   "importUnassignedItemsRequireSharedFolder": {
     "message": "File contains unassigned items. To continue, move your file into a shared folder."
   },
+  "importUnassignedItemsNoSharedFolder": {
+    "message": "File contains unassigned items. To proceed, create a shared folder or choose a different vault."
+  },
   "importIntoOrganization": {
     "message": "Items will be imported into $ORGANIZATION$.",
     "placeholders": {
