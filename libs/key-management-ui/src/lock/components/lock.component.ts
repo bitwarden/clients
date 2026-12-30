@@ -650,7 +650,9 @@ export class LockComponent implements OnInit, OnDestroy {
           );
         }
 
-        if (this.requirePasswordChange(afterUnlockActions.passwordEvaluation.masterPassword)) {
+        if (
+          await this.requirePasswordChange(afterUnlockActions.passwordEvaluation.masterPassword)
+        ) {
           await this.masterPasswordService.setForceSetPasswordReason(
             ForceSetPasswordReason.WeakMasterPassword,
             userId,
@@ -710,7 +712,7 @@ export class LockComponent implements OnInit, OnDestroy {
    * Checks if the master password meets the enforced policy requirements
    * If not, returns false
    */
-  private requirePasswordChange(masterPassword: string): boolean {
+  private async requirePasswordChange(masterPassword: string): Promise<boolean> {
     if (
       this.enforcedMasterPasswordOptions == undefined ||
       !this.enforcedMasterPasswordOptions.enforceOnLogin ||
@@ -719,9 +721,11 @@ export class LockComponent implements OnInit, OnDestroy {
       return false;
     }
 
-    const passwordStrength = this.passwordStrengthService.getPasswordStrength(
-      masterPassword,
-      this.activeAccount.email,
+    const passwordStrength = (
+      await this.passwordStrengthService.getPasswordStrength(
+        masterPassword,
+        this.activeAccount.email,
+      )
     )?.score;
 
     return !this.policyService.evaluateMasterPassword(

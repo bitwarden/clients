@@ -22,7 +22,7 @@ describe("PasswordHealthService", () => {
 
   beforeEach(() => {
     // Setup mock service implementations
-    passwordStrengthService.getPasswordStrength.mockImplementation((password: string) => {
+    passwordStrengthService.getPasswordStrength.mockImplementation(async (password: string) => {
       return { score: password === "weak" ? 1 : 4 } as ZXCVBNResult;
     });
     auditService.passwordLeaked.mockImplementation((password: string) =>
@@ -67,17 +67,17 @@ describe("PasswordHealthService", () => {
     expect(service.extractUsernameParts("user_name")).toEqual(["user", "name"]);
   });
 
-  it("should identify weak passwords", () => {
-    const result = service.findWeakPasswordDetails(mockValidCipher);
+  it("should identify weak passwords", async () => {
+    const result = await service.findWeakPasswordDetails(mockValidCipher);
     expect(result).toEqual({
       score: 1,
       detailValue: { label: "veryWeak", badgeVariant: "danger" },
     });
   });
 
-  it("should return null for invalid cipher in findWeakPasswordDetails", () => {
+  it("should return null for invalid cipher in findWeakPasswordDetails", async () => {
     const cipher = { type: CipherType.Card } as any;
-    expect(service.findWeakPasswordDetails(cipher)).toBeNull();
+    expect(await service.findWeakPasswordDetails(cipher)).toBeNull();
   });
 
   it("should get password score info", () => {

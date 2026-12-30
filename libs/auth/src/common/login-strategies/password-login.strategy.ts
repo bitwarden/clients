@@ -213,7 +213,10 @@ export class PasswordLoginStrategy extends LoginStrategy<PasswordLoginStrategyDa
     }
 
     // If there is a policy active, evaluate the supplied password before its no longer in memory
-    const meetsRequirements = this.evaluateMasterPassword(credentials, masterPasswordPolicyOptions);
+    const meetsRequirements = await this.evaluateMasterPassword(
+      credentials,
+      masterPasswordPolicyOptions,
+    );
     if (meetsRequirements) {
       return;
     }
@@ -250,13 +253,12 @@ export class PasswordLoginStrategy extends LoginStrategy<PasswordLoginStrategyDa
     return MasterPasswordPolicyOptions.fromResponse(response.masterPasswordPolicy);
   }
 
-  private evaluateMasterPassword(
+  private async evaluateMasterPassword(
     { masterPassword, email }: PasswordLoginCredentials,
     options?: MasterPasswordPolicyOptions,
-  ): boolean {
-    const passwordStrength = this.passwordStrengthService.getPasswordStrength(
-      masterPassword,
-      email,
+  ): Promise<boolean> {
+    const passwordStrength = (
+      await this.passwordStrengthService.getPasswordStrength(masterPassword, email)
     )?.score;
 
     return this.policyService.evaluateMasterPassword(passwordStrength, masterPassword, options);

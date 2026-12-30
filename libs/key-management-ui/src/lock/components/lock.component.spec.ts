@@ -341,7 +341,7 @@ describe("LockComponent", () => {
           of(masterPasswordPolicyOptions),
         );
         const passwordStrengthResult = { score: 1 } as ZXCVBNResult;
-        mockPasswordStrengthService.getPasswordStrength.mockReturnValue(passwordStrengthResult);
+        mockPasswordStrengthService.getPasswordStrength.mockResolvedValue(passwordStrengthResult);
         mockPolicyService.evaluateMasterPassword.mockReturnValue(evaluatedMasterPassword);
 
         await component.successfulMasterPasswordUnlock({ userKey: mockUserKey, masterPassword });

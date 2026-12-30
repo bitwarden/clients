@@ -856,24 +856,27 @@ export class RiskInsightsOrchestratorService {
 
     // Check for exposed passwords and map to cipher health report
     return this.passwordHealthService.auditPasswordLeaks$(validCiphers).pipe(
-      map((exposedDetails) => {
-        return validCiphers.map((cipher) => {
-          const exposedPasswordDetail = exposedDetails.find((x) => x?.cipherId === cipher.id);
-          const cipherMembers = memberDetails.filter((x) => x.cipherId === cipher.id);
-          const applications = getTrimmedCipherUris(cipher);
-          const weakPasswordDetail = this.passwordHealthService.findWeakPasswordDetails(cipher);
-          const reusedPasswordCount = passwordUseMap.get(cipher.login.password!) ?? 0;
-          return {
-            cipher,
-            cipherMembers,
-            applications,
-            healthData: {
-              weakPasswordDetail,
-              reusedPasswordCount,
-              exposedPasswordDetail,
-            },
-          } as CipherHealthReport;
-        });
+      switchMap((exposedDetails) => {
+        return Promise.all(
+          validCiphers.map(async (cipher) => {
+            const exposedPasswordDetail = exposedDetails.find((x) => x?.cipherId === cipher.id);
+            const cipherMembers = memberDetails.filter((x) => x.cipherId === cipher.id);
+            const applications = getTrimmedCipherUris(cipher);
+            const weakPasswordDetail =
+              await this.passwordHealthService.findWeakPasswordDetails(cipher);
+            const reusedPasswordCount = passwordUseMap.get(cipher.login.password!) ?? 0;
+            return {
+              cipher,
+              cipherMembers,
+              applications,
+              healthData: {
+                weakPasswordDetail,
+                reusedPasswordCount,
+                exposedPasswordDetail,
+              },
+            } as CipherHealthReport;
+          }),
+        );
       }),
     );
   }

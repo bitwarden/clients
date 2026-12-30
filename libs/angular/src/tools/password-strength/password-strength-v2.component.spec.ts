@@ -44,11 +44,25 @@ describe("PasswordStrengthV2Component", () => {
     );
   });
 
-  it("should emit password strength result when password changes", () => {
-    const password = "testPassword";
+  it("should emit password strength result when password changes", async () => {
+    mockPasswordStrengthService.getPasswordStrength.mockResolvedValue({ score: 3 } as any);
     jest.spyOn(component.passwordStrengthScore, "emit");
-    component.password = password;
-    expect(component.passwordStrengthScore.emit).toHaveBeenCalled();
+    await component.updatePasswordStrength("testPassword");
+    expect(component.passwordStrengthScore.emit).toHaveBeenCalledWith(3);
+  });
+
+  it("keeps the newest score when an older one resolves later", async () => {
+    let resolveOlder: (result: any) => void;
+    mockPasswordStrengthService.getPasswordStrength
+      .mockReturnValueOnce(new Promise((resolve) => (resolveOlder = resolve)))
+      .mockResolvedValueOnce({ score: 4 } as any);
+
+    const older = component.updatePasswordStrength("weak");
+    await component.updatePasswordStrength("MuchStronger123!");
+    resolveOlder({ score: 0 });
+    await older;
+
+    expect(component.passwordScore).toBe(4);
   });
 
   it("should emit password score text and color when ngOnChanges executes", () => {

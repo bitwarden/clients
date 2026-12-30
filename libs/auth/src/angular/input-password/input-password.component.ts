@@ -616,7 +616,7 @@ export class InputPasswordComponent implements OnInit {
       throw new Error("PasswordStrengthComponent is not initialized");
     }
 
-    this.passwordStrengthComponent.updatePasswordStrength(
+    await this.passwordStrengthComponent.updatePasswordStrength(
       this.formGroup.controls.newPassword.value,
     );
   }
