@@ -1,17 +1,15 @@
 import { Meta, StoryObj, moduleMetadata } from "@storybook/angular";
 import { map, Observable, of } from "rxjs";
-import { action } from "storybook/actions";
 
 import { AbstractThemingService } from "@bitwarden/angular/platform/services/theming/theming.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { ClientType } from "@bitwarden/common/enums";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { ThemeTypes } from "@bitwarden/common/platform/enums";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
-import { DialogService, I18nMockService, ToastService } from "@bitwarden/components";
+import { DialogService, I18nMockService } from "@bitwarden/components";
 
 import { DataLoader, Loader } from "../../metadata";
 import { CredentialKind, ImportOption, UpgradeImportType } from "../../models";
@@ -255,10 +253,6 @@ function decoratorsFor(
           },
         },
         {
-          provide: LogService,
-          useValue: { error: action("LogService.error") } as Partial<LogService>,
-        },
-        {
           provide: DialogService,
           // Resolves immediately so a story reaching Continue doesn't hang on a real dialog.
           useValue: {
@@ -266,10 +260,6 @@ function decoratorsFor(
           } as unknown as Partial<DialogService>,
         },
         { provide: ImportOutcomePresenter, useClass: DialogImportOutcomePresenter },
-        {
-          provide: ToastService,
-          useValue: { showToast: action("ToastService.showToast") } as Partial<ToastService>,
-        },
         {
           provide: PolicyService,
           useValue: { policyAppliesToUser$: () => of(false) } as Partial<PolicyService>,

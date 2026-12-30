@@ -8,12 +8,11 @@ import {
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { CollectionId, OrganizationId } from "@bitwarden/common/types/guid";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
-import { DialogService, I18nMockService, ToastService } from "@bitwarden/components";
+import { DialogService, I18nMockService } from "@bitwarden/components";
 
 import {
   ImportDestinationKind,
@@ -133,9 +132,7 @@ export default {
           useValue: { openSimpleDialog: async () => true, open: () => ({ closed: of(undefined) }) },
         },
         { provide: ImportOutcomePresenter, useClass: DialogImportOutcomePresenter },
-        { provide: ToastService, useValue: { showToast: () => {} } },
         { provide: SyncService, useValue: { fullSync: async () => true } },
-        { provide: LogService, useValue: { error: () => {} } },
         {
           provide: I18nService,
           useFactory: () =>

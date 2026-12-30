@@ -6,15 +6,12 @@ import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abs
 import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { SendView } from "@bitwarden/common/tools/send/models/view/send.view";
 import { SendApiService } from "@bitwarden/common/tools/send/services/send-api.service.abstraction";
 import { AuthType } from "@bitwarden/common/tools/send/types/auth-type";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
-import { DialogService, I18nMockService, ToastService } from "@bitwarden/components";
-import { LogService } from "@bitwarden/logging";
+import { DialogService, I18nMockService } from "@bitwarden/components";
 import { UserId } from "@bitwarden/user-core";
 
 import { SendPolicyService } from "../services/send-policy.service";
@@ -130,16 +127,12 @@ function decorators() {
           provide: DialogService,
           useValue: { open: () => ({ closed: of(undefined) }), openSimpleDialog: async () => true },
         },
-        { provide: ToastService, useValue: { showToast: () => {} } },
-        { provide: ValidationService, useValue: { showError: () => {} } },
-        { provide: LogService, useValue: { error: () => {} } },
         {
           provide: EnvironmentService,
           useValue: {
             environment$: of({ getSendUrl: () => "https://vault.bitwarden.com/#/send/" }),
           },
         },
-        { provide: PlatformUtilsService, useValue: { copyToClipboard: () => {} } },
         {
           provide: BillingAccountProfileStateService,
           useValue: { hasPremiumFromAnySource$: () => of(true) },
