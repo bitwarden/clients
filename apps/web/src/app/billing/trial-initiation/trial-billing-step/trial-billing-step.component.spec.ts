@@ -360,6 +360,31 @@ describe("TrialBillingStepComponent", () => {
     }));
   });
 
+  describe("submit button label", () => {
+    const submitLabel = (): string =>
+      fixture.nativeElement.querySelector("button[type='submit']").textContent.trim();
+
+    it("is 'Buy now' for a direct purchase", fakeAsync(() => {
+      mockTrialBillingStepService.previewPurchase.mockResolvedValue(mockCart);
+
+      fixture.componentRef.setInput("trial", mockDirectPurchase);
+      fixture.detectChanges();
+      flushMicrotasks();
+      fixture.detectChanges();
+
+      expect(submitLabel()).toBe("buyNow");
+    }));
+
+    it("is 'Start trial' for a trial", fakeAsync(() => {
+      fixture.componentRef.setInput("trial", { ...mockDirectPurchase, length: 14 });
+      fixture.detectChanges();
+      flushMicrotasks();
+      fixture.detectChanges();
+
+      expect(submitLabel()).toBe("startTrial");
+    }));
+  });
+
   describe("plan pricing", () => {
     it("asks for privileged-controls-inclusive pricing when the trial selected it", fakeAsync(() => {
       fixture.componentRef.setInput("trial", {
@@ -504,19 +529,15 @@ describe("TrialBillingStepComponent", () => {
       mockTrialBillingStepService.startTrial.mockResolvedValue({ id: "org-123" } as any);
     };
 
-    it("describes the selected monthly cadence, not the annual default", async () => {
+    it("starts the trial with the selected monthly cadence, not the annual default", async () => {
       mockTrialBillingStepService.getPrices$.mockReturnValue(of({ annually: 40, monthly: 2 }));
       setupSubmit();
 
       component["formGroup"].controls.cadence.setValue("monthly");
 
-      const emitted: OrganizationCreatedEvent[] = [];
-      component["organizationCreated"].subscribe((e) => emitted.push(e));
-
       await component["submit"]();
 
-      expect(emitted[0]?.planDescription).toContain("monthly");
-      expect(emitted[0]?.planDescription).not.toContain("annual");
+      expect(mockTrialBillingStepService.startTrial.mock.calls[0][1]).toBe("monthly");
     });
 
     it("does not start a second trial on a resubmit once the container feeds the new org id back", async () => {
@@ -537,7 +558,7 @@ describe("TrialBillingStepComponent", () => {
     it("skips startTrial and re-emits the existing org (remounted step)", async () => {
       mockTrialBillingStepService.getPrices$.mockReturnValue(of({ annually: 40, monthly: 2 }));
       setupSubmit();
-      const existing = { organizationId: "org-123", planDescription: "Annual ($40/yr)" };
+      const existing = { organizationId: "org-123" };
       fixture.componentRef.setInput("existingOrganization", existing);
 
       const emitted: OrganizationCreatedEvent[] = [];

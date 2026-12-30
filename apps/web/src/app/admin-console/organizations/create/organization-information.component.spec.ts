@@ -10,7 +10,7 @@ import { OrganizationInformationComponent } from "./organization-information.com
 describe("OrganizationInformationComponent", () => {
   let fixture: ComponentFixture<OrganizationInformationComponent>;
 
-  async function setup(isProvider = false, nameOnly = false) {
+  async function setup(isProvider = false) {
     await TestBed.configureTestingModule({
       imports: [OrganizationInformationComponent],
       providers: [
@@ -26,7 +26,6 @@ describe("OrganizationInformationComponent", () => {
 
     fixture = TestBed.createComponent(OrganizationInformationComponent);
     const component = fixture.componentInstance;
-    component.nameOnly = nameOnly;
     component.createOrganization = true;
     component.isProvider = isProvider;
     component.formGroup = new UntypedFormGroup({
@@ -45,32 +44,5 @@ describe("OrganizationInformationComponent", () => {
     const inputs = fixture.nativeElement.querySelectorAll("input");
     expect(inputs.length).toBe(3);
     expect(inputs[2].getAttribute("formcontrolname")).toBe("clientOwnerEmail");
-  });
-  describe("nameOnly", () => {
-    // The trial initiation wizard renders this step as <app-org-info [nameOnly]="true">, and gates
-    // its submit button on the bound form group's name control.
-    it("renders only the organization name field", async () => {
-      await setup(false, true);
-
-      const fields = fixture.nativeElement.querySelectorAll("bit-form-field");
-      expect(fields.length).toBe(1);
-      expect(fixture.nativeElement.querySelector('input[formcontrolname="name"]')).not.toBeNull();
-      expect(
-        fixture.nativeElement.querySelector('input[formcontrolname="billingEmail"]'),
-      ).toBeNull();
-    });
-
-    it("feeds a typed organization name into the bound form group", async () => {
-      const component = await setup(false, true);
-
-      const nameInput: HTMLInputElement = fixture.nativeElement.querySelector(
-        'input[formcontrolname="name"]',
-      );
-      nameInput.value = "Wizard Org";
-      nameInput.dispatchEvent(new Event("input"));
-      fixture.detectChanges();
-
-      expect(component.formGroup!.controls.name.value).toBe("Wizard Org");
-    });
   });
 });
