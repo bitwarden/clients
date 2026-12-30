@@ -46,6 +46,12 @@ Decision 8 of `improve-field-scoring-accuracy` held back rules that rest on one 
 
 Login and account creation on T0 and T1, card values and automatic fills do not change. Both flags off give the same answers and fills as before.
 
+### In a browser
+
+The built content script ran on hand-written pages in Chromium, with the background's answers stubbed. With the menu flag on, the card's nickname, the customer service phone, the rows of the guest list and a read-only field get no menu. The other fields of those forms, a split code and a plain login do.
+
+One mistake showed that these rules neither cause nor fix. A login with an email, "Org Name" and a password, without any wording for a login, is read as a new account: the email gets an identity and the password a generated one. "Org Name" counts as a person's name there.
+
 ## Risks / Trade-offs
 
 - **A page names the user's own fields as a list**, such as "fields[]" on every input. → Accepted. They get no offer unless `autocomplete` or the name says what they hold.
@@ -53,4 +59,4 @@ Login and account creation on T0 and T1, card values and automatic fills do not 
 
 ## Open Questions
 
-- Should a form that asks which organization a login is for get an identity on that field? The labels disagree, so no rule was added.
+- Should a form that asks which organization a login is for get an identity on that field? The labels disagree, so no rule was added. Such a field can also turn the login into a new account, see Results.
