@@ -67,6 +67,7 @@ describe("MemberActionsService", () => {
     enroll_in_account_recovery: jest.Mock;
     withdraw_from_account_recovery: jest.Mock;
   };
+  let accountRecoveryAdministratorClient: { recover_account: jest.Mock };
   let disposeClient: jest.Mock;
 
   const activeUserId = newGuid();
@@ -99,11 +100,13 @@ describe("MemberActionsService", () => {
       enroll_in_account_recovery: jest.fn(),
       withdraw_from_account_recovery: jest.fn(),
     };
+    accountRecoveryAdministratorClient = { recover_account: jest.fn() };
     disposeClient = jest.fn();
     const clientRef = {
       value: {
         organization_users_management: () => membersClient,
         account_recovery_member: () => accountRecoveryMemberClient,
+        account_recovery_administrator: () => accountRecoveryAdministratorClient,
       },
       [Symbol.dispose]: disposeClient,
     };
@@ -1303,6 +1306,51 @@ describe("MemberActionsService", () => {
       accountRecoveryMemberClient.enroll_in_account_recovery.mockResolvedValue(undefined);
 
       await service.enrollInAccountRecovery(organizationId, { masterPassword: "pw" }, "a-b-c");
+
+      expect(disposeClient).toHaveBeenCalled();
+    });
+  });
+
+  describe("recoverAccount", () => {
+    const action = {
+      type: "resetMasterPasswordAndTwoFactor" as const,
+      newMasterPassword: "new-master-password",
+      email: "member@example.com",
+    };
+
+    it("passes the organization, member and action to the SDK", async () => {
+      accountRecoveryAdministratorClient.recover_account.mockResolvedValue(undefined);
+
+      const result = await service.recoverAccount(organizationId, userIdToManage, action);
+
+      expect(result).toEqual({ success: true });
+      expect(accountRecoveryAdministratorClient.recover_account).toHaveBeenCalledWith(
+        organizationId,
+        userIdToManage,
+        action,
+      );
+      expect(sdkService.userClient$).toHaveBeenCalledWith(activeUserId);
+    });
+
+    it("reports a rejected recovery as a failure result rather than throwing", async () => {
+      accountRecoveryAdministratorClient.recover_account.mockRejectedValue(
+        sdkRequestFailure("Organization user is not enrolled in account recovery."),
+      );
+
+      const result = await service.recoverAccount(organizationId, userIdToManage, {
+        type: "resetTwoFactor",
+      });
+
+      expect(result).toEqual({
+        success: false,
+        error: "Organization user is not enrolled in account recovery.",
+      });
+    });
+
+    it("releases the SDK client after recovering", async () => {
+      accountRecoveryAdministratorClient.recover_account.mockResolvedValue(undefined);
+
+      await service.recoverAccount(organizationId, userIdToManage, { type: "resetTwoFactor" });
 
       expect(disposeClient).toHaveBeenCalled();
     });
