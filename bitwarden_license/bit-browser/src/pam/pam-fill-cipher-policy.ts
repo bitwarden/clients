@@ -110,6 +110,17 @@ export class PamFillCipherPolicy extends DefaultFillCipherPolicy {
     return this.nextInRotation(url, await this.ciphersForUrl(url, userId, CipherUse.UserFill));
   }
 
+  override async previousCipherForUrl(
+    url: string,
+    userId: UserId,
+  ): Promise<CipherView | undefined> {
+    if ((await this.getRevealed(userId)).length === 0) {
+      return super.previousCipherForUrl(url, userId);
+    }
+
+    return this.previousInRotation(url, await this.ciphersForUrl(url, userId, CipherUse.UserFill));
+  }
+
   override async nextCardCipher(userId: UserId): Promise<CipherView | undefined> {
     if ((await this.getRevealed(userId)).length === 0) {
       return super.nextCardCipher(userId);
@@ -128,6 +139,12 @@ export class PamFillCipherPolicy extends DefaultFillCipherPolicy {
   override advanceRotation(url: string): void {
     super.advanceRotation(url);
     this.sortedCiphersCache.updateLastUsedIndex(url);
+  }
+
+  /** Moves both the stored and the revealed rotation back one cipher. */
+  override reverseRotation(url: string): void {
+    super.reverseRotation(url);
+    this.sortedCiphersCache.updateLastUsedIndexToPrevious(url);
   }
 
   /** False when the username, password, or new password of the form is a revealed login for its URL. */
@@ -158,8 +175,21 @@ export class PamFillCipherPolicy extends DefaultFillCipherPolicy {
   }
 
   private nextInRotation(key: string, ciphers: CipherView[]): CipherView | undefined {
+    return this.cacheRotation(key, ciphers)
+      ? (this.sortedCiphersCache.getNext(key) ?? undefined)
+      : undefined;
+  }
+
+  private previousInRotation(key: string, ciphers: CipherView[]): CipherView | undefined {
+    return this.cacheRotation(key, ciphers)
+      ? (this.sortedCiphersCache.getPrevious(key) ?? undefined)
+      : undefined;
+  }
+
+  /** Caches the rotation for `key`, rebuilding it when its ciphers changed. False when there are none. */
+  private cacheRotation(key: string, ciphers: CipherView[]): boolean {
     if (ciphers.length === 0) {
-      return undefined;
+      return false;
     }
     // A revealed view that ends, or a stored cipher that changes, rebuilds the rotation.
     const signature = ciphers
@@ -170,7 +200,7 @@ export class PamFillCipherPolicy extends DefaultFillCipherPolicy {
       this.sortedCiphersCache.addCiphers(key, ciphers);
       this.cachedSignatures.set(key, signature);
     }
-    return this.sortedCiphersCache.getNext(key) ?? undefined;
+    return true;
   }
 
   private async getRevealed(userId: UserId): Promise<CipherView[]> {

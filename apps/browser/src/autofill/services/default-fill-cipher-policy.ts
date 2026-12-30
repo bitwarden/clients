@@ -70,6 +70,10 @@ export class DefaultFillCipherPolicy implements FillCipherPolicy {
     return (await this.cipherService.getNextCipherForUrl(url, userId)) ?? undefined;
   }
 
+  async previousCipherForUrl(url: string, userId: UserId): Promise<CipherView | undefined> {
+    return (await this.cipherService.getPreviousCipherForUrl(url, userId)) ?? undefined;
+  }
+
   async nextCardCipher(userId: UserId): Promise<CipherView | undefined> {
     return (await this.cipherService.getNextCardCipher(userId)) ?? undefined;
   }
@@ -80,6 +84,10 @@ export class DefaultFillCipherPolicy implements FillCipherPolicy {
 
   advanceRotation(url: string): void {
     this.cipherService.updateLastUsedIndexForUrl(url);
+  }
+
+  reverseRotation(url: string): void {
+    this.cipherService.updateLastUsedIndexToPreviousForUrl(url);
   }
 
   async canOfferSave(form: SaveCandidate, userId: UserId): Promise<boolean> {
