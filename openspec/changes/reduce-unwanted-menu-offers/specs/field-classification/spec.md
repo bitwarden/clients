@@ -57,3 +57,17 @@ A field that asks which organization a login is for SHALL most probably be an or
 
 - **WHEN** a form has the fields "Street address", "District" and "City"
 - **THEN** the most probable role of "District" is a part of the address
+
+### Requirement: Only password of a form
+
+The only visible password input of a form SHALL be read as a current password unless the field itself names a password.
+
+#### Scenario: Login in a language without vocabulary
+
+- **WHEN** a form has a text field labelled "Användarnamn" and a password input labelled "Lösenord"
+- **THEN** the most probable fill type of both is Login
+
+#### Scenario: Lone field for a new password
+
+- **WHEN** a form's only field is a password input labelled "New password"
+- **THEN** its most probable fill type is AccountCreation

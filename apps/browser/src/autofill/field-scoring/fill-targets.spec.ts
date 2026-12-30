@@ -430,6 +430,15 @@ describe("loginTargets", () => {
     });
   });
 
+  it("fills a password input without any cue when the user asks", () => {
+    const page = pageWith([{ htmlName: "e" }, { htmlName: "p", type: "password" }]);
+    classifyFieldsMock.mockImplementation(jest.requireActual("./classifier").classifyFields);
+
+    const [{ passwords }] = loginTargets(page, onRequest);
+
+    expect(opidsOf(passwords)).toEqual(["field-1"]);
+  });
+
   describe("without the user asking", () => {
     /** A login form of which each field is a login with this probability. */
     const loginWith = (probability: number): TestField[] =>

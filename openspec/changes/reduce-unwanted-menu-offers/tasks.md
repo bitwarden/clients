@@ -8,7 +8,9 @@
 - [x] 1.2 Test then give a username in a card form the fill type none in `fill-type-table.ts`; verify the scenario of "Username in a card form" and score it
 - [x] 1.3 Test then add customer service and support to the words of `none` in `vocabulary.ts`; verify the scenario of "Contacts of a company" and score it
 - [x] 1.4 Test then add "org name" and "school district" to the words of `organization` in `vocabulary.ts`; verify the scenarios of "Organization a login is for" and score it
-- [x] 1.5 Describe each rule in `design.md` of the module
+- [x] 1.5 Test then read a form's only password as the current one in `signals.ts`; verify the scenarios of "Only password of a form" and score it
+- [x] 1.6 Test then leave the menu off a password input without any cue in `menu-offers.ts`; verify the scenarios of "Password input without any cue", check that a fill still reaches it, and score it
+- [x] 1.7 Describe each rule in `design.md` of the module
 
 ## 2. Checks
 

@@ -1,7 +1,12 @@
 import type AutofillField from "../models/autofill-field";
 
-import { classifyFields } from "./classifier";
-import { classificationOf, ClassificationSummary, pageWith } from "./field-scoring.spec-util";
+import { classifyFields, mostProbable } from "./classifier";
+import {
+  classificationOf,
+  ClassificationSummary,
+  formWith,
+  pageWith,
+} from "./field-scoring.spec-util";
 import { forgetMenuOffers, MenuOffer, MenuOffers, menuOffersFor } from "./menu-offers";
 import { FieldRole, FillType, FormCategory } from "./types";
 
@@ -150,6 +155,44 @@ describe("menuOffersFor", () => {
       ]);
 
       expect(fieldOffer?.typedRole).toBe("newPassword");
+    });
+  });
+
+  describe("on a password input without any cue", () => {
+    const bare: Partial<AutofillField>[] = [{ htmlName: "e" }, { htmlName: "p", type: "password" }];
+    const offerOnPassword = (page: ReturnType<typeof pageWith>) =>
+      menuOffersFor(page).get(page.fields[1])?.offer;
+
+    it("is nothing, although the field is classified as a password", () => {
+      const page = pageWith(bare);
+
+      expect(mostProbable(classifyFields(page).get("field-1")!.roles)).toBe("password");
+      expect(offerOnPassword(page)).toBeUndefined();
+    });
+
+    it.each<[string, Partial<AutofillField>[]]>([
+      ["its label", [bare[0], { ...bare[1], "label-tag": "Lösenord" }]],
+      ["its name", [bare[0], { ...bare[1], htmlName: "password" }]],
+      ["its autocomplete", [bare[0], { ...bare[1], autoCompleteType: "current-password" }]],
+      ["the label of another field", [{ ...bare[0], "label-tag": "Användarnamn" }, bare[1]]],
+    ])("is a login when %s says something", (_, fields) => {
+      expect(offerOnPassword(pageWith(fields))).toBe(MenuOffers.Login);
+    });
+
+    it("follows the heading of the form", () => {
+      const under = (heading: string) =>
+        offerOnPassword(pageWith(bare, [formWith({ htmlAncestorHeadings: [heading] })]));
+
+      expect(under("Log in")).toBe(MenuOffers.Login);
+      expect(under("Sign up")).toBe(MenuOffers.PasswordGeneration);
+    });
+
+    it("follows the page address of formless fields", () => {
+      const page = pageWith(bare.map((field) => ({ ...field, form: null })));
+      page.documentUrl = "https://example.com/login";
+      page.url = page.documentUrl;
+
+      expect(offerOnPassword(page)).toBe(MenuOffers.Login);
     });
   });
 

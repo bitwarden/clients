@@ -2,7 +2,7 @@ import type AutofillField from "../models/autofill-field";
 import type AutofillPageDetails from "../models/autofill-page-details";
 
 import { classifyFields, FieldClassification, mostProbable } from "./classifier";
-import { groupFields } from "./signals";
+import { groupFields, hasCue } from "./signals";
 import { FieldRole, FieldRoles, FormCategories, FormCategory } from "./types";
 
 export type ClassifiedField = {
@@ -23,6 +23,8 @@ export type ClassifiedGroup = {
    * or reset form hidden beside their login.
    */
   changesPassword: boolean;
+  /** Whether anything tells what the fields are for, see `hasCue`. */
+  hasCue: boolean;
   /** In page order. */
   fields: ClassifiedField[];
 };
@@ -42,7 +44,14 @@ export function classifyGroups(pageDetails: AutofillPageDetails): ClassifiedGrou
     }
     // Every field of a group has the same categories.
     const category = mostProbable(fields[0].classification.categories);
-    return [{ category, changesPassword: changesPassword(category, fields), fields }];
+    return [
+      {
+        category,
+        changesPassword: changesPassword(category, fields),
+        hasCue: hasCue(group),
+        fields,
+      },
+    ];
   });
 }
 

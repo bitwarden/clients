@@ -166,6 +166,11 @@ on the current password only, and autofill keeps it out of the new one. New pass
 beside a visible password do not count: they belong to a sign-up or reset form that the page keeps
 beside its login.
 
+A password input gets no menu if nothing tells what its form is for: no text beside any field, no
+telling name or `autocomplete`, and no wording of the form or page address. The user could not tell why
+the menu is there. The field is still classified as a password, so a fill that the user asks for
+reaches it.
+
 Offers are kept with the page details they were decided for, until a new collection brings new page
 details or a hidden field becomes visible. A login dialog that opens is an example. The collector
 (`CollectAutofillContentService`) then names the shown fields, and `updateOffersBeside` decides again

@@ -118,6 +118,10 @@ external entity FieldGroup {
 
     fields: Set<Field> with group = this
 
+    -- Something tells what the group is for: a text beside a field, a word or autocomplete that
+    -- speaks for a role, or the wording of the form or page address.
+    has_cue: Boolean
+
     current_password_fields: fields where role = password
     new_password_fields: fields where role = new_password
 
@@ -185,8 +189,11 @@ external entity Field {
     -- What the menu would offer, before the user's settings are applied. Null when the
     -- field wants nothing. The current password of a change-password form is settled
     -- before password generation, so a close call never offers to replace it.
+    -- A password input in a group without a cue gets nothing, because the user could not tell why
+    -- the menu is there. A fill that the user asks for still reaches it.
     classified_offer:
         if fill_type = none: null
+        else if is_password_input and not group.has_cue: null
         else if fill_type = card: card
         else if fill_type = identity: identity
         else if role = password and group.changes_password: current_password_update
@@ -326,7 +333,7 @@ contract FieldClassifier {
         -- page to one form does not change the answer for that form.
 
     @invariant SameAnswerForMenuAndFill
-        -- The menu and the fill get the same answer for the same page details.
+        -- The menu and the fill get the same classification for the same page details.
 
     @invariant ValuesAreNotRead
         -- What a field contains has no effect on its answer.

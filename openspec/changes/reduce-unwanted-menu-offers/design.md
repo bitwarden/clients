@@ -39,6 +39,22 @@ Decision 8 of `improve-field-scoring-accuracy` held back rules that rest on one 
 
 An identity holds it, so it gets one, and the other fields stay a login. "Org name" and "school district" are words of `organization`, because as longer matches they set aside "name" and "district", which mean something else. "School ID" on its own is left out: it may be a student's number.
 
+### 6. A form's only password
+
+A password input spoke for a current and a new password alike. If no word settled it, the new one won, because it leads to a generated password on every form. A login with "Användarnamn" and "Lösenord" was offered one. Now a form's only visible password is the current one, unless the field names a password itself. On a form for a new account it still gets a generated password. Several passwords are read as before.
+
+The corpus is in English, so no score shows this.
+
+### 7. No menu on a password input without any cue
+
+| Alternative                                 | Result                                                       |
+| ------------------------------------------- | ------------------------------------------------------------ |
+| Decision 6 alone                            | The menu offers a saved login instead, which is unwanted too |
+| Classify the field as wanting nothing       | A fill that the user asks for no longer reaches a bare login |
+| Leave out the menu, keep the classification | Chosen                                                       |
+
+A label in any language is a cue, whether or not we know its words.
+
 ## Results
 
 |                                     | Heuristics | Before  | List rows | Card username | Company contacts |
@@ -67,9 +83,12 @@ Labels that this change had left open were then decided in form-corpus: which or
 | Values in unwanted fields, T2 / T3  | 5/5        | 0/1               | 0/1     |
 | Right values filled, T2 / T3        | 251/248    | 264/257           | 265/257 |
 
-The unwanted offer left on T0 is a generated password on a password input without any wording, on a page that does not say what it is for. It stays labelled as wanting nothing, because the user could not tell why the menu is there.
+Decision 6 changes no score. Decision 7 removes the last unwanted offer on T0, which makes it 0/0/1/0.
+
+On hand-written pages, run through the fill code: a fill that the user asks for reaches the password of a form without any cue, and both fields of the Swedish login. Neither is filled on page load, as before these decisions.
 
 ## Risks / Trade-offs
 
 - **A page names the user's own fields as a list**, such as "fields[]" on every input. → Accepted. They get no offer unless `autocomplete` or the name says what they hold.
 - **A form for a login and a card.** → See Decision 3.
+- **A login that shows its labels as images** and has no telling name gets no menu. → Accepted. Today's heuristics offer nothing there either, and a fill that the user asks for works.

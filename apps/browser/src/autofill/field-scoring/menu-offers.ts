@@ -50,8 +50,12 @@ export function menuOffersFor(
   }
 
   const offers = new Map<AutofillField, FieldOffer>();
-  for (const { fields, changesPassword } of classifyGroups(pageDetails)) {
+  for (const { fields, changesPassword, hasCue } of classifyGroups(pageDetails)) {
     for (const { field, classification, role } of fields) {
+      // The user could not tell why the menu is there. A fill that they ask for still works.
+      if (field.type === "password" && !hasCue) {
+        continue;
+      }
       const fieldOffer = offerFor(classification, role, changesPassword);
       if (fieldOffer) {
         offers.set(field, fieldOffer);

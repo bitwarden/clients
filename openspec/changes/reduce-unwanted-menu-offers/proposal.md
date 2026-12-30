@@ -10,6 +10,8 @@ With field scoring on, the inline menu makes more unwanted offers than today's h
 - **A username in a card form gets no identity.** A "nickname" there is the name of the card.
 - **Contacts of a company want nothing.** "Customer service" and "customer support" are words of the role `none`.
 - **"Org name" and "school district" name an organization.** They were read as a person's name and a part of an address, so a login that asks for one was taken for another kind of form.
+- **A form's only password is the current one unless the field says otherwise.** Without known words it was taken for a new one, so a login in another language got a generated password.
+- **No menu on a password input without any cue.** The user could not tell why it is there. A fill that the user asks for still works.
 
 Not in this change:
 
@@ -26,10 +28,11 @@ None.
 
 ### Modified Capabilities
 
-- `field-classification`: list rows, usernames in card forms, contacts of a company and the organization a login is for.
+- `field-classification`: list rows, usernames in card forms, contacts of a company, the organization a login is for and a form's only password.
+- `inline-menu-field-offers`: no menu on a password input without any cue.
 
 ## Impact
 
-- **Changed code**: `signals.ts`, `fill-type-table.ts` and `vocabulary.ts` in `apps/browser/src/autofill/field-scoring/`.
+- **Changed code**: `signals.ts`, `fill-type-table.ts`, `vocabulary.ts`, `classified-groups.ts` and `menu-offers.ts` in `apps/browser/src/autofill/field-scoring/`.
 - **Documentation**: `field-scoring/design.md`.
 - **Users**: no change while the flags are off.

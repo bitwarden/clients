@@ -566,6 +566,18 @@ export function extractSignals({ form, pageAddress, fields }: FieldGroup): Group
 }
 
 /**
+ * Whether anything tells what a group of fields is for: a text beside a field, a word or
+ * `autocomplete` that speaks for a role, or the wording of the form or page address.
+ */
+export function hasCue({ form, pageAddress, fields }: FieldGroup): boolean {
+  return (
+    fields.some(hasLabelOrPlaceholder) ||
+    fields.some((field) => rolesSaidBy(readField(field)).size > 0) ||
+    (form ? signalsFromWords(form) : signalsFromFormTexts([pathOf(pageAddress)])).length > 0
+  );
+}
+
+/**
  * Takes the words from the rows of a list, whose fields share a name such as "guests[]". They ask
  * about other people or things: "Email, Row 1" is not the user's email. A name or `autocomplete`
  * that says what the field holds still counts, and so does a code split over several inputs.
