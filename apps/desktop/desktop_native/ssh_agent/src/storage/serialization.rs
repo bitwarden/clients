@@ -108,7 +108,7 @@ mod tests {
         private::{
             EcdsaKeypair, Ed25519Keypair, MlDsa44Ed25519Keypair, MlDsa87P384Keypair, RsaKeypair,
         },
-        EcdsaCurve, LineEnding,
+        EcdsaCurve, Generate, LineEnding,
     };
 
     use super::*;
@@ -119,7 +119,7 @@ invalid_base64_data!!!
 -----END OPENSSH PRIVATE KEY-----";
 
     fn create_valid_ed25519_key_string() -> String {
-        let ed25519_keypair = Ed25519Keypair::random(&mut rng());
+        let ed25519_keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         let ssh_key =
             ssh_key::PrivateKey::new(ssh_key::private::KeypairData::Ed25519(ed25519_keypair), "")
                 .unwrap();
@@ -127,7 +127,7 @@ invalid_base64_data!!!
     }
 
     fn create_test_keydata_ed25519() -> SSHKeyData {
-        let ed25519_keypair = Ed25519Keypair::random(&mut rng());
+        let ed25519_keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         let ssh_key = ssh_key::PrivateKey::new(
             ssh_key::private::KeypairData::Ed25519(ed25519_keypair.clone()),
             "",
@@ -183,7 +183,7 @@ invalid_base64_data!!!
     }
 
     fn create_test_keydata_mldsa44_ed25519() -> SSHKeyData {
-        let keypair = MlDsa44Ed25519Keypair::random(&mut rng()).unwrap();
+        let keypair = MlDsa44Ed25519Keypair::generate_from_rng(&mut rng());
         let ssh_key = ssh_key::PrivateKey::from(keypair.clone());
         let public_key_bytes = ssh_key.public_key().to_bytes().unwrap();
 
@@ -199,7 +199,7 @@ invalid_base64_data!!!
     }
 
     fn create_test_keydata_mldsa87_p384() -> SSHKeyData {
-        let keypair = MlDsa87P384Keypair::random(&mut rng());
+        let keypair = MlDsa87P384Keypair::generate_from_rng(&mut rng());
         let ssh_key = ssh_key::PrivateKey::from(keypair.clone());
         let public_key_bytes = ssh_key.public_key().to_bytes().unwrap();
 
@@ -249,7 +249,7 @@ invalid_base64_data!!!
 
     #[test]
     fn test_privatekey_ed25519_to_string() {
-        let ed25519_keypair = Ed25519Keypair::random(&mut rng());
+        let ed25519_keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         let private_key = PrivateKey::Ed25519(ed25519_keypair);
 
         let pem = String::try_from(private_key).unwrap();
@@ -269,7 +269,7 @@ invalid_base64_data!!!
 
     #[test]
     fn test_privatekey_to_string_uses_lf_line_ending() {
-        let ed25519_keypair = Ed25519Keypair::random(&mut rng());
+        let ed25519_keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         let private_key = PrivateKey::Ed25519(ed25519_keypair);
 
         let pem = String::try_from(private_key).unwrap();
@@ -375,7 +375,7 @@ invalid_base64_data!!!
 
     #[test]
     fn test_privatekey_mldsa44_ed25519_to_string() {
-        let keypair = MlDsa44Ed25519Keypair::random(&mut rng()).unwrap();
+        let keypair = MlDsa44Ed25519Keypair::generate_from_rng(&mut rng());
         let private_key = PrivateKey::MlDsa44Ed25519(keypair);
 
         let pem = String::try_from(private_key).unwrap();
@@ -398,7 +398,7 @@ invalid_base64_data!!!
 
     #[test]
     fn test_privatekey_mldsa87_p384_to_string() {
-        let keypair = MlDsa87P384Keypair::random(&mut rng());
+        let keypair = MlDsa87P384Keypair::generate_from_rng(&mut rng());
         let private_key = PrivateKey::MlDsa87P384(keypair);
 
         let pem = String::try_from(private_key).unwrap();

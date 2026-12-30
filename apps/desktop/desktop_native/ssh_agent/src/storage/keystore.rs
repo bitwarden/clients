@@ -167,13 +167,16 @@ impl KeyStore for InMemoryEncryptedKeyStore {
 #[cfg(test)]
 mod tests {
     use bitwarden_random::rng;
-    use ssh_key::private::{Ed25519Keypair, RsaKeypair};
+    use ssh_key::{
+        private::{Ed25519Keypair, RsaKeypair},
+        Generate,
+    };
 
     use super::*;
     use crate::crypto::{PrivateKey, QueryableKeyData};
 
     fn create_test_keydata_ed25519(name: &str, cipher_id: &str) -> SSHKeyData {
-        let ed25519_keypair = Ed25519Keypair::random(&mut rng());
+        let ed25519_keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         let ssh_key = ssh_key::PrivateKey::new(
             ssh_key::private::KeypairData::Ed25519(ed25519_keypair.clone()),
             "",
@@ -243,7 +246,7 @@ mod tests {
         ks.insert(key_data1).unwrap();
 
         // Create new SSHKeyData with same public key but different name/cipher_id
-        let ed25519_keypair = Ed25519Keypair::random(&mut rng());
+        let ed25519_keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         let key_data2 = SSHKeyData::new(
             PrivateKey::Ed25519(ed25519_keypair),
             public_key.clone(),

@@ -89,7 +89,7 @@ fn verify_ed25519(
         warn!(alg, "session-bind Ed25519 received mismatched algorithm");
         return false;
     }
-    let Ok(signature) = Signature::new(Algorithm::Ed25519, sig.to_vec()) else {
+    let Ok(signature) = Signature::new(Algorithm::Ed25519, sig) else {
         return false;
     };
     key.verify(session_id, &signature).is_ok()
@@ -107,7 +107,7 @@ fn verify_ecdsa(
         warn!(alg, "session-bind ECDSA received mismatched algorithm");
         return false;
     }
-    let Ok(signature) = Signature::new(key_alg, sig.to_vec()) else {
+    let Ok(signature) = Signature::new(key_alg, sig) else {
         return false;
     };
     key.verify(session_id, &signature).is_ok()
@@ -164,7 +164,7 @@ mod tests {
     use signature::Signer as _;
     use ssh_key::{
         private::{EcdsaKeypair, Ed25519Keypair, KeypairData, RsaKeypair},
-        EcdsaCurve,
+        EcdsaCurve, Generate,
     };
 
     use super::SessionBindState;
@@ -185,7 +185,7 @@ mod tests {
 
     #[test]
     fn valid_ed25519_not_forwarding_returns_true() {
-        let keypair = Ed25519Keypair::random(&mut rng());
+        let keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         let payload = make_session_bind_payload_ed25519(&keypair, &[0x42u8; 32], false);
         let state = apply(&payload).unwrap();
         assert!(!state.is_forwarding);
@@ -193,7 +193,7 @@ mod tests {
 
     #[test]
     fn valid_ed25519_forwarding_returns_true_and_sets_flag() {
-        let keypair = Ed25519Keypair::random(&mut rng());
+        let keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         let payload = make_session_bind_payload_ed25519(&keypair, &[0x42u8; 32], true);
         let state = apply(&payload).unwrap();
         assert!(state.is_forwarding);
@@ -217,7 +217,7 @@ mod tests {
 
     #[test]
     fn tampered_signature_bytes_returns_false() {
-        let keypair = Ed25519Keypair::random(&mut rng());
+        let keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         let mut payload = make_session_bind_payload_ed25519(&keypair, &[0x42u8; 32], false);
         let n = payload.len();
         payload[n - 2] ^= 0xFF;
@@ -226,8 +226,8 @@ mod tests {
 
     #[test]
     fn wrong_key_in_hostkey_returns_false() {
-        let keypair_a = Ed25519Keypair::random(&mut rng());
-        let keypair_b = Ed25519Keypair::random(&mut rng());
+        let keypair_a = Ed25519Keypair::generate_from_rng(&mut rng());
+        let keypair_b = Ed25519Keypair::generate_from_rng(&mut rng());
 
         let session_id = [0x42u8; 32];
         let private_a =
@@ -269,7 +269,7 @@ mod tests {
 
     #[test]
     fn truncated_after_hostkey_returns_false() {
-        let keypair = Ed25519Keypair::random(&mut rng());
+        let keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         let private_key =
             ssh_key::PrivateKey::new(KeypairData::Ed25519(keypair.clone()), "").unwrap();
         let hostkey_bytes = private_key.public_key().to_bytes().unwrap();
@@ -280,7 +280,7 @@ mod tests {
 
     #[test]
     fn truncated_after_session_id_returns_false() {
-        let keypair = Ed25519Keypair::random(&mut rng());
+        let keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         let private_key =
             ssh_key::PrivateKey::new(KeypairData::Ed25519(keypair.clone()), "").unwrap();
         let hostkey_bytes = private_key.public_key().to_bytes().unwrap();
@@ -292,7 +292,7 @@ mod tests {
 
     #[test]
     fn truncated_sig_outer_returns_false() {
-        let keypair = Ed25519Keypair::random(&mut rng());
+        let keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         let private_key =
             ssh_key::PrivateKey::new(KeypairData::Ed25519(keypair.clone()), "").unwrap();
         let hostkey_bytes = private_key.public_key().to_bytes().unwrap();
@@ -306,7 +306,7 @@ mod tests {
 
     #[test]
     fn invalid_utf8_alg_name_returns_false() {
-        let keypair = Ed25519Keypair::random(&mut rng());
+        let keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         let private_key =
             ssh_key::PrivateKey::new(KeypairData::Ed25519(keypair.clone()), "").unwrap();
         let hostkey_bytes = private_key.public_key().to_bytes().unwrap();
@@ -323,7 +323,7 @@ mod tests {
 
     #[test]
     fn nonzero_forwarding_byte_sets_forwarding() {
-        let keypair = Ed25519Keypair::random(&mut rng());
+        let keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         for byte in [2u8, 0x7F, 0xFF] {
             let mut payload = make_session_bind_payload_ed25519(&keypair, &[0x42u8; 32], false);
             *payload.last_mut().unwrap() = byte;
@@ -337,7 +337,7 @@ mod tests {
 
     #[test]
     fn zero_forwarding_byte_not_forwarding() {
-        let keypair = Ed25519Keypair::random(&mut rng());
+        let keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         let payload = make_session_bind_payload_ed25519(&keypair, &[0x42u8; 32], false);
         assert_eq!(payload.last(), Some(&0u8));
         let state = apply(&payload).unwrap();
@@ -346,7 +346,7 @@ mod tests {
 
     #[test]
     fn missing_forwarding_byte_returns_false() {
-        let keypair = Ed25519Keypair::random(&mut rng());
+        let keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         let mut payload = make_session_bind_payload_ed25519(&keypair, &[0x42u8; 32], false);
         payload.pop();
         assert!(apply(&payload).is_none());
@@ -354,7 +354,7 @@ mod tests {
 
     #[test]
     fn trailing_bytes_after_forwarding_byte_returns_false() {
-        let keypair = Ed25519Keypair::random(&mut rng());
+        let keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         let mut payload = make_session_bind_payload_ed25519(&keypair, &[0x42u8; 32], true);
         payload.push(0u8);
         assert!(apply(&payload).is_none());
@@ -362,7 +362,7 @@ mod tests {
 
     #[test]
     fn trailing_bytes_in_signature_wrapper_returns_false() {
-        let keypair = Ed25519Keypair::random(&mut rng());
+        let keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         let session_id = [0x42u8; 32];
         let private_key =
             ssh_key::PrivateKey::new(KeypairData::Ed25519(keypair.clone()), "").unwrap();
@@ -385,7 +385,7 @@ mod tests {
 
     #[test]
     fn ed25519_wrong_length_signature_returns_false() {
-        let keypair = Ed25519Keypair::random(&mut rng());
+        let keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         let session_id = [0x42u8; 32];
         let private_key =
             ssh_key::PrivateKey::new(KeypairData::Ed25519(keypair.clone()), "").unwrap();
@@ -408,7 +408,7 @@ mod tests {
 
     #[test]
     fn ed25519_alg_mismatch_returns_false() {
-        let keypair = Ed25519Keypair::random(&mut rng());
+        let keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         let session_id = [0x42u8; 32];
         let private_key =
             ssh_key::PrivateKey::new(KeypairData::Ed25519(keypair.clone()), "").unwrap();
@@ -770,7 +770,7 @@ mod tests {
 
     #[test]
     fn host_fingerprint_populated_on_successful_verification() {
-        let keypair = Ed25519Keypair::random(&mut rng());
+        let keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         let payload = make_session_bind_payload_ed25519(&keypair, &[0x42u8; 32], false);
         let state = apply(&payload).unwrap();
         assert!(
@@ -782,7 +782,7 @@ mod tests {
 
     #[test]
     fn failed_verification_leaves_host_fingerprint_unchanged() {
-        let keypair = Ed25519Keypair::random(&mut rng());
+        let keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         let mut payload = make_session_bind_payload_ed25519(&keypair, &[0x42u8; 32], false);
         let n = payload.len();
         payload[n - 2] ^= 0xFF; // tamper signature
@@ -796,8 +796,8 @@ mod tests {
 
     #[test]
     fn host_fingerprint_updates_on_rebind_with_different_key() {
-        let keypair_a = Ed25519Keypair::random(&mut rng());
-        let keypair_b = Ed25519Keypair::random(&mut rng());
+        let keypair_a = Ed25519Keypair::generate_from_rng(&mut rng());
+        let keypair_b = Ed25519Keypair::generate_from_rng(&mut rng());
         let mut state = SessionBindState::default();
 
         let payload_a = make_session_bind_payload_ed25519(&keypair_a, &[0x01u8; 32], false);
@@ -816,7 +816,7 @@ mod tests {
 
     #[test]
     fn is_forwarding_latched_on_rebind() {
-        let keypair = Ed25519Keypair::random(&mut rng());
+        let keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         let mut state = SessionBindState::default();
 
         let payload1 = make_session_bind_payload_ed25519(&keypair, &[0x01u8; 32], true);
