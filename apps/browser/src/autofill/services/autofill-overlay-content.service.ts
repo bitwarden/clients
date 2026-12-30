@@ -68,6 +68,7 @@ import {
 
 /** An element that embeds a sub frame document: an iframe, or a frame of a legacy frameset. */
 type SubFrameElement = HTMLIFrameElement | HTMLFrameElement;
+const SUB_FRAME_SELECTOR = "iframe, frame";
 
 export class AutofillOverlayContentService implements AutofillOverlayContentServiceInterface {
   pageDetailsUpdateRequired = false;
@@ -1673,8 +1674,8 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
     }
 
     let iframeElement: SubFrameElement | null = null;
-    // Legacy framesets embed their documents with `frame` rather than `iframe` elements.
-    const iframeElements = globalThis.document.querySelectorAll<SubFrameElement>("iframe, frame");
+    const iframeElements =
+      globalThis.document.querySelectorAll<SubFrameElement>(SUB_FRAME_SELECTOR);
 
     for (let iframeIndex = 0; iframeIndex < iframeElements.length; iframeIndex++) {
       const iframe = iframeElements[iframeIndex];
@@ -1771,10 +1772,10 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
       return;
     }
 
-    const iframeElement = this.findIframeElementByContentWindow(event.source);
-    if (iframeElement) {
+    const subFrameElement = this.findSubFrameElementByContentWindow(event.source);
+    if (subFrameElement) {
       const subFrameOffsets = this.calculateSubFrameOffsets(
-        iframeElement,
+        subFrameElement,
         undefined,
         subFrameData.frameId,
       );
@@ -1806,26 +1807,26 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
    *
    * @param source - The source of the window message event.
    */
-  private findIframeElementByContentWindow(
+  private findSubFrameElementByContentWindow(
     source: MessageEventSource | null,
   ): SubFrameElement | undefined {
-    const isSourceIframeElement = (element: Element): element is SubFrameElement =>
+    const isSourceSubFrameElement = (element: Element): element is SubFrameElement =>
       (element instanceof HTMLIFrameElement || element instanceof HTMLFrameElement) &&
       element.contentWindow === source;
 
-    const iframeElement = Array.from(globalThis.document.querySelectorAll("iframe, frame")).find(
-      isSourceIframeElement,
-    );
-    if (iframeElement) {
-      return iframeElement;
+    const subFrameElement = Array.from(
+      globalThis.document.querySelectorAll(SUB_FRAME_SELECTOR),
+    ).find(isSourceSubFrameElement);
+    if (subFrameElement) {
+      return subFrameElement;
     }
 
     // Shadow roots attached to elements already in the DOM are not reported by mutation observers.
     this.domQueryService.refreshShadowDomStateForUserRequest();
     return this.domQueryService.query<SubFrameElement>(
       globalThis.document,
-      "iframe, frame",
-      isSourceIframeElement,
+      SUB_FRAME_SELECTOR,
+      isSourceSubFrameElement,
     )[0];
   }
 
