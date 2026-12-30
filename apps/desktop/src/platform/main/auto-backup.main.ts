@@ -83,17 +83,16 @@ export class AutoBackupMain {
   }
 
   async saveFile(req: AutoBackupSaveRequest): Promise<void> {
-    if (!req?.fileName || path.basename(req.fileName) !== req.fileName) {
+    const match = /^bw-backup-(\d{8})-(\d{6})\.(json|zip)$/.exec(req?.fileName ?? "");
+    if (!match || path.basename(req.fileName) !== req.fileName) {
       throw new Error("Invalid backup file name.");
     }
-    if (!BACKUP_FILE_PATTERN.test(req.fileName)) {
-      throw new Error("Unexpected backup file name format.");
-    }
+    const safeFileName = `bw-backup-${match[1]}-${match[2]}.${match[3]}`;
 
     const dir = this.resolveDir(req.targetPath);
     await fs.promises.mkdir(dir, { recursive: true });
-    const fullPath = path.resolve(dir, req.fileName);
-    if (path.dirname(fullPath) !== dir) {
+    const fullPath = path.resolve(dir, safeFileName);
+    if (!fullPath.startsWith(`${dir}${path.sep}`) || path.dirname(fullPath) !== dir) {
       throw new Error("Invalid backup destination path.");
     }
 

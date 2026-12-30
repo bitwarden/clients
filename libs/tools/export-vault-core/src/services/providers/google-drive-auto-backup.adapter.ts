@@ -105,8 +105,10 @@ export class GoogleDriveAutoBackupStorageAdapter implements AutoBackupStorageAda
 
   private requireConfig(context?: AutoBackupStorageContext): GoogleDriveProviderConfig {
     const cfg = context?.providerSecrets?.googleDrive;
+    const hasAccessToken = Boolean(cfg?.accessToken);
     const hasRefresh = Boolean(cfg?.refreshToken && cfg?.clientId);
-    if (!cfg || (!cfg.accessToken && !hasRefresh)) {
+    const hasValidAuth = hasAccessToken || hasRefresh;
+    if (!cfg || !hasValidAuth) {
       throw new Error(
         "Google Drive requires an access token or refresh token with OAuth client ID.",
       );

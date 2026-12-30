@@ -104,8 +104,10 @@ export class DropboxAutoBackupStorageAdapter implements AutoBackupStorageAdapter
 
   private requireConfig(context?: AutoBackupStorageContext): DropboxProviderConfig {
     const cfg = context?.providerSecrets?.dropbox;
+    const hasAccessToken = Boolean(cfg?.accessToken);
     const hasRefresh = Boolean(cfg?.refreshToken && cfg?.clientId);
-    if (!cfg || (!cfg.accessToken && !hasRefresh)) {
+    const hasValidCredentials = hasAccessToken || hasRefresh;
+    if (!cfg || !hasValidCredentials) {
       throw new Error(
         "Dropbox requires an access token or refresh token with OAuth app key (client ID).",
       );
