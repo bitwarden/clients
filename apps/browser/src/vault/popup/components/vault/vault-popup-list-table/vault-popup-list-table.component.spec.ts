@@ -1083,7 +1083,9 @@ describe("VaultPopupListTableComponent", () => {
     });
 
     it("leaves the empty state's passkey unset while the chip reads Any", () => {
-      (component as any).tableEl = () => ({ filterValues: () => ({ passkey: null }) });
+      (component as any).tableEl = () => ({
+        filterValues: () => ({ passkey: null as string | null }),
+      });
 
       expect(component["emptyStateFilterValues"]().passkey).toBeUndefined();
     });
