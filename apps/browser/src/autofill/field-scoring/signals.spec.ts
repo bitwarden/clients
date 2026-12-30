@@ -302,9 +302,26 @@ describe("extractSignals", () => {
   });
 
   describe("input type", () => {
-    it("reads a password input as a current or a new password", () => {
-      expect(rolesOf("passwordType", { type: "password" })).toEqual(["newPassword", "password"]);
+    it("reads a password input that says which it is as a current or a new password", () => {
+      const field = { type: "password", "label-tag": "Password" };
+
+      expect(rolesOf("passwordType", field)).toEqual(["newPassword", "password"]);
       expect(rolesOf("passwordType", { type: "text" })).toEqual([]);
+    });
+
+    it("reads the only visible password as a current one if its words say nothing", () => {
+      const password = { type: "password", "label-tag": "Lösenord" };
+
+      expect(rolesOf("passwordType", password)).toEqual(["password"]);
+      expect(rolesOf("passwordType", password, { type: "password", viewable: false })).toEqual([
+        "password",
+      ]);
+    });
+
+    it("reads one of several passwords as either if its words say nothing", () => {
+      const password = { type: "password", "label-tag": "Lösenord" };
+
+      expect(rolesOf("passwordType", password, password)).toEqual(["newPassword", "password"]);
     });
 
     it.each<[string, Partial<AutofillField>]>([

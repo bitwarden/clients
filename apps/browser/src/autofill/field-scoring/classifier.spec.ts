@@ -606,6 +606,16 @@ describe("classifyFields", () => {
   });
 
   describe("language coverage", () => {
+    it("offers a login on a login form in a language without vocabulary", () => {
+      const page = pageWith([text("Användarnamn"), password("Lösenord")]);
+
+      expect(fillTypesOf(page)).toEqual(["Login", "Login"]);
+    });
+
+    it("offers a new password on a lone field for one", () => {
+      expect(fillTypesOf(pageWith([password("New password")]))).toEqual(["AccountCreation"]);
+    });
+
     it("offers a login on a German login form", () => {
       const page = pageWith([text("Benutzername"), password("Passwort")]);
 

@@ -69,6 +69,8 @@ A few words are read with care, because they mean something else more often than
   twelve words only the word before it has to be filler, since the others may be about anything.
 - **A password input that names a code**, and no password, wants nothing, except in a card form. No
   saved password belongs there.
+- **A form's only visible password** is the current one, unless its words or `autocomplete` name a
+  password. Otherwise a login in a language without vocabulary would get a generated password.
 - **"PIN" on a password input** stands for the password, whatever words are beside it: "Access PIN",
   "PIN code". Many logins ask for a PIN in its place. It does not if another text of the field names a
   code, such as a name of "verification_code".

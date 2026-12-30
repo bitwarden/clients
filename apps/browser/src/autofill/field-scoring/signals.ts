@@ -76,6 +76,7 @@ const passwordRoles: ReadonlySet<FieldRole> = new Set<FieldRole>(["password", "n
 const emailRoles: ReadonlySet<FieldRole> = new Set<FieldRole>(["email"]);
 const phoneRoles: ReadonlySet<FieldRole> = new Set<FieldRole>(["phone"]);
 const usernameRoles: ReadonlySet<FieldRole> = new Set<FieldRole>(["username"]);
+const currentPassword: ReadonlySet<FieldRole> = new Set<FieldRole>(["password"]);
 const nothingToFill: ReadonlySet<FieldRole> = new Set<FieldRole>(["none"]);
 const noRoles: ReadonlySet<FieldRole> = new Set<FieldRole>();
 
@@ -524,10 +525,15 @@ export function extractSignals({ form, pageAddress, fields }: FieldGroup): Group
   const visible = [...evidence].filter(([field]) => field.viewable);
   const inUse = visible.some(([{ type }]) => type === "password") ? new Map(visible) : evidence;
 
+  const isOnlyPassword = [...inUse.keys()].filter(({ type }) => type === "password").length === 1;
+
   const rolesBySignal = new Map<AutofillField, RolesBySignal>();
   for (const [field, found] of evidence) {
     rolesBySignal.set(field, {
-      [FieldSignals.PasswordType]: rolesOfPasswordType(field, found, hasCardFields),
+      [FieldSignals.PasswordType]: rolesOfPasswordType(field, found, {
+        hasCardFields,
+        isOnlyPassword,
+      }),
       [FieldSignals.Autocomplete]: found.autocomplete,
       // A card form also asks for things that are not on the card. They gain nothing from it.
       [FieldSignals.CardNumberNearby]: cardNumberNearby
@@ -618,21 +624,25 @@ function hasLabelOrPlaceholder(field: AutofillField): boolean {
 /**
  * A password input may also mask a code. No saved password belongs there, unless something on the
  * field names a password as well. A masked code in a card form is the one of the card.
+ *
+ * A form's only password is a new one only if something on the field says so.
  */
 function rolesOfPasswordType(
   { type }: AutofillField,
   found: FieldEvidence,
-  hasCardFields: boolean,
+  { hasCardFields, isOnlyPassword }: { hasCardFields: boolean; isOnlyPassword: boolean },
 ): ReadonlySet<FieldRole> {
   if (type !== "password") {
     return noRoles;
   }
   const said = rolesSaidBy(found);
-  const asksForCode =
-    !hasCardFields &&
-    found.named.has("oneTimeCode") &&
-    ![...passwordRoles].some((role) => said.has(role));
-  return asksForCode ? nothingToFill : passwordRoles;
+  if ([...passwordRoles].some((role) => said.has(role))) {
+    return passwordRoles;
+  }
+  if (!hasCardFields && found.named.has("oneTimeCode")) {
+    return nothingToFill;
+  }
+  return isOnlyPassword ? currentPassword : passwordRoles;
 }
 
 function rolesOfInputType(type: string | undefined): ReadonlySet<FieldRole> {
