@@ -6,6 +6,18 @@ import { SdkService } from "../../platform/abstractions/sdk/sdk.service";
 import { TotpService as TotpServiceAbstraction } from "../abstractions/totp.service";
 
 /**
+ * Determines whether a value is a TOTP key supported by the TOTP service.
+ */
+export function isTotpKey(value: string | null | undefined): boolean {
+  const trimmedValue = value?.trim().toLowerCase();
+
+  return (
+    trimmedValue?.startsWith("otpauth://totp/") === true ||
+    trimmedValue?.startsWith("steam://") === true
+  );
+}
+
+/**
  * Represents TOTP information including display formatting and timing
  */
 export type TotpInfo = {

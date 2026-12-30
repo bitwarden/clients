@@ -4,7 +4,7 @@ import { TotpResponse } from "@bitwarden/sdk-internal";
 
 import { MockSdkService } from "../../platform/spec/mock-sdk.service";
 
-import { TotpService } from "./totp.service";
+import { isTotpKey, TotpService } from "./totp.service";
 
 describe("TotpService", () => {
   let totpService!: TotpService;
@@ -79,6 +79,25 @@ describe("TotpService", () => {
       jest.advanceTimersByTime(1000);
 
       expect(responses).toHaveLength(2);
+    });
+  });
+
+  describe("isTotpKey", () => {
+    it.each([
+      "otpauth://totp/example?secret=JBSWY3DPEHPK3PXP",
+      " OTPAUTH://TOTP/example?secret=JBSWY3DPEHPK3PXP ",
+      "steam://example-secret",
+    ])("recognizes %s", (value) => {
+      expect(isTotpKey(value)).toBe(true);
+    });
+
+    it.each([
+      "otpauth://hotp/example?secret=JBSWY3DPEHPK3PXP",
+      "example otpauth://totp/example?secret=JBSWY3DPEHPK3PXP",
+      "JBSWY3DPEHPK3PXP",
+      undefined,
+    ])("rejects %s", (value) => {
+      expect(isTotpKey(value)).toBe(false);
     });
   });
 });
