@@ -12,6 +12,7 @@ import {
   model,
   signal,
   untracked,
+  viewChild,
 } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import {
@@ -44,13 +45,6 @@ import { SideNavService } from "./side-nav.service";
     { provide: NavGroupAbstraction, useExisting: NavGroupComponent },
     NavToggleScope,
   ],
-  // The group's own header row aligns with its siblings, so it reads the parent's scope.
-  viewProviders: [
-    {
-      provide: NavToggleScope,
-      useFactory: () => inject(NavToggleScope, { optional: true, skipSelf: true }),
-    },
-  ],
   imports: [
     NgTemplateOutlet,
     NavItemComponent,
@@ -64,7 +58,7 @@ import { SideNavService } from "./side-nav.service";
 export class NavGroupComponent extends NavBaseComponent {
   protected readonly sideNavService = inject(SideNavService);
   private readonly parentNavGroup = inject(NavGroupComponent, { optional: true, skipSelf: true });
-  private readonly parentToggleScope = inject(NavToggleScope, { optional: true, skipSelf: true });
+  protected readonly parentToggleScope = inject(NavToggleScope, { optional: true, skipSelf: true });
   private readonly el = inject(ElementRef);
   private readonly router = inject(Router);
   private readonly activatedRoute = inject(ActivatedRoute);
@@ -116,26 +110,31 @@ export class NavGroupComponent extends NavBaseComponent {
     this.treeDepth() === 0 ? undefined : this.route(),
   );
 
-  /** When the side nav is open, the parent nav item should not show active styles when open. */
+  /** The group's own row registers here too, but isn't a child. */
+  private readonly headerRow = viewChild(NavItemComponent);
+
+  private readonly activeRows = signal<ReadonlySet<NavItemComponent>>(new Set());
+
+  private readonly hasActiveChild = computed(() =>
+    [...this.activeRows()].some((row) => row !== this.headerRow()),
+  );
+
+  /** An open group leaves the active styles to its child in view, and keeps them for its own page. */
   protected readonly parentHideActiveStyles = computed(() => {
-    return this.hideActiveStyles() || this.sideNavAndGroupOpen();
+    return this.hideActiveStyles() || (this.sideNavAndGroupOpen() && this.hasActiveChild());
   });
 
   /**
-   * Allow overriding of the RouterLink['ariaCurrentWhenActive'] property.
-   *
-   * By default, assuming that the nav group navigates to its first child page instead of its
-   * own page, the nav group will be `current` when the side nav is collapsed or the nav group
-   * is collapsed (since child pages don't show in either collapsed view) and not `current`
-   * when the side nav and nav group are open (since the child page will show as `current`).
-   *
-   * If the nav group navigates to its own page, use this property to always set it to announce
-   * as `current` by passing in `"page"`.
+   * Overrides the `aria-current` value. By default an open group is current on its own page and
+   * defers to a child that's in view.
    */
   readonly ariaCurrentWhenActive = input<RouterLinkActive["ariaCurrentWhenActive"]>();
 
   readonly ariaCurrent = computed(() => {
-    return this.ariaCurrentWhenActive() ?? (this.sideNavAndGroupOpen() ? undefined : "page");
+    return (
+      this.ariaCurrentWhenActive() ??
+      (this.sideNavAndGroupOpen() && this.hasActiveChild() ? undefined : "page")
+    );
   });
 
   /**
@@ -213,6 +212,15 @@ export class NavGroupComponent extends NavBaseComponent {
     return (opts as { exact: boolean }).exact
       ? { paths: "exact", queryParams: "exact", fragment: "ignored", matrixParams: "ignored" }
       : { paths: "subset", queryParams: "subset", fragment: "ignored", matrixParams: "ignored" };
+  }
+
+  registerActiveRow(row: NavItemComponent): () => void {
+    this.activeRows.update((rows) => new Set(rows).add(row));
+    const clearParent = this.parentNavGroup?.registerActiveRow(row);
+    return () => {
+      this.activeRows.update((rows) => new Set([...rows].filter((r) => r !== row)));
+      clearParent?.();
+    };
   }
 
   setOpen(isOpen: boolean) {
