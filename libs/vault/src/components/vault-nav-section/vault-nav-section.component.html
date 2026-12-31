@@ -129,7 +129,9 @@
         size="sm"
       />
     </bit-nav-item>
+    <vault-folders-nav />
   } @else if (showsVaultsSection()) {
+    <vault-folders-nav />
     <div
       [bitPopoverAnchorFor]="vaultListCoachmark.popover()"
       [popoverOpen]="coachmark.isStepActive('vaultList')"
@@ -142,6 +144,7 @@
       </bit-nav-section>
     </div>
   } @else if (nav.organizationDataOwnership) {
+    <vault-folders-nav />
     <ng-container [ngTemplateOutlet]="vaultGroups"></ng-container>
   }
 }
