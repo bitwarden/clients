@@ -2,7 +2,7 @@
   "name": "@bitwarden/desktop",
   "productName": "Bitwarden",
   "desktopName": "bitwarden.desktop",
-  "description": "A secure and free password manager for all of your devices.",
+  "description": "Securely store, share, and autofill passwords and passkeys anywhere.",
   "version": "2026.12.0",
   "author": "Bitwarden Inc. <hello@bitwarden.com> (https://bitwarden.com)",
   "homepage": "https://bitwarden.com",

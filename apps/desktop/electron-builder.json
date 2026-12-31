@@ -131,7 +131,7 @@
   },
   "linux": {
     "category": "Utility",
-    "synopsis": "A secure and free password manager for all of your devices.",
+    "synopsis": "Securely store, share, and autofill passwords and passkeys anywhere.",
     "extraFiles": [
       {
         "from": "desktop_native/dist/desktop_proxy.${platform}-${arch}",

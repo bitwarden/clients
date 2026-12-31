@@ -6,6 +6,6 @@ Type=Application
 Icon=com.bitwarden.desktop
 StartupWMClass=com.bitwarden.desktop
 GenericName=Password Manager
-Comment=A secure and free password manager for all of your devices.
+Comment=Securely store, share, and autofill passwords and passkeys anywhere.
 MimeType=x-scheme-handler/bitwarden;
 Categories=System;Security;

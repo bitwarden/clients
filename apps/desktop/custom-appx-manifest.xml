@@ -20,7 +20,7 @@
     <Properties>
         <DisplayName>${displayName}</DisplayName>
         <PublisherDisplayName>${publisherDisplayName}</PublisherDisplayName>
-        <Description>A secure and free password manager for all of your devices.</Description>
+        <Description>Securely store, share, and autofill passwords and passkeys anywhere.</Description>
         <Logo>assets\StoreLogo.png</Logo>
     </Properties>
     <Resources>
@@ -102,7 +102,7 @@
                 DisplayName="${displayName}"
                 Square150x150Logo="assets\Square150x150Logo.png"
                 Square44x44Logo="assets\Square44x44Logo.png"
-                Description="A secure and free password manager for all of your devices.">
+                Description="Securely store, share, and autofill passwords and passkeys anywhere.">
                 <uap:DefaultTile Wide310x150Logo="assets\Wide310x150Logo.png" />
                 <uap:SplashScreen Image="assets\SplashScreen.png" />
             </uap:VisualElements>
