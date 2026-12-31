@@ -147,4 +147,41 @@ describe("renderer biometrics service tests", function () {
       );
     });
   });
+
+  describe("canEnableBiometricUnlock$", () => {
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => jest.useRealTimers());
+
+    it("checks every second and emits only when availability changes", async () => {
+      const service = new RendererBiometricsService();
+      const canEnable = jest
+        .spyOn(service, "canEnableBiometricUnlock")
+        .mockResolvedValueOnce(false)
+        .mockResolvedValueOnce(false)
+        .mockResolvedValueOnce(true);
+      const emitted: boolean[] = [];
+
+      const subscription = service.canEnableBiometricUnlock$().subscribe((v) => emitted.push(v));
+      await jest.advanceTimersByTimeAsync(2000);
+      subscription.unsubscribe();
+
+      expect(canEnable).toHaveBeenCalledTimes(3);
+      expect(emitted).toEqual([false, true]);
+    });
+
+    it("skips a failed check and keeps polling", async () => {
+      const service = new RendererBiometricsService();
+      jest
+        .spyOn(service, "canEnableBiometricUnlock")
+        .mockRejectedValueOnce(new Error("ipc unavailable"))
+        .mockResolvedValueOnce(true);
+      const emitted: boolean[] = [];
+
+      const subscription = service.canEnableBiometricUnlock$().subscribe((v) => emitted.push(v));
+      await jest.advanceTimersByTimeAsync(1000);
+      subscription.unsubscribe();
+
+      expect(emitted).toEqual([true]);
+    });
+  });
 });

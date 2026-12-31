@@ -9,10 +9,10 @@ import { UserVerificationService } from "@bitwarden/common/auth/abstractions/use
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { DeviceType } from "@bitwarden/common/enums";
 import { PinServiceAbstraction } from "@bitwarden/common/key-management/pin/pin.service.abstraction";
-import { VaultTimeoutSettingsService } from "@bitwarden/common/key-management/vault-timeout";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 
+import { BiometricUnlockSettingsService } from "../../../../key-management/biometrics/biometric-unlock-settings.service";
 import { DesktopBiometricsService } from "../../../../key-management/biometrics/desktop.biometrics.service";
 import { SettingsSection, settingsSection } from "../definitions/setting-definition";
 import { SettingsSearchRefresh } from "../search/settings-search-refresh";
@@ -23,10 +23,12 @@ import {
 } from "./session-timeout-settings-section.component";
 import {
   UnlockSettingsState,
+  autoPromptBiometricsLabelKey,
   biometricUnlockLabelKey,
   pinAllowedByPolicy$,
   requireMasterPasswordOnAppRestartLabelKey,
   showAutoPromptBiometrics,
+  showPinLockWithMasterPassword,
   showRequireMasterPasswordOnAppRestart,
   showUnlockWithBiometrics,
   showUnlockWithPin,
@@ -37,26 +39,32 @@ import {
 } from "./unlock-settings-section.component";
 
 /**
- * Emits the stored unlock settings, read again on every refresh because PIN and biometric state
- * have no observables. Keeps the last state when a read fails.
+ * Emits the unlock settings state. The stored settings are read again on every refresh because PIN
+ * and biometric state have no observables; the last stored state is kept when a read fails.
  */
 function unlockSettingsState$(device: DeviceType): Observable<UnlockSettingsState> {
   const accountService = inject(AccountService);
   const biometricsService = inject(DesktopBiometricsService);
+  const biometricUnlockSettings = inject(BiometricUnlockSettingsService);
   const logService = inject(LogService);
   const pinService = inject(PinServiceAbstraction);
   const userVerificationService = inject(UserVerificationService);
-  const vaultTimeoutSettingsService = inject(VaultTimeoutSettingsService);
 
   const read = async () => {
     const userId = await firstValueFrom(accountService.activeAccount$.pipe(getUserId));
-    const [supportsBiometric, pin, biometric, userHasMasterPassword] = await Promise.all([
-      biometricsService.canEnableBiometricUnlock(),
-      pinService.isPinSet(userId),
-      vaultTimeoutSettingsService.isBiometricLockSet(userId),
-      userVerificationService.hasMasterPassword(),
-    ]);
-    return { supportsBiometric, pin, biometric, userHasMasterPassword, userHasPinSet: pin };
+    const [pin, { biometric, requireMasterPasswordOnAppRestart }, userHasMasterPassword] =
+      await Promise.all([
+        pinService.isPinSet(userId),
+        biometricUnlockSettings.getSettings(userId),
+        userVerificationService.hasMasterPassword(),
+      ]);
+    return {
+      pin,
+      biometric,
+      requireMasterPasswordOnAppRestart,
+      userHasMasterPassword,
+      userHasPinSet: pin,
+    };
   };
 
   const stored$ = inject(SettingsSearchRefresh).refreshes$.pipe(
@@ -69,8 +77,17 @@ function unlockSettingsState$(device: DeviceType): Observable<UnlockSettingsStat
       ),
     ),
   );
-  return combineLatest([pinAllowedByPolicy$(accountService, inject(PolicyService)), stored$]).pipe(
-    map(([pinAllowedByPolicy, stored]) => ({ device, pinAllowedByPolicy, ...stored })),
+  return combineLatest([
+    pinAllowedByPolicy$(accountService, inject(PolicyService)),
+    biometricsService.canEnableBiometricUnlock$(),
+    stored$,
+  ]).pipe(
+    map(([pinAllowedByPolicy, supportsBiometric, stored]) => ({
+      device,
+      pinAllowedByPolicy,
+      supportsBiometric,
+      ...stored,
+    })),
   );
 }
 
@@ -89,12 +106,14 @@ export const SECURITY_SETTINGS_SECTIONS: readonly SettingsSection[] = [
           return current != null && show(current);
         });
       const biometricLabelKey = biometricUnlockLabelKey(device);
+      const autoPromptLabelKey = autoPromptBiometricsLabelKey(device);
       const pinAllowed = toSignal(
         pinAllowedByPolicy$(inject(AccountService), inject(PolicyService)),
         { initialValue: true },
       );
       return {
         unlockWithPin: { visible: shownWhen(showUnlockWithPin) },
+        pinLockWithMasterPassword: { visible: shownWhen(showPinLockWithMasterPassword) },
         unlockWithBiometrics: {
           visible: shownWhen(showUnlockWithBiometrics),
           labelKey: biometricLabelKey == null ? undefined : signal(biometricLabelKey),
@@ -103,7 +122,10 @@ export const SECURITY_SETTINGS_SECTIONS: readonly SettingsSection[] = [
           visible: shownWhen(showRequireMasterPasswordOnAppRestart),
           labelKey: computed(() => requireMasterPasswordOnAppRestartLabelKey(pinAllowed())),
         },
-        autoPromptBiometrics: { visible: shownWhen(showAutoPromptBiometrics) },
+        autoPromptBiometrics: {
+          visible: shownWhen(showAutoPromptBiometrics),
+          labelKey: autoPromptLabelKey == null ? undefined : signal(autoPromptLabelKey),
+        },
       };
     },
   }),

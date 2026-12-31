@@ -295,6 +295,21 @@ describe("AccountSecurityComponent", () => {
     expect(pinInputElement).toBeNull();
   });
 
+  describe("pinLockWithMasterPassword", () => {
+    it.each([
+      [true, "AfterFirstUnlock"],
+      [false, "BeforeFirstUnlock"],
+    ] as const)("sets the PIN lock type when changed to %s", async (value, lockType) => {
+      await component.ngOnInit();
+
+      component.form.controls.pinLockWithMasterPassword.setValue(value);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(pinServiceAbstraction.setPinLockType).toHaveBeenCalledWith(lockType, mockUserId);
+      expect(pinServiceAbstraction.getPin).not.toHaveBeenCalled();
+    });
+  });
+
   describe("phishing detection UI and setting", () => {
     it("updates phishing detection setting when form value changes", async () => {
       policyService.policiesByType$.mockReturnValue(of([null]));

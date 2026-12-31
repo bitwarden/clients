@@ -49,6 +49,20 @@ export class PinService implements PinServiceAbstraction {
   }
 
   @assertParametersNonNull()
+  async setPinLockType(pinLockType: PinLockType, userId: UserId): Promise<void> {
+    return await this.withPinSettingsClient(userId, async (client) => {
+      if ((await client.get_lock_type()) === pinLockType) {
+        return;
+      }
+      const pin = await client.get_pin();
+      if (pin == null) {
+        throw new Error("No PIN is set");
+      }
+      await client.set_pin(pin, pinLockType);
+    });
+  }
+
+  @assertParametersNonNull()
   async unsetPin(userId: UserId): Promise<void> {
     return await this.withPinSettingsClient(userId, async (client) => {
       return await client.unset_pin();

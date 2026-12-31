@@ -230,9 +230,7 @@ export class AccountSecurityComponent implements OnInit, OnDestroy {
       .pipe(
         concatMap(async (value) => {
           const userId = (await firstValueFrom(this.accountService.activeAccount$)).id;
-          const pin = await this.pinService.getPin(userId);
-          await this.pinService.setPin(
-            pin,
+          await this.pinService.setPinLockType(
             value ? "AfterFirstUnlock" : "BeforeFirstUnlock",
             userId,
           );
