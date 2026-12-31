@@ -17,14 +17,15 @@
 # Storybooks. The Chromatic configuration file and Storybook config directory it gives the Chromatic
 # CLI come from this workflow, never from the fork. The fork checkouts are sparse: they set HEAD and
 # the index to the PR head for git history and TurboSnap, but write no fork files to disk other than
-# LICENSE.txt, so the Chromatic CLI cannot load or run anything from the fork. When the PR changes no
+# LICENSE.txt, so the Chromatic CLI cannot load or run anything from the fork. The root package.json
+# and package-lock.json the CLI requires are written from the merge base with main. When the PR changes no
 # UI-related files, nothing is downloaded and Chromatic is told to skip, which marks its checks as
 # passing.
 # For fork PRs, the CL Storybook's Autofill reference points to the `main` Autofill Storybook, because
 # the fork PR's Autofill Storybook URL does not exist until after the CL Storybook is built.
 
 name: Chromatic (Fork PR)
-run-name: Chromatic (Fork PR) for PR #${{ inputs.pr_number }}
+run-name: "Chromatic (Fork PR) for PR #${{ inputs.pr_number }}"
 
 on:
   workflow_dispatch:
@@ -62,6 +63,7 @@ jobs:
       branch_name: ${{ steps.validate.outputs.branch_name }}
       head_sha: ${{ steps.validate.outputs.head_sha }}
       build_run_id: ${{ steps.resolve.outputs.build_run_id }}
+      root_manifests_changed: ${{ steps.resolve.outputs.root_manifests_changed }}
     steps:
       - name: Validate pull request
         id: validate
@@ -126,7 +128,12 @@ jobs:
         env:
           _HEAD_SHA: ${{ steps.validate.outputs.head_sha }}
         run: |
-          MERGE_BASE=$(git merge-base origin/main "$_HEAD_SHA")
+          set -euo pipefail
+          MERGE_BASE=$(git merge-base refs/remotes/origin/main "$_HEAD_SHA")
+          if [[ -z "$MERGE_BASE" ]]; then
+            echo "::error::The pull request head has no merge base with main."
+            exit 1
+          fi
           git diff --raw --no-renames --no-ext-diff -z "$MERGE_BASE" "$_HEAD_SHA" \
             > "$RUNNER_TEMP/changed-files"
 
@@ -230,6 +237,13 @@ jobs:
             core.info(`Run mode for PR #${pullNumber} at ${headSha}: ${mode}`);
             core.setOutput("mode", mode);
 
+            // The publish jobs put main's copies of these files on disk, so TurboSnap cannot see a PR's
+            // changes to them; the publish jobs retest every story for such PRs
+            const rootManifestsChanged = changedFiles.some(
+              (path) => path === "package.json" || path === "package-lock.json",
+            );
+            core.setOutput("root_manifests_changed", String(rootManifestsChanged));
+
             if (mode !== "build") {
               return;
             }
@@ -316,6 +330,21 @@ jobs:
             exit 1
           fi
 
+      # The Chromatic CLI requires a package.json and picks a package manager from the lockfile in the
+      # working directory. These copies come from the merge base with main, never from the fork; a PR
+      # that changes them must pass the build definition review, and every story is retested for it.
+      - name: Write trusted package manifests
+        run: |
+          set -euo pipefail
+          MERGE_BASE=$(git merge-base refs/remotes/origin/main HEAD)
+          # An empty revision would make `git show :<path>` read the fork's copy from the index
+          if [[ -z "$MERGE_BASE" ]] || ! git merge-base --is-ancestor "$MERGE_BASE" refs/remotes/origin/main; then
+            echo "::error::Could not find a merge base on main to read trusted package manifests from."
+            exit 1
+          fi
+          git show "$MERGE_BASE:package.json" > package.json
+          git show "$MERGE_BASE:package-lock.json" > package-lock.json
+
       # Otherwise the Chromatic CLI reads chromatic.config.json from the fork's checkout and requires
       # `main` from the Storybook config directory in it, even when given a built Storybook
       - name: Write trusted Chromatic config
@@ -363,7 +392,7 @@ jobs:
           storybookBaseDir: ./apps/browser/src/autofill/content/components
           storybookBuildDir: ./apps/browser/src/autofill/content/components/storybook-static
           exitOnceUploaded: true
-          onlyChanged: true
+          onlyChanged: ${{ needs.resolve-pull-request.outputs.root_manifests_changed != 'true' }}
           skip: ${{ needs.resolve-pull-request.outputs.mode == 'skip' }}
 
   publish-cl-chromatic:
@@ -397,6 +426,21 @@ jobs:
             echo "$UNEXPECTED_FILES"
             exit 1
           fi
+
+      # The Chromatic CLI requires a package.json and picks a package manager from the lockfile in the
+      # working directory. These copies come from the merge base with main, never from the fork; a PR
+      # that changes them must pass the build definition review, and every story is retested for it.
+      - name: Write trusted package manifests
+        run: |
+          set -euo pipefail
+          MERGE_BASE=$(git merge-base refs/remotes/origin/main HEAD)
+          # An empty revision would make `git show :<path>` read the fork's copy from the index
+          if [[ -z "$MERGE_BASE" ]] || ! git merge-base --is-ancestor "$MERGE_BASE" refs/remotes/origin/main; then
+            echo "::error::Could not find a merge base on main to read trusted package manifests from."
+            exit 1
+          fi
+          git show "$MERGE_BASE:package.json" > package.json
+          git show "$MERGE_BASE:package-lock.json" > package-lock.json
 
       # Otherwise the Chromatic CLI reads chromatic.config.json from the fork's checkout and requires
       # `main` from the Storybook config directory in it, even when given a built Storybook
@@ -444,7 +488,7 @@ jobs:
           branchName: ${{ needs.resolve-pull-request.outputs.branch_name }}
           storybookBuildDir: ./storybook-static
           exitOnceUploaded: true
-          onlyChanged: true
+          onlyChanged: ${{ needs.resolve-pull-request.outputs.root_manifests_changed != 'true' }}
           # Keep externals and untraced in sync with chromatic.yml
           externals: |
             libs/components/**/*.scss
