@@ -27,7 +27,7 @@
       [placeholder]="'search' | i18n"
       [(ngModel)]="searchText"
       (ngModelChange)="onSearchTextChanged()"
-      [appAutofocus]="autofocusSearch"
+      [appAutofocus]="autofocusSearch()"
     ></bit-search>
 
     <bit-filter-menu

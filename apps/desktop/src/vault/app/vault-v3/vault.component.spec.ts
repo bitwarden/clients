@@ -1,8 +1,11 @@
+import { Injector, NgZone } from "@angular/core";
+import { TestBed } from "@angular/core/testing";
 import { Router } from "@angular/router";
 import { mock } from "jest-mock-extended";
-import { BehaviorSubject } from "rxjs";
+import { BehaviorSubject, NEVER, of, Subject } from "rxjs";
 
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { BroadcasterService } from "@bitwarden/common/platform/abstractions/broadcaster.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
@@ -16,6 +19,124 @@ import { VaultComponent } from "./vault.component";
 
 const organizationId = "5bb2e4b0-5d4e-4a58-9a6a-3a5f5b8c2f11" as OrganizationId;
 const sharedFolderId = "9c1d7e2a-3b4f-4c5d-8e6f-7a8b9c0d1e2f";
+
+describe("VaultComponent search focus", () => {
+  let host: HTMLElement;
+  let search: HTMLInputElement;
+  let component: VaultComponent<CipherView>;
+  let dispatch: (message: { command: string; windowIsFocused?: boolean }) => void;
+
+  beforeEach(() => {
+    host = document.createElement("div");
+    search = document.createElement("input");
+    host.appendChild(document.createElement("bit-search")).appendChild(search);
+    document.body.appendChild(host);
+
+    // Exercise the real message subscription while keeping the vault data streams idle.
+    const broadcasterService = mock<BroadcasterService>();
+    broadcasterService.subscribe.mockImplementation((_id, callback) => {
+      dispatch = callback;
+    });
+    component = Object.assign(Object.create(VaultComponent.prototype), {
+      elementRef: { nativeElement: host },
+      injector: TestBed.inject(Injector),
+      ngZone: TestBed.inject(NgZone),
+      broadcasterService,
+      accountService: { activeAccount$: of({ id: "user-1" }) },
+      route: { queryParams: of({}) },
+      vaultScope$: NEVER,
+      collectionService: { decryptedCollections$: () => NEVER },
+      cipherService: { cipherListViewsIncludingRestricted$: () => NEVER },
+      restrictedItemTypesService: { restricted$: NEVER },
+      refresh$: NEVER,
+      destroy$: new Subject<void>(),
+      vaultBatchBarService: { completed$: NEVER },
+      cipherActionService: { cipherModified$: NEVER },
+      vaultItemTransferService: { enforceOrganizationDataOwnership: jest.fn() },
+      newExperienceDialogService: { conditionallyOpen: jest.fn() },
+      changeDetectorRef: { detectChanges: jest.fn() },
+    });
+  });
+
+  afterEach(() => {
+    component.ngOnDestroy();
+    host.remove();
+  });
+
+  async function openVault() {
+    await component.ngOnInit();
+    TestBed.tick();
+  }
+
+  it("focuses search on entry when the table has no autofocus directive", async () => {
+    await openVault();
+    expect(document.activeElement).toBe(search);
+  });
+
+  it("defers initial focus to the shared table but still handles window restore", async () => {
+    search.parentElement!.setAttribute("appAutofocus", "");
+    await openVault();
+    expect(document.activeElement).not.toBe(search);
+
+    dispatch({ command: "windowIsFocused", windowIsFocused: true });
+    expect(document.activeElement).toBe(search);
+  });
+
+  it("only refocuses the mounted vault on a positive window focus notification", async () => {
+    await openVault();
+    search.blur();
+    dispatch({ command: "windowIsFocused", windowIsFocused: false });
+    dispatch({ command: "windowIsFocused" });
+    expect(document.activeElement).not.toBe(search);
+
+    dispatch({ command: "windowIsFocused", windowIsFocused: true });
+    expect(document.activeElement).toBe(search);
+  });
+
+  it("preserves the current search selection on restore", async () => {
+    await openVault();
+    search.value = "example";
+    search.setSelectionRange(2, 2);
+    dispatch({ command: "windowIsFocused", windowIsFocused: true });
+
+    expect(document.activeElement).toBe(search);
+    expect(search.selectionStart).toBe(2);
+    expect(search.selectionEnd).toBe(2);
+  });
+
+  it("selects the current query for an explicit Find command", async () => {
+    await openVault();
+    search.blur();
+    search.value = "example";
+    dispatch({ command: "focusSearch" });
+
+    expect(document.activeElement).toBe(search);
+    expect(search.selectionStart).toBe(0);
+    expect(search.selectionEnd).toBe(search.value.length);
+  });
+
+  it("leaves another editable field focused on window restore", async () => {
+    await openVault();
+    const field = host.appendChild(document.createElement("input"));
+    field.focus();
+    dispatch({ command: "windowIsFocused", windowIsFocused: true });
+
+    expect(document.activeElement).toBe(field);
+  });
+
+  it("does not move focus behind a modal or item drawer", async () => {
+    await openVault();
+    search.blur();
+    dispatch({ command: "modalShown" });
+    dispatch({ command: "windowIsFocused", windowIsFocused: true });
+    expect(document.activeElement).not.toBe(search);
+
+    dispatch({ command: "modalClosed" });
+    Object.assign(component, { activeDrawerRef: { close: jest.fn() } });
+    dispatch({ command: "windowIsFocused", windowIsFocused: true });
+    expect(document.activeElement).not.toBe(search);
+  });
+});
 
 // The component injects dozens of services for the whole vault page. `openImport` uses five of
 // them, so it is run on the component's prototype with just those.
