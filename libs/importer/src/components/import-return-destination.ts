@@ -31,7 +31,7 @@ export function resolveImportReturnDestination(
             queryParams: { source: "import", status: "success" },
           }),
         ),
-        returnLabel: i18nService.t("goToAccessIntelligence"),
+        returnLabel: i18nService.t("goToAccessIntelligenceV2"),
       }),
     ],
   ]);

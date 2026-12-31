@@ -1450,7 +1450,7 @@ describe("ImportDestinationComponent", () => {
         await submit();
 
         expect(dialogDataOf(ImportSuccessDialogComponent)).toEqual(
-          expect.objectContaining({ returnUrl, returnLabel: "goToAccessIntelligence" }),
+          expect.objectContaining({ returnUrl, returnLabel: "goToAccessIntelligenceV2" }),
         );
       });
 
@@ -1466,7 +1466,7 @@ describe("ImportDestinationComponent", () => {
         await submit();
 
         expect(dialogDataOf(ImportSkippedItemsDialogComponent)).toEqual(
-          expect.objectContaining({ returnUrl, returnLabel: "goToAccessIntelligence" }),
+          expect.objectContaining({ returnUrl, returnLabel: "goToAccessIntelligenceV2" }),
         );
       });
 

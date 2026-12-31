@@ -1174,7 +1174,7 @@ export class ImportComponent implements OnInit, OnDestroy, AfterViewInit {
             { queryParams: { source: "import", status: "success" } },
           ),
         ),
-        returnLabel: this.i18nService.t("goToAccessIntelligence"),
+        returnLabel: this.i18nService.t("goToAccessIntelligenceV2"),
       }),
     };
     return destinations[returnTo]?.();
