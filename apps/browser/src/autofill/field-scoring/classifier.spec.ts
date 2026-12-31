@@ -632,6 +632,27 @@ describe("classifyFields", () => {
     });
   });
 
+  describe("recovery wording beside a field", () => {
+    const beside = { "label-left": "Forgot your password?" };
+
+    it("offers a login on a lone email", () => {
+      const email = { type: "email", placeholder: "Email" };
+
+      expect(answers(pageWith([{ ...email, ...beside }]))[0]).toMatchObject({
+        category: "account-recovery",
+        fillType: "Login",
+      });
+      expect(fillTypesOf(pageWith([email]))).toEqual(["Identity"]);
+    });
+
+    it("changes nothing on a login", () => {
+      const login = (more: Partial<AutofillField>) =>
+        classifyFields(pageWith([text("Username"), password("Password", more)]));
+
+      expect(login(beside)).toEqual(login({}));
+    });
+  });
+
   describe("a new account without a password", () => {
     const names = [text("First name"), text("Last name")];
     const email = text("Email", { type: "email" });

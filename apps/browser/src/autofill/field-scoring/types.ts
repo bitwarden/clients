@@ -114,6 +114,7 @@ export const FormSignals = Object.freeze({
   SearchWordsInForm: "searchWordsInForm",
   ContactWordsInForm: "contactWordsInForm",
   PaymentWordsInForm: "paymentWordsInForm",
+  /** Such words also count in the text around a lone text field, if no password is visible. */
   RecoveryWordsInForm: "recoveryWordsInForm",
 
   // Words in the headings nearest to the form

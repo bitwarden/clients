@@ -24,7 +24,7 @@ For each: write the scenarios as tests in `signals.spec.ts` or `classifier.spec.
 - [x] 2.4 A wrong `current-password`; verify the scenarios of "Wrong declaration of a current password" and score it
 - [x] 2.5 "Find" beside an account; verify the scenarios of "Finding an account" and score it
 - [x] 2.6 Accounts without a password; verify the scenarios of "New account without a password" and score it
-- [ ] 2.7 Recovery wording around a lone field; verify the scenarios of "Recovery wording beside a lone email" and score it
+- [x] 2.7 Recovery wording around a lone field; verify the scenarios of "Recovery wording beside a lone email" and score it
 
 ## 3. Checks
 

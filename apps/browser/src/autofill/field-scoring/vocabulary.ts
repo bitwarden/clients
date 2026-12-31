@@ -73,6 +73,15 @@ export const CurrentPasswordWords: readonly string[] = [
   "altes passwort",
 ];
 
+/** Words that offer help to somebody without a password. Beside a field, they are not its label. */
+export const ForgottenPasswordWords: readonly string[] = [
+  "forgot",
+  "forgot password",
+  "forgot your password",
+  "lost password",
+  "passwort vergessen",
+];
+
 /** Words for a password that is typed a second time to rule out a mistake. */
 export const ConfirmPasswordWords: readonly string[] = [
   "confirm password",
@@ -532,19 +541,15 @@ export const FormVocabulary: Record<FormTopic, RoleVocabulary> = {
   },
   recovery: {
     words: [
-      "forgot",
-      "forgot password",
-      "forgot your password",
+      ...ForgottenPasswordWords,
       "reset password",
       "reset your password",
       "password reset",
-      "lost password",
       "find your account",
       "find my account",
       "recover",
       "recovery",
       "account recovery",
-      "passwort vergessen",
       "passwort zurücksetzen",
     ],
   },

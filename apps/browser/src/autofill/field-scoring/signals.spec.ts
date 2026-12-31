@@ -899,6 +899,58 @@ describe("extractSignals", () => {
     });
   });
 
+  describe("recovery wording beside a field", () => {
+    const beside: Partial<AutofillField> = {
+      "label-tag": "Email",
+      "label-left": "Forgot your password?",
+    };
+    const password = { type: "password" };
+    const hidden = { viewable: false };
+
+    it.each<Partial<AutofillField>>([
+      { "label-left": "Forgot your password?" },
+      { "label-top": "Lost password" },
+      { "label-right": "Recovery email address" },
+    ])("is seen in %j", (field) => {
+      expect(formSignals([field])).toContain("recoveryWordsInForm");
+    });
+
+    it.each<[string, Partial<AutofillField>[]]>([
+      ["hidden text fields", [beside, { "label-tag": "Name", ...hidden }]],
+      ["a hidden password", [beside, { ...password, ...hidden }]],
+      ["a checkbox", [beside, { type: "checkbox" }]],
+    ])("counts beside %s", (_, fields) => {
+      expect(formSignals(fields)).toContain("recoveryWordsInForm");
+    });
+
+    it.each<[string, Partial<AutofillField>[]]>([
+      ["a visible password", [beside, password]],
+      ["another text field", [beside, { "label-tag": "Name" }]],
+    ])("does not count beside %s", (_, fields) => {
+      expect(formSignals(fields)).not.toContain("recoveryWordsInForm");
+    });
+
+    it.each(["Forgot your password?", "Lost password", "Passwort vergessen?"])(
+      "is not the label of the field: %j",
+      (question) => {
+        expect(rolesOf("label", { "label-left": question })).toEqual([]);
+        expect(rolesOf("label", { "label-top": question })).toEqual([]);
+      },
+    );
+
+    it("is still a label if it names what the field holds", () => {
+      expect(rolesOf("label", { "label-left": "Recovery email address" })).toEqual(["email"]);
+      expect(rolesOf("label", { "label-left": "Recovery code" })).toEqual(["none"]);
+      expect(rolesOf("label", { "label-left": "Email Forgot password?" })).toContain("email");
+    });
+
+    it("is the only wording that counts there", () => {
+      const field = { "label-left": "Log in or subscribe to our newsletter" };
+
+      expect(formSignals([field]).filter((s) => s.endsWith("WordsInForm"))).toEqual([]);
+    });
+  });
+
   describe("the name of a new account", () => {
     const email = { "label-tag": "Email" };
     const details = [email, { "label-tag": "First name" }];

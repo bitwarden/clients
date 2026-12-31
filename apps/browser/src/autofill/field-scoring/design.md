@@ -55,6 +55,8 @@ of its own, such as those of security questions or of a company's customer servi
 
 A few words are read with care, because they mean something else more often than not:
 
+- **"Forgot your password?" beside a field** is never its label. It is a link, or says what the form is
+  for.
 - **"Find" in a heading or in a form's attributes** stands for a search, but not in a text about an
   account. "Find your account" speaks for a recovery, and "Create your account to find care" for a new
   account.
@@ -121,6 +123,10 @@ changes it. The signal speaks for a recovery too, where one more word for it is 
 address or the nearest telling heading names the account, as in "/account/registration" or "Create your
 account". The email then gets a new account and the other fields an identity. "Registration" alone may
 be the one for an event or a warranty.
+
+**Words for a recovery in the text around a form's only visible text field** count like those of the
+form itself, so an email after "Forgot your password?" gets a login. They do not beside a visible
+password, where they are the link that every login has.
 
 **The address of a form** is its path and, in a single-page app, the route after "#", as in
 "/#/sign-up". A part after "#" is a route if it starts with "/" or "!/". Any other is a place on the

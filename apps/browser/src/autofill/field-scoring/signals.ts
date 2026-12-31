@@ -9,6 +9,7 @@ import {
   AccountRegistrationWords,
   ConfirmPasswordWords,
   CurrentPasswordWords,
+  ForgottenPasswordWords,
   FormTopic,
   FormVocabulary,
   GeneralCardWords,
@@ -331,6 +332,7 @@ const rolesOfSearchText: ReadonlySet<FieldRole> = new Set<FieldRole>(["searchTer
 const findInVocabulary = createFinder(Vocabulary);
 const findInFormVocabulary = createFinder(FormVocabulary);
 const findNewAccount = createFinder({ newAccount: { words: [...NewAccountWords] } });
+const findPasswordHelp = createFinder({ help: { words: [...ForgottenPasswordWords] } });
 const findSignUpAddress = createFinder({ signUp: SignUpAddressWords });
 const findAccountRegistration = createFinder({
   newAccount: { words: [...AccountRegistrationWords] },
@@ -350,6 +352,14 @@ function findTopics(texts: readonly unknown[]): Matches<FormTopic> {
     words.includes("account")
       ? found.filter(({ name, phrase }) => name !== "search" || phrase !== "find")
       : found,
+  );
+}
+
+/** True for "Forgot your password?", but not if the text also names what a field holds. */
+function onlyOffersPasswordHelp(field: AutofillField, text: unknown): boolean {
+  return (
+    findPasswordHelp([text]).size > 0 &&
+    [...findRoles(field, [text]).keys()].every((role) => role === "none" || role === "password")
   );
 }
 
@@ -376,7 +386,9 @@ function readField(field: AutofillField): FieldEvidence {
   // Text around a field may belong to another one, so it counts only without a real label.
   const labels = hasOwnLabel
     ? [field["label-tag"], field["label-aria"], field["label-data"]]
-    : [field["label-left"], field["label-top"]];
+    : [field["label-left"], field["label-top"]].filter(
+        (text) => !onlyOffersPasswordHelp(field, text),
+      );
   const label = findRoles(field, labels);
   const placeholderOrTitle = findRoles(field, [field.placeholder, field.title]);
   const nameOrId = findRolesInAttributes(
@@ -595,7 +607,8 @@ export function extractSignals({ form, pageAddress, fields }: FieldGroup): Group
 
   const besidePassword = textFieldBesidePassword(evidence);
   const visible = [...evidence].filter(([field]) => field.viewable);
-  const inUse = visible.some(([{ type }]) => type === "password") ? new Map(visible) : evidence;
+  const showsPassword = visible.some(([{ type }]) => type === "password");
+  const inUse = showsPassword ? new Map(visible) : evidence;
 
   const isOnlyPassword = [...inUse.keys()].filter(({ type }) => type === "password").length === 1;
 
@@ -625,9 +638,10 @@ export function extractSignals({ form, pageAddress, fields }: FieldGroup): Group
     inUse,
     [...inUse.values()].some((found) => plainlyNamesCard(found)),
   );
+  const visibleTextFields = visible.map(([field]) => field).filter(isTextInput);
+  const loneTextField = visibleTextFields.length === 1 ? visibleTextFields[0] : undefined;
   // With more text fields, the address says more about the page than about the group.
-  const pagePath =
-    visible.filter(([field]) => isTextInput(field)).length === 1 ? pathOf(pageAddress) : "";
+  const pagePath = loneTextField ? pathOf(pageAddress) : "";
 
   return {
     fields: rolesBySignal,
@@ -635,12 +649,22 @@ export function extractSignals({ form, pageAddress, fields }: FieldGroup): Group
       ...fromFields,
       ...(form ? signalsFromWords(form) : []),
       ...signalsFromFormTexts([pagePath]),
+      ...(loneTextField && !showsPassword && speaksOfRecovery(loneTextField)
+        ? [FormSignals.RecoveryWordsInForm]
+        : []),
       ...(hasSignUpAddress(form ? pathOf(form.htmlAction) : pagePath, fromFields)
         ? [FormSignals.HasSignUpAddress]
         : []),
       ...(form && namesNewAccount(form, inUse) ? [FormSignals.NamesNewAccount] : []),
     ]),
   };
+}
+
+/** Beside a password, "Forgot your password?" would only be the link that every login has. */
+function speaksOfRecovery(field: AutofillField): boolean {
+  return findTopics([field["label-left"], field["label-top"], field["label-right"]]).has(
+    "recovery",
+  );
 }
 
 function hasSignUpAddress(path: string, fromFields: readonly FormSignal[]): boolean {
