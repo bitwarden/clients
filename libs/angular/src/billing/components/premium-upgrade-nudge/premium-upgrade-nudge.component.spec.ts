@@ -142,15 +142,16 @@ describe("PremiumUpgradeNudgeComponent", () => {
   it("renders the title, description and Premium badge", async () => {
     await setup();
 
-    expect(query("[data-testid='bit-dialog-title']")?.textContent).toContain("nudgeTitle");
+    expect(query("[data-testid='bit-dialog-title']")?.textContent).toContain("premium");
+    expect(text()).toContain("nudgeTitle");
     expect(text()).toContain("nudgeDescription");
-    expect(query("app-premium-pill [bitBadge]")?.textContent?.trim()).toBe("premium");
+    expect(query("bit-icon-tile[slot='start']")).not.toBeNull();
   });
 
-  it("renders the Premium pill directly, not through the premium badge", async () => {
+  it("renders the Premium header directly, not through the premium badge", async () => {
     await setup();
 
-    expect(query("app-premium-pill")).not.toBeNull();
+    expect(query("bit-icon-tile[slot='start']")).not.toBeNull();
     expect(query("app-premium-badge")).toBeNull();
   });
 
@@ -347,25 +348,26 @@ describe("PremiumUpgradeNudgeComponent", () => {
       expect(dismissButton().textContent?.trim()).toBe("notNow");
       expect(priceLine()?.textContent).toContain("secureCheckoutViaStripe");
       expect(upgradeButton().querySelector(".bwi-external-link")).not.toBeNull();
-      expect(query("footer")).toBeNull();
+      expect(query("footer #premium-upgrade-nudge_button_upgrade")).not.toBeNull();
+      expect(query("footer #premium-upgrade-nudge_button_dismiss")).not.toBeNull();
     });
 
-    it("renders the web modal with Close in the footer and no external checkout cues", async () => {
+    it("renders the web modal with Not now in the footer and no external checkout cues", async () => {
       await setup({ clientType: ClientType.Web });
 
       expect(query("footer #premium-upgrade-nudge_button_dismiss")?.textContent?.trim()).toBe(
-        "close",
+        "notNow",
       );
       expect(query("footer #premium-upgrade-nudge_button_upgrade")).not.toBeNull();
       expect(text()).not.toContain("secureCheckoutViaStripe");
       expect(upgradeButton().querySelector(".bwi-external-link")).toBeNull();
     });
 
-    it("renders the desktop modal with Close in the footer plus external checkout cues", async () => {
+    it("renders the desktop modal with Not now in the footer plus external checkout cues", async () => {
       await setup({ clientType: ClientType.Desktop });
 
       expect(query("footer #premium-upgrade-nudge_button_dismiss")?.textContent?.trim()).toBe(
-        "close",
+        "notNow",
       );
       expect(priceLine()?.textContent).toContain("secureCheckoutViaStripe");
       expect(upgradeButton().querySelector(".bwi-external-link")).not.toBeNull();
