@@ -1,0 +1,19 @@
+<bit-card
+  class="tw-flex tw-h-full tw-flex-col tw-gap-1"
+  role="group"
+  [attr.aria-labelledby]="labelId"
+  data-testid="governance-tile"
+>
+  <p class="tw-mb-0 tw-text-sm tw-text-fg-body" [id]="labelId" data-testid="governance-tile-label">
+    {{ label() }}
+  </p>
+  <p
+    class="tw-mb-0 tw-text-3xl tw-font-medium tw-text-fg-heading"
+    data-testid="governance-tile-value"
+  >
+    {{ value() }}
+  </p>
+  <p class="tw-mb-0 tw-text-sm tw-text-fg-body-subtle" data-testid="governance-tile-sub-label">
+    {{ subLabel() }}
+  </p>
+</bit-card>

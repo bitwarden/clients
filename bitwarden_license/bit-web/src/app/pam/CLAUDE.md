@@ -69,8 +69,16 @@ requester's leasing flow, and the approver's inbox. Gated behind `FeatureFlag.Pa
   in its page title, side nav item and tab, as in the Figma frames (one string,
   `pamCoverageOverview`). Behind `FeatureFlag.PamGovernanceCoverage` and
   `Organization.canAccessCoverage` (`usePam` + `canAccessReports`, never a provider user), so a
-  Custom member holding only `AccessReports` reaches it. It renders only its loading skeleton so
-  far (`coverage-tiles-skeleton`, `coverage-table-skeleton`).
+  Custom member holding only `AccessReports` reaches it. It reads the governance summary once
+  through `GovernanceSdkService` (SDK: `commercial().pam().governance().get_summary()`), and
+  `buildCoverageView()` (`bit-pam/src/helpers/governance-coverage.ts`) turns it into the three
+  summary tiles or a no-rules view. The page renders the tiles and the "Coverage gaps" heading, and decides between
+  loading, ready, no rules and a failed read (403 and 404 included). The three tiles and that
+  heading show together, and only when the organization has both shared folders and items; if
+  either count is zero, a ready page shows neither the tiles nor the heading. The table card and every state inside it (no rules,
+  no gaps, error, search, toolbar) belong to the table work: until it lands, a ready page shows
+  `coverage-table-skeleton` there, and no rules or a failed read show nothing at all, not even
+  the tiles or heading.
 - `cipher-view-banner/`, the requester's entry point on an open gated cipher (it lives in
   `bit-pam-components`, with each state's card under `cards/`, the form in `request-access-form/`,
   the popup's sheet around it in `request-access-sheet/`, and the human path's window picker in
@@ -178,11 +186,11 @@ requester's leasing flow, and the approver's inbox. Gated behind `FeatureFlag.Pa
 
 ## SDK-first
 
-Every PAM call goes through the Rust SDK (`client.commercial().pam()`), never HTTP. The one
-exception left is `access-audit/`: `AuditApiService` reads the audit trail over HTTP because the
+Every PAM call goes through the Rust SDK (`client.commercial().pam()`), never HTTP. One read-only
+exception remains: `access-audit/`'s `AuditApiService` reads the audit trail over HTTP because the
 SDK has no audit client yet (see `access-audit/README.md`).
-`AccessRuleSdkService`, `AccessRequestSdkService`, `AccessLeaseSdkService`, and
-`ApprovalSdkService` are the abstract contracts; `bit-pam/src/services/*-sdk.service.ts` compose the
+`AccessRuleSdkService`, `AccessRequestSdkService`, `AccessLeaseSdkService`,
+`ApprovalSdkService`, and `GovernanceSdkService` are the abstract contracts; `bit-pam/src/services/*-sdk.service.ts` compose the
 SDK client. `ApprovalSdkService` (`bit-pam/src/services/approvals-sdk.service.ts`) covers the
 approver-facing surface (the pending inbox, the approved requests that can still give access, the
 ended history a page at a time, recording a decision, and withdrawing an approval) via
@@ -209,7 +217,8 @@ injectable `LeasingErrorService` seam so consumers never import the wasm guards.
 `Api` variant holding the server's message. That variant's payload is the whole serialized response,
 so `bit-pam/src/abstractions/api-error.ts` owns the one `apiErrorBodyMessage()` decode of the
 `ErrorResponseModel` body. Use it rather than re-parsing; what a miss means (generic copy, or the
-raw string) stays with the caller.
+raw string) stays with the caller. Governance reads surface the SDK's flat `GovernanceError`
+(variant `MissingField` | `NegativeCount` | `Api`; a 403 and a 404 are both `Api`).
 
 `bit-pam/src/helpers/pam-license-error.ts` owns the one copy of the server's licensing refusal
 (`PamLicenseGuard.UnlicensedMessage`), which all three acquiring paths throw. The submit and

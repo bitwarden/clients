@@ -1,0 +1,13 @@
+<div
+  class="tw-grid tw-grid-cols-1 tw-gap-4 md:tw-grid-cols-3"
+  data-testid="governance-coverage-summary"
+>
+  @for (tile of rendered(); track tile.id) {
+    <app-pam-governance-tile
+      [label]="tile.label"
+      [value]="tile.value"
+      [subLabel]="tile.subLabel"
+      [attr.data-tile-id]="tile.id"
+    />
+  }
+</div>
