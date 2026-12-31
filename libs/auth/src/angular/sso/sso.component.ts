@@ -303,6 +303,7 @@ export class SsoComponent implements OnInit {
       if (autoSubmit) {
         await this.router.navigate(["/login"]);
       } else {
+        this.loggingIn = false;
         this.validationService.showError(error);
       }
     }
@@ -572,7 +573,12 @@ export class SsoComponent implements OnInit {
         title: "",
         message: this.i18nService.t("ssoKeyConnectorError"),
       });
+      return;
     }
+
+    this.validationService.showError(e);
+    await this.router.navigate(["/login"]);
+    this.loggingIn = false;
   }
 
   private getOrgIdentifierFromState(state: string): string {

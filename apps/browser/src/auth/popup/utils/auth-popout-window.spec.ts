@@ -133,6 +133,7 @@ describe("AuthPopoutWindow", () => {
 
       expect(openPopoutSpy).toHaveBeenCalledWith("popup/index.html#/sso?code=code&state=state", {
         singleActionKey: AuthPopoutType.ssoAuthResult,
+        forceCloseExistingWindows: true,
       });
     });
   });
