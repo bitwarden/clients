@@ -1,7 +1,16 @@
 import { CdkTrapFocus } from "@angular/cdk/a11y";
 import { CommonModule } from "@angular/common";
-import { Component, computed, DestroyRef, input, OnInit, output, signal } from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import {
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  input,
+  OnInit,
+  output,
+  signal,
+} from "@angular/core";
+import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { catchError, of } from "rxjs";
 
 import { SubscriptionPricingCardDetails } from "@bitwarden/angular/billing/types/subscription-pricing-card-details";
@@ -12,9 +21,11 @@ import {
   PersonalSubscriptionPricingTierIds,
   SubscriptionCadenceIds,
 } from "@bitwarden/common/billing/types/subscription-pricing-tier";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { UnionOfValues } from "@bitwarden/common/vault/types/union-of-values";
-import { ButtonType, DialogModule, ToastService } from "@bitwarden/components";
+import { ButtonType, DialogModule, IconTileComponent, ToastService } from "@bitwarden/components";
 import { PricingCardComponent } from "@bitwarden/pricing";
 
 import { SharedModule } from "../../../../shared";
@@ -43,6 +54,7 @@ export type UpgradeAccountResult = {
     BillingServicesModule,
     PricingCardComponent,
     CdkTrapFocus,
+    IconTileComponent,
   ],
   templateUrl: "./upgrade-account.component.html",
 })
@@ -58,6 +70,11 @@ export class UpgradeAccountComponent implements OnInit {
   protected familiesPlanType = PersonalSubscriptionPricingTierIds.Families;
   protected premiumPlanType = PersonalSubscriptionPricingTierIds.Premium;
   protected closeStatus = UpgradeAccountStatus.Closed;
+
+  protected readonly featureBasedUpgradePaths = toSignal(
+    inject(ConfigService).getFeatureFlag$(FeatureFlag.PM42214_FeatureBasedUpgradePaths),
+    { initialValue: false },
+  );
 
   protected readonly dialogTitle = computed(() => {
     return this.dialogTitleMessageOverride() || "individualUpgradeWelcomeMessage";

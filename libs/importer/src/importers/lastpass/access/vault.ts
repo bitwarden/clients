@@ -29,7 +29,7 @@ export class Vault {
 
   constructor(private cryptoFunctionService: CryptoFunctionService) {
     this.cryptoUtils = new CryptoUtils(cryptoFunctionService);
-    const parser = new Parser(cryptoFunctionService, this.cryptoUtils);
+    const parser = new Parser(this.cryptoUtils);
     this.client = new Client(parser, this.cryptoUtils);
   }
 

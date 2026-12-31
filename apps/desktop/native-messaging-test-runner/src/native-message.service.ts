@@ -3,6 +3,7 @@ import "module-alias/register";
 
 import { randomUUID } from "crypto";
 
+import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { ConsoleLogService } from "@bitwarden/common/platform/services/console-log.service";
 // eslint-disable-next-line no-restricted-imports
@@ -11,8 +12,7 @@ import {
   EncString,
   SymmetricCryptoKey,
 } from "@bitwarden/legacy-crypto";
-// eslint-disable-next-line no-restricted-imports
-import { NodeCryptoFunctionService } from "@bitwarden/legacy-crypto/node";
+import { PureCrypto } from "@bitwarden/sdk-internal";
 
 // eslint-disable-next-line no-restricted-imports
 import { DecryptedCommandData } from "../../src/models/native-messaging/decrypted-command-data";
@@ -49,7 +49,6 @@ const CONFIRMATION_MESSAGE_TIMEOUT = 100 * 1000; // 100 seconds
  */
 export default class NativeMessageService {
   private ipcService: IPCService;
-  private nodeCryptoFunctionService: NodeCryptoFunctionService;
   private encryptService: EncryptServiceImplementation;
 
   constructor(private apiVersion: number) {
@@ -58,12 +57,7 @@ export default class NativeMessageService {
       console.log(`Received unexpected: `, rawMessage);
     });
 
-    this.nodeCryptoFunctionService = new NodeCryptoFunctionService();
-    this.encryptService = new EncryptServiceImplementation(
-      this.nodeCryptoFunctionService,
-      new ConsoleLogService(false),
-      false,
-    );
+    this.encryptService = new EncryptServiceImplementation(new ConsoleLogService(false), false);
   }
 
   // Commands
@@ -245,8 +239,7 @@ export default class NativeMessageService {
     const dataBuffer = Utils.fromB64ToArray(key);
     const privKey = Utils.fromB64ToArray(config.testRsaPrivateKey);
 
-    return new SymmetricCryptoKey(
-      await this.nodeCryptoFunctionService.rsaDecrypt(dataBuffer, privKey, "sha1"),
-    );
+    await SdkLoadService.Ready;
+    return new SymmetricCryptoKey(PureCrypto.rsa_decrypt_data(dataBuffer, privKey));
   }
 }

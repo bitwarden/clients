@@ -311,6 +311,26 @@ describe("SendEditCommand", () => {
         expect(savedView.authType).toBe(AuthType.None);
       });
 
+      it("should not set authType to None if the request already has an authType", async () => {
+        // An existing password-protected Send piped to this command, for example, will not have
+        // the password field but will have an authType already which we don't want to change to None
+        const requestData = {
+          id: mockSendId,
+          type: SendType.Text,
+          name: "Test Send",
+          authType: AuthType.Password,
+        };
+        const requestJson = encodeRequest(requestData);
+
+        sendApiService.saveView.mockResolvedValue({ id: mockSendId } as any);
+
+        const response = await command.run(requestJson, {});
+
+        expect(response.success).toBe(true);
+        const savedView = sendApiService.saveView.mock.calls[0][0];
+        expect(savedView.authType).toBe(AuthType.Password);
+      });
+
       it("should handle send not found", async () => {
         sendService.getFromState.mockResolvedValue(null);
 

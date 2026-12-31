@@ -76,7 +76,10 @@ export class SendEditCommand {
       req.authType = AuthType.Email;
     } else if (hasPassword) {
       req.authType = AuthType.Password;
-    } else {
+      // If the request has an explicit `authType` already we don't want to override it,
+      // because doing so could unintentionally strip the auth from a Send whose JSON has
+      // been piped into this command from an earlier `bw send get` (VULN-1171)
+    } else if (req.authType == null) {
       req.authType = AuthType.None;
     }
 

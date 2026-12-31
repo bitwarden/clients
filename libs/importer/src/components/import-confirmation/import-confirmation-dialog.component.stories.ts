@@ -50,7 +50,6 @@ export default {
                 `Don't forget to delete ${name}. It contains sensitive data and may be unencrypted.`,
               importDeleteFileTipGeneric:
                 "Don't forget to delete your import file. It contains sensitive data and may be unencrypted.",
-              ok: "Ok",
               typeLogin: "Login",
               typeCard: "Card",
               typeIdentity: "Identity",

@@ -16,6 +16,7 @@ import {
   ReportType,
   ReportEntry,
   ReportsSharedModule,
+  canAccessOrgPasskeyReport,
 } from "../../../dirt/reports";
 import { HeaderModule } from "../../../layouts/header/header.module";
 import { SharedModule } from "../../../shared/shared.module";
@@ -84,11 +85,14 @@ export class ReportsHomeComponent {
       },
     ];
 
-    const passkeyReportEnabled = await firstValueFrom(
-      this.configService.getFeatureFlag$(FeatureFlag.PasskeyLoginReport),
-    );
+    const [baseEnabled, organizationsEnabled] = await Promise.all([
+      firstValueFrom(this.configService.getFeatureFlag$(FeatureFlag.PasskeyLoginReport)),
+      firstValueFrom(
+        this.configService.getFeatureFlag$(FeatureFlag.PasskeyLoginReportOrganizations),
+      ),
+    ]);
 
-    if (passkeyReportEnabled) {
+    if (canAccessOrgPasskeyReport(productType, baseEnabled, organizationsEnabled)) {
       reportsArray.push({
         ...reports[ReportType.PasskeyLogin],
         variant: reportRequiresUpgrade,

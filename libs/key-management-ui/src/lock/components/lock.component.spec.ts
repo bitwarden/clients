@@ -9,7 +9,9 @@ import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { InternalPolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { MasterPasswordPolicyOptions } from "@bitwarden/common/admin-console/models/domain/master-password-policy-options";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { UserVerificationService } from "@bitwarden/common/auth/abstractions/user-verification/user-verification.service.abstraction";
+import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 import { LogoutService } from "@bitwarden/common/auth/logout";
 import { ForceSetPasswordReason } from "@bitwarden/common/auth/models/domain/force-set-password-reason";
 import { ClientType, DeviceType } from "@bitwarden/common/enums";
@@ -90,6 +92,7 @@ describe("LockComponent", () => {
   const mockWebAuthnPrfUnlockService = mock<WebAuthnPrfUnlockService>();
   const mockEncryptedMigrator = mock<EncryptedMigrator>();
   const mockPinService = mock<PinServiceAbstraction>();
+  const mockAuthService = mock<AuthService>();
   const mockActivatedRoute = {
     snapshot: {
       paramMap: {
@@ -104,6 +107,7 @@ describe("LockComponent", () => {
     // Setup default mock returns
     mockPlatformUtilsService.getClientType.mockReturnValue(ClientType.Web);
     mockKeyService.hasUserKey.mockResolvedValue(false);
+    mockAuthService.authStatusFor$.mockReturnValue(of(AuthenticationStatus.Locked));
     mockI18nService.t.mockImplementation((key: string) => key);
 
     // Mock observables that cause timeouts
@@ -160,6 +164,7 @@ describe("LockComponent", () => {
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
         { provide: EncryptedMigrator, useValue: mockEncryptedMigrator },
         { provide: PinServiceAbstraction, useValue: mockPinService },
+        { provide: AuthService, useValue: mockAuthService },
       ],
     })
       .overrideProvider(DialogService, { useValue: mockDialogService })
@@ -758,6 +763,18 @@ describe("LockComponent", () => {
 
     beforeEach(async () => {
       component.activeAccount = mockActiveAccount;
+    });
+
+    it("skips a logged out account without building its unlock options", async () => {
+      mockAuthService.authStatusFor$.mockReturnValue(of(AuthenticationStatus.LoggedOut));
+
+      await component["handleActiveAccountChange"](mockActiveAccount);
+
+      expect(mockAuthService.authStatusFor$).toHaveBeenCalledWith(userId);
+      expect(mockKeyService.hasUserKey).not.toHaveBeenCalled();
+      expect(mockLockComponentService.getAvailableUnlockOptions$).not.toHaveBeenCalled();
+      expect(mockPinService.isPinDecryptionAvailable).not.toHaveBeenCalled();
+      expect(mockAnonLayoutWrapperDataService.setAnonLayoutWrapperData).not.toHaveBeenCalled();
     });
 
     it("should return early when account already has user key", async () => {

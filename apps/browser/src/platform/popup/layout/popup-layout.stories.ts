@@ -5,14 +5,11 @@ import {
   Component,
   computed,
   importProvidersFrom,
-  inject,
   input,
   signal,
 } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
 import { RouterModule } from "@angular/router";
 import { Meta, StoryObj, applicationConfig, moduleMetadata } from "@storybook/angular";
-import { of } from "rxjs";
 
 import {
   GeneratorActive,
@@ -26,8 +23,6 @@ import {
   VaultInactive,
 } from "@bitwarden/assets/svg";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { SendService } from "@bitwarden/common/tools/send/services/send.service.abstraction";
 import {
@@ -42,7 +37,6 @@ import {
   BitTableV2Component,
   ChipActionComponent,
   ButtonModule,
-  type ButtonType,
   type ColumnName,
   defineTable,
   FilterMenuModule,
@@ -55,10 +49,12 @@ import {
   ScrollCollapseSourceDirective,
   ScrollLayoutDirective,
   SvgComponent,
+  BottomNavItemComponent,
+  BottomNavigationComponent,
+  BerryComponent,
   IconTileComponent,
   TypographyModule,
 } from "@bitwarden/components";
-import { enabledFlags } from "@bitwarden/storybook";
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { VaultLoadingSkeletonComponent } from "../../../vault/popup/components/vault-loading-skeleton/vault-loading-skeleton.component";
@@ -148,57 +144,26 @@ class MockAddButtonComponent {}
       bitIconButton="bwi-popout"
       size="small"
       type="button"
-      [buttonType]="buttonType()"
+      buttonType="side-nav"
       label="{{ 'popOutNewWindow' | i18n }}"
       [title]="'popOutNewWindow' | i18n"
     ></button>
   `,
   imports: [I18nPipe, IconButtonModule],
 })
-class MockPopoutButtonComponent {
-  /** Optional so the mock still renders if a story runs without the feature-flag addon. */
-  private readonly configService = inject(ConfigService, { optional: true });
-
-  private readonly vfo1Enabled = toSignal(
-    this.configService?.getFeatureFlag$(FeatureFlag.VFO1Foundation) ?? of(false),
-    { initialValue: false },
-  );
-
-  protected readonly buttonType = computed<ButtonType>(() =>
-    this.vfo1Enabled() ? "side-nav" : "primaryGhost",
-  );
-}
+class MockPopoutButtonComponent {}
 
 @Component({
   selector: "mock-current-account",
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <!-- TODO: remove [class] binding and wrapperClasses when VFO1Foundation flag is removed -->
-    <button
-      [class]="wrapperClasses()"
-      class="tw-bg-transparent tw-border-none tw-p-0 tw-align-middle"
-      type="button"
-    >
-      <!-- TODO: remove size binding and lock to "sm" when VFO1Foundation flag is removed -->
-      <bit-avatar text="Ash Ketchum" [size]="avatarSize()"></bit-avatar>
+    <button class="tw-bg-transparent tw-border-none tw-p-0 tw-align-middle" type="button">
+      <bit-avatar text="Ash Ketchum" size="sm"></bit-avatar>
     </button>
   `,
   imports: [AvatarModule],
 })
-class MockCurrentAccountComponent {
-  /** Optional so the mock still renders if a story runs without the feature-flag addon. */
-  private readonly configService = inject(ConfigService, { optional: true });
-
-  private readonly vfo1Enabled = toSignal(
-    this.configService?.getFeatureFlag$(FeatureFlag.VFO1Foundation) ?? of(false),
-    { initialValue: false },
-  );
-
-  protected readonly avatarSize = computed(() => (this.vfo1Enabled() ? "sm" : "base"));
-
-  /** TODO: remove with the VFO1Foundation flag. Mirrors CurrentAccountComponent.wrapperClasses. */
-  protected readonly wrapperClasses = computed(() => (this.vfo1Enabled() ? "" : "tw-me-2 tw-mt-1"));
-}
+class MockCurrentAccountComponent {}
 
 @Component({
   selector: "mock-search",
@@ -770,7 +735,7 @@ class MockVaultTablePageComponent {
 }
 
 /**
- * The VFO1 two-bar header: a branded app bar carrying the pop out button and account switcher, above
+ * The two-bar header: a branded app bar carrying the pop out button and account switcher, above
  * a page title bar carrying the leading icon tile, title, and item count.
  */
 @Component({
@@ -967,6 +932,9 @@ export default {
       imports: [
         ScrollLayoutDirective,
         PopupTabNavigationComponent,
+        BottomNavItemComponent,
+        BottomNavigationComponent,
+        BerryComponent,
         PopupHeaderComponent,
         PopupPageComponent,
         PopupFooterComponent,
@@ -998,6 +966,7 @@ export default {
         ChipActionComponent,
         VaultLoadingSkeletonComponent,
         SvgComponent,
+        I18nPipe,
       ],
       providers: [
         popupLayoutI18nProvider,
@@ -1059,61 +1028,66 @@ type Story = StoryObj<PopupPageComponent>;
 
 type PopupTabNavigationStory = StoryObj<PopupTabNavigationComponent>;
 
-const navButtons = (showBerry = false) => [
-  {
-    label: "vault",
-    page: "/tabs/vault",
-    icon: VaultInactive,
-    iconActive: VaultActive,
-  },
-  {
-    label: "generator",
-    page: "/tabs/generator",
-    icon: GeneratorInactive,
-    iconActive: GeneratorActive,
-  },
-  {
-    label: "send",
-    page: "/tabs/send",
-    icon: SendInactive,
-    iconActive: SendActive,
-  },
-  {
-    label: "settings",
-    page: "/tabs/settings",
-    icon: SettingsInactive,
-    iconActive: SettingsActive,
-    showBerry: showBerry,
-  },
-];
+const navItems = /*html*/ `
+  <bit-bottom-navigation>
+  <bit-bottom-nav-item route="/tabs/vault" [icon]="VaultInactive" [iconActive]="VaultActive">
+    {{ "vault" | i18n }}
+  </bit-bottom-nav-item>
+  <bit-bottom-nav-item route="/tabs/generator" [icon]="GeneratorInactive" [iconActive]="GeneratorActive">
+    {{ "generator" | i18n }}
+  </bit-bottom-nav-item>
+  <bit-bottom-nav-item route="/tabs/send" [icon]="SendInactive" [iconActive]="SendActive">
+    {{ "send" | i18n }}
+  </bit-bottom-nav-item>
+  <bit-bottom-nav-item
+    route="/tabs/settings"
+    [icon]="SettingsInactive"
+    [iconActive]="SettingsActive"
+  >
+    @if (berry) {
+      <bit-berry type="status" [variant]="berry"></bit-berry>
+    }
+    {{ "settings" | i18n }}
+  </bit-bottom-nav-item>
+  </bit-bottom-navigation>`;
+
+const navIcons = {
+  VaultInactive,
+  VaultActive,
+  GeneratorInactive,
+  GeneratorActive,
+  SendInactive,
+  SendActive,
+  SettingsInactive,
+  SettingsActive,
+};
 
 export const DefaultPopupTabNavigation: PopupTabNavigationStory = {
   render: (args) => ({
-    props: args,
+    props: { ...navIcons, ...args },
     template: /*html*/ `
       <extension-container>
-        <popup-tab-navigation [navButtons]="navButtons">
+        <popup-tab-navigation>
+          ${navItems}
           <router-outlet></router-outlet>
         </popup-tab-navigation>
       </extension-container>`,
   }),
-  args: {
-    navButtons: navButtons(),
-  },
 };
 
 export const PopupTabNavigationWithBerry: PopupTabNavigationStory = {
   render: (args) => ({
-    props: args,
+    props: { ...navIcons, ...args },
     template: /*html*/ `
       <extension-container>
-        <popup-tab-navigation [navButtons]="navButtons">
+        <popup-tab-navigation>
+          ${navItems}
           <router-outlet></router-outlet>
         </popup-tab-navigation>
       </extension-container>`,
   }),
   args: {
-    navButtons: navButtons(true),
+    berry: "danger",
   },
 };
 
@@ -1134,15 +1108,16 @@ export const PopupPage: Story = {
  * The table uses `fill`, so its toolbar/header stay pinned while the rows scroll.
  */
 export const FilterableTableList: StoryObj = {
-  args: { presentation: "list", navButtons: navButtons() },
+  args: { presentation: "list" },
   argTypes: {
     presentation: { control: "inline-radio", options: ["table", "list"] },
   },
   render: (args) => ({
-    props: args,
+    props: { ...navIcons, ...args },
     template: /* HTML */ `
       <extension-container>
-        <popup-tab-navigation [navButtons]="navButtons">
+        <popup-tab-navigation>
+          ${navItems}
           <mock-vault-table-page [presentation]="presentation"></mock-vault-table-page>
         </popup-tab-navigation>
       </extension-container>
@@ -1172,16 +1147,17 @@ export const PopupPageWithFooter: Story = {
  */
 export const WithFloatingAction: StoryObj = {
   render: (args) => ({
-    props: args,
+    props: { ...navIcons, ...args },
     template: /* HTML */ `
       <extension-container>
-        <popup-tab-navigation [navButtons]="navButtons">
+        <popup-tab-navigation>
+          ${navItems}
           <mock-vault-page-floating-action [loading]="loading"></mock-vault-page-floating-action>
         </popup-tab-navigation>
       </extension-container>
     `,
   }),
-  args: { loading: false, navButtons: navButtons() },
+  args: { loading: false },
 };
 
 /**
@@ -1367,12 +1343,10 @@ export const TransparentHeader: Story = {
 };
 
 /**
- * Under the `vfo1-foundation` flag, `popup-header` renders two bars: a branded app bar carrying the
- * pop out button and account switcher, and a page title bar carrying the leading icon tile, title,
- * and item count. Toggle the flag in the Feature Flags addon panel to compare against v1.
+ * `popup-header` renders two bars: a branded app bar carrying the pop out button and account
+ * switcher, and a page title bar carrying the leading icon tile, title, and item count.
  */
 export const HeaderV2: Story = {
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
   render: (args) => ({
     props: args,
     template: /* HTML */ `
@@ -1389,7 +1363,6 @@ export const HeaderV2: Story = {
  * collapsed state can't be reached without interacting, so this story is excluded from snapshots.
  */
 export const HeaderV2ScrollingTitleBar: Story = {
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
   parameters: { chromatic: { disableSnapshot: true } },
   render: (args) => ({
     props: args,
@@ -1406,7 +1379,6 @@ export const HeaderV2ScrollingTitleBar: Story = {
  * page keeps the standard `pageTitle` rather than rebuilding the title region.
  */
 export const HeaderV2TitleSuffix: Story = {
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
   render: (args) => ({
     props: args,
     template: /* HTML */ `
@@ -1419,7 +1391,6 @@ export const HeaderV2TitleSuffix: Story = {
 
 /** A subpage keeps its title bar, so the back button renders there, beside the title. */
 export const HeaderV2BackButton: Story = {
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
   render: (args) => ({
     props: args,
     template: /* HTML */ `

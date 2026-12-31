@@ -129,6 +129,15 @@ describe("AutofillOptionsViewComponent", () => {
       },
     );
 
+    it("shows a pairing URI of an unsupported version as an unsupported app pairing", () => {
+      render([`${DESKTOP_APP_URI_PREFIX}autotype?version=2.0.0&data=invalid`]);
+
+      expect(getRows()[0].textContent).toContain("desktopApp");
+      expect(getByTestId("login-desktop-app").value).toBe("unsupportedAppPairing");
+      expect(getByTestId("launch-website")).toBeNull();
+      expect(getByTestId("copy-website")).toBeNull();
+    });
+
     it("shows a desktop app URI with an uppercase prefix as a website", () => {
       render([pairingUri.replace(DESKTOP_APP_URI_PREFIX, "DESKTOPAPP://")]);
 

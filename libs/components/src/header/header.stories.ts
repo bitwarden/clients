@@ -8,9 +8,7 @@ import {
   StoryObj,
 } from "@storybook/angular";
 
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { enabledFlags } from "@bitwarden/storybook";
 
 import {
   AvatarModule,
@@ -94,34 +92,6 @@ export const KitchenSink: Story = {
           <bit-breadcrumb>Bar</bit-breadcrumb>
         </bit-breadcrumbs>
         <button slot="title-suffix" buttonType="subtleGhost" bitIconButton="bwi-info-circle" label="A thing"></button>
-        <input
-          bitInput
-          placeholder="Ask Jeeves"
-          type="text"
-        />
-        <button type="button" bitIconButton="bwi-grid" label="Switch products"></button>
-        <bit-avatar text="Will" size="lg"></bit-avatar>
-        <button bitButton buttonType="primary">New</button>
-        <button bitButton slot="secondary">Click Me 🎉</button>
-        <bit-tab-nav-bar slot="tabs">
-          <bit-tab-link [route]="['foo']">Foo</bit-tab-link>
-          <bit-tab-link [route]="['bar']">Bar</bit-tab-link>
-        </bit-tab-nav-bar>
-      </bit-header>
-    `,
-  }),
-};
-
-export const KitchenSinkVfo1: Story = {
-  render: (args) => ({
-    props: args,
-    template: /*html*/ `
-      <bit-header title="LongTitleeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee" icon="bwi-bug">
-        <bit-breadcrumbs slot="breadcrumbs">
-          <bit-breadcrumb>Foo</bit-breadcrumb>
-          <bit-breadcrumb>Bar</bit-breadcrumb>
-        </bit-breadcrumbs>
-        <button slot="title-suffix" buttonType="subtleGhost" bitIconButton="bwi-info-circle" label="A thing"></button>
         <div slot="subtitle">Very informative subtitle since the title itself was not enough information to understand the page</div>
         <button bitButton>Click Me 🎉</button>
         <button bitButton buttonType="primary">New</button>
@@ -132,7 +102,6 @@ export const KitchenSinkVfo1: Story = {
       </bit-header>
     `,
   }),
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
 };
 
 export const Basic: Story = {
@@ -155,7 +124,7 @@ export const WithLongTitle: Story = {
   }),
 };
 
-export const TitleWithSubtitleVfo1: Story = {
+export const TitleWithSubtitle: Story = {
   render: (arg: any) => ({
     props: arg,
     template: /*html*/ `
@@ -165,10 +134,9 @@ export const TitleWithSubtitleVfo1: Story = {
     </bit-header>
   `,
   }),
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
 };
 
-export const BreadcrumbsWithSubtitleVfo1: Story = {
+export const BreadcrumbsWithSubtitle: Story = {
   render: (arg: any) => ({
     props: arg,
     template: /*html*/ `
@@ -181,7 +149,6 @@ export const BreadcrumbsWithSubtitleVfo1: Story = {
     </bit-header>
   `,
   }),
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
 };
 
 export const WithBreadcrumbs: Story = {
@@ -198,21 +165,6 @@ export const WithBreadcrumbs: Story = {
   }),
 };
 
-export const WithBreadcrumbsVfo1: Story = {
-  render: (args: any) => ({
-    props: args,
-    template: /*html*/ `
-    <bit-header title="Foobar" icon="bwi-bug" class="tw-text-main">
-      <bit-breadcrumbs slot="breadcrumbs">
-        <bit-breadcrumb>Foo</bit-breadcrumb>
-        <bit-breadcrumb>Bar</bit-breadcrumb>
-      </bit-breadcrumbs>
-    </bit-header>
-  `,
-  }),
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
-};
-
 export const WithActiveBreadcrumb: Story = {
   render: (args: any) => ({
     props: args,
@@ -225,21 +177,6 @@ export const WithActiveBreadcrumb: Story = {
     </bit-header>
   `,
   }),
-};
-
-export const WithActiveBreadcrumbVfo1: Story = {
-  render: (args: any) => ({
-    props: args,
-    template: /*html*/ `
-    <bit-header title="Foobar" icon="bwi-bug" class="tw-text-main">
-      <bit-breadcrumbs slot="breadcrumbs">
-        <bit-breadcrumb route="/bar">Bar</bit-breadcrumb>
-        <bit-breadcrumb route="/foo">Foo</bit-breadcrumb>
-      </bit-breadcrumbs>
-    </bit-header>
-  `,
-  }),
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
 };
 
 export const WithSearch: Story = {
@@ -268,29 +205,6 @@ export const TitleWithPrimaryContent: Story = {
   }),
 };
 
-export const TitleWithPrimaryContentVfo1: Story = {
-  render: (args) => ({
-    props: args,
-    template: /*html*/ `
-    <bit-header title="Foobar" icon="bwi-bug" class="tw-text-main">
-      <button bitButton buttonType="primary">New</button>
-    </bit-header>
-  `,
-  }),
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
-};
-
-export const WithSecondaryContent: Story = {
-  render: (args) => ({
-    props: args,
-    template: /*html*/ `
-    <bit-header title="Foobar" icon="bwi-bug" class="tw-text-main">
-      <button bitButton slot="secondary">Click Me 🎉</button>
-    </bit-header>
-  `,
-  }),
-};
-
 export const BreadcrumbsWithPrimaryContent: Story = {
   render: (args) => ({
     props: args,
@@ -304,22 +218,6 @@ export const BreadcrumbsWithPrimaryContent: Story = {
     </bit-header>
   `,
   }),
-};
-
-export const BreadcrumbsWithPrimaryContentVfo1: Story = {
-  render: (args) => ({
-    props: args,
-    template: /*html*/ `
-    <bit-header title="Foobar" icon="bwi-bug" class="tw-text-main">
-      <bit-breadcrumbs slot="breadcrumbs">
-        <bit-breadcrumb route="/bar">Bar</bit-breadcrumb>
-        <bit-breadcrumb route="/foo">Foo</bit-breadcrumb>
-      </bit-breadcrumbs>
-      <button bitButton buttonType="primary">New</button>
-    </bit-header>
-  `,
-  }),
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
 };
 
 export const WithTabs: Story = {
@@ -336,22 +234,7 @@ export const WithTabs: Story = {
   }),
 };
 
-export const WithTabsVfo1: Story = {
-  render: (args) => ({
-    props: args,
-    template: /*html*/ `
-    <bit-header title="Foobar" icon="bwi-bug" class="tw-text-main">
-      <bit-tab-nav-bar slot="tabs">
-        <bit-tab-link [route]="['foo']">Foo</bit-tab-link>
-        <bit-tab-link [route]="['bar']">Bar</bit-tab-link>
-      </bit-tab-nav-bar>
-    </bit-header>
-  `,
-  }),
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
-};
-
-export const WithPrefixVfo1: Story = {
+export const WithPrefix: Story = {
   render: (args) => ({
     props: args,
     template: /*html*/ `
@@ -360,7 +243,6 @@ export const WithPrefixVfo1: Story = {
     </bit-header>
   `,
   }),
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
 };
 
 export const WithTitleSuffixComponent: Story = {
@@ -374,7 +256,7 @@ export const WithTitleSuffixComponent: Story = {
   }),
 };
 
-export const WithActiveBreadcrumbAndTitleSuffixVfo1: Story = {
+export const WithActiveBreadcrumbAndTitleSuffix: Story = {
   render: (args: any) => ({
     props: args,
     template: /*html*/ `
@@ -387,5 +269,4 @@ export const WithActiveBreadcrumbAndTitleSuffixVfo1: Story = {
     </bit-header>
   `,
   }),
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
 };

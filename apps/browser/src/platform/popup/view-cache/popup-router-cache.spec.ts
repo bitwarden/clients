@@ -163,6 +163,36 @@ describe("Popup router cache guard", () => {
       },
     ]);
   });
+
+  describe("keepHistoryOnTabChange", () => {
+    const keptOnTabChange = { url: "/a", options: { resetRouterCacheOnTabChange: false } };
+    const resetOnTabChange = { url: "/b", options: { resetRouterCacheOnTabChange: true } };
+
+    it("stops the last route from resetting the history and returns the history it replaced", async () => {
+      const history = [keptOnTabChange, resetOnTabChange];
+      await service.setHistory(history);
+
+      await expect(service.keepHistoryOnTabChange()).resolves.toEqual(history);
+
+      expect(await firstValueFrom(service.history$())).toEqual([
+        keptOnTabChange,
+        { url: "/b", options: { resetRouterCacheOnTabChange: false } },
+      ]);
+    });
+
+    it.each([
+      ["is empty", []],
+      ["is null", null],
+      ["ends on a route that does not reset", [resetOnTabChange, keptOnTabChange]],
+      ["ends on a route with no options", [resetOnTabChange, { url: "/a" }]],
+    ])("returns null and leaves the history alone when it %s", async (_, history) => {
+      await service.setHistory(history);
+
+      await expect(service.keepHistoryOnTabChange()).resolves.toBeNull();
+
+      expect(await firstValueFrom(service.history$())).toEqual(history);
+    });
+  });
 });
 
 describe("resetPopupRouteHistory", () => {

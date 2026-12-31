@@ -37,8 +37,6 @@ import {
 } from "@bitwarden/components";
 
 import { orgIconTile, personalIconTile } from "../../../models/vault-icon-tile";
-import { Vfo1I18nPipe } from "../../../pipes/vfo1-i18n.pipe";
-import { Vfo1TerminologyService } from "../../../services/vfo1-terminology.service";
 import { sharedFolderDisplayName } from "../../../utils/shared-folder-name";
 import {
   CipherFormConfig,
@@ -62,13 +60,9 @@ import { CipherFormContainer } from "../../cipher-form-container";
     IconButtonModule,
     JslibModule,
     CommonModule,
-    Vfo1I18nPipe,
   ],
 })
 export class ItemDetailsSectionComponent implements OnInit {
-  private vfo1TerminologyService = inject(Vfo1TerminologyService);
-  protected readonly vfo1Enabled = this.vfo1TerminologyService.enabled;
-
   private avatarService = inject(AvatarService);
 
   itemDetailsForm = this.formBuilder.group({

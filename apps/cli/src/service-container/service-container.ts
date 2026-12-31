@@ -179,6 +179,7 @@ import { FolderService } from "@bitwarden/common/vault/services/folder/folder.se
 import { NoopRevealedCipherService } from "@bitwarden/common/vault/services/noop-revealed-cipher.service";
 import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
 import { SearchService } from "@bitwarden/common/vault/services/search.service";
+import { SshKeyImporter } from "@bitwarden/common/vault/services/ssh-key-importer";
 import { TotpService } from "@bitwarden/common/vault/services/totp.service";
 import {
   legacyPasswordGenerationServiceFactory,
@@ -390,6 +391,7 @@ export class ServiceContainer {
   registerSdkService: RegisterSdkService;
   sdkLoadService: SdkLoadService;
   cipherAuthorizationService: CipherAuthorizationService;
+  sshKeyImporter: SshKeyImporter;
   ssoUrlService: SsoUrlService;
   masterPasswordApiService: MasterPasswordApiServiceAbstraction;
   cipherEncryptionService: CipherEncryptionService;
@@ -436,11 +438,7 @@ export class ServiceContainer {
       new FlightRecorderLogRecorder(SdkLoadService.Ready.then(() => new FlightRecorderClient())),
     );
     this.cryptoFunctionService = new NodeCryptoFunctionService();
-    this.encryptService = new EncryptServiceImplementation(
-      this.cryptoFunctionService,
-      this.logService,
-      true,
-    );
+    this.encryptService = new EncryptServiceImplementation(this.logService, true);
     this.storageService = new LowdbStorageService(this.logService, null, p, false, true);
     this.secureStorageService = new NodeEnvSecureStorageService(
       this.storageService,
@@ -451,7 +449,7 @@ export class ServiceContainer {
       // BW_SESSION key in the env which is attempted to be used to decrypt the auto
       // unlock user key which obviously fails. So, to resolve this, we will not log
       // MAC failures for secure storage.
-      new EncryptServiceImplementation(this.cryptoFunctionService, this.logService, false),
+      new EncryptServiceImplementation(this.logService, false),
     );
 
     this.memoryStorageService = new MemoryStorageService();
@@ -608,7 +606,6 @@ export class ServiceContainer {
     );
 
     this.keyService = new KeyService(
-      this.cryptoFunctionService,
       this.encryptService,
       this.platformUtilsService,
       this.logService,
@@ -617,6 +614,7 @@ export class ServiceContainer {
       this.accountCryptographicStateService,
       this.biometricsService,
       this.sdkService,
+      this.v2UpgradeTokenStateService,
     );
 
     this.autoUnlockService = new DefaultAutoUnlockService(
@@ -740,7 +738,7 @@ export class ServiceContainer {
 
     this.sendDecryptionService = new SendDecryptionService(
       this.sdkService,
-      this.legacyCompatKeyService,
+      this.keyGenerationService,
     );
 
     this.sendService = new SendService(
@@ -896,7 +894,6 @@ export class ServiceContainer {
 
     this.devicesApiService = new DevicesApiServiceImplementation(this.apiService);
     this.deviceTrustService = new DeviceTrustService(
-      this.cryptoFunctionService,
       this.keyService,
       this.encryptService,
       this.appIdService,
@@ -1227,6 +1224,8 @@ export class ServiceContainer {
       this.accountService,
       this.revealedCipherService,
     );
+
+    this.sshKeyImporter = new SshKeyImporter(this.configService);
 
     this.masterPasswordApiService = new MasterPasswordApiService(this.apiService, this.logService);
     this.encryptedMigrator = new DefaultEncryptedMigrator(

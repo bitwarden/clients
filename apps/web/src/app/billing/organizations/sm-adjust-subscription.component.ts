@@ -1,6 +1,16 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from "@angular/core";
+import {
+  Component,
+  effect,
+  EventEmitter,
+  Input,
+  input,
+  OnDestroy,
+  OnInit,
+  Output,
+  untracked,
+} from "@angular/core";
 import { FormBuilder, Validators } from "@angular/forms";
 import { Subject, firstValueFrom, takeUntil } from "rxjs";
 
@@ -80,6 +90,7 @@ export class SecretsManagerAdjustSubscriptionComponent implements OnInit, OnDest
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-signals
   @Input() options: SecretsManagerSubscriptionOptions;
+  readonly disabled = input(false);
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-output-emitter-ref
   @Output() onAdjusted = new EventEmitter();
@@ -132,7 +143,12 @@ export class SecretsManagerAdjustSubscriptionComponent implements OnInit, OnDest
     private toastService: ToastService,
     private internalOrganizationService: InternalOrganizationServiceAbstraction,
     private accountService: AccountService,
-  ) {}
+  ) {
+    effect(() => {
+      const disabled = this.disabled();
+      untracked(() => this.applyDisabled(disabled));
+    });
+  }
 
   ngOnInit() {
     this.formGroup.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((value) => {
@@ -140,14 +156,14 @@ export class SecretsManagerAdjustSubscriptionComponent implements OnInit, OnDest
       const maxAutoscaleServiceAccountsControl =
         this.formGroup.controls.maxAutoscaleServiceAccounts;
 
-      if (value.limitSeats) {
+      if (value.limitSeats && !this.disabled()) {
         maxAutoscaleSeatsControl.setValidators([Validators.min(value.seatCount)]);
         maxAutoscaleSeatsControl.enable({ emitEvent: false });
       } else {
         maxAutoscaleSeatsControl.disable({ emitEvent: false });
       }
 
-      if (value.limitServiceAccounts) {
+      if (value.limitServiceAccounts && !this.disabled()) {
         maxAutoscaleServiceAccountsControl.setValidators([
           Validators.min(value.additionalServiceAccounts + this.options.baseServiceAccountCount),
         ]);
@@ -212,6 +228,18 @@ export class SecretsManagerAdjustSubscriptionComponent implements OnInit, OnDest
 
     this.onAdjusted.emit();
   };
+
+  /**
+   * Disables without emitting, so the valueChanges handler cannot re-enable a control. Enabling
+   * emits, so the handler restores the limit controls to match their checkboxes.
+   */
+  private applyDisabled(disabled: boolean) {
+    if (disabled) {
+      this.formGroup.disable({ emitEvent: false });
+    } else {
+      this.formGroup.enable();
+    }
+  }
 
   ngOnDestroy() {
     this.destroy$.next();

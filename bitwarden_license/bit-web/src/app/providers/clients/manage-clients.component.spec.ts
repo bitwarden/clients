@@ -296,6 +296,29 @@ describe("ManageClientsComponent", () => {
       expect(filter(loadedClient(0))).toBe(false);
       expect(filter(loadedClient(1))).toBe(true);
     });
+
+    it("applies the ?search= filter on the first render without typing, so an event log link lands on the client", async () => {
+      await render({ clients: [acme, umbrella], queryParams: { search: "client-umb" } });
+
+      const filter = fixture.componentInstance["dataSource"].filter as (
+        client: ProviderOrganizationOrganizationDetailsResponse,
+      ) => boolean;
+      expect(filter(loadedClient(0))).toBe(false);
+      expect(filter(loadedClient(1))).toBe(true);
+    });
+
+    it("filters the clients by id too, so the event log's short id link lands on the client", async () => {
+      await render({ clients: [acme, umbrella] });
+
+      typeInSearch("client-umb");
+      await settle();
+
+      const filter = fixture.componentInstance["dataSource"].filter as (
+        client: ProviderOrganizationOrganizationDetailsResponse,
+      ) => boolean;
+      expect(filter(loadedClient(0))).toBe(false);
+      expect(filter(loadedClient(1))).toBe(true);
+    });
   });
 
   describe("the add menu and the empty state", () => {

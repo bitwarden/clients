@@ -102,6 +102,11 @@ export class SendListItemsContainerComponent {
   }
 
   async copySendLink(send: SendView) {
+    // Sends that don't comply with policy can't be shared
+    if (send.disabled) {
+      return;
+    }
+
     const env = await firstValueFrom(this.environmentService.environment$);
     const link = env.getSendUrl() + send.accessId + "/" + send.urlB64Key;
     this.platformUtilsService.copyToClipboard(link);

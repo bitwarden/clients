@@ -2,15 +2,14 @@ import { TestBed } from "@angular/core/testing";
 import { ActivatedRoute, convertToParamMap, ParamMap } from "@angular/router";
 import { BehaviorSubject, firstValueFrom } from "rxjs";
 
-import { CollectionId } from "@bitwarden/common/types/guid";
+import { CollectionId, OrganizationId } from "@bitwarden/common/types/guid";
 
 import { RoutedVaultFilterModel } from "../models/routed-vault-filter.model";
 
 import { RoutedVaultFilterService } from "./routed-vault-filter.service";
-import { Vfo1TerminologyService } from "./vfo1-terminology.service";
 
 describe("RoutedVaultFilterService", () => {
-  function setup(flagEnabled: boolean, queryParams: Record<string, string> = {}) {
+  function setup(queryParams: Record<string, string> = {}) {
     const paramMap = new BehaviorSubject<ParamMap>(convertToParamMap({}));
     const queryParamMap = new BehaviorSubject<ParamMap>(convertToParamMap(queryParams));
 
@@ -18,20 +17,6 @@ describe("RoutedVaultFilterService", () => {
       providers: [
         RoutedVaultFilterService,
         { provide: ActivatedRoute, useValue: { paramMap, queryParamMap } },
-        {
-          provide: Vfo1TerminologyService,
-          useValue: {
-            enabled: () => flagEnabled,
-            collectionQueryParams: (
-              collectionId: string | null | undefined,
-            ): { collectionId: string | null; sharedFolderId: string | null } => {
-              const value = collectionId ?? null;
-              return flagEnabled
-                ? { sharedFolderId: value, collectionId: null }
-                : { collectionId: value, sharedFolderId: null };
-            },
-          },
-        },
       ],
     });
 
@@ -40,7 +25,7 @@ describe("RoutedVaultFilterService", () => {
 
   describe("filter$ reader", () => {
     it("reads the collection from the legacy collectionId query param", async () => {
-      const service = setup(false, { collectionId: "col-legacy" });
+      const service = setup({ collectionId: "col-legacy" });
 
       const filter = await firstValueFrom(service.filter$);
 
@@ -48,7 +33,7 @@ describe("RoutedVaultFilterService", () => {
     });
 
     it("reads the collection from the new sharedFolderId query param", async () => {
-      const service = setup(true, { sharedFolderId: "col-new" });
+      const service = setup({ sharedFolderId: "col-new" });
 
       const filter = await firstValueFrom(service.filter$);
 
@@ -56,7 +41,7 @@ describe("RoutedVaultFilterService", () => {
     });
 
     it("prefers sharedFolderId over collectionId when both are present", async () => {
-      const service = setup(true, { sharedFolderId: "col-new", collectionId: "col-legacy" });
+      const service = setup({ sharedFolderId: "col-new", collectionId: "col-legacy" });
 
       const filter = await firstValueFrom(service.filter$);
 
@@ -64,7 +49,7 @@ describe("RoutedVaultFilterService", () => {
     });
 
     it("leaves the collection undefined when neither param is present", async () => {
-      const service = setup(false, {});
+      const service = setup({});
 
       const filter = await firstValueFrom(service.filter$);
 
@@ -72,7 +57,7 @@ describe("RoutedVaultFilterService", () => {
     });
 
     it("reads the controlled-access child from its query param", async () => {
-      const service = setup(false, { controlledAccess: "privileged" });
+      const service = setup({ controlledAccess: "privileged" });
 
       const filter = await firstValueFrom(service.filter$);
 
@@ -80,7 +65,7 @@ describe("RoutedVaultFilterService", () => {
     });
 
     it("leaves controlled access undefined when the param is absent", async () => {
-      const service = setup(false, {});
+      const service = setup({});
 
       const filter = await firstValueFrom(service.filter$);
 
@@ -91,19 +76,8 @@ describe("RoutedVaultFilterService", () => {
   describe("createRoute writer", () => {
     const filter: RoutedVaultFilterModel = { collectionId: "col-1" as CollectionId };
 
-    it("writes collectionId and clears sharedFolderId when the flag is off", () => {
-      const service = setup(false);
-
-      const [, extras] = service.createRoute(filter);
-
-      expect(extras?.queryParams).toMatchObject({
-        collectionId: "col-1",
-        sharedFolderId: null,
-      });
-    });
-
-    it("writes sharedFolderId and clears collectionId when the flag is on", () => {
-      const service = setup(true);
+    it("writes sharedFolderId and clears the legacy collectionId", () => {
+      const service = setup();
 
       const [, extras] = service.createRoute(filter);
 
@@ -113,8 +87,19 @@ describe("RoutedVaultFilterService", () => {
       });
     });
 
+    it("writes vaultId and clears the legacy organizationId", () => {
+      const service = setup();
+
+      const [, extras] = service.createRoute({ organizationId: "org-1" as OrganizationId });
+
+      expect(extras?.queryParams).toMatchObject({
+        vaultId: "org-1",
+        organizationId: null,
+      });
+    });
+
     it("clears the controlled-access param when the filter carries no child", () => {
-      const service = setup(false);
+      const service = setup();
 
       const [, extras] = service.createRoute(filter);
 
@@ -122,7 +107,7 @@ describe("RoutedVaultFilterService", () => {
     });
 
     it("writes the selected controlled-access child", () => {
-      const service = setup(false);
+      const service = setup();
 
       const [, extras] = service.createRoute({ controlledAccess: "privileged" });
 
@@ -130,7 +115,7 @@ describe("RoutedVaultFilterService", () => {
     });
 
     it("merges query params so unrelated params are preserved", () => {
-      const service = setup(true);
+      const service = setup();
 
       const [, extras] = service.createRoute(filter);
 

@@ -15,7 +15,7 @@ import { I18nPipe } from "@bitwarden/ui-common";
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  selector: "health-excluded-items-list",
+  selector: "dirt-health-excluded-items-list",
   templateUrl: "./health-excluded-items-list.component.html",
   imports: [
     SectionHeaderComponent,

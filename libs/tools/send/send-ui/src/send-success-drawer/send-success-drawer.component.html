@@ -1,0 +1,17 @@
+<bit-dialog dialogSize="large" background="alt">
+  <ng-container bitDialogTitle>
+    <span>{{ "sendCreated" | i18n }}</span>
+  </ng-container>
+  <ng-container bitDialogContent>
+    <tools-send-success [sendView]="data.send" class="tw-block tw-pt-20"></tools-send-success>
+  </ng-container>
+
+  <ng-container bitDialogFooter>
+    <button type="button" bitButton buttonType="primary" (click)="copyLink()">
+      {{ "copyLink" | i18n }}
+    </button>
+    <button type="button" bitButton buttonType="secondary" bitDialogClose>
+      {{ "close" | i18n }}
+    </button>
+  </ng-container>
+</bit-dialog>

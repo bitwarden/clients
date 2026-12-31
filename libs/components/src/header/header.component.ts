@@ -12,11 +12,7 @@ import {
   viewChild,
   ViewContainerRef,
 } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
-import { of } from "rxjs";
 
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { safeProvider } from "@bitwarden/ui-common";
 
 import { IconComponent } from "../icon";
@@ -59,8 +55,6 @@ import { HeaderContext } from "./header-context";
   },
 })
 export class HeaderComponent {
-  private readonly configService = inject(ConfigService, { optional: true });
-
   private readonly headerContext = inject(HeaderContext);
 
   /**
@@ -72,12 +66,6 @@ export class HeaderComponent {
    * Icon to show before the title
    */
   readonly icon = input<BitwardenIcon>();
-
-  // remove when VFO1 flag is removed
-  protected readonly vfo1Enabled = toSignal(
-    this.configService?.getFeatureFlag$(FeatureFlag.VFO1Foundation) ?? of(false),
-    { initialValue: false },
-  );
 
   /** Whether a projected `bit-breadcrumbs` has taken over rendering the page's `<h1>`. */
   protected readonly hasPromotedHeading = this.headerContext.hasPromotedHeading;

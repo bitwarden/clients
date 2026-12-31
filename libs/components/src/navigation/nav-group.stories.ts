@@ -3,10 +3,8 @@ import { ChangeDetectionStrategy, Component, importProvidersFrom } from "@angula
 import { RouterModule } from "@angular/router";
 import { StoryObj, Meta, moduleMetadata, applicationConfig } from "@storybook/angular";
 
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { GlobalStateProvider } from "@bitwarden/state";
-import { enabledFlags } from "@bitwarden/storybook";
 
 import { BerryComponent } from "../berry";
 import { ChipActionComponent } from "../chips";
@@ -118,11 +116,6 @@ export const Default: StoryObj<NavGroupComponent> = {
   }),
 };
 
-export const DefaultVfo1: StoryObj<NavGroupComponent> = {
-  ...Default,
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
-};
-
 export const HideEmptyGroups: StoryObj<NavGroupComponent & { renderChildren: boolean }> = {
   args: {
     hideIfEmpty: true,
@@ -180,11 +173,6 @@ export const Secondary: StoryObj<NavGroupComponent> = {
   }),
 };
 
-export const SecondaryVfo1: StoryObj<NavGroupComponent> = {
-  ...Secondary,
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
-};
-
 export const NestedGroups: StoryObj<NavGroupComponent> = {
   render: (args) => ({
     props: args,
@@ -209,13 +197,8 @@ export const NestedGroups: StoryObj<NavGroupComponent> = {
   }),
 };
 
-export const NestedGroupsVfo1: StoryObj<NavGroupComponent> = {
-  ...NestedGroups,
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
-};
-
 /** Leaf rows reserve the toggle's width only when a row in their own group or section has one. */
-export const NestedGroupsInSectionsVfo1: StoryObj<NavGroupComponent> = {
+export const NestedGroupsInSections: StoryObj<NavGroupComponent> = {
   render: (args) => ({
     props: args,
     template: /*html*/ `
@@ -238,7 +221,6 @@ export const NestedGroupsInSectionsVfo1: StoryObj<NavGroupComponent> = {
       </bit-side-nav>
     `,
   }),
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
 };
 
 export const ForcedActive: StoryObj<NavGroupComponent> = {
@@ -334,20 +316,13 @@ export const WithHoverReveal: StoryObj<NavGroupComponent> = {
   },
 };
 
-export const WithHoverRevealVfo1: StoryObj<NavGroupComponent> = {
-  ...WithHoverReveal,
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
-};
-
 /**
  * A `bit-icon-tile` projected into a top-level nav group becomes its leading glyph — no `slot`
  * attribute needed, the tile is matched by its own selector. (Other leading content still uses
- * `slot="start"`.) This is only available for v2 top-level groups (this story enables the
- * VFO1Foundation flag) — the collapse toggle owns the leading position for v1 groups and v2
- * nested groups.
+ * `slot="start"`.) This is only available for top-level groups — the collapse toggle owns the
+ * leading position for nested groups.
  */
 export const WithStartSlot: StoryObj<NavGroupComponent> = {
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
   render: (args) => ({
     props: args,
     template: /*html*/ `
@@ -446,38 +421,8 @@ export const InteractionStates: StoryObj<NavGroupComponent> = {
       </bit-side-nav>
       `,
   }),
-  play: async ({ canvas }) => {
-    const hoverNavGroups = await canvas.findAllByTestId("nav-group-hover");
-    const focusNavGroups = await canvas.findAllByTestId("nav-group-focus");
-
-    // make sure everything is rendered before we try to add test classes
-    await canvas.findAllByTestId("nav-group-collapse-arrow");
-
-    hoverNavGroups.forEach((navGroup) => {
-      const collapseArrowBtn = navGroup.querySelector('[data-testid="nav-group-collapse-arrow"]');
-      collapseArrowBtn?.classList.add("tw-test-hover");
-    });
-
-    focusNavGroups.forEach((navGroup) => {
-      const collapseArrowBtn = navGroup.querySelector('[data-testid="nav-group-collapse-arrow"]');
-      collapseArrowBtn?.classList.add("tw-test-focus-visible");
-    });
-  },
-  parameters: {
-    chromatic: {
-      modes: {
-        light: { theme: "light" },
-        dark: { theme: "dark" },
-      },
-    },
-  },
-};
-
-export const InteractionStatesVfo1: StoryObj<NavGroupComponent> = {
-  ...InteractionStates,
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
-  // Unlike v1, the collapse arrow is a decorative icon for v2 top-level groups — the nav-item row
-  // is the interactive surface. Force the states on the row container instead.
+  // The collapse arrow is a decorative icon for top-level groups — the nav-item row is the
+  // interactive surface. Force the states on the row container instead.
   play: async ({ canvas }) => {
     const hoverNavGroups = await canvas.findAllByTestId("nav-group-hover");
     const focusNavGroups = await canvas.findAllByTestId("nav-group-focus");
@@ -496,5 +441,13 @@ export const InteractionStatesVfo1: StoryObj<NavGroupComponent> = {
       // apply the shared fvw ring utilities directly to mirror the focused state.
       container?.classList.add(...FVW_RING_CLASSES.split(" "));
     });
+  },
+  parameters: {
+    chromatic: {
+      modes: {
+        light: { theme: "light" },
+        dark: { theme: "dark" },
+      },
+    },
   },
 };

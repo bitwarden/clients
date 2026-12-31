@@ -2,12 +2,12 @@
   [formGroup]="confirmForm"
   [bitSubmit]="submit"
   bit-dialog
+  [subtitle]="params.name"
   dialogSize="large"
   [loading]="loading"
 >
   <span bitDialogTitle>
     {{ "confirmUser" | i18n }}
-    <small class="tw-text-muted">{{ params.name }}</small>
   </span>
   <div bitDialogContent>
     <p bitTypography="body1">

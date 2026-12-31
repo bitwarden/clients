@@ -67,12 +67,21 @@
         <a bitLink routerLink="projects" class="tw-ml-2">{{ "viewAll" | i18n }}</a>
       </div>
       <h2 slot="summary" class="tw-mb-0" bitTypography="h2" noMargin>{{ "projects" | i18n }}</h2>
-      <sm-projects-list
-        (newProjectEvent)="openNewProjectDialog()"
-        (editProjectEvent)="openEditProject($event)"
-        (deleteProjectEvent)="openDeleteProjectDialog($event)"
-        [projects]="view.latestProjects"
-      ></sm-projects-list>
+      @if (tableV2Enabled()) {
+        <sm-projects-list-v2
+          (newProjectEvent)="openNewProjectDialog()"
+          (editProjectEvent)="openEditProject($event)"
+          (deleteProjectEvent)="openDeleteProjectDialog($event)"
+          [projects]="view.latestProjects"
+        ></sm-projects-list-v2>
+      } @else {
+        <sm-projects-list
+          (newProjectEvent)="openNewProjectDialog()"
+          (editProjectEvent)="openEditProject($event)"
+          (deleteProjectEvent)="openDeleteProjectDialog($event)"
+          [projects]="view.latestProjects"
+        ></sm-projects-list>
+      }
     </sm-section>
     <sm-section>
       <div *ngIf="view.allSecrets.length > 0" class="tw-ml-auto tw-mt-4 tw-max-w-max">
@@ -80,18 +89,33 @@
         <a bitLink routerLink="secrets" class="tw-ml-2">{{ "viewAll" | i18n }}</a>
       </div>
       <h2 slot="summary" class="tw-mb-0" bitTypography="h2" noMargin>{{ "secrets" | i18n }}</h2>
-      <sm-secrets-list
-        baseRoute="secrets"
-        (deleteSecretsEvent)="openDeleteSecret($event)"
-        (newSecretEvent)="openNewSecretDialog()"
-        (editSecretEvent)="openEditSecret($event)"
-        (viewSecretEvent)="openViewSecret($event)"
-        (copySecretNameEvent)="copySecretName($event)"
-        (copySecretValueEvent)="copySecretValue($event)"
-        (copySecretUuidEvent)="copySecretUuid($event)"
-        (viewVersionHistoryEvent)="openVersionHistory($event)"
-        [secrets]="view.latestSecrets"
-      ></sm-secrets-list>
+      @if (tableV2Enabled()) {
+        <sm-secrets-list-v2
+          baseRoute="secrets"
+          (deleteSecretsEvent)="openDeleteSecret($event)"
+          (newSecretEvent)="openNewSecretDialog()"
+          (editSecretEvent)="openEditSecret($event)"
+          (viewSecretEvent)="openViewSecret($event)"
+          (copySecretNameEvent)="copySecretName($event)"
+          (copySecretValueEvent)="copySecretValue($event)"
+          (copySecretUuidEvent)="copySecretUuid($event)"
+          (viewVersionHistoryEvent)="openVersionHistory($event)"
+          [secrets]="view.latestSecrets"
+        ></sm-secrets-list-v2>
+      } @else {
+        <sm-secrets-list
+          baseRoute="secrets"
+          (deleteSecretsEvent)="openDeleteSecret($event)"
+          (newSecretEvent)="openNewSecretDialog()"
+          (editSecretEvent)="openEditSecret($event)"
+          (viewSecretEvent)="openViewSecret($event)"
+          (copySecretNameEvent)="copySecretName($event)"
+          (copySecretValueEvent)="copySecretValue($event)"
+          (copySecretUuidEvent)="copySecretUuid($event)"
+          (viewVersionHistoryEvent)="openVersionHistory($event)"
+          [secrets]="view.latestSecrets"
+        ></sm-secrets-list>
+      }
     </sm-section>
   </div>
 </div>

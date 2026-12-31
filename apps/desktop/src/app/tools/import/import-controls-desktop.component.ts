@@ -12,12 +12,14 @@ import {
   ImportUpgradeProviders,
   importTypeFromRoute,
   navigateCarryingImportParams,
+  OnePasswordSsoBrowser,
   SYSTEM_SERVICE_PROVIDER,
 } from "@bitwarden/importer-ui";
 import { safeProvider } from "@bitwarden/ui-common";
 import { vaultCommandsAfterImport } from "@bitwarden/vault";
 
 import { DesktopImportUpgradeMetadataService } from "./desktop-import-upgrade-metadata.service";
+import { DesktopOnePasswordSsoBrowser } from "./desktop-onepassword-sso-browser";
 
 @Component({
   templateUrl: "import-controls-desktop.component.html",
@@ -29,6 +31,11 @@ import { DesktopImportUpgradeMetadataService } from "./desktop-import-upgrade-me
       provide: ImportUpgradeMetadataServiceAbstraction,
       useClass: DesktopImportUpgradeMetadataService,
       deps: [SYSTEM_SERVICE_PROVIDER, I18nService],
+    }),
+    safeProvider({
+      provide: OnePasswordSsoBrowser,
+      useClass: DesktopOnePasswordSsoBrowser,
+      deps: [],
     }),
   ],
 })

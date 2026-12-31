@@ -10,7 +10,7 @@ import { DriversLicenseView } from "@bitwarden/common/vault/models/view/drivers-
 import { FieldView } from "@bitwarden/common/vault/models/view/field.view";
 import { IdentityView } from "@bitwarden/common/vault/models/view/identity.view";
 import { PassportView } from "@bitwarden/common/vault/models/view/passport.view";
-import { import_ssh_key, SshKeyView } from "@bitwarden/sdk-internal";
+import { SshKeyImporter } from "@bitwarden/common/vault/services/ssh-key-importer";
 
 import { ImportResult } from "../../models/import-result";
 import { Importer } from "../importer";
@@ -26,6 +26,7 @@ type Reference = {
 export class KeeperJsonImporter extends KeeperImporter implements Importer {
   private references: Map<string, Reference[]> = new Map<string, Reference[]>();
   private idToCipher: Map<string, CipherView> = new Map<string, CipherView>();
+  private sshKeyImporter = new SshKeyImporter(this.configService);
 
   async parse(data: string): Promise<ImportResult> {
     const result = new ImportResult();
@@ -61,6 +62,8 @@ export class KeeperJsonImporter extends KeeperImporter implements Importer {
     const useNewDedicatedTypes = await this.configService.getFeatureFlag(
       FeatureFlag.PM32009NewItemTypes,
     );
+    await this.sshKeyImporter.loadFeatureFlags();
+
     keeperExport.records.forEach((record) => {
       const cipher = this.initLoginCipher();
       cipher.name = this.getValueOrDefault(record.title);
@@ -248,23 +251,16 @@ export class KeeperJsonImporter extends KeeperImporter implements Importer {
       return false;
     }
 
-    let keyView: SshKeyView | null = null;
     try {
-      keyView = import_ssh_key(privateKey, cipher.login.password);
+      cipher.sshKey = this.sshKeyImporter.import(privateKey, cipher.login.password);
     } catch {
       this.logService.warning(
         `Unable to import SSH key (id: ${record.uid}, title: ${record.title})`,
       );
       return false;
     }
-    if (!keyView) {
-      return false;
-    }
 
     cipher.type = CipherType.SshKey;
-    cipher.sshKey.privateKey = keyView.privateKey;
-    cipher.sshKey.publicKey = keyView.publicKey;
-    cipher.sshKey.keyFingerprint = keyView.fingerprint;
 
     this.copyLoginPropertiesAsCustomFields(cipher);
 

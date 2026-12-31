@@ -66,12 +66,15 @@ import {
   folderValues,
   hasMultipleVaults,
   matchesFolder,
+  matchesPasskey,
   matchesSharedFolder,
   matchesType,
   matchesVault,
   NO_FOLDER,
   organizationNameForScope,
   OrgIconDirective,
+  PASSKEY_FILTER,
+  type PasskeyFilterValue,
   sharedFolderValues,
   VAULT_ITEM_FILTER,
   type VaultItemFilter,
@@ -79,7 +82,6 @@ import {
   type VaultItemsTableFilters,
   VaultNavService,
   VaultScopeType,
-  Vfo1I18nPipe,
 } from "@bitwarden/vault";
 
 import BrowserPopupUtils from "../../../../../platform/browser/browser-popup-utils";
@@ -111,6 +113,7 @@ function subtreeValues(nodes: readonly FilterOptionNode<string>[]): string[] {
 /** The built-in chips' selection keys. A contributed filter's key must differ. */
 const BUILT_IN_FILTER_KEYS: ReadonlySet<string> = new Set([
   "cipherType",
+  "passkey",
   "organization",
   "collection",
   "folder",
@@ -169,7 +172,6 @@ function contributedFilter(filter: VaultItemFilter | null): VaultItemFilter | nu
     ItemMoreOptionsComponent,
     VaultRowSubtitleComponent,
     OrgIconDirective,
-    Vfo1I18nPipe,
     ButtonModule,
   ],
 })
@@ -211,6 +213,8 @@ export class VaultPopupListTableComponent {
   private readonly tableEl = viewChild(BitTableV2Component);
 
   protected readonly CipherViewLikeUtils = CipherViewLikeUtils;
+
+  protected readonly PASSKEY_FILTER = PASSKEY_FILTER;
 
   protected readonly deactivatedIcon = DeactivatedOrg;
 
@@ -267,6 +271,7 @@ export class VaultPopupListTableComponent {
     row: VaultTableRow,
     values: {
       cipherType?: CipherType | null;
+      passkey?: PasskeyFilterValue | null;
       organization?: string[];
       collection?: string[];
       folder?: string[];
@@ -274,6 +279,7 @@ export class VaultPopupListTableComponent {
     },
   ): boolean =>
     matchesType(row.cipher, values.cipherType) &&
+    matchesPasskey(row.cipher, values.passkey) &&
     matchesVault(row.cipher, values.organization) &&
     matchesSharedFolder(row.cipher, values.collection) &&
     matchesFolder(row.cipher, values.folder) &&
@@ -319,6 +325,7 @@ export class VaultPopupListTableComponent {
     const values = this.tableEl()?.filterValues() as
       | {
           cipherType?: CipherType | null;
+          passkey?: PasskeyFilterValue | null;
           organization?: string[];
           collection?: string[];
           folder?: string[];
@@ -331,6 +338,7 @@ export class VaultPopupListTableComponent {
     return {
       search: this.hasSearchText() ? values?.search : undefined,
       type: values?.cipherType ?? undefined,
+      passkey: values?.passkey ?? undefined,
       vault: values?.organization,
       sharedFolder: values?.collection,
       folder: values?.folder,

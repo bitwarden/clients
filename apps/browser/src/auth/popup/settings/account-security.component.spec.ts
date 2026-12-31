@@ -485,6 +485,26 @@ describe("AccountSecurityComponent", () => {
       ).toHaveBeenCalledWith(false, mockUserId);
     });
 
+    it("clears the vault timeout suppression when disabled", async () => {
+      permissionsGrantedSpy.mockResolvedValue(true);
+
+      await component.ngOnInit();
+      await component.updateAllowSharingUnlockStateWithDesktop(false);
+
+      expect(vaultTimeoutSettingsService.clearVaultTimeoutSuppression).toHaveBeenCalledWith(
+        mockUserId,
+      );
+    });
+
+    it("keeps the vault timeout suppression when enabled", async () => {
+      permissionsGrantedSpy.mockResolvedValue(true);
+
+      await component.ngOnInit();
+      await component.updateAllowSharingUnlockStateWithDesktop(true);
+
+      expect(vaultTimeoutSettingsService.clearVaultTimeoutSuppression).not.toHaveBeenCalled();
+    });
+
     it("pops out to request the permission when not granted and not in a popout", async () => {
       permissionsGrantedSpy.mockResolvedValue(false);
       jest.spyOn(BrowserPopupUtils, "inPopout").mockReturnValue(false);

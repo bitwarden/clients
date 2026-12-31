@@ -1,6 +1,7 @@
 import { Dialog, DialogRef } from "@angular/cdk/dialog";
 import { ChangeDetectionStrategy, Component, signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { FormControl, ReactiveFormsModule } from "@angular/forms";
 import { By } from "@angular/platform-browser";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -409,5 +410,42 @@ describe("SearchComponent arbitration", () => {
     press();
 
     expect(document.activeElement).toBe(inputs()[0]);
+  });
+});
+
+describe("SearchComponent when the form reverts a change before the next render", () => {
+  @Component({
+    imports: [ReactiveFormsModule, SearchComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `<bit-search [formControl]="ctrl" />`,
+  })
+  class FormHostComponent {
+    readonly ctrl = new FormControl("a", { nonNullable: true });
+  }
+
+  it("shows the reverted text", async () => {
+    await TestBed.configureTestingModule({
+      imports: [FormHostComponent],
+      providers: [
+        { provide: Dialog, useValue: dialogWith([]) },
+        { provide: I18nService, useFactory: i18nMock },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(FormHostComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const input = fixture.nativeElement.querySelector("input") as HTMLInputElement;
+    expect(input.value).toBe("a");
+    const ctrl = fixture.componentInstance.ctrl;
+    ctrl.valueChanges.subscribe(() => ctrl.setValue("a", { emitEvent: false }));
+
+    input.value = "ab";
+    input.dispatchEvent(new Event("input"));
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(ctrl.value).toBe("a");
+    expect(input.value).toBe("a");
   });
 });

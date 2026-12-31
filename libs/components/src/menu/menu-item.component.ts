@@ -86,6 +86,8 @@ export class MenuItemComponent implements FocusableOption {
 
   protected readonly classList = computed(() => [
     "tw-block",
+    "[&:disabled_bit-berry]:tw-hidden",
+    "[&[aria-disabled=true]_bit-berry]:tw-hidden",
     ...menuItemBaseStyles,
     ...this.computedStyles(),
   ]);

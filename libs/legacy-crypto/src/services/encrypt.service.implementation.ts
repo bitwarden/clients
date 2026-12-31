@@ -3,9 +3,8 @@
 import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { LogService, measured, PerfTrackGroup } from "@bitwarden/logging";
-import { PureCrypto } from "@bitwarden/sdk-internal";
+import { PureCrypto, UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 
-import { CryptoFunctionService } from "../abstractions/crypto-function.service";
 import { EncryptService } from "../abstractions/encrypt.service";
 import { EncryptionType } from "../enums/encryption-type.enum";
 import { EncArrayBuffer } from "../models/enc-array-buffer";
@@ -17,7 +16,6 @@ const PERF_TRACK = "Legacy Crypto";
 
 export class EncryptServiceImplementation implements EncryptService {
   constructor(
-    protected cryptoFunctionService: CryptoFunctionService,
     protected logService: LogService,
     protected logMacFailures: boolean,
   ) {}
@@ -161,27 +159,6 @@ export class EncryptServiceImplementation implements EncryptService {
     );
   }
   @measured(PERF_TRACK_GROUP, PERF_TRACK)
-  async unwrapEncapsulationKey(
-    wrappedEncapsulationKey: EncString,
-    wrappingKey: SymmetricCryptoKey,
-  ): Promise<Uint8Array> {
-    if (wrappedEncapsulationKey == null) {
-      throw new Error("No wrappedEncapsulationKey provided for unwrapping.");
-    }
-    if (wrappingKey == null) {
-      throw new Error("No wrappingKey provided for unwrapping.");
-    }
-    if (wrappedEncapsulationKey.encryptionType === EncryptionType.AesCbc256_B64) {
-      throw new Error("Decryption of AesCbc256_B64 encrypted data is disabled.");
-    }
-
-    await SdkLoadService.Ready;
-    return PureCrypto.unwrap_public_key_encryption_public_key(
-      wrappedEncapsulationKey.encryptedString,
-      wrappingKey.toEncoded(),
-    );
-  }
-  @measured(PERF_TRACK_GROUP, PERF_TRACK)
   async unwrapSymmetricKey(
     keyToBeUnwrapped: EncString,
     wrappingKey: SymmetricCryptoKey,
@@ -203,15 +180,10 @@ export class EncryptServiceImplementation implements EncryptService {
   }
 
   @measured(PERF_TRACK_GROUP, PERF_TRACK)
-  async hash(value: string | Uint8Array, algorithm: "sha1" | "sha256" | "sha512"): Promise<string> {
-    const hashArray = await this.cryptoFunctionService.hash(value, algorithm);
-    return Utils.fromBufferToB64(hashArray);
-  }
-
-  @measured(PERF_TRACK_GROUP, PERF_TRACK)
   async encapsulateKeyUnsigned(
     sharedKey: SymmetricCryptoKey,
     encapsulationKey: Uint8Array,
+    namespace: UnsignedSharedKeyNamespace,
   ): Promise<EncString> {
     if (sharedKey == null) {
       throw new Error("No sharedKey provided for encapsulation");
@@ -221,7 +193,11 @@ export class EncryptServiceImplementation implements EncryptService {
     }
     await SdkLoadService.Ready;
     return new EncString(
-      PureCrypto.encapsulate_key_unsigned(sharedKey.toEncoded(), encapsulationKey),
+      PureCrypto.encapsulate_key_unsigned(
+        sharedKey.toSdk(),
+        Utils.fromBufferToB64(encapsulationKey),
+        namespace,
+      ),
     );
   }
 
@@ -229,6 +205,7 @@ export class EncryptServiceImplementation implements EncryptService {
   async decapsulateKeyUnsigned(
     encryptedSharedKey: EncString,
     decapsulationKey: Uint8Array,
+    namespace: UnsignedSharedKeyNamespace,
   ): Promise<SymmetricCryptoKey> {
     if (encryptedSharedKey == null) {
       throw new Error("No encryptedSharedKey provided for decapsulation");
@@ -238,10 +215,11 @@ export class EncryptServiceImplementation implements EncryptService {
     }
 
     await SdkLoadService.Ready;
-    const keyBytes = PureCrypto.decapsulate_key_unsigned(
+    const key = PureCrypto.decapsulate_key_unsigned(
       encryptedSharedKey.encryptedString,
       decapsulationKey,
+      namespace,
     );
-    return new SymmetricCryptoKey(keyBytes);
+    return SymmetricCryptoKey.fromSdk(key);
   }
 }

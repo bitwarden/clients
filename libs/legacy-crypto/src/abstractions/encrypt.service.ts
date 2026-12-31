@@ -1,3 +1,5 @@
+import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
+
 import { EncArrayBuffer } from "../models/enc-array-buffer";
 import { EncString } from "../models/enc-string";
 import { SymmetricCryptoKey } from "../models/symmetric-crypto-key";
@@ -109,18 +111,6 @@ export abstract class EncryptService {
     wrappingKey: SymmetricCryptoKey,
   ): Promise<Uint8Array>;
   /**
-   * Wraps an encapsulation key (Public key) with a symmetric key
-   * @see {@link https://en.wikipedia.org/wiki/Key_wrap}
-   * @param encapsulationKeySpki - The public key in SPKI format
-   * @param wrappingKey - The symmetric key to wrap the public key with
-   * @returns The unwrapped public key as a Uint8Array
-   * @throws Error if unwrapping fails
-   */
-  abstract unwrapEncapsulationKey(
-    wrappedEncapsulationKey: EncString,
-    wrappingKey: SymmetricCryptoKey,
-  ): Promise<Uint8Array>;
-  /**
    * Unwraps a symmetric key with another symmetric key
    * @see {@link https://en.wikipedia.org/wiki/Key_wrap}
    * @param keyToBeWrapped - The symmetric key to wrap
@@ -142,10 +132,12 @@ export abstract class EncryptService {
    *
    * @param sharedKey - The symmetric key that is to be shared
    * @param encapsulationKey - The encapsulation key (public key) of the receiver that the key is shared with
+   * @param namespace - The purpose of the shared key; decapsulation must use the same namespace
    */
   abstract encapsulateKeyUnsigned(
     sharedKey: SymmetricCryptoKey,
     encapsulationKey: Uint8Array,
+    namespace: UnsignedSharedKeyNamespace,
   ): Promise<EncString>;
   /**
    * Decapsulates a shared symmetric key with an asymmetric private key
@@ -153,21 +145,13 @@ export abstract class EncryptService {
    * @see {@link https://en.wikipedia.org/wiki/Key_encapsulation_mechanism}
    * @param encryptedSharedKey - The encrypted shared symmetric key
    * @param decapsulationKey - The key to decapsulate with (private key)
+   * @param namespace - The purpose of the shared key, as passed to encapsulation
    * @return The decapsulated symmetric key
    * @throws Error if decapsulation fails
    */
   abstract decapsulateKeyUnsigned(
     encryptedSharedKey: EncString,
     decapsulationKey: Uint8Array,
+    namespace: UnsignedSharedKeyNamespace,
   ): Promise<SymmetricCryptoKey>;
-
-  /**
-   * Generates a base64-encoded hash of the given value
-   * @param value The value to hash
-   * @param algorithm The hashing algorithm to use
-   */
-  abstract hash(
-    value: string | Uint8Array,
-    algorithm: "sha1" | "sha256" | "sha512",
-  ): Promise<string>;
 }

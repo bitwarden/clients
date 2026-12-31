@@ -22,6 +22,7 @@ import {
   SymmetricCryptoKey,
 } from "@bitwarden/legacy-crypto";
 import { Cart } from "@bitwarden/pricing";
+import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 import { UserId } from "@bitwarden/user-core";
 
 import { AccountBillingClient, SubscriberBillingClient } from "../../../../clients";
@@ -171,7 +172,10 @@ export class PremiumOrgUpgradeService {
     orgKey: SymmetricCryptoKey;
     activeUserId: UserId;
   }> {
-    const orgKey = await this.legacyCompatKeyService.makeOrgKey<OrgKey>(activeUserId);
+    const orgKey = await this.legacyCompatKeyService.makeOrgKey<OrgKey>(
+      activeUserId,
+      UnsignedSharedKeyNamespace.OrganizationKey,
+    );
     const key = orgKey[0].encryptedString as string;
     const collection = await this.encryptService.encryptString(
       this.i18nService.t("defaultSharedFolder"),

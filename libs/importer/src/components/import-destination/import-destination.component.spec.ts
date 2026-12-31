@@ -1,9 +1,9 @@
-import { LiveAnnouncer } from "@angular/cdk/a11y";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, of, Subject, throwError } from "rxjs";
 
+import { AbstractThemingService } from "@bitwarden/angular/platform/services/theming/theming.service.abstraction";
 import {
   CollectionType,
   CollectionTypes,
@@ -13,11 +13,13 @@ import { Account, AccountService } from "@bitwarden/common/auth/abstractions/acc
 import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { ThemeTypes } from "@bitwarden/common/platform/enums";
 import { CollectionId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { DialogService, ToastService } from "@bitwarden/components";
+import { CipherTypeCount, CipherType as SdkCipherType, ImportError } from "@bitwarden/sdk-internal";
 
 import {
   ImportDestinationKind,
@@ -27,6 +29,11 @@ import {
   ImportResultError,
   ImportResultErrorKey,
 } from "../../models";
+import { OpenedOnePasswordAccount } from "../../sdk";
+import {
+  onePasswordHandle,
+  openedOnePasswordAccount,
+} from "../../sdk/testing/opened-onepassword-account";
 import {
   DefaultImportStagingService,
   ImportDestinationServiceAbstraction,
@@ -46,6 +53,16 @@ import {
 } from "../import-confirmation";
 
 import { ImportDestinationComponent } from "./import-destination.component";
+
+// `isImportError` is a WASM call; tell SDK errors apart by name instead.
+jest.mock("@bitwarden/sdk-internal", () => ({
+  ...jest.requireActual("@bitwarden/sdk-internal"),
+  isImportError: (error: unknown) => error instanceof Error && error.name === "ImportError",
+}));
+
+function importError(variant: ImportError["variant"]): ImportError {
+  return Object.assign(new Error(variant), { name: "ImportError" as const, variant });
+}
 
 const POLICY_URL = "https://bitwarden.com/help/policies/#manage-item-types";
 
@@ -123,7 +140,6 @@ describe("ImportDestinationComponent", () => {
   let toastService: MockProxy<ToastService>;
   let syncService: MockProxy<SyncService>;
   let logService: MockProxy<LogService>;
-  let liveAnnouncer: MockProxy<LiveAnnouncer>;
 
   const component = () => fixture.componentInstance as any;
   const byId = (id: string) => fixture.debugElement.query(By.css(`#${id}`));
@@ -162,7 +178,7 @@ describe("ImportDestinationComponent", () => {
         { provide: ToastService, useValue: toastService },
         { provide: SyncService, useValue: syncService },
         { provide: LogService, useValue: logService },
-        { provide: LiveAnnouncer, useValue: liveAnnouncer },
+        { provide: AbstractThemingService, useValue: { theme$: of(ThemeTypes.Light) } },
         {
           provide: I18nService,
           useValue: mock<I18nService>({
@@ -197,7 +213,6 @@ describe("ImportDestinationComponent", () => {
     syncService = mock<SyncService>();
     syncService.fullSync.mockResolvedValue(true);
     logService = mock<LogService>();
-    liveAnnouncer = mock<LiveAnnouncer>();
   });
 
   describe("in the admin console", () => {
@@ -1176,7 +1191,6 @@ describe("ImportDestinationComponent", () => {
     describe("shared folder errors", () => {
       const checkboxId = "import-destination_input_move-to-shared-folder";
       const selectId = "import-destination_select_shared-folder";
-      const requiredError = { sharedFolderRequired: { message: "importSharedFolderRequired" } };
       const withSharedFolder = () =>
         destinations$.next({
           options: [
@@ -1195,7 +1209,7 @@ describe("ImportDestinationComponent", () => {
 
       beforeEach(() => withSharedFolder());
 
-      it("shows an inline error under the unchecked checkbox when items would be unassigned", async () => {
+      it("shows an error toast when items would be unassigned, leaving the checkbox untouched", async () => {
         stageParsed();
         await setup();
         destinationService.hasUnassignedItems.mockResolvedValue(true);
@@ -1204,30 +1218,20 @@ describe("ImportDestinationComponent", () => {
         await submit();
         fixture.detectChanges();
 
-        expect(component().moveToSharedFolderControl.errors).toEqual(requiredError);
-        expect(component().moveToSharedFolderControl.touched).toBe(true);
-        expect(inlineErrorText()).toBe(true);
-        expect(toastService.showToast).not.toHaveBeenCalled();
+        expect(toastService.showToast).toHaveBeenCalledWith({
+          variant: "error",
+          title: undefined,
+          message: "importUnassignedItemsRequireSharedFolder",
+        });
+        expect(component().moveToSharedFolderControl.errors).toBeNull();
+        expect(component().moveToSharedFolderControl.touched).toBe(false);
+        expect(inlineErrorText()).toBe(false);
         expect(dialogService.openSimpleDialog).not.toHaveBeenCalled();
         expect(importService.importImportResult).not.toHaveBeenCalled();
         expect(stagingService.current()).toBeDefined();
       });
 
-      it("announces the checkbox error, which has no live region of its own", async () => {
-        stageParsed();
-        await setup();
-        destinationService.hasUnassignedItems.mockResolvedValue(true);
-        selectOrganization();
-
-        await submit();
-
-        expect(liveAnnouncer.announce).toHaveBeenCalledWith(
-          "importSharedFolderRequired",
-          "assertive",
-        );
-      });
-
-      it("keeps the dropdown hidden and moves focus to the checkbox", async () => {
+      it("keeps the dropdown hidden and does not move focus to the checkbox", async () => {
         stageParsed();
         await setup();
         destinationService.hasUnassignedItems.mockResolvedValue(true);
@@ -1237,10 +1241,10 @@ describe("ImportDestinationComponent", () => {
         fixture.detectChanges();
 
         expect(byId(selectId)).toBeNull();
-        expect(document.activeElement).toBe(byId(checkboxId).nativeElement);
+        expect(document.activeElement).not.toBe(byId(checkboxId).nativeElement);
       });
 
-      it("shows the same inline error for a file the SDK imports, which can't go to an org without a folder", async () => {
+      it("shows the same toast for a file the SDK imports, which can't go to an org without a folder", async () => {
         stagingService.stage({
           kind: "sdk",
           format: "keepasskdbx",
@@ -1253,8 +1257,12 @@ describe("ImportDestinationComponent", () => {
         await submit();
         fixture.detectChanges();
 
-        expect(component().moveToSharedFolderControl.errors).toEqual(requiredError);
-        expect(toastService.showToast).not.toHaveBeenCalled();
+        expect(toastService.showToast).toHaveBeenCalledWith({
+          variant: "error",
+          title: undefined,
+          message: "importUnassignedItemsRequireSharedFolder",
+        });
+        expect(component().moveToSharedFolderControl.errors).toBeNull();
         expect(importService.importWithSdk).not.toHaveBeenCalled();
       });
 
@@ -1271,39 +1279,8 @@ describe("ImportDestinationComponent", () => {
         expect(component().sharedFolderControl.touched).toBe(true);
         expect(inlineErrorText()).toBe(true);
         expect(byId(selectId).nativeElement.contains(document.activeElement)).toBe(true);
-        // The dropdown's own error is already a live region.
-        expect(liveAnnouncer.announce).not.toHaveBeenCalled();
         expect(toastService.showToast).not.toHaveBeenCalled();
         expect(importService.importImportResult).not.toHaveBeenCalled();
-      });
-
-      it("clears the error when the box is checked", async () => {
-        stageParsed();
-        await setup();
-        destinationService.hasUnassignedItems.mockResolvedValue(true);
-        selectOrganization();
-        await submit();
-
-        component().moveToSharedFolderControl.setValue(true);
-        fixture.detectChanges();
-
-        expect(component().moveToSharedFolderControl.errors).toBeNull();
-        expect(byId(selectId)).not.toBeNull();
-      });
-
-      it("clears the error when the destination changes, even back to the same org", async () => {
-        stageParsed();
-        await setup();
-        destinationService.hasUnassignedItems.mockResolvedValue(true);
-        selectOrganization();
-        await submit();
-
-        selectOrganization("organization:b");
-        selectOrganization("organization:a");
-
-        expect(component().moveToSharedFolderControl.errors).toBeNull();
-        expect(component().moveToSharedFolderControl.touched).toBe(false);
-        expect(inlineErrorText()).toBe(false);
       });
 
       it("imports into the org without a folder when every item already has a collection", async () => {
@@ -1320,10 +1297,11 @@ describe("ImportDestinationComponent", () => {
     });
 
     describe("an org where the user manages no shared folder", () => {
-      const calloutShown = () =>
-        (fixture.nativeElement as HTMLElement).textContent?.includes(
-          "importNoSharedFoldersForOrg:No Folders Co",
-        );
+      const unassignedItemsToast: { variant: string; title: undefined; message: string } = {
+        variant: "error",
+        title: undefined,
+        message: "importUnassignedItemsNoSharedFolder",
+      };
       const selectOrg = () => {
         component().destinationControl.setValue("organization:n");
         fixture.detectChanges();
@@ -1346,7 +1324,7 @@ describe("ImportDestinationComponent", () => {
         expect(byId("import-destination_input_move-to-shared-folder")).toBeNull();
       });
 
-      it("shows a callout, announces it, and imports nothing when items would be unassigned", async () => {
+      it("shows the error toast and imports nothing when items would be unassigned", async () => {
         offerOrg();
         stageParsed();
         await setup();
@@ -1356,17 +1334,13 @@ describe("ImportDestinationComponent", () => {
         await submit();
         fixture.detectChanges();
 
-        expect(calloutShown()).toBe(true);
-        expect(liveAnnouncer.announce).toHaveBeenCalledWith(
-          "importNoSharedFoldersForOrg:No Folders Co",
-          "assertive",
-        );
+        expect(toastService.showToast).toHaveBeenCalledWith(unassignedItemsToast);
         expect(importService.importImportResult).not.toHaveBeenCalled();
         expect(dialogService.openSimpleDialog).not.toHaveBeenCalled();
         expect(stagingService.current()).toBeDefined();
       });
 
-      it("shows the callout for a file the SDK imports, which can't go to an org without a folder", async () => {
+      it("shows the error toast for a file the SDK imports, which can't go to an org without a folder", async () => {
         offerOrg();
         stagingService.stage({
           kind: "sdk",
@@ -1380,22 +1354,8 @@ describe("ImportDestinationComponent", () => {
         await submit();
         fixture.detectChanges();
 
-        expect(calloutShown()).toBe(true);
+        expect(toastService.showToast).toHaveBeenCalledWith(unassignedItemsToast);
         expect(importService.importWithSdk).not.toHaveBeenCalled();
-      });
-
-      it("clears the callout when the destination changes", async () => {
-        offerOrg();
-        stageParsed();
-        await setup();
-        destinationService.hasUnassignedItems.mockResolvedValue(true);
-        selectOrg();
-        await submit();
-
-        component().destinationControl.setValue("myVault");
-        fixture.detectChanges();
-
-        expect(calloutShown()).toBe(false);
       });
 
       it("imports without a folder when every item already has a collection, without the admin allowance", async () => {
@@ -1408,7 +1368,7 @@ describe("ImportDestinationComponent", () => {
         await submit();
         fixture.detectChanges();
 
-        expect(calloutShown()).toBe(false);
+        expect(toastService.showToast).not.toHaveBeenCalled();
         expect(importService.importImportResult).toHaveBeenCalledWith(
           expect.anything(),
           "n",
@@ -1427,7 +1387,7 @@ describe("ImportDestinationComponent", () => {
         await submit();
 
         expect(destinationService.hasUnassignedItems).not.toHaveBeenCalled();
-        expect(calloutShown()).toBe(false);
+        expect(toastService.showToast).not.toHaveBeenCalled();
         expect(importService.importImportResult).toHaveBeenCalledWith(
           expect.anything(),
           "n",
@@ -1677,10 +1637,12 @@ describe("ImportDestinationComponent", () => {
 
         await submit();
 
-        expect(component().moveToSharedFolderControl.errors).toEqual({
-          sharedFolderRequired: { message: "importSharedFolderRequired" },
+        expect(component().moveToSharedFolderControl.errors).toBeNull();
+        expect(toastService.showToast).toHaveBeenCalledWith({
+          variant: "error",
+          title: undefined,
+          message: "importUnassignedItemsRequireSharedFolder",
         });
-        expect(toastService.showToast).not.toHaveBeenCalled();
         expect(dialogService.openSimpleDialog).not.toHaveBeenCalled();
         expect(importService.importWithSdk).not.toHaveBeenCalled();
         expect(stagingService.current()).toBeDefined();
@@ -1976,7 +1938,7 @@ describe("ImportDestinationComponent", () => {
         await submit();
 
         expect(toastService.showToast).toHaveBeenCalledWith(
-          expect.objectContaining({ variant: "error", message: "importEncryptionKeyMismatch" }),
+          expect.objectContaining({ variant: "error", message: "importAccountMismatchError" }),
         );
         expect(dialogService.open).not.toHaveBeenCalled();
         expect(importService.importImportResult).not.toHaveBeenCalled();
@@ -2023,6 +1985,167 @@ describe("ImportDestinationComponent", () => {
 
         expect(importService.parse).not.toHaveBeenCalled();
         expect(dialogService.open).toHaveBeenCalled();
+      });
+    });
+
+    describe("a staged 1Password account", () => {
+      const account = { email: "user@example.com", subdomain: "acme", domain: "Global" } as const;
+      const imported = { ciphers: [{ type: 1, count: 1 }], folders: 0, collections: 0 };
+      const flush = () => new Promise((resolve) => setTimeout(resolve));
+      let handle: ReturnType<typeof onePasswordHandle>;
+      let opened: OpenedOnePasswordAccount;
+
+      const stageOpened = (itemCounts: CipherTypeCount[] = []) => {
+        handle = onePasswordHandle({ itemCounts });
+        opened = openedOnePasswordAccount(handle);
+        stagingService.stage({ kind: "onepassword", account, opened });
+      };
+
+      beforeEach(() => {
+        stageOpened();
+        importService.submitOnePassword.mockResolvedValue(imported);
+      });
+
+      it("submits the opened account to My vault, then continues and drops what was staged", async () => {
+        await setup();
+        const continueSpy = jest.fn();
+        component().continue.subscribe(continueSpy);
+
+        await submit();
+        await flush();
+
+        expect(importService.submitOnePassword).toHaveBeenCalledWith(
+          opened,
+          undefined,
+          undefined,
+          false,
+        );
+        expect(importService.importImportResult).not.toHaveBeenCalled();
+        expect(continueSpy).toHaveBeenCalledTimes(1);
+        expect(stagingService.current()).toBeUndefined();
+      });
+
+      it("labels Import with the number of items the account holds, after restrictions", async () => {
+        stageOpened([
+          { type: SdkCipherType.Login, count: 3 },
+          { type: SdkCipherType.Card, count: 2 },
+        ]);
+        await setup();
+
+        expect(component().importLabel()).toBe("importItemsCount:5");
+      });
+
+      it("refuses an organization when no shared folder is chosen, as it has no items to inspect", async () => {
+        destinations$.next({
+          options: [
+            myVault,
+            organization("a", "Acme Co", { sharedFolders: [folder("f1", "a", "Alpha")] }),
+          ],
+          hasStep: true,
+        });
+        await setup();
+        component().destinationControl.setValue("organization:a");
+        fixture.detectChanges();
+
+        await submit();
+
+        expect(component().moveToSharedFolderControl.errors).toBeNull();
+        expect(toastService.showToast).toHaveBeenCalledWith({
+          variant: "error",
+          title: undefined,
+          message: "importUnassignedItemsRequireSharedFolder",
+        });
+        expect(importService.submitOnePassword).not.toHaveBeenCalled();
+        expect(handle.free).not.toHaveBeenCalled();
+      });
+
+      it("hands the account details back to step 2 and signs in again when the SDK used the account up", async () => {
+        await setup();
+        importService.submitOnePassword.mockImplementation(async (account) => {
+          account.take();
+          throw importError("OnePasswordNetwork");
+        });
+        const back = jest.fn();
+        component().back.subscribe(back);
+
+        await submit();
+        await flush();
+
+        expect(back).toHaveBeenCalledTimes(1);
+        expect(toastService.showToast).toHaveBeenCalledWith({
+          variant: "error",
+          title: undefined,
+          message: "onePasswordImportError",
+        });
+        expect(stagingService.current()).toBeUndefined();
+        expect(stagingService.takeOnePasswordStepReturn()).toEqual({ account });
+      });
+
+      it("stays on the step with a toast when the SDK was never reached, keeping the account for another try", async () => {
+        await setup();
+        importService.submitOnePassword.mockRejectedValue(new Error("SDK not available"));
+        const back = jest.fn();
+        const continueSpy = jest.fn();
+        component().back.subscribe(back);
+        component().continue.subscribe(continueSpy);
+
+        await submit();
+        await flush();
+
+        expect(toastService.showToast).toHaveBeenCalledWith({
+          variant: "error",
+          title: undefined,
+          message: "onePasswordImportError",
+        });
+        expect(back).not.toHaveBeenCalled();
+        expect(continueSpy).not.toHaveBeenCalled();
+        expect(stagingService.current()).toBeDefined();
+        expect(opened.consumed).toBe(false);
+        expect(component().importing()).toBe(false);
+      });
+
+      it("shows the importing progress, with Import still the only way on, until the result is shown", async () => {
+        let finishSync: (synced: boolean) => void = () => undefined;
+        syncService.fullSync.mockReturnValue(new Promise((resolve) => (finishSync = resolve)));
+        await setup();
+
+        const submitting = submit();
+        await flush();
+        expect(component().importing()).toBe(true);
+
+        finishSync(true);
+        await submitting;
+        expect(stagingService.current()).toBeUndefined();
+      });
+
+      it("frees the downloaded account when the user goes back", async () => {
+        await setup();
+
+        component().onBack();
+
+        expect(handle.free).toHaveBeenCalledTimes(1);
+        expect(stagingService.current()).toBeUndefined();
+      });
+
+      it("frees the downloaded account when the step is destroyed any other way", async () => {
+        await setup();
+
+        fixture.destroy();
+
+        expect(handle.free).toHaveBeenCalledTimes(1);
+      });
+
+      it("does not free an account the SDK already took", async () => {
+        await setup();
+        importService.submitOnePassword.mockImplementation(async (account) => {
+          account.take();
+          return imported;
+        });
+
+        await submit();
+        await flush();
+
+        expect(handle.free).not.toHaveBeenCalled();
       });
     });
 

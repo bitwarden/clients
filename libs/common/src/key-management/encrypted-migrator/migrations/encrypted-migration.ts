@@ -31,4 +31,11 @@ export interface EncryptedMigration {
 }
 
 export type MigrationRequirement =
-  "needsMigration" | "needsMigrationWithMasterPassword" | "noMigrationNeeded";
+  | "needsMigration"
+  | "needsMigrationWithMasterPassword"
+  /**
+   * The migration is needed but cannot run until the user repairs vault data.
+   * The scheduler shows the data recovery prompt.
+   */
+  | "needsDataRecovery"
+  | "noMigrationNeeded";

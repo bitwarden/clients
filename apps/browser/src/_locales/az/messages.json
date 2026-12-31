@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Qovluq adı"
   },
-  "folderHintText": {
-    "message": "Ana qovluğun adından sonra \"/\" əlavə edərək qovluğu ardıcıl yerləşdirin. Nümunə: Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Qovluğu bu qovluq altında yerləşdir"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "Heç bir qovluq əlavə edilmədi"
-  },
-  "createFoldersToOrganize": {
-    "message": "Seyf elementlərinizi təşkil etmək üçün qovluq yaradın"
   },
   "deleteFolderPermanently": {
     "message": "Bu qovluğu həmişəlik silmək istədiyinizə əminsiniz?"
@@ -727,6 +718,12 @@
   "archiveVerb": {
     "message": "Arxivlə",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "Arxiv ilə seyfinizi səliqəyə salın"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Axtarış nəticələrində və ya avto-doldurma təkliflərində görmək istəmədiyiniz elementləri həmişəlik itirmədən saxlayın."
   },
   "unArchive": {
     "message": "Arxivdən çıxart"
@@ -1378,12 +1375,12 @@
   },
   "notificationViewAria": {
     "message": "$ITEMNAME$ bax, yeni pəncərədə açılır",
+    "description": "Aria label for the view button in notification bar confirmation message",
     "placeholders": {
       "itemName": {
         "content": "$1"
       }
-    },
-    "description": "Aria label for the view button in notification bar confirmation message"
+    }
   },
   "notificationNewItemAria": {
     "message": "Yeni element, yeni bir pəncərədə açılır",
@@ -1456,15 +1453,16 @@
   },
   "loginUpdateTaskSuccess": {
     "message": "Əhsən sizə! Özünüzü və $ORGANIZATION$ təşkilatını daha güvənli etmək üçün addımlar atdınız.",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "loginUpdateTaskSuccessAdditional": {
     "message": "$ORGANIZATION$ təşkilatını daha güvənli hala gətirdiyiniz üçün təşəkkürlər. Daha $TASK_COUNT$ parolunuz güncəllənməlidir.",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
@@ -1472,8 +1470,7 @@
       "task_count": {
         "content": "$2"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "nextSecurityTaskAction": {
     "message": "Növbəti parolu dəyişdir",
@@ -1534,6 +1531,15 @@
   },
   "aboutFillAssistLabelV2": {
     "message": "Doldurma köməyi barədə"
+  },
+  "fillAssistDefaultOnDialogTitle": {
+    "message": "Autofill now works on more sites"
+  },
+  "fillAssistDefaultOnDialogBody": {
+    "message": "Fill assist is now on. It uses rules built for popular sites' login pages to help Bitwarden autofill more reliably. You can turn it off anytime in Settings."
+  },
+  "goToSettings": {
+    "message": "Ayarlara get"
   },
   "honorDataBitwardenIgnoreAttributeLabel": {
     "message": "Veb-saytların avto-doldurulmayacaq xanaları müəyyən etməsinə icazə ver"
@@ -1704,6 +1710,9 @@
   "importSharedFolderRequired": {
     "message": "Paylaşılan bir qovluq tələb olunur."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "Faylda təyin edilməmiş elementlər var. Davam etmək üçün faylınızı paylaşılan qovluğa daşıyın."
+  },
   "importIntoOrganization": {
     "message": "Elementlər $ORGANIZATION$ daxilinə köçürüləcək.",
     "placeholders": {
@@ -1715,15 +1724,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Bütün elementləri paylaşılan bir qovluğa daşı"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Elementlər, paylaşılan bir qovluq olmadan $ORGANIZATION$ daxilinə köçürülə bilməz və orada heç bir qovluğu idarə etmirsiniz. Başqa bir yer seçin.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "$COUNT$ elementi daxilə köçür",
@@ -1831,6 +1831,10 @@
     "message": "XƏBƏRDARLIQ",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "Məlumat",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "warningCapitalized": {
     "message": "Xəbərdarlıq",
     "description": "Warning (should maintain locale-relevant capitalization)"
@@ -1871,9 +1875,6 @@
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden for Business, bir təşkilatı istifadə edərək seyf elementlərinizi başqaları ilə paylaşmağınıza imkan verir. Daha ətraflı məlumat üçün bitwarden.com veb-saytını ziyarət edin."
   },
-  "moveToOrganization": {
-    "message": "Təşkilata daşı"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$, $ORGNAME$ şirkətinə daşındı",
     "placeholders": {
@@ -1898,6 +1899,15 @@
   },
   "updateEncryptionSettingsTitle": {
     "message": "Şifrləmə ayarlarınızı güncəlləyin"
+  },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "openWebApp": {
+    "message": "Open web app"
   },
   "updateEncryptionSettingsDesc": {
     "message": "Tövsiyə edilən yeni şifrləmə ayarları, hesabınızın təhlükəsizliyini artıracaq. İndi güncəlləmək üçün ana parolunuzu daxil edin."
@@ -2956,6 +2966,18 @@
   "selectRow": {
     "message": "Sətri seç"
   },
+  "deselectAll": {
+    "message": "Heç birini seçmə"
+  },
+  "selectionOptions": {
+    "message": "Seçim seçənəkləri"
+  },
+  "selectCurrentPage": {
+    "message": "Hazırkı səhifəni seç"
+  },
+  "selectAll": {
+    "message": "Hamısını seç"
+  },
   "showingItemRange": {
     "message": "$START$ - $END$/$TOTAL$ göstərilir",
     "placeholders": {
@@ -3051,23 +3073,23 @@
   },
   "filterResults": {
     "message": "$COUNT$ nəticə",
+    "description": "Shown above a filter menu's option list when a search matches more than one option.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "5"
       }
-    },
-    "description": "Shown above a filter menu's option list when a search matches more than one option."
+    }
   },
   "noFiltersMatchTerm": {
     "message": "“$SEARCH$” ilə uyuşan heç bir filtr yoxdur",
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes.",
     "placeholders": {
       "search": {
         "content": "$1",
         "example": "eng"
       }
-    },
-    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
+    }
   },
   "clearSearch": {
     "message": "Axtarışı təmizlə"
@@ -3078,6 +3100,9 @@
   "selectedLowercase": {
     "message": "seçildi",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "Ediləcək heç nə yoxdur"
   },
   "bulkActionsBar": {
     "message": "Toplu əməliyyat"
@@ -3719,23 +3744,23 @@
   },
   "atRiskChangePrompt": {
     "message": "Bu saytdakı parolunuz risk altındadır. $ORGANIZATION$ onu dəyişdirməyinizi tələb edir.",
+    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known."
+    }
   },
   "atRiskNavigatePromptV2": {
     "message": "Bu sayt üçün parolunuz risklidir. $ORGANIZATION$ sizdən hesab ayarlarınıza gedib onu dəyişdirməyinizi tələb edib.",
+    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided."
+    }
   },
   "reviewAndChangeAtRiskPassword": {
     "message": "Riskli bir parolu incələ və dəyişdir"
@@ -3866,6 +3891,14 @@
   },
   "sendTypeFile": {
     "message": "Fayl"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Faylları risk olmadan göndər",
+    "description": "Title of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated."
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Vergi bəyannamələri, müqavilələr və şəxsiyyət vəsiqələri kimi faylları təhlükəsiz şəkildə göndərin və riskli e-poçt qoşmalarını ötürün.",
+    "description": "Body of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated. 'IDs' means identity documents."
   },
   "item": {
     "message": "Element"
@@ -6897,9 +6930,6 @@
   "autofillSuggestionsTip": {
     "message": "Bu saytın avto-doldurması üçün giriş elementini saxlayın"
   },
-  "yourVaultIsEmpty": {
-    "message": "Seyfiniz boşdur"
-  },
   "noItemsMatchSearch": {
     "message": "Axtarışınızla uyuşan heç bir element yoxdur"
   },
@@ -7151,39 +7181,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "$NAME$ kolleksiyası",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "$NAME$ qovluğum",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "$NAME$ qovluğu",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "$NAME$ sahibi",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7293,21 +7296,6 @@
   "filters": {
     "message": "Filtrlər"
   },
-  "filterVault": {
-    "message": "Seyfi filtrlə"
-  },
-  "filterApplied": {
-    "message": "Bir filtr tətbiq olundu"
-  },
-  "filterAppliedPlural": {
-    "message": "$COUNT$ filtr tətbiq olundu",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
   "personalDetails": {
     "message": "Fərdi məlumatlar"
   },
@@ -7335,6 +7323,30 @@
   },
   "authenticatorKey": {
     "message": "Kimlik doğrulayıcı açarı"
+  },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden, kimlik doğrulayıcı açarlarını saxlayır, beləliklə cihazınız itsə və ya oğurlansa belə, həmin açarlar güvəndə qalır. Premium versiyası ilə daxili TOTP kodu yaratmaq imkanını əldə edirsiniz."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Kimlik doğrulayıcı açarı sil"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "Kimlik doğrulayıcı açarı, giriş elementinizdən həmişəlik silinəcək. Silindikdən sonra, artıq TOTP kodlarını yaratmaq mümkün olmayacaq."
+  },
+  "totpCode": {
+    "message": "TOTP kodu"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP kodu, siz bir kimlik doğrulayıcı açar əlavə edənə qədər aktiv deyil."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Daxili TOTP kodlarının kilidini açmaq üçün yüksəldin."
+  },
+  "totpUpgradeTitle": {
+    "message": "Daxili kodlar ilə daha sürətli giriş edin"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium versiya, seyfinizdəki girişlərə TOTP doğrulama kodları əlavə edir. Bunun üçün ayrıca kimlik doğrulama tətbiqinə ehtiyac yoxdur."
   },
   "autofillOptions": {
     "message": "Avto-doldurma seçənəkləri"
@@ -7369,6 +7381,10 @@
   "invalidAppPairing": {
     "message": "Keçərsiz tətbiq cütləşdirməsi",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Dəstəklənməyən tətbiq cütləşdirməsi",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "Veb-sayt əlavə edildi"
@@ -7465,14 +7481,8 @@
   "assign": {
     "message": "Təyin et"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Yalnız bu kolleksiyalara erişimi olan təşkilat üzvləri bu elementi görə biləcək."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Yalnız bu paylaşılan qovluqlara erişimi olan seyf üzvləri bu elementi görə biləcək."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Yalnız bu kolleksiyalara erişimi olan təşkilat üzvləri bu elementləri görə biləcək."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Yalnız bu paylaşılan qovluqlara erişimi olan seyf üzvləri elementləri görə biləcək."
@@ -7575,23 +7585,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Təyin ediləcək kolleksiyaları seçin"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 element seçilmiş təşkilata birdəfəlik transfer ediləcək. Artıq bu elementlərə sahib olmaya bilməyəcəksiniz."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 element seçilmiş seyfə həmişəlik transfer ediləcək. Artıq bu elementlərə sahib olmaya bilməyəcəksiniz."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ element seçilmiş təşkilata birdəfəlik transfer ediləcək. Artıq bu elementlərə sahib olmaya bilməyəcəksiniz.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ element seçilmiş seyfə həmişəlik transfer ediləcək. Artıq bu elementlərə sahib olmaya bilməyəcəksiniz.",
@@ -7630,26 +7625,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Paylaşılan qovluqlar uğurla əlavə edildi"
   },
-  "itemMovedToCollection": {
-    "message": "Element kolleksiyaya daşındı"
-  },
   "itemAddedToSharedFolder": {
     "message": "Element paylaşılan qovluğa əlavə edildi"
-  },
-  "itemMovedToCollections": {
-    "message": "Element kolleksiyalara daşındı"
   },
   "itemAddedToSharedFolders": {
     "message": "Element paylaşılan qovluqlara əlavə edildi"
   },
-  "itemsMovedToCollection": {
-    "message": "Elementlər kolleksiyaya daşındı"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Elementlər paylaşılan qovluğa əlavə edildi"
-  },
-  "itemsMovedToCollections": {
-    "message": "Elementlər kolleksiyalara daşındı"
   },
   "itemsAddedToSharedFolders": {
     "message": "Elementlər paylaşılan qovluqlara əlavə edildi"
@@ -7784,9 +7767,6 @@
   },
   "noItemsInTrash": {
     "message": "Tullantıda element yoxdur"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Sildiyiniz elementlər burada görünəcək və 30 gün sonra birdəfəlik silinəcək"
   },
   "noItemsInTrashDescription": {
     "message": "Sildiyiniz elementlər burada görünəcək və 30 gün sonra həmişəlik silinəcək."
@@ -8061,9 +8041,6 @@
   "settingsVaultOptions": {
     "message": "Seyf seçənəkləri"
   },
-  "emptyVaultDescription": {
-    "message": "Seyf, yalnız parollarızı yox, həm də daha çoxunu qoruyur. Giriş məlumatlarınızı, kimlikləri, kartları və notları burada güvənli şəkildə saxlayın."
-  },
   "emptyVaultsDescription": {
     "message": "Başlamaq üçün giriş məlumatlarını, kimliklərinizi, kartlarınızı və digər elementlərinizi əlavə edin."
   },
@@ -8179,18 +8156,15 @@
   },
   "newLoginNudgeBodyOne": {
     "message": "Bir veb sayt",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyBold": {
     "message": "daxil edin ki,",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyTwo": {
     "message": "bu giriş məlumatları avto-doldurma təklifi kimi görünsün.",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newCardNudgeTitle": {
     "message": "Problemsiz onlayn ödəniş"
@@ -8215,26 +8189,22 @@
   },
   "newSshNudgeBodyOne": {
     "message": "Açarlarınızı saxlayın və sürətli, şifrlənmiş kimlik doğrulama üçün SSH agentinə bağlayın.",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "newSshNudgeBodyTwo": {
     "message": "SSH agenti barədə daha ətraflı",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "generatorNudgeTitle": {
     "message": "Cəld parol yaradın"
   },
   "generatorNudgeBodyOne": {
     "message": "Klikləyərək güclü və unikal parolları asanlıqla yaradın",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyTwo": {
     "message": "və girişlərinizi güvənli şəkildə saxlayın.",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyAria": {
     "message": "Girişlərinizi güvənli şəkildə saxlamağınıza kömək etməsi üçün Parol yarat düyməsinə klikləyərək güclü və unikal parolları asanlıqla yaradın.",
@@ -8275,7 +8245,7 @@
     "message": "Növbəti"
   },
   "breadcrumbs": {
-    "message": "Breadcrumbs",
+    "message": "Naviqasiya zəncirləri",
     "description": "Accessible label for the breadcrumb navigation landmark."
   },
   "moreBreadcrumbs": {
@@ -8305,6 +8275,21 @@
   },
   "andMoreFeatures": {
     "message": "Və daha çoxu!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Daxili doğrulama kodları"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Riskli parollar barədə hesabatlar"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Təhlükəsiz fayl depolama və paylaşma"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Güvənilən fövqəladə hal kontaktları"
+  },
+  "prioritySupport247": {
+    "message": "24/7 prioritet dəstək"
   },
   "advancedOnlineSecurity": {
     "message": "Qabaqcıl onlayn təhlükəsizlik"
@@ -9601,6 +9586,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Erişim tələb edildi"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Paylaşılan element silindi",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "Bu Send-dəki element silinib, ona görə də paylaşım keçidi artıq işləmir. Bu Send bir neçə dəqiqə ərzində avtomatik silinəcək.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "İstənilən vaxt ləğv et",
     "description": "Reassurance under the Premium upgrade button"
@@ -9615,5 +9608,57 @@
   },
   "month": {
     "message": "ay"
+  },
+  "excludedFromList": {
+    "message": "Siyahıdan kənarda saxla",
+    "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Element siyahıya qaytarıldı",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Xəta baş verdi. Bərpanı yenidən sınayın.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
+  },
+  "attachmentsUpgradeTitle": {
+    "message": "Həssas sənədləri təhlükəsiz şəkildə depola"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Store passports, IDs, digital receipts, and more in your vault with encryption."
+  },
+  "confirmingYourUpgrade": {
+    "message": "Yüksəltmənizi təsdiqləyin",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "Ödənişinizi təsdiqləyirik. Əgər uğurlu olarsa, $FEATURE$ kimi Premium özəlliklər tezliklə əlçatan olacaq.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "\"Premium\"a yüksəldildi",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP doğrulama kodları",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendFeatureName": {
+    "message": "fayl send-ləri",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "qoşmalar",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "arxivlər",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

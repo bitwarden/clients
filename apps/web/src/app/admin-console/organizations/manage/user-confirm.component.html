@@ -1,7 +1,12 @@
-<form [formGroup]="formGroup" [bitSubmit]="submit" bit-dialog dialogSize="default">
+<form
+  [formGroup]="formGroup"
+  [bitSubmit]="submit"
+  bit-dialog
+  [subtitle]="name"
+  dialogSize="default"
+>
   <span bitDialogTitle>
     {{ "confirmUser" | i18n }}
-    <span class="tw-text-muted" bitTypography="body1">{{ name }}</span>
   </span>
   <ng-container bitDialogContent>
     <p bitTypography="body1">

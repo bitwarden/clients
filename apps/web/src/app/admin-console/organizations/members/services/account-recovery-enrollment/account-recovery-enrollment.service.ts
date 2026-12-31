@@ -97,6 +97,39 @@ export class AccountRecoveryEnrollmentService {
   }
 
   /**
+   * Withdraws the member from the organization's account recovery, clearing the recovery key the
+   * organization holds.
+   *
+   * Withdrawal is not gated behind user verification or a fingerprint prompt: it removes a key
+   * rather than escrowing one, so there is nothing to misdirect and nothing for a prover to gain.
+   *
+   * Throws if the withdrawal fails, so the caller can surface the error.
+   */
+  async withdraw(organization: Organization): Promise<void> {
+    if (await this.configService.getFeatureFlag(FeatureFlag.AccountRecoverySdk)) {
+      const result = await this.memberActionsService.withdrawFromAccountRecovery(organization.id);
+      if (result.success === false) {
+        throw new Error(result.error);
+      }
+    } else {
+      const request = new OrganizationUserResetPasswordEnrollmentRequest();
+      request.masterPasswordHash = "ignored";
+      request.resetPasswordKey = "";
+      await this.organizationUserApiService.putOrganizationUserResetPasswordEnrollment(
+        organization.id,
+        organization.userId,
+        request,
+      );
+    }
+
+    this.toastService.showToast({
+      variant: "success",
+      message: this.i18nService.t("withdrawPasswordResetSuccess"),
+    });
+    await this.syncService.fullSync(true);
+  }
+
+  /**
    * Enrolls through the SDK, which fetches the organization's public key, derives the fingerprint
    * phrase, builds the account recovery key and posts the enrollment.
    *
