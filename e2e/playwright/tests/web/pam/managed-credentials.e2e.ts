@@ -6,6 +6,7 @@ import { Play } from "../../../src/seeder/play";
 import { OrganizationCollectionScene } from "../../../src/seeder/scenes/organization-collection.scene";
 import { OrganizationLoginCipherScene } from "../../../src/seeder/scenes/organization-login-cipher.scene";
 import { PamRotationJobScene } from "../../../src/seeder/scenes/pam-rotation-job.scene";
+import { ServerFeatureFlag, skipUnlessServerFlag } from "../../../src/server-feature-flags";
 import { ManagedCredentialsTab, TargetSystemsTab } from "../../../src/web/pam/rotation";
 import { seedPamOrganization } from "../../../src/web/pam/seed";
 
@@ -62,6 +63,8 @@ async function manageItem(page: Page, organizationId: string) {
 
   return credentials;
 }
+
+test.beforeAll(() => skipUnlessServerFlag(ServerFeatureFlag.PamAccessConnector));
 
 test("an owner puts a vault item's credential under rotation", async ({ page, play }) => {
   // Given a login and a target system its account lives on
