@@ -1,4 +1,5 @@
 mod context;
+mod peer_check;
 mod settings;
 mod status;
 mod sync;
@@ -8,6 +9,7 @@ use std::{fs::File, io::Read, path::PathBuf, sync::OnceLock};
 
 use anyhow::{anyhow, Context, Result};
 pub use context::{create_context_string, parse_context_string};
+pub use peer_check::autofill_extension_peer_check;
 use serde::{Deserialize, Serialize};
 use settings::{
     handle_open_settings_request, handle_request_enable_request, OpenSettingsResponse,

@@ -207,21 +207,21 @@ export declare namespace autofill {
     getPaths(): Array<string>
     /** Stop the IPC server. */
     stop(): void
-    completeRegistration(clientId: number, sequenceNumber: number, response: PasskeyRegistrationResponse): number
-    completeAssertion(clientId: number, sequenceNumber: number, response: PasskeyAssertionResponse): number
-    completeLockStatus(clientId: number, sequenceNumber: number, response: LockStatusResponse): number
-    completeWindowHandleQuery(clientId: number, sequenceNumber: number, response: WindowHandleQueryResponse): number
-    completeError(clientId: number, sequenceNumber: number, error: string): number
+    completeRegistration(clientId: number, sequenceNumber: number, response: PasskeyRegistrationResponse): void
+    completeAssertion(clientId: number, sequenceNumber: number, response: PasskeyAssertionResponse): void
+    completeLockStatus(clientId: number, sequenceNumber: number, response: LockStatusResponse): void
+    completeWindowHandleQuery(clientId: number, sequenceNumber: number, response: WindowHandleQueryResponse): void
+    completeError(clientId: number, sequenceNumber: number, error: string): void
     /**
      * Fails a registration request because the vault holds a credential
      * the relying party asked to exclude.
      */
-    completeExcludedCredentialMatched(clientId: number, sequenceNumber: number): number
+    completeExcludedCredentialMatched(clientId: number, sequenceNumber: number): void
     /**
      * Fails an assertion request because the vault holds none of the
      * requested credentials.
      */
-    completeCredentialNotFound(clientId: number, sequenceNumber: number): number
+    completeCredentialNotFound(clientId: number, sequenceNumber: number): void
   }
   export interface AutofillIpcCallbacks {
     /**

@@ -7,6 +7,8 @@ use tokio_util::codec::{Framed, LengthDelimitedCodec};
 
 pub mod announcement;
 pub mod client;
+#[cfg(windows)]
+mod pipe_security;
 pub mod server;
 
 /// The maximum size of a message that can be sent over IPC.

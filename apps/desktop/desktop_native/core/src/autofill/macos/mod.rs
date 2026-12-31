@@ -1,3 +1,5 @@
+mod peer_check;
+
 use anyhow::Result;
 use core_foundation::{
     base::{CFAllocatorRef, CFType, CFTypeRef, TCFType},
@@ -5,6 +7,7 @@ use core_foundation::{
     error::CFErrorRef,
     string::{CFString, CFStringRef},
 };
+pub use peer_check::autofill_extension_peer_check;
 
 /// The entitlement that allows the app to act as a credential provider.
 const CREDENTIAL_PROVIDER_ENTITLEMENT: &str =
