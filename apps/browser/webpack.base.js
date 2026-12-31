@@ -406,7 +406,6 @@ module.exports.buildConfig = function buildConfig(params) {
       modules: [path.resolve(__dirname, "../../node_modules")],
       fallback: {
         assert: false,
-        buffer: require.resolve("buffer/"),
         util: require.resolve("util/"),
         url: require.resolve("url/"),
         fs: false,

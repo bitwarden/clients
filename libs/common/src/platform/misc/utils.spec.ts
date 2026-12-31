@@ -1251,6 +1251,155 @@ describe("Utils Service", () => {
     });
   });
 
+  // Characterization tests: pin the current output of the four UTF-8 / base64 helpers for the
+  // edge-case inputs from the PM-36873 buffer parity test. Empty-input cases are omitted because
+  // the per-method describes above already cover them.
+  describe("characterization: fromArrayToUtf8", () => {
+    const originalIsNode = Utils.isNode;
+
+    afterEach(() => {
+      Utils.isNode = originalIsNode;
+    });
+
+    const cases: { name: string; bytes: number[]; expected: string }[] = [
+      {
+        name: "ascii 'Hello, World!'",
+        bytes: [0x48, 0x65, 0x6c, 0x6c, 0x6f, 0x2c, 0x20, 0x57, 0x6f, 0x72, 0x6c, 0x64, 0x21],
+        expected: "Hello, World!",
+      },
+      {
+        name: "multibyte 'h\u00e9llo w\u00f6rld \u65e5\u672c\u8a9e \ud83c\udf89'",
+        bytes: [
+          0x68, 0xc3, 0xa9, 0x6c, 0x6c, 0x6f, 0x20, 0x77, 0xc3, 0xb6, 0x72, 0x6c, 0x64, 0x20, 0xe6,
+          0x97, 0xa5, 0xe6, 0x9c, 0xac, 0xe8, 0xaa, 0x9e, 0x20, 0xf0, 0x9f, 0x8e, 0x89,
+        ],
+        expected: "h\u00e9llo w\u00f6rld \u65e5\u672c\u8a9e \ud83c\udf89",
+      },
+      { name: "lone 0xFF", bytes: [0xff], expected: "\ufffd" },
+      { name: "truncated multibyte e2 82", bytes: [0xe2, 0x82], expected: "\ufffd" },
+      { name: "overlong c0 80", bytes: [0xc0, 0x80], expected: "\ufffd\ufffd" },
+      {
+        name: "encoded surrogate ed a0 80",
+        bytes: [0xed, 0xa0, 0x80],
+        expected: "\ufffd\ufffd\ufffd",
+      },
+    ];
+
+    cases.forEach(({ name, bytes, expected }) => {
+      runInBothEnvironments(`decodes ${name}`, () => {
+        expect(Utils.fromArrayToUtf8(new Uint8Array(bytes))).toBe(expected);
+      });
+    });
+  });
+
+  describe("characterization: fromBufferToUtf8", () => {
+    const originalIsNode = Utils.isNode;
+
+    afterEach(() => {
+      Utils.isNode = originalIsNode;
+    });
+
+    const cases: { name: string; bytes: number[]; expected: string }[] = [
+      {
+        name: "ascii 'Hello, World!'",
+        bytes: [0x48, 0x65, 0x6c, 0x6c, 0x6f, 0x2c, 0x20, 0x57, 0x6f, 0x72, 0x6c, 0x64, 0x21],
+        expected: "Hello, World!",
+      },
+      {
+        name: "multibyte 'h\u00e9llo w\u00f6rld \u65e5\u672c\u8a9e \ud83c\udf89'",
+        bytes: [
+          0x68, 0xc3, 0xa9, 0x6c, 0x6c, 0x6f, 0x20, 0x77, 0xc3, 0xb6, 0x72, 0x6c, 0x64, 0x20, 0xe6,
+          0x97, 0xa5, 0xe6, 0x9c, 0xac, 0xe8, 0xaa, 0x9e, 0x20, 0xf0, 0x9f, 0x8e, 0x89,
+        ],
+        expected: "h\u00e9llo w\u00f6rld \u65e5\u672c\u8a9e \ud83c\udf89",
+      },
+      { name: "lone 0xFF", bytes: [0xff], expected: "\ufffd" },
+      { name: "truncated multibyte e2 82", bytes: [0xe2, 0x82], expected: "\ufffd" },
+      { name: "overlong c0 80", bytes: [0xc0, 0x80], expected: "\ufffd\ufffd" },
+      {
+        name: "encoded surrogate ed a0 80",
+        bytes: [0xed, 0xa0, 0x80],
+        expected: "\ufffd\ufffd\ufffd",
+      },
+    ];
+
+    cases.forEach(({ name, bytes, expected }) => {
+      runInBothEnvironments(`decodes ${name}`, () => {
+        expect(Utils.fromBufferToUtf8(new Uint8Array(bytes).buffer)).toBe(expected);
+      });
+    });
+  });
+
+  describe("characterization: fromUtf8ToB64", () => {
+    const originalIsNode = Utils.isNode;
+
+    afterEach(() => {
+      Utils.isNode = originalIsNode;
+    });
+
+    const cases: { name: string; input: string; expected: string }[] = [
+      { name: "ascii 'Hello, World!'", input: "Hello, World!", expected: "SGVsbG8sIFdvcmxkIQ==" },
+      {
+        name: "multibyte 'h\u00e9llo w\u00f6rld \u65e5\u672c\u8a9e \ud83c\udf89'",
+        input: "h\u00e9llo w\u00f6rld \u65e5\u672c\u8a9e \ud83c\udf89",
+        expected: "aMOpbGxvIHfDtnJsZCDml6XmnKzoqp4g8J+OiQ==",
+      },
+      { name: "lone high surrogate \\uD800", input: "\uD800", expected: "77+9" },
+      { name: "lone low surrogate \\uDC00", input: "\uDC00", expected: "77+9" },
+      { name: "embedded lone surrogate a\\uD800b", input: "a\uD800b", expected: "Ye+/vWI=" },
+    ];
+
+    cases.forEach(({ name, input, expected }) => {
+      runInBothEnvironments(`encodes ${name}`, () => {
+        expect(Utils.fromUtf8ToB64(input)).toBe(expected);
+      });
+    });
+  });
+
+  describe("characterization: fromB64ToUtf8", () => {
+    const originalIsNode = Utils.isNode;
+
+    afterEach(() => {
+      Utils.isNode = originalIsNode;
+    });
+
+    const cases: { name: string; input: string; expected: string }[] = [
+      { name: "padded 'SGVsbG8='", input: "SGVsbG8=", expected: "Hello" },
+      { name: "unpadded 'SGVsbG8'", input: "SGVsbG8", expected: "Hello" },
+      {
+        name: "embedded whitespace 'SGVs\\n bG8 g\\tV29ybGQh'",
+        input: "SGVs\n bG8 g\tV29ybGQh",
+        expected: "Hello World!",
+      },
+    ];
+
+    cases.forEach(({ name, input, expected }) => {
+      runInBothEnvironments(`decodes ${name}`, () => {
+        expect(Utils.fromB64ToUtf8(input)).toBe(expected);
+      });
+    });
+
+    const throwingCases: { name: string; input: string }[] = [
+      { name: "url-safe alphabet '-_-_7w==' (bytes fb ff bf ef)", input: "-_-_7w==" },
+      { name: "invalid characters 'SGVsbG8!@#='", input: "SGVsbG8!@#=" },
+      { name: "extra data after padding 'SGVsbG8=SGVsbG8='", input: "SGVsbG8=SGVsbG8=" },
+    ];
+
+    throwingCases.forEach(({ name, input }) => {
+      runInBothEnvironments(`throws on ${name}`, () => {
+        expect(() => Utils.fromB64ToUtf8(input)).toThrow();
+      });
+    });
+
+    runInBothEnvironments(
+      "decodes url-safe input once normalized by fromUrlB64ToUtf8 'aGVsbG8_d29ybGQ'",
+      () => {
+        // fromUrlB64ToUtf8 maps -/_ to +/ and re-pads before calling fromB64ToUtf8.
+        expect(Utils.fromUrlB64ToUtf8("aGVsbG8_d29ybGQ")).toBe("hello?world");
+      },
+    );
+  });
+
   describe("chunkArray", () => {
     it("handles empty array", () => {
       const result = Utils.chunkArray([], 3);

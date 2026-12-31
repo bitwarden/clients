@@ -3,7 +3,6 @@
 /* eslint-disable no-useless-escape */
 import * as path from "path";
 
-import { Buffer as BufferLib } from "buffer/";
 import { Observable, of, switchMap } from "rxjs";
 import { getHostname, parse } from "tldts";
 import { Merge, NonNegative } from "type-fest";
@@ -236,7 +235,7 @@ export class Utils {
       return null;
     }
 
-    return BufferLib.from(arr).toString("utf8");
+    return new TextDecoder().decode(arr);
   }
 
   /**
@@ -325,7 +324,7 @@ export class Utils {
   }
 
   static fromBufferToUtf8(buffer: ArrayBuffer): string {
-    return BufferLib.from(buffer).toString("utf8");
+    return new TextDecoder().decode(buffer);
   }
 
   static fromBufferToByteString(buffer: ArrayBuffer): string {
@@ -404,11 +403,7 @@ export class Utils {
   }
 
   static fromUtf8ToB64(utfStr: string): string {
-    if (Utils.isNode) {
-      return Buffer.from(utfStr, "utf8").toString("base64");
-    } else {
-      return BufferLib.from(utfStr, "utf8").toString("base64");
-    }
+    return Utils.fromArrayToB64(new Uint8Array(new TextEncoder().encode(utfStr)));
   }
 
   static fromUtf8ToUrlB64(utfStr: string): string {
@@ -416,11 +411,8 @@ export class Utils {
   }
 
   static fromB64ToUtf8(b64Str: string): string {
-    if (Utils.isNode) {
-      return Buffer.from(b64Str, "base64").toString("utf8");
-    } else {
-      return BufferLib.from(b64Str, "base64").toString("utf8");
-    }
+    // @ts-expect-error - polyfilled by core-js
+    return new TextDecoder().decode(Uint8Array.fromBase64(b64Str));
   }
 
   // ref: http://stackoverflow.com/a/2117523/1090359
