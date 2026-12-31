@@ -1,0 +1,55 @@
+@if (products().length > 1) {
+  <button
+    #menuTrigger="menuTrigger"
+    id="product-switcher_button_open"
+    type="button"
+    class="tw-flex tw-w-full tw-items-center hover:tw-bg-bg-nav-hover focus-visible:tw-bg-bg-nav-hover focus-visible:tw-outline-none focus-visible:!tw-ring-2 focus-visible:!tw-ring-inset focus-visible:!tw-ring-fg-nav"
+    [class.tw-justify-between]="sideNavOpen()"
+    [class.tw-justify-center]="!sideNavOpen()"
+    [class.tw-p-3]="sideNavOpen()"
+    [class.tw-p-1]="!sideNavOpen()"
+    [class.tw-py-3]="!sideNavOpen()"
+    [class.tw-rounded-2xl]="sideNavOpen()"
+    [class.tw-rounded-lg]="!sideNavOpen()"
+    [class.tw-bg-bg-nav-hover]="menuTrigger.isOpen()"
+    [attr.aria-label]="'switchProducts' | i18n"
+    [bitMenuTriggerFor]="productMenu"
+  >
+    <span class="tw-flex tw-min-w-0 tw-items-center tw-gap-3">
+      <bit-icon-tile
+        [size]="sideNavOpen() ? 'base' : 'sm'"
+        [icon]="activeProduct().icon"
+        [variant]="variant() === 'secondary' ? 'gray' : 'primary'"
+      ></bit-icon-tile>
+      @if (sideNavOpen()) {
+        <span class="tw-truncate">{{ activeProduct().name | i18n }}</span>
+      }
+    </span>
+    @if (sideNavOpen()) {
+      <bit-icon name="bwi-up-down-btn"></bit-icon>
+    }
+  </button>
+
+  <bit-menu #productMenu>
+    <div
+      role="none"
+      class="tw-flex tw-flex-col tw-gap-1"
+      [style.width]="'calc(' + sideNavWidthRem() + 'rem - 32px)'"
+    >
+      @for (product of products(); track product.route) {
+        @let active = product === activeProduct();
+        <a
+          bitMenuItem
+          [routerLink]="product.route"
+          [attr.aria-current]="active ? 'page' : null"
+          [class.tw-bg-bg-brand-softer]="active"
+          [class.tw-text-fg-heading]="active"
+        >
+          <bit-icon slot="start" name="bwi-check" [class.tw-opacity-0]="!active"></bit-icon>
+          <bit-icon slot="start" [name]="product.icon"></bit-icon>
+          {{ product.name | i18n }}
+        </a>
+      }
+    </div>
+  </bit-menu>
+}

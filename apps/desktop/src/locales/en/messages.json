@@ -9,6 +9,42 @@
     "message": "Bitwarden Beta",
     "description": "Product name for the beta channel; shown in the tray tooltip and About dialog"
   },
+  "passwordManager": {
+    "message": "Password Manager",
+    "description": "Product name; shown in the product switcher and side navigation logo."
+  },
+  "switchProducts": {
+    "message": "Switch products",
+    "description": "Accessible label for the button that opens the product switcher."
+  },
+  "secrets": {
+    "message": "Secrets",
+    "description": "The title for the section of the application that deals with secrets."
+  },
+  "secretsManager": {
+    "message": "Secrets Manager",
+    "description": "Product name; shown as the side navigation link and page title."
+  },
+  "searchSecrets": {
+    "message": "Search secrets",
+    "description": "Placeholder text for searching secrets."
+  },
+  "secretsNoItemsTitle": {
+    "message": "No secrets to show",
+    "description": "Empty state to indicate that there are no secrets to display."
+  },
+  "projects": {
+    "message": "Projects",
+    "description": "Column header for the Secrets Manager projects a secret belongs to."
+  },
+  "unassigned": {
+    "message": "Unassigned",
+    "description": "Label for a secret that belongs to no Secrets Manager project."
+  },
+  "cannotDecryptProjectName": {
+    "message": "Cannot decrypt project name",
+    "description": "Tooltip text for project badges when the project name cannot be decrypted."
+  },
   "filters": {
     "message": "Filters"
   },

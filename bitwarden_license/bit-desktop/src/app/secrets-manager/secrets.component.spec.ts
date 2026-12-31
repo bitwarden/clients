@@ -1,0 +1,108 @@
+import { TestBed } from "@angular/core/testing";
+import { FormControl } from "@angular/forms";
+import { provideNoopAnimations } from "@angular/platform-browser/animations";
+import { provideRouter } from "@angular/router";
+import { RouterTestingHarness } from "@angular/router/testing";
+import { mock } from "jest-mock-extended";
+import { of } from "rxjs";
+
+import { SecretListView, SecretProjectView } from "@bitwarden/bit-sm";
+import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { OrganizationId } from "@bitwarden/common/types/guid";
+
+import { SecretListService, SecretListState } from "./secret-list.service";
+import { SecretsComponent } from "./secrets.component";
+
+function secret(name: string, projects: string[] = []) {
+  return Object.assign(new SecretListView(), {
+    id: `id-${name}`,
+    name,
+    revisionDate: "2026-01-01T00:00:00Z",
+    projects: projects.map((project) =>
+      Object.assign(new SecretProjectView(), { id: `p-${project}`, name: project }),
+    ),
+  });
+}
+
+describe("SecretsComponent", () => {
+  let harness: RouterTestingHarness;
+  let component: SecretsComponent;
+  const secretList = mock<SecretListService>();
+  const listsByOrganization: Record<string, SecretListState> = {};
+
+  const text = () => harness.routeNativeElement?.textContent ?? "";
+  const search = () => component["searchControl"] as FormControl<string>;
+
+  async function open(organizationId: string) {
+    component = await harness.navigateByUrl(`/${organizationId}/secrets`, SecretsComponent);
+    harness.detectChanges();
+  }
+
+  beforeEach(async () => {
+    listsByOrganization["org-a"] = {
+      status: "loaded",
+      secrets: [secret("alpha-key", ["Payments"]), secret("beta-key")],
+    };
+    listsByOrganization["org-b"] = { status: "loaded", secrets: [secret("gamma-key")] };
+    secretList.list$
+      .mockReset()
+      .mockImplementation((id: OrganizationId) => of(listsByOrganization[id]));
+
+    TestBed.configureTestingModule({
+      providers: [
+        // `:organizationId` sits on the parent route, as in the real Secrets Manager layout.
+        provideRouter([
+          { path: ":organizationId", children: [{ path: "secrets", component: SecretsComponent }] },
+        ]),
+        provideNoopAnimations(),
+        { provide: SecretListService, useValue: secretList },
+        { provide: I18nService, useValue: { t: (key: string) => key } },
+      ],
+    });
+    harness = await RouterTestingHarness.create();
+  });
+
+  it("lists the secrets of the organization in the route", async () => {
+    await open("org-a");
+
+    expect(secretList.list$).toHaveBeenCalledWith("org-a");
+    expect(text()).toContain("secrets");
+    expect(text()).toContain("alpha-key");
+    expect(text()).toContain("Payments");
+    expect(text()).toContain("unassigned");
+  });
+
+  it("follows the route to another organization", async () => {
+    await open("org-a");
+    await open("org-b");
+
+    expect(secretList.list$).toHaveBeenLastCalledWith("org-b");
+    expect(text()).toContain("gamma-key");
+    expect(text()).not.toContain("alpha-key");
+  });
+
+  it("filters by secret and project name", async () => {
+    await open("org-a");
+
+    search().setValue("PAYMENTS");
+    harness.detectChanges();
+    expect(text()).toContain("alpha-key");
+    expect(text()).not.toContain("beta-key");
+
+    search().setValue("nothing-matches");
+    harness.detectChanges();
+    expect(text()).toContain("secretsNoItemsTitle");
+  });
+
+  it("shows loading and error states", async () => {
+    listsByOrganization["org-a"] = { status: "loading" };
+    await open("org-a");
+    expect(harness.routeNativeElement?.querySelector("bit-spinner")).not.toBeNull();
+
+    listsByOrganization["org-b"] = { status: "error" };
+    await open("org-b");
+    expect(harness.routeNativeElement?.querySelector('[role="alert"]')?.textContent).toContain(
+      "errorOccurred",
+    );
+  });
+});
