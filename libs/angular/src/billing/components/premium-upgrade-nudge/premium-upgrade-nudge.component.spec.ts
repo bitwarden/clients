@@ -139,18 +139,40 @@ describe("PremiumUpgradeNudgeComponent", () => {
     TestBed.resetTestingModule();
   });
 
-  it("renders the title, description and Premium badge", async () => {
+  it("renders Premium as the dialog title with the nudge title and description in the content", async () => {
     await setup();
 
-    expect(query("[data-testid='bit-dialog-title']")?.textContent).toContain("nudgeTitle");
+    const titles = fixture.nativeElement.querySelectorAll("[data-testid='bit-dialog-title']");
+    expect(titles).toHaveLength(1);
+    expect(titles[0].textContent.trim()).toBe("premium");
+    expect(query("[bitDialogContent] h3")?.textContent?.trim()).toBe("nudgeTitle");
+    expect(query("header")?.textContent).not.toContain("nudgeTitle");
     expect(text()).toContain("nudgeDescription");
-    expect(query("app-premium-pill [bitBadge]")?.textContent?.trim()).toBe("premium");
   });
 
-  it("renders the Premium pill directly, not through the premium badge", async () => {
+  it("renders a decorative Premium icon tile at the start of the header", async () => {
     await setup();
 
-    expect(query("app-premium-pill")).not.toBeNull();
+    expect(query("header bit-icon-tile[slot=start]")).not.toBeNull();
+    expect(query("bit-icon-tile[slot=start] [role='img']")).toBeNull();
+  });
+
+  it.each([
+    { client: "web", clientType: ClientType.Web, disableClose: false, present: true },
+    { client: "extension", clientType: ClientType.Browser, disableClose: true, present: false },
+  ])(
+    "header close button present on $client with disableClose $disableClose: $present",
+    async ({ clientType, disableClose, present }) => {
+      await setup({ clientType, disableClose });
+
+      expect(query("[data-testid='bit-dialog-dismiss']") !== null).toBe(present);
+    },
+  );
+
+  it("renders neither the Premium pill nor the premium badge", async () => {
+    await setup();
+
+    expect(query("app-premium-pill")).toBeNull();
     expect(query("app-premium-badge")).toBeNull();
   });
 

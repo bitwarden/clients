@@ -45,10 +45,12 @@
   }
 </ng-template>
 
-<bit-dialog>
-  <span bitDialogTitle>{{ options.titleKey | i18n }}</span>
-  <app-premium-pill bitDialogHeaderEnd class="tw-flex tw-shrink-0" />
+<bit-dialog [title]="'premium' | i18n">
+  <bit-icon-tile slot="start" icon="bwi-premium" variant="teal" />
   <div bitDialogContent>
+    <h3 bitTypography="h3" noMargin class="tw-mb-3">
+      {{ options.titleKey | i18n }}
+    </h3>
     <ng-container [ngTemplateOutlet]="body" />
     @if (sheet) {
       <button
@@ -77,9 +79,6 @@
       </button>
     } @else {
       <ng-container [ngTemplateOutlet]="priceLine" />
-      <div
-        class="tw--mx-6 tw-mt-4 tw-border-0 tw-border-t tw-border-solid tw-border-border-base"
-      ></div>
     }
   </div>
   @if (!sheet) {
