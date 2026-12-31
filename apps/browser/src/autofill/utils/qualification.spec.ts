@@ -90,6 +90,18 @@ describe("fieldContainsKeyword", () => {
     expect(fieldContainsKeyword(field, ["new-password"])).toBe(true);
   });
 
+  it("caches normalized keyword lists without re-mapping on repeated calls", () => {
+    const keywords = ["new-password", "confirm-password"] as const;
+    const mapSpy = jest.spyOn(keywords, "map");
+    const field1 = createAutofillFieldMock({ htmlName: "newpassword" });
+    const field2 = createAutofillFieldMock({ htmlName: "unrelated" });
+
+    expect(fieldContainsKeyword(field1, keywords)).toBe(true);
+    expect(fieldContainsKeyword(field2, keywords)).toBe(false);
+    expect(fieldContainsKeyword(field1, keywords, KeywordMatchMode.MatchesToken)).toBe(true);
+    expect(mapSpy).toHaveBeenCalledTimes(1);
+  });
+
   it("multi-word keyword: does not match when the words appear non-contiguously in the field value", () => {
     const field = createAutofillFieldMock({ placeholder: "Create your password" });
 
@@ -271,6 +283,18 @@ describe("classifyHeadings", () => {
     expect(
       classifyHeadings([null as unknown as string, "", "Sign in"], loginKeywords, identityKeywords),
     ).toBe("login");
+  });
+
+  it("caches normalized heading keyword lists without re-mapping on repeated calls", () => {
+    const cachedLogin = ["Sign-In", "Log-In"] as const;
+    const cachedIdentity = ["Mailing-List", "News-Letter"] as const;
+    const loginMapSpy = jest.spyOn(cachedLogin, "map");
+    const identityMapSpy = jest.spyOn(cachedIdentity, "map");
+
+    expect(classifyHeadings(["Sign in"], cachedLogin, cachedIdentity)).toBe("login");
+    expect(classifyHeadings(["Join our newsletter"], cachedLogin, cachedIdentity)).toBe("identity");
+    expect(loginMapSpy).toHaveBeenCalledTimes(1);
+    expect(identityMapSpy).toHaveBeenCalledTimes(1);
   });
 });
 

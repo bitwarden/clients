@@ -61,6 +61,10 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
   private sshKeyPublicKeyFieldKeywords = [...SshKeyAutoFillConstants.PublicKeyFieldNames];
   private sshKeyAlgorithmKeywords = [...SshKeyAutoFillConstants.PublicKeyAlgorithmPrefixes];
   private sshKeyTitleFieldKeywords = [...SshKeyAutoFillConstants.TitleFieldNames];
+  private identityAddress1FieldKeywords = [
+    ...IdentityAutoFillConstants.AddressFieldNames,
+    ...IdentityAutoFillConstants.Address1FieldNames,
+  ];
   private creditCardNameAutocompleteValues = new Set([
     "cc-name",
     "cc-given-name",
@@ -904,10 +908,7 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
 
     return fieldContainsKeyword(
       field,
-      [
-        ...IdentityAutoFillConstants.AddressFieldNames,
-        ...IdentityAutoFillConstants.Address1FieldNames,
-      ],
+      this.identityAddress1FieldKeywords,
       KeywordMatchMode.MatchesToken,
     );
   };
@@ -1271,7 +1272,7 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
    * @param field - The field to validate
    */
   isTotpField = (field: AutofillField): boolean => {
-    if (fieldContainsKeyword(field, [...AutoFillConstants.RecoveryCodeFieldNames])) {
+    if (fieldContainsKeyword(field, AutoFillConstants.RecoveryCodeFieldNames)) {
       return false;
     }
 

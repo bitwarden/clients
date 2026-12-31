@@ -20,6 +20,28 @@ const autofillFormKeywordsCache: WeakMap<
   { keywordsSet: Set<string>; stringValue: string }
 > = new WeakMap();
 
+const parsedKeywordsCache: WeakMap<readonly string[], readonly string[]> = new WeakMap();
+
+const normalizedHeadingKeywordsCache: WeakMap<readonly string[], readonly string[]> = new WeakMap();
+
+function getParsedKeywords(keywords: readonly string[]): readonly string[] {
+  let parsed = parsedKeywordsCache.get(keywords);
+  if (!parsed) {
+    parsed = keywords.map((k) => k.replace(/-/g, ""));
+    parsedKeywordsCache.set(keywords, parsed);
+  }
+  return parsed;
+}
+
+function getNormalizedHeadingKeywords(keywords: readonly string[]): readonly string[] {
+  let parsed = normalizedHeadingKeywordsCache.get(keywords);
+  if (!parsed) {
+    parsed = keywords.map((k) => k.replace(/-/g, "").toLowerCase());
+    normalizedHeadingKeywordsCache.set(keywords, parsed);
+  }
+  return parsed;
+}
+
 /**
  * Normalizes and tokenizes a single attribute value string into a set of keyword tokens.
  * Produces the full lowercased value, tokens split on non-alphanumeric characters (after
@@ -94,12 +116,22 @@ export function fieldContainsKeyword(
   keywords: readonly string[],
   mode: KeywordMatchMode = KeywordMatchMode.AppearsWithin,
 ): boolean {
-  const parsedKeywords = keywords.map((k) => k.replace(/-/g, ""));
+  const parsedKeywords = getParsedKeywords(keywords);
   const { keywordsSet, stringValue } = buildAutofillFieldKeywords(field);
   if (mode === KeywordMatchMode.AppearsWithin) {
-    return parsedKeywords.some((k) => stringValue.indexOf(k) > -1);
+    for (let i = 0; i < parsedKeywords.length; i++) {
+      if (stringValue.indexOf(parsedKeywords[i]) > -1) {
+        return true;
+      }
+    }
+    return false;
   }
-  return parsedKeywords.some((k) => keywordsSet.has(k));
+  for (let i = 0; i < parsedKeywords.length; i++) {
+    if (keywordsSet.has(parsedKeywords[i])) {
+      return true;
+    }
+  }
+  return false;
 }
 
 /**
@@ -112,12 +144,22 @@ export function formContainsKeyword(
   keywords: readonly string[],
   mode: KeywordMatchMode = KeywordMatchMode.AppearsWithin,
 ): boolean {
-  const parsedKeywords = keywords.map((k) => k.replace(/-/g, ""));
+  const parsedKeywords = getParsedKeywords(keywords);
   const { keywordsSet, stringValue } = buildAutofillFormKeywords(form);
   if (mode === KeywordMatchMode.AppearsWithin) {
-    return parsedKeywords.some((k) => stringValue.indexOf(k) > -1);
+    for (let i = 0; i < parsedKeywords.length; i++) {
+      if (stringValue.indexOf(parsedKeywords[i]) > -1) {
+        return true;
+      }
+    }
+    return false;
   }
-  return parsedKeywords.some((k) => keywordsSet.has(k));
+  for (let i = 0; i < parsedKeywords.length; i++) {
+    if (keywordsSet.has(parsedKeywords[i])) {
+      return true;
+    }
+  }
+  return false;
 }
 
 /**
@@ -152,8 +194,8 @@ export function classifyHeadings(
   if (!headings?.length) {
     return "ambiguous";
   }
-  const loginTokens = loginKeywords.map((k) => k.replace(/-/g, "").toLowerCase());
-  const identityTokens = identityKeywords.map((k) => k.replace(/-/g, "").toLowerCase());
+  const loginTokens = getNormalizedHeadingKeywords(loginKeywords);
+  const identityTokens = getNormalizedHeadingKeywords(identityKeywords);
   for (const heading of headings) {
     if (!heading) {
       continue;
