@@ -15,6 +15,7 @@ import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 import { combineLatest, filter, firstValueFrom, map, shareReplay, switchMap, take } from "rxjs";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
+import { injectPremiumTrialEnded } from "@bitwarden/angular/billing/components/premium-trial";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import {
@@ -518,6 +519,8 @@ export class VaultComponent implements OnInit {
     ),
     { initialValue: false },
   );
+
+  protected readonly premiumTrialEnded = injectPremiumTrialEnded();
 
   protected readonly showSubscriptionEndedMessaging = computed(
     () => this.vaultScope().type === VaultScopeType.Archive && this.subscriptionEndedMessaging(),
