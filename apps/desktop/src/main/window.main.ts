@@ -129,6 +129,25 @@ export function shouldBypassXdgPortalFileDialogs(): boolean {
  */
 export const XDG_PORTAL_BYPASS_REQUIRED_VERSION = "999";
 
+/**
+ * Keeps the macOS window buttons on the left when the system language is right to left.
+ *
+ * With `titleBarStyle: "hiddenInset"` Electron places the close, minimize and zoom buttons
+ * itself, and moves them to the right edge when Chromium's locale is right to left (Arabic,
+ * Hebrew, Persian or Urdu as the macOS language). The app's own layout is always left to right,
+ * so the buttons then sit on top of the header instead of the space kept free for them.
+ * Pinning Chromium's UI direction to left to right keeps the buttons where the layout expects
+ * them. Translations are unaffected. Chromium reads the switch before "ready", so call this
+ * early in the main process.
+ *
+ * https://github.com/bitwarden/clients/issues/19359
+ */
+export function forceLeftToRightWindowButtonsOnMac(): void {
+  if (isMac()) {
+    app.commandLine.appendSwitch("force-ui-direction", "ltr");
+  }
+}
+
 export class WindowMain {
   win: BrowserWindow;
   isQuitting = false;
