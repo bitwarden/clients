@@ -29,7 +29,7 @@ import { CommandDefinition, MessageListener } from "@bitwarden/messaging";
 import { UnlockService } from "@bitwarden/unlock";
 import { UserId } from "@bitwarden/user-core";
 
-import { UnlockOptions } from "../../services/lock-component.service";
+import { LockComponentService, UnlockOptions } from "../../services/lock-component.service";
 import { WebAuthnPrfUnlockService } from "../../services/webauthn-prf-unlock.service";
 
 import { MasterPasswordLockComponent } from "./master-password-lock.component";
@@ -45,6 +45,7 @@ describe("MasterPasswordLockComponent", () => {
   const platformUtilsService = mock<PlatformUtilsService>();
   const messageListener = mock<MessageListener>();
   const webAuthnPrfUnlockService = mock<WebAuthnPrfUnlockService>();
+  const lockComponentService = mock<LockComponentService>();
   const dialogService = mock<DialogService>();
   const unlockService = mock<UnlockService>();
   const keyService = mock<KeyService>();
@@ -118,6 +119,7 @@ describe("MasterPasswordLockComponent", () => {
         { provide: PlatformUtilsService, useValue: platformUtilsService },
         { provide: MessageListener, useValue: messageListener },
         { provide: WebAuthnPrfUnlockService, useValue: webAuthnPrfUnlockService },
+        { provide: LockComponentService, useValue: lockComponentService },
         { provide: DialogService, useValue: dialogService },
         { provide: UnlockService, useValue: unlockService },
         { provide: KeyService, useValue: keyService },

@@ -117,6 +117,8 @@ describe("WebLockComponentService", () => {
           enabled: false,
         },
       });
+      // the web client never asks for a popout; absent means false
+      expect(unlockOptions.prf.popoutOnClick).toBeUndefined();
     });
   });
 });

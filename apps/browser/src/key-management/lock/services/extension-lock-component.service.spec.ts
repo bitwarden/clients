@@ -100,7 +100,10 @@ describe("ExtensionLockComponentService", () => {
 
       await service.popOutBrowserExtension();
 
-      expect(openPopoutSpy).toHaveBeenCalledWith(global.window);
+      expect(openPopoutSpy).toHaveBeenCalledTimes(1);
+      const [win, href] = openPopoutSpy.mock.calls[0];
+      expect(win).toBe(global.window);
+      expect(new URL(href).hash).toContain("autoStartPrf=true");
     });
 
     test.each([
@@ -187,6 +190,7 @@ describe("ExtensionLockComponentService", () => {
           },
           prf: {
             enabled: false,
+            popoutOnClick: false,
           },
         },
       ],
@@ -213,6 +217,7 @@ describe("ExtensionLockComponentService", () => {
           },
           prf: {
             enabled: false,
+            popoutOnClick: false,
           },
         },
       ],
@@ -239,6 +244,7 @@ describe("ExtensionLockComponentService", () => {
           },
           prf: {
             enabled: false,
+            popoutOnClick: false,
           },
         },
       ],
@@ -265,6 +271,7 @@ describe("ExtensionLockComponentService", () => {
           },
           prf: {
             enabled: false,
+            popoutOnClick: false,
           },
         },
       ],
@@ -291,6 +298,7 @@ describe("ExtensionLockComponentService", () => {
           },
           prf: {
             enabled: false,
+            popoutOnClick: false,
           },
         },
       ],
@@ -317,6 +325,7 @@ describe("ExtensionLockComponentService", () => {
           },
           prf: {
             enabled: false,
+            popoutOnClick: false,
           },
         },
       ],
@@ -343,6 +352,7 @@ describe("ExtensionLockComponentService", () => {
           },
           prf: {
             enabled: false,
+            popoutOnClick: false,
           },
         },
       ],
@@ -360,7 +370,7 @@ describe("ExtensionLockComponentService", () => {
           masterPassword: { enabled: true },
           pin: { enabled: false },
           biometrics: { enabled: false, biometricsStatus: BiometricsStatus.NotEnabledLocally },
-          prf: { enabled: false },
+          prf: { enabled: false, popoutOnClick: false },
         },
       ],
     ];
@@ -395,6 +405,9 @@ describe("ExtensionLockComponentService", () => {
 
       // PRF
       webAuthnPrfUnlockService.isPrfUnlockAvailable.mockResolvedValue(false);
+      jest.spyOn(BrowserPopupUtils, "inPopout").mockReturnValue(false);
+      jest.spyOn(BrowserPopupUtils, "inSidebar").mockReturnValue(false);
+      jest.spyOn(BrowserApi, "getPlatformInfo").mockResolvedValue({ os: "mac" } as any);
 
       // Shared unlock
       configService.getFeatureFlag$.mockReturnValue(of(false));
@@ -410,6 +423,37 @@ describe("ExtensionLockComponentService", () => {
       } else {
         expect(biometricsService.getBiometricsStatusForUser).not.toHaveBeenCalled();
       }
+    });
+  });
+
+  describe("getAvailableUnlockOptions$ prf.popoutOnClick", () => {
+    const userId = "userId" as UserId;
+
+    // [os, inPopout, inSidebar, expected]
+    test.each([
+      ["linux", false, false, true],
+      ["linux", true, false, false],
+      ["linux", false, true, false],
+      ["mac", false, false, false],
+      ["win", false, false, false],
+    ])("on %s, in popout %s, in sidebar %s, is %s", async (os, inPopout, inSidebar, expected) => {
+      userDecryptionOptionsService.userDecryptionOptionsById$.mockReturnValue(
+        of({ hasMasterPassword: true } as any),
+      );
+      biometricStateService.biometricUnlockEnabled$.mockReturnValue(of(false));
+      pinService.isPinDecryptionAvailable.mockResolvedValue(false);
+      webAuthnPrfUnlockService.isPrfUnlockAvailable.mockResolvedValue(false);
+      configService.getFeatureFlag$.mockReturnValue(of(false));
+      sharedUnlockSettingsService.allowSharingUnlockStateWithDesktop$.mockReturnValue(of(false));
+      sharedUnlockSettingsService.unlockSharingDisabled$.mockReturnValue(of(false));
+      jest.spyOn(BrowserPopupUtils, "inPopout").mockReturnValue(inPopout);
+      jest.spyOn(BrowserPopupUtils, "inSidebar").mockReturnValue(inSidebar);
+      jest.spyOn(BrowserApi, "getPlatformInfo").mockResolvedValue({ os } as any);
+
+      const unlockOptions = await firstValueFrom(service.getAvailableUnlockOptions$(userId));
+
+      // not enrolled (isPrfUnlockAvailable false): the flag depends on platform and window only
+      expect(unlockOptions.prf.popoutOnClick).toBe(expected);
     });
   });
 });
