@@ -10,7 +10,7 @@ import { TotpService } from "@bitwarden/common/vault/abstractions/totp.service";
 import { CipherRepromptType, CipherType } from "@bitwarden/common/vault/enums";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { LoginView } from "@bitwarden/common/vault/models/view/login.view";
-import { ToastService } from "@bitwarden/components";
+import { CopyClickListener, ToastService } from "@bitwarden/components";
 
 import { CopyAction, CopyCipherFieldService, PasswordRepromptService } from "..";
 
@@ -24,7 +24,22 @@ describe("CopyCipherFieldService", () => {
   let i18nService: MockProxy<I18nService>;
   let billingAccountProfileStateService: MockProxy<BillingAccountProfileStateService>;
   let accountService: MockProxy<AccountService>;
+  let copyListener: MockProxy<CopyClickListener>;
   const userId = "userId";
+
+  function createService(listener?: CopyClickListener) {
+    return new CopyCipherFieldService(
+      platformUtilsService,
+      toastService,
+      eventCollectionService,
+      passwordRepromptService,
+      totpService,
+      i18nService,
+      billingAccountProfileStateService,
+      accountService,
+      listener,
+    );
+  }
 
   beforeEach(() => {
     platformUtilsService = mock<PlatformUtilsService>();
@@ -35,19 +50,11 @@ describe("CopyCipherFieldService", () => {
     i18nService = mock<I18nService>();
     billingAccountProfileStateService = mock<BillingAccountProfileStateService>();
     accountService = mock<AccountService>();
+    copyListener = mock<CopyClickListener>();
 
     accountService.activeAccount$ = of({ id: userId } as Account);
 
-    service = new CopyCipherFieldService(
-      platformUtilsService,
-      toastService,
-      eventCollectionService,
-      passwordRepromptService,
-      totpService,
-      i18nService,
-      billingAccountProfileStateService,
-      accountService,
-    );
+    service = createService(copyListener);
   });
 
   describe("copy", () => {
@@ -77,11 +84,28 @@ describe("CopyCipherFieldService", () => {
       expect(platformUtilsService.copyToClipboard).not.toHaveBeenCalled();
       expect(toastService.showToast).not.toHaveBeenCalled();
       expect(eventCollectionService.collect).not.toHaveBeenCalled();
+      expect(copyListener.onCopy).not.toHaveBeenCalled();
     });
 
     it("should copy value to clipboard", async () => {
       const result = await service.copy(valueToCopy, actionType, cipher, skipReprompt);
       expect(result).toBeTruthy();
+      expect(platformUtilsService.copyToClipboard).toHaveBeenCalledWith(valueToCopy);
+    });
+
+    it("should notify the copy listener once after requesting the clipboard write", async () => {
+      copyListener.onCopy.mockImplementation(() => {
+        expect(platformUtilsService.copyToClipboard).toHaveBeenCalledWith(valueToCopy);
+      });
+
+      expect(await service.copy(valueToCopy, actionType, cipher)).toBe(true);
+
+      expect(copyListener.onCopy).toHaveBeenCalledTimes(1);
+      expect(copyListener.onCopy).toHaveBeenCalledWith(valueToCopy);
+    });
+
+    it("should copy values when no copy listener is provided", async () => {
+      expect(await createService().copy(valueToCopy, actionType, cipher)).toBe(true);
       expect(platformUtilsService.copyToClipboard).toHaveBeenCalledWith(valueToCopy);
     });
 
@@ -138,6 +162,7 @@ describe("CopyCipherFieldService", () => {
         const result = await service.copy(valueToCopy, actionType, cipher, skipReprompt);
         expect(result).toBeFalsy();
         expect(platformUtilsService.copyToClipboard).not.toHaveBeenCalled();
+        expect(copyListener.onCopy).not.toHaveBeenCalled();
       });
     });
 
@@ -158,6 +183,7 @@ describe("CopyCipherFieldService", () => {
         expect(result).toBeTruthy();
         expect(totpService.getCode$).toHaveBeenCalledWith(valueToCopy);
         expect(platformUtilsService.copyToClipboard).toHaveBeenCalledWith("123456");
+        expect(copyListener.onCopy).toHaveBeenCalledWith("123456");
         expect(billingAccountProfileStateService.hasPremiumFromAnySource$).toHaveBeenCalledWith(
           userId,
         );
@@ -178,6 +204,7 @@ describe("CopyCipherFieldService", () => {
         expect(result).toBeFalsy();
         expect(totpService.getCode$).not.toHaveBeenCalled();
         expect(platformUtilsService.copyToClipboard).not.toHaveBeenCalled();
+        expect(copyListener.onCopy).not.toHaveBeenCalled();
         expect(billingAccountProfileStateService.hasPremiumFromAnySource$).toHaveBeenCalledWith(
           userId,
         );

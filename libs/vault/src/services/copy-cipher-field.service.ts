@@ -1,4 +1,4 @@
-import { Injectable } from "@angular/core";
+import { Inject, Injectable, Optional } from "@angular/core";
 import { firstValueFrom } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -13,7 +13,7 @@ import {
   CipherViewLike,
   CipherViewLikeUtils,
 } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
-import { ToastService } from "@bitwarden/components";
+import { COPY_CLICK_LISTENER, CopyClickListener, ToastService } from "@bitwarden/components";
 
 import { PasswordRepromptService } from "./password-reprompt.service";
 
@@ -149,6 +149,7 @@ export class CopyCipherFieldService {
     private i18nService: I18nService,
     private billingAccountProfileStateService: BillingAccountProfileStateService,
     private accountService: AccountService,
+    @Optional() @Inject(COPY_CLICK_LISTENER) private copyListener?: CopyClickListener,
   ) {}
 
   /**
@@ -194,6 +195,7 @@ export class CopyCipherFieldService {
     }
 
     this.platformUtilsService.copyToClipboard(valueToCopy);
+    this.copyListener?.onCopy(valueToCopy);
     this.toastService.showToast({
       variant: "success",
       message: this.i18nService.t("valueCopied", this.i18nService.t(action.typeI18nKey)),
