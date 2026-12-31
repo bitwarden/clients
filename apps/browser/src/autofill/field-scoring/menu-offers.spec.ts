@@ -188,7 +188,9 @@ describe("menuOffersFor", () => {
     });
 
     it("follows the page address of formless fields", () => {
-      const page = pageWith(bare.map((field) => ({ ...field, form: null })));
+      const page = pageWith(
+        bare.map((field): Partial<AutofillField> => ({ ...field, form: null })),
+      );
       page.documentUrl = "https://example.com/login";
       page.url = page.documentUrl;
 
