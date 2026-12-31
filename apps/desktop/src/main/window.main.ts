@@ -795,6 +795,28 @@ export class WindowMain {
       }
     }
 
+    if (this.stateHasBounds(state) && !state.isMaximized) {
+      // The saved display can still be connected while the saved position is not on any
+      // display (e.g. x/y from a since-removed monitor, with displayBounds matching the
+      // primary display). Such a window would open entirely off-screen on every launch,
+      // so centre it on the primary display instead. A partially visible window is kept.
+      const intersectsDisplay = screen
+        .getAllDisplays()
+        .some(
+          ({ bounds }) =>
+            state.x < bounds.x + bounds.width &&
+            state.x + state.width > bounds.x &&
+            state.y < bounds.y + bounds.height &&
+            state.y + state.height > bounds.y,
+        );
+
+      if (!intersectsDisplay) {
+        displayBounds = screen.getPrimaryDisplay().bounds;
+        state.x = displayBounds.x + displayBounds.width / 2 - state.width / 2;
+        state.y = displayBounds.y + displayBounds.height / 2 - state.height / 2;
+      }
+    }
+
     if (displayBounds != null) {
       if (state.width > displayBounds.width && state.height > displayBounds.height) {
         state.isMaximized = true;
