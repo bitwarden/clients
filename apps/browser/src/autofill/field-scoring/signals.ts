@@ -336,9 +336,16 @@ function readField(field: AutofillField): FieldEvidence {
       evidenceFrom({ label, nameOrId, placeholderOrTitle }, rolesOfAutocomplete(field)),
     ),
   );
+  if (!isDropdown(field)) {
+    return evidence;
+  }
   const isCountryInWordsOnly =
     wordsOf(evidence).some((matches) => matches.has("country")) && listsOtherThanCountries(field);
-  return isCountryInWordsOnly ? withoutWords(evidence, (role) => role === "country") : evidence;
+  // Nobody picks their email from a list. The word is about the form, as in "emailsignup_topic".
+  return withoutWords(
+    evidence,
+    (role) => role === "email" || (role === "country" && isCountryInWordsOnly),
+  );
 }
 
 function evidenceFrom(words: FieldWords, autocomplete: ReadonlySet<FieldRole>): FieldEvidence {

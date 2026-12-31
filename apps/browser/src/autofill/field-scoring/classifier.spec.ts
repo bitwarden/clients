@@ -597,6 +597,13 @@ describe("classifyFields", () => {
       expect(answers(page)[2]).toMatchObject({ role: "country", fillType: "Identity" });
     });
 
+    it("offers nothing on a question whose name says that it is in a newsletter form", () => {
+      const question = list("Grower Type", [], { htmlName: "emailsignup_bestDescribesYou" });
+      const page = pageWith([text("Email", { type: "email" }), question]);
+
+      expect(fillTypesOf(page)).toEqual(["Identity", "none"]);
+    });
+
     describe("that declare the same autocomplete value", () => {
       const declared = (label: string) => list(label, [], { autoCompleteType: "address-level1" });
 

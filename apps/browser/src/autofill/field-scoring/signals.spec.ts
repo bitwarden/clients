@@ -495,6 +495,27 @@ describe("extractSignals", () => {
     });
   });
 
+  describe("words for an email on a dropdown", () => {
+    const dropdown = { type: "select-one", tagName: "select" };
+
+    it.each<[FieldSignal, Partial<AutofillField>]>([
+      ["label", { "label-tag": "Email" }],
+      ["nameOrId", { htmlName: "emailsignup_bestDescribesYou" }],
+      ["placeholderOrTitle", { title: "Email address" }],
+    ])("say nothing (%s, %j)", (signal, field) => {
+      expect(rolesOf(signal, { ...dropdown, ...field })).toEqual([]);
+      expect(rolesOf("longestMatch", { ...dropdown, ...field })).toEqual([]);
+      expect(rolesOf(signal, field)).toEqual(["email"]);
+    });
+
+    it("leave its other words and autocomplete alone", () => {
+      const field = { ...dropdown, "label-tag": "Country", htmlName: "email_country" };
+
+      expect(rolesOf("nameOrId", field)).toEqual(["country"]);
+      expect(rolesOf("autocomplete", { ...field, autoCompleteType: "email" })).toEqual(["email"]);
+    });
+  });
+
   describe("dropdown options", () => {
     const months = Array.from({ length: 12 }, (_, index) => String(index + 1));
     const dropdown = { type: "select-one", tagName: "select", selectInfo: optionsOf(months) };
