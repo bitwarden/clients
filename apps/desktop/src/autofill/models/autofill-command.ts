@@ -4,7 +4,10 @@ import {
 } from "./autofill-settings.command";
 import { AutofillStatusCommand } from "./autofill-status.command";
 import { AutofillSyncCommand } from "./autofill-sync.command";
-import { AutofillUserVerificationCommand } from "./autofill-user-verification.command";
+import {
+  AutofillCancelUserVerificationCommand,
+  AutofillUserVerificationCommand,
+} from "./autofill-user-verification.command";
 
 export type AutofillCommandDefinition = {
   namespace: string;
@@ -29,5 +32,6 @@ export type AutofillCommand =
   | AutofillSyncCommand
   | AutofillStatusCommand
   | AutofillUserVerificationCommand
+  | AutofillCancelUserVerificationCommand
   | AutofillRequestEnableCommand
   | AutofillOpenSettingsCommand;

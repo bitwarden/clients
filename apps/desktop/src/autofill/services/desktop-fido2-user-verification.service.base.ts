@@ -28,15 +28,21 @@ export abstract class DesktopFido2UserVerificationServiceBase implements Desktop
 
   async verify(
     request: Fido2UserVerificationRequest,
-    // No platform exposes a way to dismiss its prompt programmatically yet, so
-    // an abort during verification is only observed once the prompt returns.
-    _options: { signal: AbortSignal },
+    { signal }: { signal: AbortSignal },
   ): Promise<boolean> {
-    const result = await ipc.autofill.desktopAutofill.runCommand<AutofillUserVerificationCommand>({
-      namespace: "autofill",
-      command: "userVerification",
-      params: this.buildParams(request),
-    });
+    const onAbort = () => this.dismissPrompt();
+    signal.addEventListener("abort", onAbort, { once: true });
+    const result = await ipc.autofill.desktopAutofill
+      .runCommand<AutofillUserVerificationCommand>({
+        namespace: "autofill",
+        command: "userVerification",
+        params: this.buildParams(request),
+      })
+      .finally(() => signal.removeEventListener("abort", onAbort));
+
+    // A prompt that couldn't be dismissed may still have verified the user after
+    // the relying party gave up, so never report that late result.
+    signal.throwIfAborted();
 
     if (result.type === "error") {
       this.logService.error(this.logPrefix, "User verification failed", result.error);
@@ -59,6 +65,12 @@ export abstract class DesktopFido2UserVerificationServiceBase implements Desktop
     );
     throw new Error("Unexpected user verification response");
   }
+
+  /**
+   * Closes the open prompt after an abort. Platforms that can't do this leave it
+   * open, and `verify` drops its result.
+   */
+  protected dismissPrompt(): void {}
 
   /** Builds the platform-specific parameters for the native command. */
   protected abstract buildParams(

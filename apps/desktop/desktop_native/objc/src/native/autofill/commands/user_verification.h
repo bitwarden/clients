@@ -4,5 +4,6 @@
 #import <Foundation/Foundation.h>
 
 void userVerification(void *context, NSDictionary *params);
+void cancelUserVerification(void *context, NSDictionary *params);
 
 #endif

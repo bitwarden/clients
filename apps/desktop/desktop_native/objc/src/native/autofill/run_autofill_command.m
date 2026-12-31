@@ -19,6 +19,9 @@ void runAutofillCommand(void* context, NSDictionary *input) {
   else if ([command isEqual:@"userVerification"]) {
     return userVerification(context, params);
   }
+  else if ([command isEqual:@"cancelUserVerification"]) {
+    return cancelUserVerification(context, params);
+  }
   else if ([command isEqual:@"requestEnable"]) {
     return requestEnable(context, params);
   } else if ([command isEqual:@"openSettings"]) {

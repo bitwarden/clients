@@ -1,9 +1,18 @@
+import { Fido2UserVerificationOperation } from "../services/desktop-fido2-user-verification.service.abstraction";
+
 import { AutofillCommandDefinition, AutofillCommandOutput } from "./autofill-command";
 
 export interface AutofillUserVerificationCommand extends AutofillCommandDefinition {
   name: "userVerification";
   input: AutofillUserVerificationParams;
   output: AutofillUserVerificationResult;
+}
+
+/** Closes any open verification prompt, which then reports `cancelled`. macOS only. */
+export interface AutofillCancelUserVerificationCommand extends AutofillCommandDefinition {
+  name: "cancelUserVerification";
+  input: Record<string, never>;
+  output: AutofillCommandOutput<Record<string, never>>;
 }
 
 export type AutofillUserVerificationParams =
@@ -21,6 +30,8 @@ export type WindowsAutofillUserVerificationParams = {
 export type MacOsAutofillUserVerificationParams = {
   displayHint: string;
   username: string;
+  rpId: string;
+  operation: Fido2UserVerificationOperation;
 };
 
 /**
