@@ -646,6 +646,37 @@ describe("classifyFields", () => {
       },
     );
 
+    it.each(["", "login-form"])(
+      "tells a sign-up that declares a current password (id: %j)",
+      (htmlID) => {
+        const form = formWith({ htmlID, htmlAction: "https://example.com/signup" });
+        const fields = [
+          text("Email", { type: "email", htmlID: "new-account-email" }),
+          text("Username", { htmlID: "new-account-username" }),
+          password("Password", {
+            htmlID: "new-account-password",
+            autoCompleteType: "current-password",
+          }),
+        ];
+
+        expect(fillTypesOf(pageWith(fields, [form]))).toEqual([
+          "AccountCreation",
+          "AccountCreation",
+          "AccountCreation",
+        ]);
+      },
+    );
+
+    it("leaves a login whose heading also names signing up a login", () => {
+      const form = formWith({
+        htmlAction: "https://example.com/login",
+        htmlAncestorHeadings: ["Log in or sign up"],
+      });
+      const declared = password("Password", { autoCompleteType: "current-password" });
+
+      expect(fillTypesOf(pageWith([email, declared], [form]))).toEqual(["Login", "Login"]);
+    });
+
     it("offers an identity on a newsletter that only its class calls a sign-up", () => {
       const form = formWith({
         htmlAction: "https://example.com/",

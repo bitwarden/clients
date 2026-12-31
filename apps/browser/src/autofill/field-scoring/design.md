@@ -121,7 +121,8 @@ page and does not count, and neither does the query.
 **A sign-up address**, such as "/register", is a form signal of its own beside the words of the form,
 because in a class or id "signup" is often a newsletter. It counts for a form with a password and for a
 lone email, which is then the first step of a new account. Personal details without a password may as
-well be those for an event. "Create" and "join" do not count, as they may be about anything.
+well be those for an event. "Create" and "join" do not count, as they may be about anything. With fields named for a
+new account, it outweighs a wrong `autocomplete="current-password"`.
 
 **The page address** counts for formless fields if exactly one of them is a visible text field. Its
 path is then read like the action of a form, so a lone email field on "/login" is a login. With more
