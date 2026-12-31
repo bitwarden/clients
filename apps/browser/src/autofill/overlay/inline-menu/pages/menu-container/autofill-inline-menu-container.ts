@@ -40,6 +40,7 @@ export class AutofillInlineMenuContainer {
   private inlineMenuPageIframe!: HTMLIFrameElement;
   private token: string;
   private isInitialized: boolean = false;
+  private queuedParentMessages: AutofillInlineMenuContainerWindowMessage[] | null = [];
   private readonly extensionOrigin: string;
   private readonly iframeStyles: Partial<CSSStyleDeclaration> = {
     all: "initial",
@@ -117,6 +118,11 @@ export class AutofillInlineMenuContainer {
     const handleInlineMenuPageIframeLoad = () => {
       this.inlineMenuPageIframe.removeEventListener(EVENTS.LOAD, handleInlineMenuPageIframeLoad);
       this.setupPortMessageListener(message);
+      const queuedMessages = this.queuedParentMessages ?? [];
+      this.queuedParentMessages = null;
+      for (const queuedMessage of queuedMessages) {
+        this.postMessageToInlineMenuPage(queuedMessage);
+      }
     };
     this.inlineMenuPageIframe.addEventListener(EVENTS.LOAD, handleInlineMenuPageIframeLoad);
 
@@ -237,7 +243,11 @@ export class AutofillInlineMenuContainer {
     }
 
     if (this.isMessageFromParentWindow(event)) {
-      // messages from parent window are trusted and forwarded to iframe
+      // messages from parent window are trusted and forwarded to iframe once it has loaded
+      if (this.queuedParentMessages != null) {
+        this.queuedParentMessages.push(message);
+        return;
+      }
       this.postMessageToInlineMenuPage(message);
       return;
     }

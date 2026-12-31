@@ -1100,15 +1100,22 @@ describe("OverlayBackground", () => {
     beforeEach(async () => {
       activeAccountStatusMock$.next(AuthenticationStatus.Unlocked);
       await initOverlayElementPorts();
+      jest.mocked(cipherService.getAllDecryptedForUrl).mockClear();
+      jest.mocked(fillCipherPolicy.ciphersForUrl).mockClear();
+      jest.mocked(listPortSpy.postMessage).mockClear();
     });
 
     it("skips updating the overlay ciphers if the user's auth status is not unlocked", async () => {
+      overlayBackground["inlineMenuCiphers"] = new Map([["inline-menu-cipher-0", loginCipher1]]);
+      overlayBackground["inlineMenuCiphersTabKey"] = `${tab.id}:${tab.url}`;
       activeAccountStatusMock$.next(AuthenticationStatus.Locked);
 
       await overlayBackground.updateOverlayCiphers();
 
       expect(getTabFromCurrentWindowIdSpy).not.toHaveBeenCalled();
       expect(cipherService.getAllDecryptedForUrl).not.toHaveBeenCalled();
+      expect(overlayBackground["inlineMenuCiphers"].size).toBe(0);
+      expect(overlayBackground["inlineMenuCiphersTabKey"]).toBeNull();
     });
 
     it("skips updating the inline menu ciphers if the current tab url has non-http protocol", async () => {
@@ -4937,6 +4944,139 @@ describe("OverlayBackground", () => {
       await flushPromises();
 
       expect(generatorService.generate$).toHaveBeenCalled();
+    });
+
+    it("loads ciphers for the sender tab on list port connect when not yet cached", async () => {
+      activeAccountStatusMock$.next(AuthenticationStatus.Unlocked);
+      const tab = createChromeTabMock({ id: 7, url: "https://router.local" });
+      const loginCipher = mock<CipherView>({
+        id: "cipher-1",
+        name: "192.168.10.1",
+        type: CipherType.Login,
+        login: { username: "admin", password: "secret" },
+      });
+      cipherService.getAllDecryptedForUrl.mockResolvedValue([loginCipher]);
+      overlayBackground["focusedFieldData"] = createFocusedFieldDataMock({
+        tabId: tab.id,
+        inlineMenuFillType: CipherType.Login,
+      });
+
+      const listPort = createPortSpyMock(AutofillOverlayPort.List);
+      listPort.sender.tab = tab;
+      triggerPortOnConnectEvent(listPort);
+      await flushPromises();
+
+      expect(listPort.postMessage).toHaveBeenCalledWith(
+        expect.objectContaining({
+          command: "initAutofillInlineMenuList",
+          showInlineMenuAccountCreation: false,
+          ciphers: [expect.objectContaining({ name: "192.168.10.1" })],
+        }),
+      );
+    });
+
+    it("waits for an in-flight cipher update before sending initAutofillInlineMenuList", async () => {
+      activeAccountStatusMock$.next(AuthenticationStatus.Unlocked);
+      const tab = createChromeTabMock({ id: 8, url: "https://example.com" });
+      const loginCipher = mock<CipherView>({
+        id: "cipher-2",
+        name: "Example",
+        type: CipherType.Login,
+        login: { username: "user", password: "pw" },
+      });
+      let resolveCiphers: (ciphers: CipherView[]) => void;
+      cipherService.getAllDecryptedForUrl.mockReturnValue(
+        new Promise<CipherView[]>((resolve) => {
+          resolveCiphers = resolve;
+        }),
+      );
+      getTabFromCurrentWindowIdSpy.mockResolvedValue(tab);
+      overlayBackground["focusedFieldData"] = createFocusedFieldDataMock({
+        tabId: tab.id,
+        inlineMenuFillType: CipherType.Login,
+      });
+
+      await overlayBackground.updateOverlayCiphers(false);
+      await flushPromises();
+
+      const listPort = createPortSpyMock(AutofillOverlayPort.List);
+      listPort.sender.tab = tab;
+      triggerPortOnConnectEvent(listPort);
+      await flushPromises();
+
+      expect(listPort.postMessage).not.toHaveBeenCalled();
+
+      resolveCiphers([loginCipher]);
+      await flushPromises();
+
+      expect(listPort.postMessage).toHaveBeenCalledWith(
+        expect.objectContaining({
+          command: "initAutofillInlineMenuList",
+          showInlineMenuAccountCreation: false,
+          ciphers: [expect.objectContaining({ name: "Example" })],
+        }),
+      );
+    });
+
+    it("waits for a superseding cipher update when the initial port-connect load is superseded", async () => {
+      activeAccountStatusMock$.next(AuthenticationStatus.Unlocked);
+      const tab = createChromeTabMock({ id: 9, url: "https://example.org" });
+      const loginCipher = mock<CipherView>({
+        id: "cipher-3",
+        name: "Example Org",
+        type: CipherType.Login,
+        login: { username: "user", password: "pw" },
+      });
+      let resolveTabLookup: (resolvedTab: chrome.tabs.Tab) => void;
+      getTabFromCurrentWindowIdSpy.mockReturnValueOnce(
+        new Promise<chrome.tabs.Tab>((resolve) => {
+          resolveTabLookup = resolve;
+        }),
+      );
+      let resolveFirstFetch: (ciphers: CipherView[]) => void;
+      let resolveSecondFetch: (ciphers: CipherView[]) => void;
+      cipherService.getAllDecryptedForUrl
+        .mockReturnValueOnce(
+          new Promise<CipherView[]>((resolve) => {
+            resolveFirstFetch = resolve;
+          }),
+        )
+        .mockReturnValueOnce(
+          new Promise<CipherView[]>((resolve) => {
+            resolveSecondFetch = resolve;
+          }),
+        );
+      overlayBackground["focusedFieldData"] = createFocusedFieldDataMock({
+        tabId: tab.id,
+        inlineMenuFillType: CipherType.Login,
+      });
+
+      await overlayBackground.updateOverlayCiphers(false);
+      await flushPromises();
+
+      const listPort = createPortSpyMock(AutofillOverlayPort.List);
+      listPort.sender.tab = tab;
+      triggerPortOnConnectEvent(listPort);
+      await flushPromises();
+
+      // Now the background update resolves its tab lookup and starts a superseding fetch.
+      resolveTabLookup(tab);
+      await flushPromises();
+
+      // The first fetch resolves but is superseded; init must still wait for the second fetch.
+      resolveFirstFetch([]);
+      await flushPromises();
+      expect(listPort.postMessage).not.toHaveBeenCalled();
+
+      resolveSecondFetch([loginCipher]);
+      await flushPromises();
+      expect(listPort.postMessage).toHaveBeenCalledWith(
+        expect.objectContaining({
+          command: "initAutofillInlineMenuList",
+          showInlineMenuAccountCreation: false,
+          ciphers: [expect.objectContaining({ name: "Example Org" })],
+        }),
+      );
     });
   });
 

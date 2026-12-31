@@ -171,6 +171,9 @@ export class OverlayBackground implements OverlayBackgroundInterface {
   private inlineMenuListPort: chrome.runtime.Port | null = null;
   private inlineMenuListMessageConnectorPort: chrome.runtime.Port | null = null;
   private inlineMenuCiphers: Map<string, CipherView> = new Map();
+  private inlineMenuCiphersTabKey: string | null = null;
+  private overlayCiphersUpdateId = 0;
+  private pendingOverlayCiphersUpdate: Promise<boolean> | null = null;
   private inlineMenuFido2Credentials: Set<string> = new Set();
   private inlineMenuPageTranslations: Record<string, string> | null = null;
   private inlineMenuPosition: InlineMenuPosition = {};
@@ -433,6 +436,10 @@ export class OverlayBackground implements OverlayBackgroundInterface {
       delete this.portKeyForTab[tabId];
     }
 
+    if (this.inlineMenuCiphersTabKey?.startsWith(`${tabId}:`)) {
+      this.inlineMenuCiphersTabKey = null;
+    }
+
     this.clearGeneratedPassword$.next();
     this.focusedFieldData = null;
   }
@@ -483,10 +490,15 @@ export class OverlayBackground implements OverlayBackgroundInterface {
    */
   async updateOverlayCiphers(updateAllCipherTypes = true, refocusField = false) {
     const authStatus = await firstValueFrom(this.authService.activeAccountStatus$);
-    if (authStatus === AuthenticationStatus.Unlocked) {
+    if (authStatus !== AuthenticationStatus.Unlocked) {
       this.inlineMenuCiphers = new Map();
-      this.updateOverlayCiphers$.next({ updateAllCipherTypes, refocusField });
+      this.inlineMenuCiphersTabKey = null;
+      return;
     }
+
+    // Invalidate the cached tab key without wiping inlineMenuCiphers before the async load resolves.
+    this.inlineMenuCiphersTabKey = null;
+    this.updateOverlayCiphers$.next({ updateAllCipherTypes, refocusField });
   }
 
   /**
@@ -515,35 +527,95 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     }
 
     if (!currentTab || !currentTab.url?.startsWith("http")) {
+      this.inlineMenuCiphers = new Map();
+      this.inlineMenuCiphersTabKey = null;
       if (updateAllCipherTypes) {
         this.cardAndIdentityCiphers = null;
       }
       return;
     }
 
-    const tabId = currentTab.id;
-    const request =
-      tabId !== null && tabId !== undefined
-        ? this.fido2ActiveRequestManager.getActiveRequest(tabId)
-        : null;
-    if (request) {
-      request.subject.next({ type: Fido2ActiveRequestEvents.Refresh });
-    }
-
-    this.inlineMenuFido2Credentials.clear();
-    if (tabId !== null && tabId !== undefined) {
-      this.storeInlineMenuFido2Credentials$.next(tabId);
-    }
-
-    const ciphersViews = await this.getCipherViews(currentTab, updateAllCipherTypes);
-    for (let cipherIndex = 0; cipherIndex < ciphersViews.length; cipherIndex++) {
-      this.inlineMenuCiphers.set(`inline-menu-cipher-${cipherIndex}`, ciphersViews[cipherIndex]);
+    const didCommit = await this.loadOverlayCiphersForTab(currentTab, updateAllCipherTypes);
+    if (!didCommit) {
+      return;
     }
 
     await this.updateInlineMenuListCiphers(currentTab);
 
     if (refocusField) {
       await BrowserApi.tabSendMessage(currentTab, { command: "focusMostRecentlyFocusedField" });
+    }
+  }
+
+  private getTabCipherKey(tab: chrome.tabs.Tab | undefined): string | null {
+    if (tab?.id == null || !tab.url?.startsWith("http")) {
+      return null;
+    }
+
+    return `${tab.id}:${tab.url}`;
+  }
+
+  private loadOverlayCiphersForTab(
+    tab: chrome.tabs.Tab,
+    updateAllCipherTypes: boolean,
+  ): Promise<boolean> {
+    const updateId = ++this.overlayCiphersUpdateId;
+    const promise = (async () => {
+      const tabId = tab.id;
+      const request = tabId != null ? this.fido2ActiveRequestManager.getActiveRequest(tabId) : null;
+      if (request) {
+        request.subject.next({ type: Fido2ActiveRequestEvents.Refresh });
+      }
+
+      this.inlineMenuFido2Credentials.clear();
+      if (tabId != null) {
+        this.storeInlineMenuFido2Credentials$.next(tabId);
+      }
+
+      const ciphersViews = await this.getCipherViews(tab, updateAllCipherTypes);
+      if (updateId !== this.overlayCiphersUpdateId) {
+        return false;
+      }
+
+      this.inlineMenuCiphers = new Map(
+        ciphersViews.map((cipher, index): [string, CipherView] => [
+          `inline-menu-cipher-${index}`,
+          cipher,
+        ]),
+      );
+      this.inlineMenuCiphersTabKey = this.getTabCipherKey(tab);
+      return true;
+    })();
+
+    this.pendingOverlayCiphersUpdate = promise;
+    void promise
+      .catch((): void => undefined)
+      .finally(() => {
+        if (this.pendingOverlayCiphersUpdate === promise) {
+          this.pendingOverlayCiphersUpdate = null;
+        }
+      });
+
+    return promise;
+  }
+
+  private async ensureInlineMenuCiphersLoaded(tab: chrome.tabs.Tab): Promise<void> {
+    const tabKey = this.getTabCipherKey(tab);
+    if (!tabKey) {
+      return;
+    }
+
+    while (this.pendingOverlayCiphersUpdate != null) {
+      await this.pendingOverlayCiphersUpdate.catch((): void => undefined);
+    }
+
+    if (this.inlineMenuCiphersTabKey === tabKey) {
+      return;
+    }
+
+    const didCommit = await this.loadOverlayCiphersForTab(tab, false);
+    while (!didCommit && this.pendingOverlayCiphersUpdate != null) {
+      await this.pendingOverlayCiphersUpdate.catch((): void => undefined);
     }
   }
 
@@ -3665,6 +3737,12 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     port.onDisconnect.addListener(this.handlePortOnDisconnect);
 
     const authStatus = await this.getAuthStatus();
+    if (isInlineMenuListPort && authStatus === AuthenticationStatus.Unlocked) {
+      await this.ensureInlineMenuCiphersLoaded(port.sender.tab);
+      if (this.inlineMenuListPort !== port) {
+        return;
+      }
+    }
     const showInlineMenuAccountCreation = this.shouldShowInlineMenuAccountCreation();
     const showInlineMenuPasswordGenerator = await this.shouldInitInlineMenuPasswordGenerator(
       authStatus,
