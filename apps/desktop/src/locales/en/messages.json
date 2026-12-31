@@ -5653,6 +5653,9 @@
   "includeSharedFolders": {
     "message": "Include shared folders"
   },
+  "includeLastPassSharedFolders": {
+    "message": "Include LastPass shared folders"
+  },
   "lastPassEmail": {
     "message": "LastPass Email"
   },

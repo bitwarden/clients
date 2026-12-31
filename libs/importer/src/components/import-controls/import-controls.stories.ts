@@ -378,6 +378,7 @@ function decoratorsFor(
               signInAddressIsRequired: "Sign-in address is required.",
               enterValidSignInAddress: "Enter a valid sign-in address.",
               includeSharedFolders: "Include shared folders",
+              includeLastPassSharedFolders: "Include LastPass shared folders",
               importManuallyInstead: "Import manually instead",
               directlyImportInstead: "Directly import instead",
               importDataTitle: "Import your data",
