@@ -215,4 +215,22 @@ describe("SendDetailsComponent", () => {
     expect(component.sendDetailsForm.valid).toBe(false);
     expect(component.sendDetailsForm.get("emails")?.hasError("required")).toBe(true);
   });
+
+  it("shows the existing deletion date with the unambiguous medium format", async () => {
+    const send = new SendView();
+    send.deletionDate = new Date(2025, 11, 10, 15, 4, 5);
+    (mockSendFormService as any).updatedSendView = signal(send);
+    mockSendFormService.sendFormConfig = {
+      areSendsAllowed: true,
+      mode: "edit",
+      sendType: SendType.Text,
+    } as any;
+
+    const editComponent = TestBed.createComponent(SendDetailsComponent).componentInstance;
+    await editComponent.ngOnInit();
+
+    // "medium" renders e.g. "Dec 10, 2025, 3:04:05 PM"; "short" rendered the
+    // ambiguous numeric "12/10/25, 3:04 PM" reported in #25607.
+    expect(editComponent.datePresetOptions[0].label).toContain("Dec 10, 2025");
+  });
 });

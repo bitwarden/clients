@@ -288,7 +288,9 @@ describe("LoginCredentialsViewComponent", () => {
       fido2Field = fixture.debugElement.queryAll(By.directive(BitFormFieldComponent))[2];
 
       // Mock datePipe to avoid timezone related issues within tests
-      jest.spyOn(component["datePipe"], "transform").mockReturnValue("2/2/24 6:00PM");
+      jest
+        .spyOn(component["datePipe"], "transform")
+        .mockReturnValue("Feb 2, 2024, 6:00:00 PM");
       fixture.detectChanges();
     });
 
@@ -299,7 +301,13 @@ describe("LoginCredentialsViewComponent", () => {
     it("displays the creation date", () => {
       const fido2Input = fido2Field.query(By.css("input")).nativeElement;
 
-      expect(fido2Input.value).toBe("dateCreated 2/2/24 6:00PM");
+      expect(fido2Input.value).toBe("dateCreated Feb 2, 2024, 6:00:00 PM");
+    });
+
+    it("formats the creation date with the unambiguous medium format", () => {
+      // "short" renders an ambiguous numeric date (e.g. 12/10/25); "medium"
+      // matches the item-history dates (e.g. Dec 10, 2025).
+      expect(component["datePipe"].transform).toHaveBeenCalledWith(date, "medium");
     });
   });
   describe("verification code", () => {

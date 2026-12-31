@@ -242,4 +242,30 @@ describe("VaultSettingsComponent", () => {
       expect(router.navigate).not.toHaveBeenCalledWith(["/import"]);
     });
   });
+
+  describe("last sync date", () => {
+    it("shows an unambiguous month-name date instead of a numeric date", async () => {
+      const syncService = TestBed.inject(SyncService) as jest.Mocked<SyncService>;
+      const lastSync = new Date(2025, 11, 10, 15, 4, 5);
+      syncService.getLastSync.mockResolvedValue(lastSync);
+
+      await component["setLastSync"]();
+
+      // e.g. "Dec 10, 2025 3:04:05 PM" rather than the ambiguous "12/10/25 ...".
+      expect(component.lastSync).toContain(
+        lastSync.toLocaleDateString(undefined, { month: "short" }),
+      );
+      expect(component.lastSync).toContain("2025");
+      expect(component.lastSync).not.toMatch(/^\d+\/\d+\/\d+/);
+    });
+
+    it("shows never when there is no last sync date", async () => {
+      const syncService = TestBed.inject(SyncService) as jest.Mocked<SyncService>;
+      syncService.getLastSync.mockResolvedValue(null);
+
+      await component["setLastSync"]();
+
+      expect(component.lastSync).toBe("never");
+    });
+  });
 });
