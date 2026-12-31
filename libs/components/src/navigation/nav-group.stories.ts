@@ -223,6 +223,31 @@ export const NestedGroupsInSections: StoryObj<NavGroupComponent> = {
   }),
 };
 
+/** Rows rendered in a control flow block align with a sibling's toggle just as static rows do. */
+export const NestedGroupsInControlFlow: StoryObj<NavGroupComponent> = {
+  render: (args) => ({
+    props: {
+      ...args,
+      folders: [{ name: "No children" }, { name: "With children", children: true }],
+    },
+    template: /*html*/ `
+      <bit-side-nav>
+        <bit-nav-group text="Folders" icon="bwi-folder" [open]="true">
+          @for (folder of folders; track folder.name) {
+            @if (folder.children) {
+              <bit-nav-group [text]="folder.name" route="t2" icon="bwi-folder" [open]="true">
+                <bit-nav-item text="Child" route="t3" icon="bwi-folder"></bit-nav-item>
+              </bit-nav-group>
+            } @else {
+              <bit-nav-item [text]="folder.name" route="t1" icon="bwi-folder"></bit-nav-item>
+            }
+          }
+        </bit-nav-group>
+      </bit-side-nav>
+    `,
+  }),
+};
+
 export const ForcedActive: StoryObj<NavGroupComponent> = {
   render: (args) => ({
     props: args,

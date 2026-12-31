@@ -83,9 +83,14 @@ export class NavItemComponent extends NavBaseComponent {
   private readonly parentNavGroup = inject(NavGroupAbstraction, { optional: true });
   private readonly toggleScope = inject(NavToggleScope, { optional: true });
 
+  /** Set by a composing nav-group on its own row, which aligns with siblings, not children. */
+  readonly siblingHasStartToggle = input<boolean>();
+
   /** Depth 2+ always reserves the start slot so rows indent beneath their parent's toggle. */
   protected readonly reserveStartSlot = computed(
-    () => this.treeDepth() > 1 || !!this.toggleScope?.hasStartToggle(),
+    () =>
+      this.treeDepth() > 1 ||
+      (this.siblingHasStartToggle() ?? !!this.toggleScope?.hasStartToggle()),
   );
 
   /**

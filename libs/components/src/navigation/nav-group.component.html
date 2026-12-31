@@ -34,6 +34,7 @@
     [ariaExpanded]="!toggleInStartSlot() ? open() : undefined"
     [ariaControls]="!toggleInStartSlot() ? contentId : undefined"
     [hasForwardedIconTile]="!toggleInStartSlot() && hasStartSlotTile()"
+    [siblingHasStartToggle]="!!parentToggleScope?.hasStartToggle()"
   >
     @if (toggleInStartSlot()) {
       <ng-container slot="start" *ngTemplateOutlet="collapseToggle"></ng-container>

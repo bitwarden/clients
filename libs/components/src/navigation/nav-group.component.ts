@@ -44,13 +44,6 @@ import { SideNavService } from "./side-nav.service";
     { provide: NavGroupAbstraction, useExisting: NavGroupComponent },
     NavToggleScope,
   ],
-  // The group's own header row aligns with its siblings, so it reads the parent's scope.
-  viewProviders: [
-    {
-      provide: NavToggleScope,
-      useFactory: () => inject(NavToggleScope, { optional: true, skipSelf: true }),
-    },
-  ],
   imports: [
     NgTemplateOutlet,
     NavItemComponent,
@@ -64,7 +57,7 @@ import { SideNavService } from "./side-nav.service";
 export class NavGroupComponent extends NavBaseComponent {
   protected readonly sideNavService = inject(SideNavService);
   private readonly parentNavGroup = inject(NavGroupComponent, { optional: true, skipSelf: true });
-  private readonly parentToggleScope = inject(NavToggleScope, { optional: true, skipSelf: true });
+  protected readonly parentToggleScope = inject(NavToggleScope, { optional: true, skipSelf: true });
   private readonly el = inject(ElementRef);
   private readonly router = inject(Router);
   private readonly activatedRoute = inject(ActivatedRoute);
