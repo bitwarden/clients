@@ -2,7 +2,12 @@ import { TestBed } from "@angular/core/testing";
 import { mock } from "jest-mock-extended";
 import { of } from "rxjs";
 
+import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import {
+  Environment,
+  EnvironmentService,
+} from "@bitwarden/common/platform/abstractions/environment.service";
 import { CipherId, UserId } from "@bitwarden/common/types/guid";
 import {
   CipherService,
@@ -17,14 +22,33 @@ import { SecurityTaskType, TaskService } from "@bitwarden/common/vault/tasks";
 import { CipherType } from "@bitwarden/sdk-internal";
 
 import { CipherFormConfig } from "../abstractions/cipher-form-config.service";
+import { ServerUnreachableError } from "../abstractions/cipher-form.service";
 
-import { DefaultCipherFormService } from "./default-cipher-form.service";
+import {
+  DefaultCipherFormService,
+  SERVER_RESPONSE_TIMEOUT_MS,
+} from "./default-cipher-form.service";
 
 describe("DefaultCipherFormService", () => {
   let service: DefaultCipherFormService;
   let testBed: TestBed;
   const cipherServiceMock = mock<CipherService>();
   const revealedCipherServiceMock = mock<RevealedCipherService>();
+  const apiServiceMock = mock<ApiService>();
+  const environmentServiceMock = mock<EnvironmentService>();
+  const originalRequest = global.Request;
+
+  beforeAll(() => {
+    // jsdom does not implement Request
+    global.Request = jest.fn((url: string, init: RequestInit) => ({
+      url,
+      ...init,
+    })) as unknown as typeof Request;
+  });
+
+  afterAll(() => {
+    global.Request = originalRequest;
+  });
 
   let markAsCompleteMock: jest.Mock;
   let pendingTasks$: jest.Mock;
@@ -33,6 +57,13 @@ describe("DefaultCipherFormService", () => {
     markAsCompleteMock = jest.fn().mockResolvedValue(undefined);
     pendingTasks$ = jest.fn().mockReturnValue(of([]));
     cipherServiceMock.encrypt.mockResolvedValue({} as EncryptionContext);
+    apiServiceMock.nativeFetch.mockReset().mockResolvedValue({} as Response);
+    environmentServiceMock.getEnvironment$.mockReturnValue(
+      of({
+        getApiUrl: () => "https://vault.example.com/api",
+        hasBaseUrl: () => true,
+      } as Environment),
+    );
 
     testBed = TestBed.configureTestingModule({
       providers: [
@@ -43,11 +74,69 @@ describe("DefaultCipherFormService", () => {
           useValue: { activeAccount$: of({ id: "user-1" as UserId } as Account) },
         },
         { provide: RevealedCipherService, useValue: revealedCipherServiceMock },
+        { provide: ApiService, useValue: apiServiceMock },
+        { provide: EnvironmentService, useValue: environmentServiceMock },
         DefaultCipherFormService,
       ],
     });
 
     service = testBed.inject(DefaultCipherFormService);
+  });
+
+  describe("server reachability", () => {
+    const config = { admin: false } as CipherFormConfig;
+
+    beforeEach(() => {
+      cipherServiceMock.createWithServer.mockReset().mockResolvedValue(new CipherView());
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it("saves once the server responds", async () => {
+      await service.saveCipher(new CipherView(), config);
+
+      expect(apiServiceMock.nativeFetch.mock.calls[0][0].url).toBe(
+        "https://vault.example.com/api/config",
+      );
+      expect(cipherServiceMock.createWithServer).toHaveBeenCalledTimes(1);
+    });
+
+    it("aborts the check and sends nothing when the server does not respond in time", async () => {
+      jest.useFakeTimers();
+      apiServiceMock.nativeFetch.mockImplementation(
+        (request) =>
+          new Promise((_, reject) =>
+            request.signal.addEventListener("abort", () => reject(new Error("aborted"))),
+          ),
+      );
+
+      const result = expect(service.saveCipher(new CipherView(), config)).rejects.toThrow(
+        ServerUnreachableError,
+      );
+      await jest.advanceTimersByTimeAsync(SERVER_RESPONSE_TIMEOUT_MS);
+      await result;
+
+      expect(cipherServiceMock.createWithServer).not.toHaveBeenCalled();
+    });
+
+    it("sends nothing when the connection fails immediately", async () => {
+      apiServiceMock.nativeFetch.mockRejectedValue(new TypeError("Failed to fetch"));
+
+      await expect(service.saveCipher(new CipherView(), config)).rejects.toThrow(
+        ServerUnreachableError,
+      );
+
+      expect(cipherServiceMock.createWithServer).not.toHaveBeenCalled();
+    });
+
+    it("lets the save report its own error when the server responds with an error", async () => {
+      apiServiceMock.nativeFetch.mockResolvedValue({ ok: false, status: 500 } as Response);
+      cipherServiceMock.createWithServer.mockRejectedValue(new Error("save failed"));
+
+      await expect(service.saveCipher(new CipherView(), config)).rejects.toThrow("save failed");
+    });
   });
 
   describe("markAssociatedTaskAsComplete", () => {
