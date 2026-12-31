@@ -4,7 +4,11 @@
     [pageTitle]="headerText"
     showBackButton
     [backAction]="onBackClick.bind(this)"
-  ></popup-header>
+  >
+    <ng-container slot="end">
+      <app-pop-out></app-pop-out>
+    </ng-container>
+  </popup-header>
 
   @if (disabledSendConfig()) {
     <bit-callout type="info" [title]="disabledSendConfig().title | i18n">
