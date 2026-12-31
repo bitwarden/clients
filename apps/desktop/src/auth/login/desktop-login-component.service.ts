@@ -56,7 +56,10 @@ export class DesktopLoginComponentService
     if (ipc.platform.isAppImage || ipc.platform.isDev) {
       await this.initiateSsoThroughLocalhostCallback(email, state, codeChallenge, orgSsoIdentifier);
     } else {
-      const env = await firstValueFrom(this.environmentService.environment$);
+      // Use the global environment, matching the login screen's environment selector
+      // and SSO-required state. environment$ prefers the active account's environment,
+      // which can disagree on the login screen and send the user to the wrong server.
+      const env = await firstValueFrom(this.environmentService.globalEnvironment$);
       const webVaultUrl = env.getWebVaultUrl();
 
       const redirectUri = DESKTOP_SSO_CALLBACK;

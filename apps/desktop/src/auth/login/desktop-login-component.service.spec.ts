@@ -49,7 +49,12 @@ describe("DesktopLoginComponentService", () => {
   beforeEach(() => {
     cryptoFunctionService = mock<CryptoFunctionService>();
     environmentService = mock<EnvironmentService>();
+    // The active account's environment disagrees with the global (login screen)
+    // environment; the SSO redirect must follow the global environment.
     environmentService.environment$ = of({
+      getWebVaultUrl: () => "https://vault.bitwarden.com",
+    } as Environment);
+    environmentService.globalEnvironment$ = of({
       getWebVaultUrl: () => "https://webvault.bitwarden.com",
       getRegion: () => "US",
       getUrls: () => ({}),
@@ -140,6 +145,15 @@ describe("DesktopLoginComponentService", () => {
             undefined,
           );
         } else {
+          expect(ssoUrlService.buildSsoUrl).toHaveBeenCalledWith(
+            "https://webvault.bitwarden.com",
+            expect.any(String),
+            expect.any(String),
+            state,
+            codeChallenge,
+            email,
+            undefined,
+          );
           expect(ssoLoginService.setSsoState).toHaveBeenCalledWith(state);
           expect(ssoLoginService.setCodeVerifier).toHaveBeenCalledWith(codeVerifier);
           expect(platformUtilsService.launchUri).toHaveBeenCalled();
