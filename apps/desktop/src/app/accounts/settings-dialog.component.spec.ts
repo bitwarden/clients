@@ -1458,8 +1458,14 @@ describe("SettingsDialogComponent", () => {
           .nativeElement.closest("bit-form-control");
       }
 
-      function autotypeRowContent(controlName: string): HTMLElement {
+      function autotypeRowContent(controlName: string): HTMLLabelElement {
         return autotypeRow(controlName).querySelector("label");
+      }
+
+      function autotypeUpgradeButton(controlName: string): HTMLButtonElement | null {
+        return (
+          autotypeRow(controlName).querySelector("app-premium-badge")?.closest("button") ?? null
+        );
       }
 
       function autotypeRowLabel(controlName: string): string {
@@ -1538,6 +1544,42 @@ describe("SettingsDialogComponent", () => {
 
               expect(checkbox.classList).toContain("disabled:tw-pointer-events-none");
             });
+
+            it("wraps the Premium label in a button that takes keyboard focus", () => {
+              const button = autotypeUpgradeButton(controlName);
+
+              expect(button).not.toBeNull();
+              expect(button.type).toBe("button");
+              expect(button.disabled).toBe(false);
+              expect(button.tabIndex).toBe(0);
+
+              button.focus();
+
+              expect(document.activeElement).toBe(button);
+            });
+
+            it("names the button as opening the Premium upgrade dialog", () => {
+              const button = autotypeUpgradeButton(controlName);
+
+              expect(button.getAttribute("aria-label")).toBe("upgradeToPremium");
+              expect(button.getAttribute("aria-haspopup")).toBe("dialog");
+            });
+
+            it("opens the Autotype nudge once when the button is clicked and leaves the checkbox disabled", async () => {
+              await click(autotypeUpgradeButton(controlName));
+
+              expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledTimes(
+                1,
+              );
+              expect((component as any).form.controls[controlName].disabled).toBe(true);
+              expect(autotypeService.setAutotypeEnabledState).not.toHaveBeenCalled();
+            });
+
+            it("keeps the checkbox as the control the row's label belongs to", () => {
+              const checkbox = autotypeRow(controlName).querySelector("input[type='checkbox']");
+
+              expect(autotypeRowContent(controlName).control).toBe(checkbox);
+            });
           });
 
           it("labels a free user's row Enable app autofill shortcut with the shortcut when the stored setting is on", async () => {
@@ -1558,6 +1600,30 @@ describe("SettingsDialogComponent", () => {
             );
           });
 
+          it("gives a free user whose stored setting is on the upgrade button and no shortcut hint", async () => {
+            autotypeService.autotypeEnabledUserSetting$ = of(true);
+            await renderAutotypeRow({
+              mvpEnabled,
+              gaEnabled,
+              rolloutFlag$: of(true),
+              hasPremium$: of(false),
+            });
+
+            expect(autotypeUpgradeButton(controlName)).not.toBeNull();
+            expect(autotypeRow(controlName).querySelector("bit-hint")).toBeNull();
+          });
+
+          it("adds no button to the row before the Premium status is known", async () => {
+            await renderAutotypeRow({
+              mvpEnabled,
+              gaEnabled,
+              rolloutFlag$: of(true),
+              hasPremium$: NEVER,
+            });
+
+            expect(autotypeRow(controlName).querySelector("button")).toBeNull();
+          });
+
           describe("for a Premium user with the rollout flag on", () => {
             beforeEach(async () => {
               await renderAutotypeRow({
@@ -1574,6 +1640,10 @@ describe("SettingsDialogComponent", () => {
               expect(autotypeRowLabel(controlName)).toBe("enableAppAutofill");
               expect(row.querySelector("code")).toBeNull();
               expect(row.querySelector("app-premium-badge *")).toBeNull();
+            });
+
+            it("adds no button to the row", () => {
+              expect(autotypeRow(controlName).querySelector("button")).toBeNull();
             });
 
             it("turns on from a click on the row's content without the nudge", async () => {
@@ -1627,6 +1697,23 @@ describe("SettingsDialogComponent", () => {
         },
       );
 
+      it.each([mvpRow, gaRow])(
+        "keeps the Upgrade badge as the $row row's only button while the rollout flag is off",
+        async ({ mvpEnabled, gaEnabled, controlName }) => {
+          await renderAutotypeRow({
+            mvpEnabled,
+            gaEnabled,
+            rolloutFlag$: of(false),
+            hasPremium$: of(false),
+          });
+          const buttons = autotypeRow(controlName).querySelectorAll("button");
+
+          expect(buttons).toHaveLength(1);
+          expect(buttons[0].closest("app-premium-badge")).not.toBeNull();
+          expect(autotypeUpgradeButton(controlName)).toBeNull();
+        },
+      );
+
       it("keeps the Upgrade badge opening the existing Premium dialog while the rollout flag is off", async () => {
         await renderAutotypeRow({ ...gaRow, rolloutFlag$: of(false), hasPremium$: of(false) });
         const badgeButton = autotypeRow(gaRow.controlName).querySelector(
@@ -1657,6 +1744,28 @@ describe("SettingsDialogComponent", () => {
         expect(controls.enableAutotypeGa.enabled).toBe(true);
       });
 
+      it("removes the upgrade button in place when Premium arrives", async () => {
+        const hasPremium$ = new BehaviorSubject(false);
+        await renderAutotypeRow({ ...gaRow, rolloutFlag$: of(true), hasPremium$ });
+        expect(autotypeUpgradeButton(gaRow.controlName)).not.toBeNull();
+
+        hasPremium$.next(true);
+        fixture.detectChanges();
+
+        expect(autotypeUpgradeButton(gaRow.controlName)).toBeNull();
+      });
+
+      it("offers no upgrade button when Premium lapses and the checkbox stays enabled", async () => {
+        const hasPremium$ = new BehaviorSubject(true);
+        await renderAutotypeRow({ ...gaRow, rolloutFlag$: of(true), hasPremium$ });
+
+        hasPremium$.next(false);
+        fixture.detectChanges();
+
+        expect((component as any).form.controls.enableAutotypeGa.enabled).toBe(true);
+        expect(autotypeUpgradeButton(gaRow.controlName)).toBeNull();
+      });
+
       it("defines every key the Autotype row and nudge use", () => {
         const keys = [
           "enableAppAutofill",
@@ -1667,6 +1776,7 @@ describe("SettingsDialogComponent", () => {
           "autotypeUnlockFillInstantly",
           "autotypeUnlockSaveTime",
           "autotypeFeatureName",
+          "upgradeToPremium",
         ];
         const messages: Record<string, { message?: string }> = enMessages;
 

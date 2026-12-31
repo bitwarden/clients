@@ -164,7 +164,19 @@
                 } @else {
                   {{ "enableAppAutofill" | i18n }}
                 }
-                <app-premium-badge />
+                @if (featureBasedUpgradePaths() && autotypeLocked()) {
+                  <button
+                    id="settings-dialog_button_autotype-upgrade"
+                    type="button"
+                    class="tw-flex tw-cursor-auto tw-border-0 tw-bg-transparent tw-p-0 focus-visible:tw-outline-none"
+                    aria-haspopup="dialog"
+                    [attr.aria-label]="'upgradeToPremium' | i18n"
+                  >
+                    <app-premium-badge />
+                  </button>
+                } @else {
+                  <app-premium-badge />
+                }
               </span>
             </bit-label>
             @if (form.value.enableAutotype) {
@@ -207,7 +219,19 @@
                 } @else {
                   {{ "enableAppAutofill" | i18n }}
                 }
-                <app-premium-badge />
+                @if (featureBasedUpgradePaths() && autotypeLocked()) {
+                  <button
+                    id="settings-dialog_button_autotype-ga-upgrade"
+                    type="button"
+                    class="tw-flex tw-cursor-auto tw-border-0 tw-bg-transparent tw-p-0 focus-visible:tw-outline-none"
+                    aria-haspopup="dialog"
+                    [attr.aria-label]="'upgradeToPremium' | i18n"
+                  >
+                    <app-premium-badge />
+                  </button>
+                } @else {
+                  <app-premium-badge />
+                }
               </span>
             </bit-label>
             @if (form.value.enableAutotypeGa) {
