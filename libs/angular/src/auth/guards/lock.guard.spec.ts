@@ -8,10 +8,12 @@ import { Account, AccountService } from "@bitwarden/common/auth/abstractions/acc
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { UserVerificationService } from "@bitwarden/common/auth/abstractions/user-verification/user-verification.service.abstraction";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
+import { ForceSetPasswordReason } from "@bitwarden/common/auth/models/domain/force-set-password-reason";
 import { ClientType } from "@bitwarden/common/enums";
 import { DeviceTrustServiceAbstraction } from "@bitwarden/common/key-management/device-trust/abstractions/device-trust.service.abstraction";
 import { KeyConnectorService } from "@bitwarden/common/key-management/key-connector/abstractions/key-connector.service";
 import { KeyConnectorDomainConfirmation } from "@bitwarden/common/key-management/key-connector/models/key-connector-domain-confirmation";
+import { MasterPasswordServiceAbstraction } from "@bitwarden/common/key-management/master-password/abstractions/master-password.service.abstraction";
 import { VaultTimeoutSettingsService } from "@bitwarden/common/key-management/vault-timeout";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
@@ -30,6 +32,7 @@ interface SetupParams {
   everHadUserKey?: boolean;
   supportsDeviceTrust?: boolean;
   hasMasterPassword?: boolean;
+  forceSetPasswordReason?: ForceSetPasswordReason;
 }
 
 describe("lockGuard", () => {
@@ -63,6 +66,12 @@ describe("lockGuard", () => {
 
     keyConnectorService.requiresDomainConfirmation$.mockReturnValue(of(null));
 
+    const masterPasswordService: MockProxy<MasterPasswordServiceAbstraction> =
+      mock<MasterPasswordServiceAbstraction>();
+    masterPasswordService.forceSetPasswordReason$.mockReturnValue(
+      of(setupParams.forceSetPasswordReason ?? ForceSetPasswordReason.None),
+    );
+
     const accountService: MockProxy<AccountService> = mock<AccountService>();
     const activeAccountSubject = new BehaviorSubject<Account | null>(null);
     accountService.activeAccount$ = activeAccountSubject;
@@ -81,6 +90,7 @@ describe("lockGuard", () => {
           { path: "lock", component: EmptyComponent, canActivate: [lockGuard()] },
           { path: "non-lock-route", component: EmptyComponent },
           { path: "confirm-key-connector-domain", component: EmptyComponent },
+          { path: "set-initial-password", component: EmptyComponent },
         ]),
       ],
       providers: [
@@ -93,6 +103,7 @@ describe("lockGuard", () => {
         { provide: DeviceTrustServiceAbstraction, useValue: deviceTrustService },
         { provide: UserVerificationService, useValue: userVerificationService },
         { provide: KeyConnectorService, useValue: keyConnectorService },
+        { provide: MasterPasswordServiceAbstraction, useValue: masterPasswordService },
       ],
     });
 
@@ -212,5 +223,23 @@ describe("lockGuard", () => {
 
     await router.navigate(["lock"]);
     expect(router.url).toBe("/confirm-key-connector-domain");
+  });
+
+  const tests = [
+    ForceSetPasswordReason.SsoNewJitProvisionedUser,
+    ForceSetPasswordReason.TdeOffboardingUntrustedDevice,
+  ];
+
+  tests.forEach((reason) => {
+    it(`should redirect to the set-initial-password route when the auth status is locked, can't lock and the user has ForceSetPasswordReason.${ForceSetPasswordReason[reason]}`, async () => {
+      const { router } = setup({
+        authStatus: AuthenticationStatus.Locked,
+        canLock: false,
+        forceSetPasswordReason: reason,
+      });
+
+      await router.navigate(["lock"]);
+      expect(router.url).toBe("/set-initial-password");
+    });
   });
 });
