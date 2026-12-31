@@ -222,6 +222,28 @@ describe("ImportControlsComponent: LastPass login in the card", () => {
       expect(lastPassService.handleImport).not.toHaveBeenCalled();
     });
 
+    it("does not show an email error when focus leaves the empty field", async () => {
+      await mount();
+      const input = byId("importer-controls_input_lastpass-email").nativeElement;
+
+      input.dispatchEvent(new Event("blur"));
+      fixture.detectChanges();
+
+      expect(controls().lastPassEmail.touched).toBe(false);
+      expect(text()).not.toContain("lastPassLoginEmailRequired");
+    });
+
+    it("keeps the email error once Continue has been attempted", async () => {
+      await mount();
+
+      await component().submit();
+      byId("importer-controls_input_lastpass-email").nativeElement.dispatchEvent(new Event("blur"));
+      fixture.detectChanges();
+
+      expect(controls().lastPassEmail.touched).toBe(true);
+      expect(text()).toContain("lastPassLoginEmailRequired");
+    });
+
     it("shows the logo, heading and subtitle", async () => {
       await mount();
 
