@@ -999,6 +999,33 @@ describe("extractSignals", () => {
       expect(formSignals([{}], { htmlAncestorHeadings: [heading] })).toContain(signal);
     });
 
+    it.each(["Let's find your account", "Find my account"])(
+      "reads %j as a recovery and not as a search",
+      (heading) => {
+        const signals = formSignals([{}], { htmlAncestorHeadings: [heading] });
+
+        expect(signals).toContain("recoveryWordsInHeading");
+        expect(signals).not.toContain("searchWordsInHeading");
+      },
+    );
+
+    it("does not read a sign-up to find something as a search", () => {
+      const htmlAncestorHeadings = ["Create your account to find and book care"];
+      const signals = formSignals([{}], { htmlAncestorHeadings });
+
+      expect(signals).toContain("signUpWordsInHeading");
+      expect(signals).not.toContain("searchWordsInHeading");
+    });
+
+    it.each(["Find a store", "Find accounts to follow", "Search your account"])(
+      "reads %j as a search",
+      (heading) => {
+        expect(formSignals([{}], { htmlAncestorHeadings: [heading] })).toContain(
+          "searchWordsInHeading",
+        );
+      },
+    );
+
     it("uses the nearest heading that says something", () => {
       const htmlAncestorHeadings = ["Welcome", "Log in", "Subscribe to our newsletter"];
       const signals = formSignals([{}], { htmlAncestorHeadings });

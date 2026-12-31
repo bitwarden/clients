@@ -328,7 +328,7 @@ const searchVerbs: readonly string[][] = SearchVerbs.map(toWords);
 const rolesOfSearchText: ReadonlySet<FieldRole> = new Set<FieldRole>(["searchTerm", "none"]);
 
 const findInVocabulary = createFinder(Vocabulary);
-const findTopics = createFinder(FormVocabulary);
+const findInFormVocabulary = createFinder(FormVocabulary);
 const findNewAccount = createFinder({ newAccount: { words: [...NewAccountWords] } });
 const findSignUpAddress = createFinder({ signUp: SignUpAddressWords });
 
@@ -339,6 +339,15 @@ const currentPasswordPhrases = phrasesOf(CurrentPasswordWords);
 const confirmPasswordPhrases = phrasesOf(ConfirmPasswordWords);
 const generalCardPhrases = phrasesOf(GeneralCardWords);
 const ambiguousNames = phrasesOf(CreditCardAutoFillConstants.AmbiguousCardHolderFieldNames);
+
+/** Finds the topics that a form's texts name. "Find" is no search in a text about an account. */
+function findTopics(texts: readonly unknown[]): Matches<FormTopic> {
+  return findInFormVocabulary(texts, (found, words) =>
+    words.includes("account")
+      ? found.filter(({ name, phrase }) => name !== "search" || phrase !== "find")
+      : found,
+  );
+}
 
 /** The words found in each text of a field. */
 type FieldWords = {

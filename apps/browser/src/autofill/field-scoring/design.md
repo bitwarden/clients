@@ -55,6 +55,9 @@ of its own, such as those of security questions or of a company's customer servi
 
 A few words are read with care, because they mean something else more often than not:
 
+- **"Find" in a heading or in a form's attributes** stands for a search, but not in a text about an
+  account. "Find your account" speaks for a recovery, and "Create your account to find care" for a new
+  account.
 - **A word inside a longer phrase of another role** does not count for its own. "Expiration" in "card
   expiration month" speaks for the month only, and the "address" of "email address" for no address.
 - **"Org name" and "school district"** name an organization. On their own, "name" is a person's and

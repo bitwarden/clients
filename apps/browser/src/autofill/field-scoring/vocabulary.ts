@@ -531,6 +531,8 @@ export const FormVocabulary: Record<FormTopic, RoleVocabulary> = {
       "reset your password",
       "password reset",
       "lost password",
+      "find your account",
+      "find my account",
       "recover",
       "recovery",
       "account recovery",

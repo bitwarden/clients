@@ -578,6 +578,21 @@ describe("classifyFields", () => {
     });
   });
 
+  describe("a heading that says find", () => {
+    const under = (heading: string, field: Partial<AutofillField>) =>
+      answers(pageWith([field], [formWith({ htmlAncestorHeadings: [heading] })]))[0];
+
+    it("offers a login where it is about an account", () => {
+      expect(under("Let's find your account", text("Recovery email address")).fillType).toBe(
+        "Login",
+      );
+    });
+
+    it("stands for a search where it is about something else", () => {
+      expect(under("Find a store", {}).category).toBe("search");
+    });
+  });
+
   describe("a password that is asked for twice", () => {
     const email = text("Email", { type: "email" });
     const twice = [password(), password("Password Confirm")];
