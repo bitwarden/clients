@@ -1,9 +1,7 @@
 import { Router, RouterContext } from "@koa/router";
-import { firstValueFrom } from "rxjs";
 
 import { Response } from "@bitwarden/cli/models/response";
 import { OssServeConfigurator } from "@bitwarden/cli/oss-serve-configurator";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 
 import {
@@ -413,18 +411,6 @@ export class BitServeConfigurator extends OssServeConfigurator {
 
   private smRoute(handler: SmRouteHandler) {
     return async (ctx: RouterContext, next: () => Promise<unknown>) => {
-      const enabled = await firstValueFrom(
-        this.serviceContainer.configService.getFeatureFlag$(FeatureFlag.SmCli),
-      );
-      if (!enabled) {
-        this.processResponse(
-          ctx.response,
-          Response.error("This command is temporarily unavailable."),
-        );
-        await next();
-        return;
-      }
-
       if (await this.errorIfLocked(ctx.response)) {
         await next();
         return;
