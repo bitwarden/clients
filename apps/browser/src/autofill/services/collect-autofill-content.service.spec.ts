@@ -1213,6 +1213,102 @@ describe("CollectAutofillContentService", () => {
     });
   });
 
+  describe("opid lookup after fields shift position", () => {
+    const collectOpidsByElementId = async () => {
+      collectAutofillContentService["domRecentlyMutated"] = true;
+      const { fields } = await collectAutofillContentService.getPageDetails();
+      return new Map(fields.map((field) => [field.htmlID, field.opid]));
+    };
+
+    const expectOpidsToResolveToTheirElements = (opids: Map<string | null, string>) => {
+      for (const [id, opid] of opids) {
+        expect(collectAutofillContentService.getAutofillFieldElementByOpid(opid)?.id).toBe(id);
+      }
+    };
+
+    beforeEach(() => {
+      jest
+        .spyOn(collectAutofillContentService as any, "sendExtensionMessage")
+        .mockResolvedValue({ result: null });
+      jest
+        .spyOn(collectAutofillContentService["domElementVisibilityService"], "isElementViewable")
+        .mockResolvedValue(true);
+      document.body.innerHTML = `
+        <input type="text" id="customer-number" />
+        <input type="text" id="username" />
+        <input type="password" id="password" />
+        <input type="checkbox" id="remember" />
+      `;
+    });
+
+    it("resolves each opid to its own element when a field is added before cached fields", async () => {
+      await collectOpidsByElementId();
+
+      const lateField = document.createElement("input");
+      lateField.type = "text";
+      lateField.id = "late-field";
+      document.body.prepend(lateField);
+      const opids = await collectOpidsByElementId();
+
+      expect([...opids.keys()]).toEqual([
+        "late-field",
+        "customer-number",
+        "username",
+        "password",
+        "remember",
+      ]);
+      expectOpidsToResolveToTheirElements(opids);
+    });
+
+    it("resolves each opid to its own element when a field before cached fields is removed", async () => {
+      await collectOpidsByElementId();
+
+      document.getElementById("customer-number")!.remove();
+      const opids = await collectOpidsByElementId();
+
+      expect([...opids.keys()]).toEqual(["username", "password", "remember"]);
+      expectOpidsToResolveToTheirElements(opids);
+    });
+
+    it("does not keep a removed field in the cached page details", async () => {
+      await collectOpidsByElementId();
+
+      document.getElementById("customer-number")!.remove();
+      await collectOpidsByElementId();
+      const { fields } = await collectAutofillContentService.getPageDetails();
+
+      expect(fields.map((field) => field.htmlID)).toEqual(["username", "password", "remember"]);
+    });
+
+    it("resolves each opid to its own element when cached fields swap positions", async () => {
+      await collectOpidsByElementId();
+
+      document.body.prepend(document.getElementById("password")!);
+      const opids = await collectOpidsByElementId();
+
+      expect([...opids.keys()]).toEqual(["password", "customer-number", "username", "remember"]);
+      expectOpidsToResolveToTheirElements(opids);
+    });
+
+    it("still resolves a targeted opid after the element is collected heuristically", async () => {
+      const username = document.getElementById("username") as ElementWithOpId<FormFieldElement>;
+      const targetedOpid = "targeted_field_0_username";
+      username.opid = targetedOpid;
+      collectAutofillContentService["cacheAutofillFieldElement"](
+        0,
+        username,
+        createAutofillFieldMock({ opid: targetedOpid, htmlID: "username" }),
+      );
+
+      const opids = await collectOpidsByElementId();
+
+      expectOpidsToResolveToTheirElements(opids);
+      expect(collectAutofillContentService.getAutofillFieldElementByOpid(targetedOpid)).toBe(
+        username,
+      );
+    });
+  });
+
   describe("buildAutofillFormsData", () => {
     it("will not attempt to gather data from a cached form element", () => {
       const documentTitle = "Test Page";

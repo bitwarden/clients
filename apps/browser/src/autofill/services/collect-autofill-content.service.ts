@@ -370,6 +370,9 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
    * `collectHeuristicPageDetailsBypass`.
    */
   private async runHeuristicCollection(): Promise<AutofillPageDetails> {
+    // A removed field must not stay cached under an opid that another field is about to take.
+    this.purgeDetachedFieldMetadata();
+
     const { formElements, formFieldElements } = this.queryAutofillFormAndFieldElements();
     const autofillFormsData: Record<string, AutofillForm> =
       this.buildAutofillFormsData(formElements);
@@ -1045,6 +1048,7 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
 
     const existingAutofillField = this.autofillFieldElements.get(element);
     if (index >= 0 && existingAutofillField) {
+      this.reindexCachedFieldOpid(existingAutofillField.opid, element);
       existingAutofillField.opid = element.opid;
       existingAutofillField.elementNumber = index;
       // A cached field may have been shown or hidden since it was first collected.
@@ -1147,6 +1151,24 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
     // Always cache the element, even if index is -1 (for dynamically added fields)
     this.autofillFieldElements.set(element, autofillFieldData);
     this.autofillFieldsByOpid.set(opid, element);
+  }
+
+  /**
+   * Moves an already cached element to its new positional opid (`__<index>`). Positions
+   * shift when a field is added or removed earlier in the DOM, and a stale entry would
+   * resolve a fill action to the wrong field.
+   *
+   * Entries for targeted opids are kept, since a targeted fill may still reference them.
+   *
+   * @param previousOpid - The opid the element was cached under
+   * @param element - The cached element, already stamped with its new opid
+   */
+  private reindexCachedFieldOpid(previousOpid: string, element: ElementWithOpId<FormFieldElement>) {
+    if (previousOpid.startsWith("__") && this.autofillFieldsByOpid.get(previousOpid) === element) {
+      this.autofillFieldsByOpid.delete(previousOpid);
+    }
+
+    this.autofillFieldsByOpid.set(element.opid, element);
   }
 
   /**
