@@ -70,6 +70,7 @@ import {
   XDG_PORTAL_BYPASS_REQUIRED_VERSION,
 } from "./main/window.main";
 import { flagEnabled } from "./platform/flags";
+import { AutoBackupMain } from "./platform/main/auto-backup.main";
 import { ClipboardMain } from "./platform/main/clipboard.main";
 import { DesktopCredentialStorageListener } from "./platform/main/desktop-credential-storage-listener";
 import { ElectronStorageService } from "./platform/main/electron-storage.service";
@@ -115,6 +116,7 @@ export class Main {
   nativeMessagingMain: NativeMessagingMain;
   clipboardMain: ClipboardMain;
   filePickerMain: FilePickerMain;
+  autoBackupMain: AutoBackupMain;
   desktopAutofillMain: DesktopAutofillMain;
   desktopAutofillSettingsService: DesktopAutofillSettingsService;
   sharedUnlockSettingsService: SharedUnlockSettingsService;
@@ -394,6 +396,9 @@ export class Main {
 
     this.filePickerMain = new FilePickerMain(this.i18nService);
     this.filePickerMain.init();
+
+    this.autoBackupMain = new AutoBackupMain();
+    this.autoBackupMain.init();
 
     this.sshAgentService = new MainSshAgentService(this.logService, this.messagingService);
 

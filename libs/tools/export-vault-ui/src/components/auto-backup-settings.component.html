@@ -1,0 +1,251 @@
+<form [formGroup]="form" [bitSubmit]="save" class="tw-flex tw-flex-col tw-gap-4">
+  @if (lastError()) {
+    <bit-callout type="danger" [title]="'autoBackupLastBackupFailed' | i18n">
+      {{ lastError() }}
+    </bit-callout>
+  }
+
+  <bit-form-control>
+    <input bitCheckbox type="checkbox" formControlName="enabled" />
+    <bit-label>{{ "autoBackupEnable" | i18n }}</bit-label>
+  </bit-form-control>
+
+  <bit-form-field>
+    <bit-label>{{ "autoBackupStorageProvider" | i18n }}</bit-label>
+    <bit-select formControlName="provider">
+      @for (opt of providerOptions; track opt.value) {
+        <bit-option [value]="opt.value" [label]="opt.name"></bit-option>
+      }
+    </bit-select>
+  </bit-form-field>
+
+  <bit-form-field>
+    <bit-label>{{ "autoBackupSchedule" | i18n }}</bit-label>
+    <bit-select formControlName="intervalHours">
+      @for (opt of intervalOptions; track opt.value) {
+        <bit-option [value]="opt.value" [label]="opt.name"></bit-option>
+      }
+    </bit-select>
+  </bit-form-field>
+
+  <bit-form-field>
+    <bit-label>{{ "autoBackupFormat" | i18n }}</bit-label>
+    <bit-select formControlName="format">
+      @for (opt of formatOptions; track opt.value) {
+        <bit-option [value]="opt.value" [label]="opt.name"></bit-option>
+      }
+    </bit-select>
+  </bit-form-field>
+
+  @if (form.controls.format.value === "zip") {
+    <bit-callout type="warning" [title]="'autoBackupUnencryptedTitle' | i18n">
+      {{ "autoBackupUnencryptedDesc" | i18n }}
+    </bit-callout>
+  }
+
+  @if (form.controls.format.value === "encrypted_json") {
+    <bit-form-field>
+      <bit-label>{{ "autoBackupPassword" | i18n }}</bit-label>
+      <input
+        bitInput
+        type="password"
+        formControlName="backupPassword"
+        [placeholder]="
+          hasStoredPassword()
+            ? ('autoBackupPasswordSavedPlaceholder' | i18n)
+            : ('autoBackupPasswordPlaceholder' | i18n)
+        "
+      />
+      <bit-hint>{{ "autoBackupPasswordHint" | i18n }}</bit-hint>
+    </bit-form-field>
+  }
+
+  @if (form.controls.provider.value === "local") {
+    <div class="tw-flex tw-items-end tw-gap-2">
+      <bit-form-field class="tw-flex-1">
+        <bit-label>{{ targetPathLabel() }}</bit-label>
+        <input
+          bitInput
+          type="text"
+          formControlName="targetPath"
+          [placeholder]="targetPathPlaceholder()"
+        />
+      </bit-form-field>
+      @if (canPickFolder()) {
+        <button type="button" bitButton buttonType="secondary" (click)="browseFolder()">
+          {{ "autoBackupBrowse" | i18n }}
+        </button>
+      }
+    </div>
+  }
+
+  @if (form.controls.provider.value === "s3") {
+    <bit-form-field>
+      <bit-label>{{ "autoBackupEndpointUrl" | i18n }}</bit-label>
+      <input
+        bitInput
+        type="url"
+        formControlName="s3Endpoint"
+        placeholder="https://s3.amazonaws.com"
+      />
+    </bit-form-field>
+    <div class="tw-grid tw-grid-cols-2 tw-gap-2">
+      <bit-form-field>
+        <bit-label>{{ "autoBackupRegion" | i18n }}</bit-label>
+        <input bitInput type="text" formControlName="s3Region" placeholder="us-east-1" />
+      </bit-form-field>
+      <bit-form-field>
+        <bit-label>{{ "autoBackupBucket" | i18n }}</bit-label>
+        <input bitInput type="text" formControlName="s3Bucket" />
+      </bit-form-field>
+    </div>
+    <bit-form-field>
+      <bit-label>{{ "autoBackupPrefix" | i18n }}</bit-label>
+      <input bitInput type="text" formControlName="s3Prefix" placeholder="bitwarden-backups" />
+    </bit-form-field>
+    <bit-form-field>
+      <bit-label>{{ "autoBackupAccessKeyId" | i18n }}</bit-label>
+      <input bitInput type="text" formControlName="s3AccessKeyId" />
+    </bit-form-field>
+    <bit-form-field>
+      <bit-label>{{ "autoBackupSecretAccessKey" | i18n }}</bit-label>
+      <input bitInput type="password" formControlName="s3SecretAccessKey" />
+    </bit-form-field>
+  }
+
+  @if (form.controls.provider.value === "webdav") {
+    <bit-form-field>
+      <bit-label>{{ "autoBackupWebdavUrl" | i18n }}</bit-label>
+      <input
+        bitInput
+        type="url"
+        formControlName="webdavUrl"
+        placeholder="https://cloud.example.com/remote.php/dav/files/user"
+      />
+    </bit-form-field>
+    <bit-form-field>
+      <bit-label>{{ "autoBackupSubfolderOptional" | i18n }}</bit-label>
+      <input bitInput type="text" formControlName="webdavBasePath" placeholder="BitwardenBackups" />
+    </bit-form-field>
+    <div class="tw-grid tw-grid-cols-2 tw-gap-2">
+      <bit-form-field>
+        <bit-label>{{ "username" | i18n }}</bit-label>
+        <input bitInput type="text" formControlName="webdavUsername" />
+      </bit-form-field>
+      <bit-form-field>
+        <bit-label>{{ "autoBackupPasswordAppPassword" | i18n }}</bit-label>
+        <input bitInput type="password" formControlName="webdavPassword" />
+      </bit-form-field>
+    </div>
+  }
+
+  @if (form.controls.provider.value === "google_drive") {
+    <bit-form-field>
+      <bit-label>{{ "autoBackupOauthAccessToken" | i18n }}</bit-label>
+      <input bitInput type="password" formControlName="googleDriveAccessToken" />
+    </bit-form-field>
+    <bit-form-field>
+      <bit-label>{{ "autoBackupOauthRefreshTokenOptional" | i18n }}</bit-label>
+      <input bitInput type="password" formControlName="googleDriveRefreshToken" />
+    </bit-form-field>
+    <div class="tw-grid tw-grid-cols-2 tw-gap-2">
+      <bit-form-field>
+        <bit-label>{{ "autoBackupOauthClientIdOptional" | i18n }}</bit-label>
+        <input bitInput type="text" formControlName="googleDriveClientId" />
+      </bit-form-field>
+      <bit-form-field>
+        <bit-label>{{ "autoBackupOauthClientSecretOptional" | i18n }}</bit-label>
+        <input bitInput type="password" formControlName="googleDriveClientSecret" />
+      </bit-form-field>
+    </div>
+    <bit-form-field>
+      <bit-label>{{ "autoBackupFolderIdOptional" | i18n }}</bit-label>
+      <input bitInput type="text" formControlName="googleDriveFolderId" />
+    </bit-form-field>
+  }
+
+  @if (form.controls.provider.value === "dropbox") {
+    <bit-form-field>
+      <bit-label>{{ "autoBackupAccessToken" | i18n }}</bit-label>
+      <input bitInput type="password" formControlName="dropboxAccessToken" />
+    </bit-form-field>
+    <bit-form-field>
+      <bit-label>{{ "autoBackupOauthRefreshTokenOptional" | i18n }}</bit-label>
+      <input bitInput type="password" formControlName="dropboxRefreshToken" />
+    </bit-form-field>
+    <div class="tw-grid tw-grid-cols-2 tw-gap-2">
+      <bit-form-field>
+        <bit-label>{{ "autoBackupOauthClientIdOptional" | i18n }}</bit-label>
+        <input bitInput type="text" formControlName="dropboxClientId" />
+      </bit-form-field>
+      <bit-form-field>
+        <bit-label>{{ "autoBackupOauthClientSecretOptional" | i18n }}</bit-label>
+        <input bitInput type="password" formControlName="dropboxClientSecret" />
+      </bit-form-field>
+    </div>
+    <bit-form-field>
+      <bit-label>{{ "autoBackupFolderPathOptional" | i18n }}</bit-label>
+      <input
+        bitInput
+        type="text"
+        formControlName="dropboxFolderPath"
+        placeholder="/BitwardenBackups"
+      />
+    </bit-form-field>
+  }
+
+  @if (form.controls.provider.value === "sftp") {
+    <div class="tw-grid tw-grid-cols-3 tw-gap-2">
+      <bit-form-field class="tw-col-span-2">
+        <bit-label>{{ "autoBackupHost" | i18n }}</bit-label>
+        <input bitInput type="text" formControlName="sftpHost" placeholder="backup.example.com" />
+      </bit-form-field>
+      <bit-form-field>
+        <bit-label>{{ "autoBackupPort" | i18n }}</bit-label>
+        <input bitInput type="number" formControlName="sftpPort" />
+      </bit-form-field>
+    </div>
+    <bit-form-field>
+      <bit-label>{{ "username" | i18n }}</bit-label>
+      <input bitInput type="text" formControlName="sftpUsername" />
+    </bit-form-field>
+    <bit-form-field>
+      <bit-label>{{ "autoBackupSftpPasswordOptional" | i18n }}</bit-label>
+      <input bitInput type="password" formControlName="sftpPassword" />
+    </bit-form-field>
+    <bit-form-field>
+      <bit-label>{{ "autoBackupRemoteDir" | i18n }}</bit-label>
+      <input
+        bitInput
+        type="text"
+        formControlName="sftpRemotePath"
+        placeholder="/backups/bitwarden"
+      />
+    </bit-form-field>
+    <bit-form-field>
+      <bit-label>{{ "autoBackupSshPrivateKey" | i18n }}</bit-label>
+      <textarea bitInput rows="3" formControlName="sftpPrivateKey"></textarea>
+    </bit-form-field>
+  }
+
+  <bit-form-field>
+    <bit-label>{{ "autoBackupRetentionDays" | i18n }}</bit-label>
+    <input bitInput type="number" min="0" formControlName="retentionDays" />
+    <bit-hint>{{ "autoBackupRetentionHint" | i18n }}</bit-hint>
+  </bit-form-field>
+
+  @if (lastSuccessAt()) {
+    <p class="tw-text-xs tw-text-muted">
+      {{ "autoBackupLastSuccess" | i18n }} {{ lastSuccessAt() }}
+    </p>
+  }
+
+  <div class="tw-flex tw-flex-wrap tw-gap-2">
+    <button type="submit" bitButton bitFormButton buttonType="primary">
+      {{ "save" | i18n }}
+    </button>
+    <button type="button" bitButton buttonType="secondary" [bitAction]="backupNow">
+      {{ "autoBackupBackUpNow" | i18n }}
+    </button>
+  </div>
+</form>

@@ -8,6 +8,10 @@ import {
   APPEARANCE_SETTINGS,
   AppearanceSettingsSectionComponent,
 } from "./appearance-settings-section.component";
+import {
+  AUTO_BACKUP_SETTINGS,
+  AutoBackupSettingsSectionComponent,
+} from "./auto-backup-settings-section.component";
 import { runInBackgroundDescriptionKey, showOpenAtLogin } from "./startup-settings";
 import {
   STARTUP_SETTINGS,
@@ -44,5 +48,11 @@ export const GENERAL_SETTINGS_SECTIONS: readonly SettingsSection[] = [
       },
       openAtLogin: { visible: signal(showOpenAtLogin()) },
     }),
+  }),
+  settingsSection({
+    id: "autoBackup",
+    headingKey: "autoBackup",
+    component: AutoBackupSettingsSectionComponent,
+    settings: AUTO_BACKUP_SETTINGS,
   }),
 ];

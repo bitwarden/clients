@@ -205,6 +205,12 @@ import {
   VAULT_BASE_ROUTE,
   VaultNavService,
 } from "@bitwarden/vault";
+import {
+  AutoBackupService,
+  AutoBackupStorageRegistry,
+  registerRemoteAutoBackupAdapters,
+  VaultExportServiceAbstraction,
+} from "@bitwarden/vault-export-core";
 
 import { AccountSwitcherService } from "../../auth/popup/account-switching/services/account-switcher.service";
 import { ExtensionChangePasswordService } from "../../auth/popup/change-password/extension-change-password.service";
@@ -264,6 +270,7 @@ import {
   isNotificationsSupported,
 } from "../../platform/system-notifications/browser-system-notification.service";
 import { fromChromeRuntimeMessaging } from "../../platform/utils/from-chrome-runtime-messaging";
+import { BrowserAutoBackupStorageAdapter } from "../../tools/services/browser-auto-backup-storage.adapter";
 import { BrowserAutofillNudgeService } from "../../vault/popup/services/browser-autofill-nudge.service";
 import { Fido2UserVerificationService } from "../../vault/services/fido2-user-verification.service";
 import { ForegroundCipherService } from "../../vault/services/foreground-cipher.service";
@@ -588,6 +595,27 @@ const safeProviders: SafeProvider[] = [
     provide: FileDownloadService,
     useClass: BrowserFileDownloadService,
     deps: [],
+  }),
+  safeProvider({
+    provide: AutoBackupStorageRegistry,
+    useFactory: () =>
+      registerRemoteAutoBackupAdapters(
+        new AutoBackupStorageRegistry().register("local", new BrowserAutoBackupStorageAdapter()),
+      ),
+    deps: [],
+  }),
+  safeProvider({
+    provide: AutoBackupService,
+    deps: [
+      StateProvider,
+      AccountServiceAbstraction,
+      KeyService,
+      SdkService,
+      VaultExportServiceAbstraction,
+      TaskSchedulerService,
+      AutoBackupStorageRegistry,
+      LogService,
+    ],
   }),
   safeProvider({
     provide: SYSTEM_THEME_OBSERVABLE,

@@ -1,0 +1,15 @@
+<popup-page>
+  <popup-header slot="header" [pageTitle]="'autoBackup' | i18n" showBackButton>
+    <ng-container slot="end">
+      <app-pop-out></app-pop-out>
+    </ng-container>
+  </popup-header>
+
+  <div class="tw-p-4">
+    <tools-auto-backup-settings
+      [canPickFolder]="false"
+      [targetPathLabel]="'autoBackupDownloadsSubfolder' | i18n"
+      targetPathPlaceholder="Bitwarden Backups"
+    ></tools-auto-backup-settings>
+  </div>
+</popup-page>

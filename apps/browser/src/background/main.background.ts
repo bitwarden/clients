@@ -329,15 +329,19 @@ import {
 } from "@bitwarden/state-internal";
 import { AutoUnlockService, DefaultAutoUnlockService, LockService } from "@bitwarden/unlock";
 import {
+  AutoBackupService,
+  AutoBackupStorageRegistry,
   IndividualVaultExportService,
   IndividualVaultExportServiceAbstraction,
   OrganizationVaultExportService,
   OrganizationVaultExportServiceAbstraction,
+  registerRemoteAutoBackupAdapters,
   DefaultVaultExportApiService,
   VaultExportApiService,
   VaultExportService,
   VaultExportServiceAbstraction,
 } from "@bitwarden/vault-export-core";
+
 
 import { ExtensionAuthRequestAnsweringService } from "../auth/services/auth-request-answering/extension-auth-request-answering.service";
 import { AuthStatusBadgeUpdaterService } from "../auth/services/auth-status-badge-updater.service";
@@ -433,6 +437,7 @@ import {
   isNotificationsSupported,
 } from "../platform/system-notifications/browser-system-notification.service";
 import { fromChromeRuntimeMessaging } from "../platform/utils/from-chrome-runtime-messaging";
+import { BrowserAutoBackupStorageAdapter } from "../tools/services/browser-auto-backup-storage.adapter";
 import { ListViewsAnnouncerService } from "../vault/background/list-views-announcer.service";
 import { AtRiskCipherBadgeUpdaterService } from "../vault/services/at-risk-cipher-badge-updater.service";
 
@@ -549,6 +554,7 @@ export default class MainBackground {
   fido2Background: Fido2BackgroundAbstraction;
   individualVaultExportService: IndividualVaultExportServiceAbstraction;
   organizationVaultExportService: OrganizationVaultExportServiceAbstraction;
+  autoBackupService: AutoBackupService;
   vaultSettingsService: VaultSettingsServiceAbstraction;
   pendingAuthRequestStateService: PendingAuthRequestsStateService;
   biometricStateService: BiometricStateService;
@@ -1501,6 +1507,21 @@ export default class MainBackground {
       this.organizationVaultExportService,
       this.accountService,
     );
+
+    const autoBackupRegistry = registerRemoteAutoBackupAdapters(
+      new AutoBackupStorageRegistry().register("local", new BrowserAutoBackupStorageAdapter()),
+    );
+    this.autoBackupService = new AutoBackupService(
+      this.stateProvider,
+      this.accountService,
+      this.keyService,
+      this.sdkService,
+      this.exportService,
+      this.taskSchedulerService,
+      autoBackupRegistry,
+      this.logService,
+    );
+    this.autoBackupService.init();
 
     this.browserInitialInstallService = new BrowserInitialInstallService(this.stateProvider);
     this.defaultPasswordManagerPromptStateAccessor = new DefaultPasswordManagerPromptStateAccessor(

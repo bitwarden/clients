@@ -25,6 +25,7 @@ import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto
 import { limitPerformanceMeasurements, LogService } from "@bitwarden/logging";
 import { FlightRecorderForwardingService } from "@bitwarden/logging-angular";
 import { UnlockService } from "@bitwarden/unlock";
+import { AutoBackupService } from "@bitwarden/vault-export-core";
 
 import { DesktopAutofillService } from "../../autofill/services/desktop-autofill.service";
 import { DesktopAutotypeMvpService } from "../../autofill/services/desktop-autotype-mvp.service";
@@ -35,6 +36,7 @@ import { ServerCommunicationConfigService } from "../../platform/services/server
 import { VersionService } from "../../platform/services/version.service";
 import { NativeMessagingService } from "../../services/native-messaging.service";
 
+
 import { NativeFilePickerService } from "./native-file-picker.service";
 import { UpdateRestartService } from "./update-restart.service";
 
@@ -42,6 +44,7 @@ import { UpdateRestartService } from "./update-restart.service";
 export class InitService {
   private readonly flightRecorderForwarding = inject(FlightRecorderForwardingService);
   private readonly nativeFilePickerService = inject(NativeFilePickerService);
+  private readonly autoBackupService = inject(AutoBackupService);
 
   constructor(
     @Inject(WINDOW) private win: Window,
@@ -86,6 +89,7 @@ export class InitService {
       await this.sshAgentService.init();
       this.nativeMessagingService.init();
       await this.nativeFilePickerService.init();
+      this.autoBackupService.init();
       await this.migrationRunner.waitForCompletion(); // Desktop will run migrations in the main process
 
       const accounts = await firstValueFrom(this.accountService.accounts$);
