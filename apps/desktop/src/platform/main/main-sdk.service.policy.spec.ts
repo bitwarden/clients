@@ -153,6 +153,7 @@ function createRenderer() {
           has: (key: string) => invoke({ action: "has", key }),
           save: (key: string, obj: unknown) => invoke({ action: "save", key, obj }),
           remove: (key: string) => invoke({ action: "remove", key }),
+          onMainUpdate: () => {},
         },
       },
     },

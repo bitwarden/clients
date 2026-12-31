@@ -1,6 +1,11 @@
-import { EmissionBehavior, itFollowsEmissionSpec } from "@bitwarden/storage-test-utils";
+import { BrowserWindow, ipcMain, IpcMainInvokeEvent } from "electron";
+import { mock } from "jest-mock-extended";
+
+import { StorageUpdate } from "@bitwarden/storage-core";
+import { itFollowsEmissionSpec } from "@bitwarden/storage-test-utils";
 
 import { ElectronStorageService } from "../main/electron-storage.service";
+import { forwardStorageUpdates } from "../main/forward-storage-updates";
 import { StorageBackend } from "../main/storage/storage-backend";
 
 import { ElectronRendererStorageService } from "./electron-renderer-storage.service";
@@ -17,14 +22,28 @@ function memoryBackend(): StorageBackend {
   };
 }
 
-/** The renderer reaches the main process service through the preload script's IPC. */
+/** Connects a renderer to `main` the way IPC and the preload script do. */
 function createRenderer(main: ElectronStorageService) {
-  (global as any).ipc = { platform: { storage: main } };
+  const [, handle] = jest.mocked(ipcMain.handle).mock.lastCall!;
+  const invoke = async (options: object) => handle(mock<IpcMainInvokeEvent>(), options);
+  let onMainUpdate: (update: StorageUpdate) => void;
+  const send = (_channel: string, update: StorageUpdate) => onMainUpdate(update);
+
+  (global as any).ipc = {
+    platform: {
+      storage: {
+        save: (key: string, obj: unknown) => invoke({ action: "save", key, obj }),
+        remove: (key: string) => invoke({ action: "remove", key }),
+        onMainUpdate: (callback: typeof onMainUpdate) => (onMainUpdate = callback),
+      },
+    },
+  };
+  forwardStorageUpdates(main, {
+    win: { isDestroyed: () => false, webContents: { send } } as unknown as BrowserWindow,
+  });
+
   return new ElectronRendererStorageService();
 }
-
-// Both services store null instead of removing the key.
-const KNOWN_FAILURES: EmissionBehavior[] = ["nullSave"];
 
 describe("desktop storage emissions", () => {
   afterAll(() => {
@@ -34,21 +53,29 @@ describe("desktop storage emissions", () => {
   itFollowsEmissionSpec(
     "ElectronStorageService",
     () => new ElectronStorageService(memoryBackend()),
-    KNOWN_FAILURES,
   );
-  itFollowsEmissionSpec(
-    "ElectronRendererStorageService",
-    () => createRenderer(new ElectronStorageService(memoryBackend())),
-    KNOWN_FAILURES,
+  itFollowsEmissionSpec("ElectronRendererStorageService", () =>
+    createRenderer(new ElectronStorageService(memoryBackend())),
   );
 
-  it.failing("tells the renderer about writes in the main process", async () => {
+  it("tells the renderer about writes in the main process", async () => {
     const main = new ElectronStorageService(memoryBackend());
     const renderer = createRenderer(main);
     const emissions: unknown[] = [];
     renderer.updates$.subscribe((update) => emissions.push(update));
 
     await main.save("key", "value");
+
+    expect(emissions).toEqual([{ key: "key", updateType: "save" }]);
+  });
+
+  it("tells the main process about writes in the renderer", async () => {
+    const main = new ElectronStorageService(memoryBackend());
+    const renderer = createRenderer(main);
+    const emissions: unknown[] = [];
+    main.updates$.subscribe((update) => emissions.push(update));
+
+    await renderer.save("key", "value");
 
     expect(emissions).toEqual([{ key: "key", updateType: "save" }]);
   });

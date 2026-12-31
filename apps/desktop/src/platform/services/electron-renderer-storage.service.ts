@@ -1,4 +1,4 @@
-import { Subject } from "rxjs";
+import { Observable, Subject } from "rxjs";
 
 import {
   AbstractStorageService,
@@ -11,10 +11,12 @@ export class ElectronRendererStorageService implements AbstractStorageService {
   get valuesRequireDeserialization(): boolean {
     return true;
   }
-  updates$;
+  /** Writes of this renderer and of the main process. */
+  updates$: Observable<StorageUpdate>;
 
   constructor() {
     this.updates$ = this.updatesSubject.asObservable();
+    ipc.platform.storage.onMainUpdate((update) => this.updatesSubject.next(update));
   }
 
   get<T>(key: string): Promise<T> {
@@ -26,6 +28,10 @@ export class ElectronRendererStorageService implements AbstractStorageService {
   }
 
   async save<T>(key: string, obj: T): Promise<void> {
+    if (obj == null) {
+      return this.remove(key);
+    }
+
     await ipc.platform.storage.save(key, obj);
     this.updatesSubject.next({ key, updateType: "save" });
   }
