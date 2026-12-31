@@ -67,6 +67,7 @@ import { initializeClientManagedState } from "./client-managed-state";
 class JsTokenProvider implements TokenProvider {
   constructor(
     private apiServiceProvider: () => ApiService,
+    private logService: LogService,
     private userId?: UserId,
   ) {}
 
@@ -75,7 +76,14 @@ class JsTokenProvider implements TokenProvider {
       return undefined;
     }
 
-    return await this.apiServiceProvider().getActiveBearerToken(this.userId);
+    try {
+      return await this.apiServiceProvider().getActiveBearerToken(this.userId);
+    } catch (error) {
+      // This must not reject: the SDK panics on a rejected token request, and the SDK call that
+      // asked for the token then never settles. Without a token that call fails with an error.
+      this.logService.error(`[SdkService] Failed to get an access token for the SDK: ${error}`);
+      return undefined;
+    }
   }
 }
 
@@ -93,7 +101,7 @@ export class DefaultSdkService implements SdkService {
       const settings = await this.toSettings(env);
       const managedSettings = await firstValueFrom(this.managedSettingsService.client$);
       const client = await this.sdkClientFactory.createSdkClient(
-        new JsTokenProvider(this.apiServiceProvider),
+        new JsTokenProvider(this.apiServiceProvider, this.logService),
         settings,
         managedSettings,
       );
@@ -231,7 +239,7 @@ export class DefaultSdkService implements SdkService {
                 "create",
               );
               const client = await this.sdkClientFactory.createSdkClient(
-                new JsTokenProvider(this.apiServiceProvider, userId),
+                new JsTokenProvider(this.apiServiceProvider, this.logService, userId),
                 settings,
                 managedSettings,
               );

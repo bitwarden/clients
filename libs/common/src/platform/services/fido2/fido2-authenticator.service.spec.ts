@@ -375,6 +375,56 @@ describe("FidoAuthenticatorService", () => {
         const result = async () => await authenticator.makeCredential(params, windowReference);
 
         await expect(result).rejects.toThrow(Fido2AuthenticatorErrorCode.Unknown);
+        expect(userInterfaceSession.informServerUnreachable).not.toHaveBeenCalled();
+      });
+
+      describe("when the server cannot be reached", () => {
+        const serverUnreachableError = Object.assign(
+          new Error("error in reqwest-middleware: error sending request"),
+          { name: "EditCipherError", variant: "Api" },
+        );
+
+        beforeEach(() => {
+          userInterfaceSession.confirmNewCredential.mockResolvedValue({
+            cipherId: existingCipher.id,
+            userVerified: false,
+          });
+        });
+
+        it("should inform the user before throwing unknown error", async () => {
+          userInterfaceSession.informServerUnreachable.mockResolvedValue();
+          cipherService.updateWithServer.mockRejectedValue(serverUnreachableError);
+
+          const result = async () => await authenticator.makeCredential(params, windowReference);
+
+          await expect(result).rejects.toThrow(Fido2AuthenticatorErrorCode.Unknown);
+          expect(userInterfaceSession.informServerUnreachable).toHaveBeenCalledTimes(1);
+        });
+
+        it("should throw unknown error if the user interface is gone", async () => {
+          userInterfaceSession.informServerUnreachable.mockRejectedValue(
+            new Error("Fido2UserInterfaceSession was closed"),
+          );
+          cipherService.updateWithServer.mockRejectedValue(serverUnreachableError);
+
+          const result = async () => await authenticator.makeCredential(params, windowReference);
+
+          await expect(result).rejects.toThrow(Fido2AuthenticatorErrorCode.Unknown);
+        });
+
+        it("should not inform the user when the server responds with an error", async () => {
+          cipherService.updateWithServer.mockRejectedValue(
+            Object.assign(new Error("error in response: status code 503 Service Unavailable"), {
+              name: "EditCipherError",
+              variant: "Api",
+            }),
+          );
+
+          const result = async () => await authenticator.makeCredential(params, windowReference);
+
+          await expect(result).rejects.toThrow(Fido2AuthenticatorErrorCode.Unknown);
+          expect(userInterfaceSession.informServerUnreachable).not.toHaveBeenCalled();
+        });
       });
     });
 

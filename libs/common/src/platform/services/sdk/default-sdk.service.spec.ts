@@ -185,6 +185,16 @@ describe("DefaultSdkService", () => {
           expect(apiService.getActiveBearerToken).toHaveBeenCalledWith(userId);
         });
 
+        it("provides no access token to the SDK client when the API service fails to get one", async () => {
+          apiService.getActiveBearerToken
+            .calledWith(userId)
+            .mockRejectedValue(new TypeError("NetworkError when attempting to fetch resource."));
+          await firstValueFrom(service.userClient$(userId));
+
+          const [tokenProvider] = sdkClientFactory.createSdkClient.mock.calls[0];
+          await expect(tokenProvider.get_access_token()).resolves.toBeUndefined();
+        });
+
         it("does not create an SDK client when called the second time with same userId", async () => {
           const subject_1 = new BehaviorSubject<Rc<PasswordManagerClient> | undefined>(undefined);
           const subject_2 = new BehaviorSubject<Rc<PasswordManagerClient> | undefined>(undefined);
