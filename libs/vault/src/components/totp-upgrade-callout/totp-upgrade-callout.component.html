@@ -1,6 +1,7 @@
 @if (visible()) {
   <bit-callout
     class="[&>aside]:tw-mb-0"
+    type="accent-primary"
     icon="bwi-lock"
     [title]="null"
     [accessibleName]="'upgradeToUnlockBuiltInTotpCodes' | i18n"
@@ -11,7 +12,7 @@
     <button
       type="button"
       bitLink
-      linkType="primary"
+      linkType="accent-primary"
       class="tw-font-semibold"
       (click)="upgrade()"
       data-testid="totp-upgrade-button"

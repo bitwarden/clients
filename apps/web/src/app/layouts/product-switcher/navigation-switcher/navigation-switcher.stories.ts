@@ -185,8 +185,8 @@ const translations: Record<string, string> = {
   skipLink: "Skip link",
   upgradeYourPlan: "Upgrade your plan",
   upgradeNow: "Upgrade now",
-  getAdvancedOnlineSecurityWithBitwardenPremiumCapitalized:
-    "Get advanced online security with Bitwarden Premium.",
+  unlockAdvancedProtectionWithBitwardenPremium:
+    "Unlock advanced protection with Bitwarden Premium.",
   loggedInAs: "Logged in as",
   accountSettings: "Account settings",
   getHelp: "Get help",
