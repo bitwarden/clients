@@ -1,5 +1,6 @@
 import {
   BehaviorSubject,
+  EMPTY,
   EmptyError,
   filter,
   firstValueFrom,
@@ -7,11 +8,13 @@ import {
   map,
   merge,
   Observable,
+  startWith,
   Subject,
   switchMap,
   take,
   takeUntil,
   throwError,
+  timer,
 } from "rxjs";
 
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
@@ -30,8 +33,12 @@ import { fromChromeEvent } from "../../../platform/browser/from-chrome-event";
 // FIXME (PM-22628): Popup imports are forbidden in background
 // eslint-disable-next-line no-restricted-imports
 import { closeFido2Popout, openFido2Popout } from "../../../vault/popup/utils/vault-popout-window";
+import { windowFocusChanged$ } from "../../rx/browser-events";
 
 const BrowserFido2MessageName = "BrowserFido2UserInterfaceServiceMessage";
+const UnlockFocusWindowMs = 500;
+
+type Fido2Prompt = "unlock" | "credential";
 
 export const BrowserFido2MessageTypes = {
   ConnectResponse: "ConnectResponse",
@@ -304,7 +311,7 @@ export class BrowserFido2UserInterfaceSession implements Fido2UserInterfaceSessi
 
   async ensureUnlockedVault(): Promise<void> {
     if ((await this.authService.getAuthStatus()) !== AuthenticationStatus.Unlocked) {
-      await this.connect();
+      await this.connect("unlock");
     }
   }
 
@@ -332,7 +339,7 @@ export class BrowserFido2UserInterfaceSession implements Fido2UserInterfaceSessi
 
   private async send(msg: BrowserFido2Message): Promise<void> {
     if (!this.connected$.value) {
-      await this.connect();
+      await this.connect("credential");
     }
     BrowserFido2UserInterfaceSession.sendMessage(msg);
   }
@@ -356,7 +363,7 @@ export class BrowserFido2UserInterfaceSession implements Fido2UserInterfaceSessi
     }
   }
 
-  private async connect(): Promise<void> {
+  private async connect(prompt: Fido2Prompt): Promise<void> {
     if (this.closed) {
       throw new Error("Cannot re-open closed session");
     }
@@ -391,6 +398,64 @@ export class BrowserFido2UserInterfaceSession implements Fido2UserInterfaceSessi
         void this.abort(true);
       });
 
+    // The lock screen can't send ConnectResponse until the user unlocks the vault.
+    // Otherwise wait for the passkey UI to load so we catch focus changes during startup.
+    if (prompt === "unlock") {
+      void this.focusPopoutIfNeeded(popoutId, prompt);
+    }
     await connectPromise;
+    if (prompt === "credential") {
+      void this.focusPopoutIfNeeded(popoutId, prompt);
+    }
+  }
+
+  // Chromium on macOS can leave the popout behind the requesting window despite
+  // focused: true. Retry once only if the original tab is still in the foreground.
+  private async focusPopoutIfNeeded(
+    popoutId: number | undefined,
+    prompt: Fido2Prompt,
+  ): Promise<void> {
+    try {
+      if (
+        popoutId == null ||
+        this.tab.id == null ||
+        !this.tab.active ||
+        !BrowserApi.isChromeApi ||
+        BrowserApi.isFirefox ||
+        (await BrowserApi.getPlatformInfo()).os !== "mac" ||
+        this.closed ||
+        this.abortController.signal.aborted
+      ) {
+        return;
+      }
+
+      // macOS can return focus to the sender shortly after windows.create resolves.
+      // Stop watching once the picker connects so later user switches are left alone.
+      const changes$: Observable<number> = prompt === "unlock" ? windowFocusChanged$() : EMPTY;
+      const stop$ =
+        prompt === "unlock"
+          ? merge(this.destroy$, this.connected$.pipe(filter(Boolean)), timer(UnlockFocusWindowMs))
+          : this.destroy$;
+
+      const sender = await firstValueFrom(
+        changes$.pipe(
+          startWith(this.tab.windowId),
+          switchMap((id) => (id === this.tab.windowId ? BrowserApi.getWindowById(id) : EMPTY)),
+          filter(
+            (senderWindow) =>
+              senderWindow?.focused &&
+              senderWindow.tabs?.some((tab) => tab.active && tab.id === this.tab.id) === true,
+          ),
+          takeUntil(stop$),
+        ),
+        { defaultValue: null },
+      );
+
+      if (sender && !this.closed && !this.abortController.signal.aborted) {
+        await BrowserApi.focusWindow(popoutId);
+      }
+    } catch {
+      // Either window may have closed while the popout was connecting.
+    }
   }
 }
