@@ -45,6 +45,7 @@ import { TaxIdWarningComponent } from "@bitwarden/web-vault/app/billing/warnings
 import { TaxIdWarningType } from "@bitwarden/web-vault/app/billing/warnings/types";
 
 import { FreeFamiliesPolicyService } from "../../../billing/services/free-families-policy.service";
+import { ACCESS_INTELLIGENCE_ROUTE } from "../../../dirt/access-intelligence/access-intelligence-route.token";
 import { OrgSwitcherComponent } from "../../../layouts/org-switcher/org-switcher.component";
 import { WebLayoutModule } from "../../../layouts/web-layout.module";
 import { PamOrgNavSlotComponent } from "../../../pam/org-nav-slot/pam-org-nav-slot.component";
@@ -86,6 +87,11 @@ export class OrganizationLayoutComponent {
   private readonly configService = inject(ConfigService);
   private readonly i18nService = inject(I18nService);
   private readonly needsConfirmationCountService = inject(NeedsConfirmationCountService);
+  /** Unprovided in OSS-only builds, which mount no Access Intelligence page. Annotated because
+   *  `inject` infers `unknown` from a SafeInjectionToken. */
+  protected readonly accessIntelligenceRoute: string | null = inject(ACCESS_INTELLIGENCE_ROUTE, {
+    optional: true,
+  });
 
   protected readonly logo = AdminConsoleLogo;
 
@@ -215,7 +221,7 @@ export class OrganizationLayoutComponent {
   }
 
   canShowAccessIntelligenceTab(organization: Organization): boolean {
-    return canAccessAccessIntelligence(organization);
+    return this.accessIntelligenceRoute != null && canAccessAccessIntelligence(organization);
   }
 
   getReportTabLabel(organization: Organization): string {
