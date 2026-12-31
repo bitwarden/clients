@@ -273,7 +273,7 @@ describe("ViewComponent", () => {
         },
         {
           provide: ShareLinkService,
-          useValue: { cipherCanBeShared$: () => of(false) },
+          useValue: { cipherCanBeShared$: () => of(false), userCanShare: () => false },
         },
         { provide: NudgesService, useValue: mock<NudgesService>() },
         { provide: PremiumUpgradeNudgeService, useValue: mock<PremiumUpgradeNudgeService>() },

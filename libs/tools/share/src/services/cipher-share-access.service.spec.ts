@@ -1,7 +1,8 @@
 import { TestBed } from "@angular/core/testing";
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject } from "rxjs";
+import { BehaviorSubject, of } from "rxjs";
 
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 
 import { CipherShareAccessService } from "./cipher-share-access.service";
@@ -13,6 +14,7 @@ describe("CipherShareAccessService", () => {
   let shareLinkService: MockProxy<ShareLinkService>;
   let shareItemService: MockProxy<ShareItemService>;
   let canBeShared: BehaviorSubject<boolean>;
+  let configService: MockProxy<ConfigService>;
 
   const cipher = Object.assign(new CipherView(), { id: "cipher-id", name: "item" });
 
@@ -23,12 +25,17 @@ describe("CipherShareAccessService", () => {
     canBeShared = new BehaviorSubject(true);
     shareLinkService = mock<ShareLinkService>();
     shareLinkService.cipherCanBeShared$.mockReturnValue(canBeShared.asObservable());
+    shareLinkService.userCanShare.mockReturnValue(true);
     shareItemService = mock<ShareItemService>();
+
+    configService = mock<ConfigService>();
+    configService.getFeatureFlag$.mockReturnValue(of(false));
 
     TestBed.configureTestingModule({
       providers: [
         { provide: ShareLinkService, useValue: shareLinkService },
         { provide: ShareItemService, useValue: shareItemService },
+        { provide: ConfigService, useValue: configService },
       ],
     });
     service = TestBed.inject(CipherShareAccessService);

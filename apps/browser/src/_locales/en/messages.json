@@ -9634,6 +9634,21 @@
   "month": {
     "message": "month"
   },
+  "shareUpgradeTitle": {
+    "message": "Share items securely with a link"
+  },
+  "shareUpgradeDescription": {
+    "message": "Share items with anyone for a set amount of time using a secure link."
+  },
+  "unlockedFeatureEndToEndEncrypted": {
+    "message": "End-to-end encrypted"
+  },
+  "unlockedFeatureShareWithOneOrMultiplePeople": {
+    "message": "Share with one or multiple people"
+  },
+  "unlockedFeatureRevokeAccessAnytime": {
+    "message": "Revoke access anytime"
+  },
   "onePasswordLoginSecretKeyAndPasswordDesc": {
     "message": "Please enter your 1Password secret key and password."
   },

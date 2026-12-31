@@ -209,6 +209,12 @@
         >
           <bit-icon name="bwi-share-link" fixedWidth />
           {{ "shareViaLink" | i18n }}
+          @if (!userCanShare) {
+            <!-- Hide app-premium badge from accessibility tools as it results in a button within a button -->
+            <div slot="end" class="-tw-mt-0.5" aria-hidden>
+              <app-premium-badge #badge></app-premium-badge>
+            </div>
+          }
         </button>
         @if (showEventLogs) {
           <button bitMenuItem type="button" (click)="events()">
