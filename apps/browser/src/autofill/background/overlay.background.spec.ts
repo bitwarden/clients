@@ -1622,6 +1622,28 @@ describe("OverlayBackground", () => {
         });
       });
 
+      it("lists no identities on a verification code field without a login for the page", async () => {
+        overlayBackground["focusedFieldData"] = createFocusedFieldDataMock({
+          tabId: tab.id,
+          accountCreationFieldType: InlineMenuAccountCreationFieldType.Totp,
+        });
+        cipherService.getAllDecryptedForUrl.mockResolvedValue([identityCipher, cardCipher]);
+        cipherService.sortCiphersByLastUsedThenName.mockReturnValue(-1);
+        getTabFromCurrentWindowIdSpy.mockResolvedValueOnce(tab);
+
+        await overlayBackground.updateOverlayCiphers();
+        await flushPromises();
+
+        expect(listPortSpy.postMessage).toHaveBeenCalledWith({
+          command: "updateAutofillInlineMenuListCiphers",
+          showInlineMenuAccountCreation: false,
+          showPasskeysLabels: false,
+          inlineMenuFilterIsActive: false,
+          focusedFieldHasValue: false,
+          ciphers: [],
+        });
+      });
+
       it("appends any found login ciphers to the list of identity ciphers", async () => {
         overlayBackground["focusedFieldData"] = createFocusedFieldDataMock({
           tabId: tab.id,

@@ -1132,7 +1132,11 @@ export class OverlayBackground implements OverlayBackgroundInterface {
       return true;
     }
 
-    if (!this.focusedFieldMatchesFillType(CipherType.Login)) {
+    if (
+      !this.focusedFieldMatchesFillType(CipherType.Login) ||
+      // Only a saved login has a verification code.
+      this.focusedFieldMatchesAccountCreationType(InlineMenuAccountCreationFieldType.Totp)
+    ) {
       return false;
     }
 
