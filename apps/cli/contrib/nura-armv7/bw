@@ -1,0 +1,7 @@
+#!/bin/sh
+# Bitwarden CLI wrapper for memory-constrained ARMv7 devices.
+# Heap limits are tuned for the Nexus 7 (2012) "grouper" with 1 GB RAM.
+exec node \
+  --max-old-space-size=256 \
+  --max-semi-space-size=8 \
+  /usr/lib/bitwarden-cli/node_modules/@bitwarden/cli/build/bw.js "$@"
