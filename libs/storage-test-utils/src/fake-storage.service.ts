@@ -90,7 +90,8 @@ export class FakeStorageService implements AbstractStorageService, ObservableSto
     // eslint-disable-next-line @typescript-eslint/no-floating-promises
     this.mock.save(key, obj, options);
     this.store[key] = obj;
-    this.updatesSubject.next({ key: key, updateType: "save" });
+    // Saving null is a remove, see EMISSION_SPEC.
+    this.updatesSubject.next({ key: key, updateType: obj == null ? "remove" : "save" });
   }
   remove(key: string, options?: StorageOptions): Promise<void> {
     // FIXME: Verify that this floating promise is intentional. If it is, add an explanatory comment and ensure there is proper error handling.
