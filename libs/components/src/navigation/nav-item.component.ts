@@ -8,6 +8,7 @@ import {
   computed,
   model,
   contentChildren,
+  effect,
 } from "@angular/core";
 import { RouterModule, RouterLinkActive } from "@angular/router";
 
@@ -32,6 +33,8 @@ export const FVW_RING_CLASSES =
 export abstract class NavGroupAbstraction {
   abstract setOpen(open: boolean): void;
   abstract treeDepth: ReturnType<typeof model<number>>;
+  /** Records a row in the group whose route is active; returns the callback that clears it. */
+  abstract registerActiveRow(row: NavItemComponent): () => void;
 }
 
 @Component({
@@ -199,5 +202,11 @@ export class NavItemComponent extends NavBaseComponent {
     if (this.parentNavGroup) {
       this.treeDepth.set(this.parentNavGroup.treeDepth() + 1);
     }
+
+    effect((onCleanup) => {
+      if (this._isActive() && this.parentNavGroup) {
+        onCleanup(this.parentNavGroup.registerActiveRow(this));
+      }
+    });
   }
 }

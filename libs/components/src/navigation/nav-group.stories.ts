@@ -248,6 +248,29 @@ export const NestedGroupsInControlFlow: StoryObj<NavGroupComponent> = {
   }),
 };
 
+/** A group with a page of its own stays current while open, when none of its children is in view. */
+export const GroupPageInView: StoryObj<NavGroupComponent> = {
+  decorators: [
+    (storyFn, context) => {
+      window.location.hash = "/projects";
+      return storyFn(context);
+    },
+  ],
+  render: (args) => ({
+    props: args,
+    template: /*html*/ `
+      <bit-side-nav>
+        <bit-nav-group text="Folders" icon="bwi-folder" [open]="true">
+          <bit-nav-group text="Projects" route="projects" icon="bwi-folder" [open]="true">
+            <bit-nav-item text="Apollo" route="apollo" icon="bwi-folder"></bit-nav-item>
+          </bit-nav-group>
+          <bit-nav-item text="Travel" route="travel" icon="bwi-folder"></bit-nav-item>
+        </bit-nav-group>
+      </bit-side-nav>
+    `,
+  }),
+};
+
 export const ForcedActive: StoryObj<NavGroupComponent> = {
   render: (args) => ({
     props: args,
