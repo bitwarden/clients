@@ -12383,6 +12383,24 @@
     "message": "Secret edited",
     "description": "Notification for the successful editing of a secret."
   },
+  "secretExpiresOn": {
+    "message": "Expires $DATE$",
+    "description": "Shows the date and time a secret will expire after picking a number of days.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Mar 1, 2027, 3:30:00 PM"
+      }
+    }
+  },
+  "secretExpired": {
+    "message": "This secret has expired.",
+    "description": "Shown next to the expiration date of a secret whose expiration date has passed."
+  },
+  "secretExpirationValueChangedReminder": {
+    "message": "You changed the value of this secret. Its expiration date has not changed. Update the expiration date if the new value should expire later.",
+    "description": "Reminder shown when a user edits the value of a secret that has an expiration date."
+  },
   "secretCreated": {
     "message": "Secret created",
     "description": "Notification for the successful creation of a secret."
@@ -13354,6 +13372,15 @@
   },
   "editedSecretWithId": {
     "message": "Edited a secret with identifier: $SECRET_ID$",
+    "placeholders": {
+      "secret_id": {
+        "content": "$1",
+        "example": "4d34e8a8"
+      }
+    }
+  },
+  "changedSecretExpirationWithId": {
+    "message": "Changed the expiration of a secret with identifier: $SECRET_ID$",
     "placeholders": {
       "secret_id": {
         "content": "$1",

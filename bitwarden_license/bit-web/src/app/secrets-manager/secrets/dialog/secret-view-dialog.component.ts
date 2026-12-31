@@ -1,7 +1,9 @@
 import { Component, Inject, OnInit } from "@angular/core";
 import { FormControl, FormGroup } from "@angular/forms";
 
-import { SecretService } from "@bitwarden/bit-sm";
+import { SecretExpirationStatus, SecretService } from "@bitwarden/bit-sm";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { DIALOG_DATA } from "@bitwarden/components";
 
 export interface SecretViewDialogParams {
@@ -22,14 +24,22 @@ export class SecretViewDialogComponent implements OnInit {
     value: new FormControl(""),
     notes: new FormControl(""),
   });
+  protected secretExpirationEnabled = false;
+  /** When the secret expires, as a UTC date string. Null when it never expires. */
+  protected expiresAt: string | null = null;
+  protected expired = false;
 
   constructor(
     private secretService: SecretService,
     @Inject(DIALOG_DATA) private params: SecretViewDialogParams,
+    private configService: ConfigService,
   ) {}
 
   async ngOnInit() {
     this.loading = true;
+    this.secretExpirationEnabled = await this.configService.getFeatureFlag(
+      FeatureFlag.SecretExpiration,
+    );
     const secret = await this.secretService.getBySecretId(this.params.secretId);
     this.formGroup.setValue({
       name: secret.name,
@@ -37,6 +47,13 @@ export class SecretViewDialogComponent implements OnInit {
       notes: secret.note,
     });
     this.formGroup.disable();
+    this.expiresAt = secret.expiresAt ?? null;
+    // Trust the status from the server when there is one; otherwise compare the date with now.
+    this.expired =
+      this.expiresAt != null &&
+      (secret.expirationStatus != null
+        ? secret.expirationStatus === SecretExpirationStatus.Expired
+        : new Date(this.expiresAt) <= new Date());
     this.loading = false;
   }
 }

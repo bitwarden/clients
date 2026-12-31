@@ -443,6 +443,33 @@ describe("EventService provider member events", () => {
   });
 });
 
+describe("EventService Secrets Manager secret events", () => {
+  const i18n = mock<I18nService>();
+  i18n.t.mockImplementation((id: string, p1?: string) => `${id}${p1 ?? ""}`);
+  let sut: EventService;
+
+  beforeEach(() => {
+    const policyService = mock<PolicyService>();
+    policyService.policies$.mockReturnValue(of([]));
+    const accountService = mock<AccountService>();
+    (accountService as any).activeAccount$ = of({ id: "user-id" });
+    sut = new EventService(i18n, policyService, accountService);
+  });
+
+  it("renders a secret expiration change with the secret's short id", async () => {
+    const info = await sut.getEventInfo({
+      type: EventType.Secret_ExpirationChanged,
+      secretId: "cccc1111-2222-3333-4444-555566667777",
+      organizationId: "org",
+    } as EventResponse);
+
+    expect(EventType.Secret_ExpirationChanged).toBe(2106);
+    expect(info.message).toContain("changedSecretExpirationWithId");
+    expect(info.message).toContain("cccc1111");
+    expect(info.humanReadableMessage).toBe("changedSecretExpirationWithIdcccc1111");
+  });
+});
+
 describe("EventService PAM events", () => {
   let sut: EventService;
 
