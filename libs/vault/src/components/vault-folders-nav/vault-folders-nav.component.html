@@ -1,5 +1,5 @@
 @if (nodes().length > 0) {
-  <bit-nav-group icon="bwi-folder" [text]="'myFolders' | i18n" [route]="foldersRoute" [open]="true">
+  <bit-nav-group icon="bwi-folder" [text]="'myFolders' | i18n" [open]="true">
     @for (node of nodes(); track node.id) {
       <vault-folders-nav-node [node]="node" />
     }

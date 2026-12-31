@@ -12,7 +12,7 @@ import { NavigationModule } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { EMPTY_NAME_PLACEHOLDER } from "../../models/folder-table-row";
-import { folderCommands, foldersListCommands } from "../../models/vault-scope";
+import { folderCommands } from "../../models/vault-scope";
 
 import { FolderNavNode, VaultFoldersNavNodeComponent } from "./vault-folders-nav-node.component";
 
@@ -26,8 +26,6 @@ import { FolderNavNode, VaultFoldersNavNodeComponent } from "./vault-folders-nav
 export class VaultFoldersNavComponent {
   private readonly accountService = inject(AccountService);
   private readonly folderService = inject(FolderService);
-
-  protected readonly foldersRoute = foldersListCommands();
 
   private readonly folders = toSignal(
     this.accountService.activeAccount$.pipe(

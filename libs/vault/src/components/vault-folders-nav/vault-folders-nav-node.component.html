@@ -5,7 +5,6 @@
     [text]="node().name"
     [route]="node().route"
     [disableToggleOnClick]="true"
-    [forceActiveStyles]="active()"
   >
     @for (child of node().children; track child.id) {
       <vault-folders-nav-node [node]="child" />

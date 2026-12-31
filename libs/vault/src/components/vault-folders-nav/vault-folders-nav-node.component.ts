@@ -1,9 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
-import { isActive, Router } from "@angular/router";
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 
 import { NavigationModule } from "@bitwarden/components";
-
-import { EXACT_PATH } from "../../routing/exact-path";
 
 export type FolderNavNode = {
   id: string;
@@ -27,11 +24,4 @@ export type FolderNavNode = {
 })
 export class VaultFoldersNavNodeComponent {
   readonly node = input.required<FolderNavNode>();
-
-  private readonly router = inject(Router);
-
-  /** An open group hides its row's active styles, so it's told when its own folder is in view. */
-  protected readonly active = computed(() =>
-    isActive(this.router.createUrlTree(this.node().route), this.router, EXACT_PATH)(),
-  );
 }
