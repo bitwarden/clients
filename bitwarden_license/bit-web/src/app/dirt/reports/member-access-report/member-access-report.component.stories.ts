@@ -11,9 +11,11 @@ import { BehaviorSubject, of } from "rxjs";
 
 import {
   CollectionAdminService,
+  CollectionEncryptionService,
   OrganizationUserApiService,
 } from "@bitwarden/admin-console/common";
 import { UserNamePipe } from "@bitwarden/angular/pipes/user-name.pipe";
+import { OrganizationUserReportDetailsApiService } from "@bitwarden/bit-common/dirt/reports/risk-insights";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { OrganizationUserType, RevocationReasonType } from "@bitwarden/common/admin-console/enums";
@@ -176,7 +178,9 @@ export default {
 
         // Admin Console Services
         { provide: CollectionAdminService, useValue: {} },
+        { provide: CollectionEncryptionService, useValue: {} },
         { provide: OrganizationUserApiService, useValue: {} },
+        { provide: OrganizationUserReportDetailsApiService, useValue: {} },
         { provide: OrganizationService, useValue: { organizations$: () => of([]) } },
         { provide: PolicyService, useValue: { policyAppliesToUser$: () => of(false) } },
         { provide: ProviderService, useValue: { providers$: () => of([]) } },

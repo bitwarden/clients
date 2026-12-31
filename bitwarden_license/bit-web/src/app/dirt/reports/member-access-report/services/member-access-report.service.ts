@@ -1,15 +1,23 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
 import { Injectable } from "@angular/core";
-import { firstValueFrom, map, take } from "rxjs";
+import { firstValueFrom, map } from "rxjs";
 
 import {
-  CollectionAdminService,
+  CollectionEncryptionService,
   OrganizationUserApiService,
 } from "@bitwarden/admin-console/common";
 import {
+  OrganizationUserReportDetailsApiService,
+  OrganizationUserReportDetailsResponse,
+} from "@bitwarden/bit-common/dirt/reports/risk-insights";
+import {
+  Collection,
   CollectionAccessSelectionView,
   CollectionAdminView,
+  CollectionData,
+  CollectionDetailsResponse,
+  CollectionTypes,
 } from "@bitwarden/common/admin-console/models/collections";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
@@ -45,7 +53,7 @@ import { MemberAccessReportApiService } from "./member-access-report-api.service
  */
 interface MemberAccessDataV2 {
   collectionMap: Map<string, CollectionAdminView>;
-  organizationUserMap: Map<string, OrganizationUserView>;
+  organizationUserMap: Map<string, ReportMember>;
   groupMemberMap: Map<string, { groupName: string; memberIds: string[] }>;
 }
 
@@ -71,11 +79,12 @@ export class MemberAccessReportService {
     private keyService: KeyService,
     private accountService: AccountService,
     // V2 dependencies for frontend member-to-cipher mapping
-    private collectionAdminService: CollectionAdminService,
     private organizationUserApiService: OrganizationUserApiService,
+    private organizationUserReportDetailsApiService: OrganizationUserReportDetailsApiService,
     private cipherService: CipherService,
     private logService: LogService,
     private groupApiService: GroupApiService,
+    private collectionEncryptionService: CollectionEncryptionService,
   ) {}
   /**
    * Transforms user data into a MemberAccessReportView.
@@ -251,26 +260,81 @@ export class MemberAccessReportService {
   // V2 performs member-to-cipher mapping on the frontend using collection relationships,
   // eliminating the need for the problematic backend member-access endpoint for large orgs.
 
+  // Uses the report-reader endpoint so users with only Access Reports see every collection
+  private async _loadCollectionsV2(
+    organizationId: OrganizationId,
+    userId: UserId,
+  ): Promise<CollectionAdminView[]> {
+    const collections = await this.reportApiService.getCollectionAssignments(organizationId);
+    // My Items collections never hold report ciphers, so they would only add empty rows
+    const shared = collections.filter((c) => c.type !== CollectionTypes.DefaultUserCollection);
+    const byId = new Map(shared.map((c) => [c.id, c]));
+    // The SDK logs each collection that fails to decrypt and returns it with the error name
+    const decrypted = await firstValueFrom(
+      this.collectionEncryptionService.decryptMany(
+        shared.map((c) =>
+          Collection.fromCollectionData(
+            Object.assign(new CollectionData(new CollectionDetailsResponse({})), {
+              id: c.id,
+              organizationId: c.organizationId,
+              name: c.name,
+              type: c.type,
+            }),
+          ),
+        ),
+        userId,
+      ),
+    );
+    return decrypted.map((d) => {
+      const source = byId.get(d.id);
+      const view = new CollectionAdminView({
+        id: d.id,
+        organizationId: d.organizationId,
+        name: d.name,
+      });
+      view.users = source.users.map((u) => new CollectionAccessSelectionView(u));
+      view.groups = source.groups.map((g) => new CollectionAccessSelectionView(g));
+      return view;
+    });
+  }
+
+  /**
+   * Loads the members. Users who can manage users get full records for the edit member dialog.
+   * Other report readers get report-details, the member list that Access Reports allows.
+   */
+  private async _loadMembersV2(
+    organizationId: OrganizationId,
+    canManageUsers: boolean,
+  ): Promise<ReportMember[]> {
+    if (canManageUsers) {
+      const response = await this.organizationUserApiService.getAllUsers(organizationId, {
+        includeGroups: true,
+      });
+      return response.data.map((u) => OrganizationUserView.fromResponse(u));
+    }
+    const response =
+      await this.organizationUserReportDetailsApiService.getReportDetails(organizationId);
+    return response.data;
+  }
+
   /**
    * Loads organization data (collections, users, groups) for V2 member mapping
    * @param organizationId - The organization ID
    * @param currentUserId - The current user's ID
+   * @param canManageUsers - Whether the current user can manage users and load full member records
    * @returns Promise containing collection map, organization user map, and group member map
    */
   private async _loadOrganizationDataV2(
     organizationId: OrganizationId,
     currentUserId: UserId,
+    canManageUsers: boolean,
   ): Promise<MemberAccessDataV2> {
     this.logService.debug("[MemberAccessReportService V2] Loading organization data");
 
     // Fetch collections, users, and groups in parallel
-    const [collections, orgUsersResponse, groups] = await Promise.all([
-      firstValueFrom(
-        this.collectionAdminService
-          .collectionAdminViews$(organizationId, currentUserId)
-          .pipe(take(1)),
-      ),
-      this.organizationUserApiService.getAllUsers(organizationId, { includeGroups: true }),
+    const [collections, members, groups] = await Promise.all([
+      this._loadCollectionsV2(organizationId, currentUserId),
+      this._loadMembersV2(organizationId, canManageUsers),
       this.groupApiService.getAll(organizationId),
     ]);
 
@@ -283,13 +347,13 @@ export class MemberAccessReportService {
     groups.forEach((g) => groupNameMap.set(g.id, g.name));
 
     // Build organization user and group member maps
-    const organizationUserMap = new Map<string, OrganizationUserView>();
+    const organizationUserMap = new Map<string, ReportMember>();
     const groupMemberMap = new Map<string, { groupName: string; memberIds: string[] }>();
 
-    for (const orgUser of orgUsersResponse.data) {
+    for (const orgUser of members) {
       // Build organization user map
       if (orgUser.id) {
-        organizationUserMap.set(orgUser.id, OrganizationUserView.fromResponse(orgUser));
+        organizationUserMap.set(orgUser.id, orgUser);
       }
 
       // Build group member map
@@ -516,17 +580,19 @@ export class MemberAccessReportService {
    * Generate member access report using V2 frontend mapping
    *
    * @param organizationId - The organization ID
+   * @param canManageUsers - Whether the current user can manage users
    * @returns Promise of MemberAccessReportViewV2 array
    */
   async generateMemberAccessReportViewV2(
     organizationId: OrganizationId,
+    canManageUsers: boolean,
   ): Promise<MemberAccessReportViewV2[]> {
     const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
 
     this.logService.debug("[MemberAccessReportService V2] Starting report generation");
 
     // Load organization data
-    const orgData = await this._loadOrganizationDataV2(organizationId, userId);
+    const orgData = await this._loadOrganizationDataV2(organizationId, userId, canManageUsers);
 
     // Log organization complexity
     this.logService.info(
@@ -603,7 +669,7 @@ export class MemberAccessReportService {
         itemsCount: data.items.size,
         usesKeyConnector: member.usesKeyConnector,
         userIdFromOrgUser: member.userId || null,
-        member,
+        member: member instanceof OrganizationUserView ? member : undefined,
       });
     }
 
@@ -618,13 +684,15 @@ export class MemberAccessReportService {
    * Generate export items using V2 frontend mapping
    *
    * @param organizationId  The organization ID
+   * @param canManageUsers  Whether the current user can manage users
    * @returns Promise of MemberAccessExportItem array
    */
   async generateUserReportExportItemsV2(
     organizationId: OrganizationId,
+    canManageUsers: boolean,
   ): Promise<MemberAccessExportItem[]> {
     const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
-    const orgData = await this._loadOrganizationDataV2(organizationId, userId);
+    const orgData = await this._loadOrganizationDataV2(organizationId, userId, canManageUsers);
     const ciphers = await this._fetchCiphersWithTimeout(organizationId);
     const accessMap = this._mapCiphersToMembersV2(ciphers, orgData);
 
@@ -691,7 +759,10 @@ export class MemberAccessReportService {
   }
 }
 
+/** A full member record for users who can manage users, else the report-details record. */
+type ReportMember = OrganizationUserView | OrganizationUserReportDetailsResponse;
+
 /** The member's name, or their email when they have no name. */
-function displayName(member: OrganizationUserView): string {
+function displayName(member: ReportMember): string {
   return member.name || member.email;
 }

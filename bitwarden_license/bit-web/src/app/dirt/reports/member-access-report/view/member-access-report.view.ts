@@ -14,6 +14,6 @@ export type MemberAccessReportView = {
 };
 
 export type MemberAccessReportViewV2 = MemberAccessReportView & {
-  /** The full organization member, which the edit member dialog is opened with. */
-  member: OrganizationUserView;
+  /** The full organization member for the edit member dialog. Set only for users who can manage users. */
+  member?: OrganizationUserView;
 };
