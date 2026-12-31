@@ -1350,6 +1350,9 @@ describe("BrowserApi", () => {
         originalIsSafariApi = BrowserApi.isSafariApi;
         BrowserApi.isSafariApi = isSafariApi;
         mockCurrentWindowId(expectedWindowId);
+        jest
+          .spyOn(BrowserApi, "getLastFocusedWindow")
+          .mockResolvedValue(mock<chrome.windows.Window>({ id: expectedWindowId, focused: true }));
         jest.spyOn(BrowserApi, "tabsQuery").mockResolvedValue(resolvedTabsQueryResult);
       });
 
@@ -1410,6 +1413,45 @@ describe("BrowserApi", () => {
               const actualTab = await getCurrTabFn();
 
               expect(tabsQueryFirstSpy).toHaveBeenCalled();
+              expect(actualTab).toBe(resolvedTabsQueryResult[0]);
+            });
+
+            it("queries the focused window when the last-focused window is stale", async () => {
+              jest
+                .spyOn(BrowserApi, "getLastFocusedWindow")
+                .mockResolvedValue(
+                  mock<chrome.windows.Window>({ id: wrongWindowId, focused: false }),
+                );
+              jest.spyOn(BrowserApi, "getAllWindows").mockResolvedValue([
+                mock<chrome.windows.Window>({ id: wrongWindowId, focused: false }),
+                mock<chrome.windows.Window>({ id: expectedWindowId, focused: true }),
+              ]);
+              const tabsQuerySpy = jest
+                .spyOn(BrowserApi, "tabsQuery")
+                .mockResolvedValue([resolvedTabsQueryResult[1]]);
+
+              const actualTab = await getCurrTabFn();
+
+              expect(tabsQuerySpy).toHaveBeenCalledWith(
+                expect.objectContaining({ active: true, windowId: expectedWindowId }),
+              );
+              expect(actualTab.windowId).toBe(expectedWindowId);
+            });
+
+            it("falls back to the current-window query when no window is focused", async () => {
+              jest
+                .spyOn(BrowserApi, "getLastFocusedWindow")
+                .mockResolvedValue(
+                  mock<chrome.windows.Window>({ id: wrongWindowId, focused: false }),
+                );
+              jest
+                .spyOn(BrowserApi, "getAllWindows")
+                .mockResolvedValue([
+                  mock<chrome.windows.Window>({ id: wrongWindowId, focused: false }),
+                ]);
+
+              const actualTab = await getCurrTabFn();
+
               expect(actualTab).toBe(resolvedTabsQueryResult[0]);
             });
           }
