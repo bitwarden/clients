@@ -18,7 +18,12 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { FakeGlobalStateProvider } from "@bitwarden/common/spec";
-import { LayoutComponent, SideNavService } from "@bitwarden/components";
+import {
+  DialogService,
+  LayoutComponent,
+  SideNavService,
+  ToastService,
+} from "@bitwarden/components";
 import { DesktopSideNavComponent } from "@bitwarden/desktop/app/layout/desktop-side-nav.component";
 import {
   DESKTOP_PRODUCTS,
@@ -28,6 +33,7 @@ import { GlobalStateProvider } from "@bitwarden/state";
 
 import { routes } from "../app-routing.module";
 
+import { SecretDetailService } from "./secret-detail.service";
 import { SecretListService } from "./secret-list.service";
 import { SecretsManagerLayoutComponent } from "./secrets-manager-layout.component";
 import { productsFactory, secretsManagerProduct } from "./secrets-manager.product";
@@ -92,7 +98,10 @@ describe("licensed desktop Secrets Manager", () => {
     const route: Route = {
       ...secretsManagerRoute(),
       canActivate: secretsManagerRoute().canActivate!.filter((guard) => guard !== authGuard),
-      providers: [{ provide: SecretListService, useValue: secretList }],
+      providers: [
+        { provide: SecretListService, useValue: secretList },
+        { provide: SecretDetailService, useValue: mock<SecretDetailService>() },
+      ],
     };
 
     TestBed.configureTestingModule({
@@ -105,6 +114,8 @@ describe("licensed desktop Secrets Manager", () => {
         { provide: ConfigService, useValue: { getFeatureFlag$ } },
         { provide: I18nService, useValue: { t: (key: string) => key } },
         { provide: PlatformUtilsService, useValue: mock<PlatformUtilsService>() },
+        { provide: DialogService, useValue: mock<DialogService>() },
+        { provide: ToastService, useValue: mock<ToastService>() },
         { provide: GlobalStateProvider, useValue: new FakeGlobalStateProvider() },
       ],
     }).overrideComponent(SecretsManagerLayoutComponent, {
@@ -122,7 +133,9 @@ describe("licensed desktop Secrets Manager", () => {
     const provided = (secretsManagerRoute().providers ?? []).map(
       (provider) => (provider as { provide: unknown }).provide ?? provider,
     );
-    expect(provided).toEqual(expect.arrayContaining([SecretService, SecretListService]));
+    expect(provided).toEqual(
+      expect.arrayContaining([SecretService, SecretListService, SecretDetailService]),
+    );
   });
 
   it("offers the product to an eligible user", () => {

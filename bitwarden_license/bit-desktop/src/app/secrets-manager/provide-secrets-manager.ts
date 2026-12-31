@@ -7,6 +7,7 @@ import { KeyService } from "@bitwarden/key-management";
 import { EncryptService } from "@bitwarden/legacy-crypto";
 import { SafeProvider, safeProvider } from "@bitwarden/ui-common";
 
+import { SecretDetailService } from "./secret-detail.service";
 import { SecretListService } from "./secret-list.service";
 
 /**
@@ -25,5 +26,6 @@ export function provideSecretsManager(): SafeProvider[] {
       deps: [KeyService, ApiService, EncryptService, AccessPolicyService, AccountService],
     }),
     safeProvider(SecretListService),
+    safeProvider(SecretDetailService),
   ];
 }

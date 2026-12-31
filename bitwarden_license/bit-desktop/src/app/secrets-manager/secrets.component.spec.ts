@@ -8,9 +8,13 @@ import { of } from "rxjs";
 
 import { SecretListView, SecretProjectView } from "@bitwarden/bit-sm";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
+import { DialogService, ToastService } from "@bitwarden/components";
 
+import { SecretDetailService } from "./secret-detail.service";
 import { SecretListService, SecretListState } from "./secret-list.service";
+import { SecretViewDialogComponent } from "./secret-view-dialog.component";
 import { SecretsComponent } from "./secrets.component";
 
 function secret(name: string, projects: string[] = []) {
@@ -28,6 +32,10 @@ describe("SecretsComponent", () => {
   let harness: RouterTestingHarness;
   let component: SecretsComponent;
   const secretList = mock<SecretListService>();
+  const secretDetail = mock<SecretDetailService>();
+  const dialogService = mock<DialogService>();
+  const platformUtils = mock<PlatformUtilsService>();
+  const toastService = mock<ToastService>();
   const listsByOrganization: Record<string, SecretListState> = {};
 
   const text = () => harness.routeNativeElement?.textContent ?? "";
@@ -48,6 +56,11 @@ describe("SecretsComponent", () => {
       .mockReset()
       .mockImplementation((id: OrganizationId) => of(listsByOrganization[id]));
 
+    secretDetail.value.mockReset();
+    dialogService.open.mockReset();
+    platformUtils.copyToClipboard.mockReset();
+    toastService.showToast.mockReset();
+
     TestBed.configureTestingModule({
       providers: [
         // `:organizationId` sits on the parent route, as in the real Secrets Manager layout.
@@ -56,7 +69,14 @@ describe("SecretsComponent", () => {
         ]),
         provideNoopAnimations(),
         { provide: SecretListService, useValue: secretList },
-        { provide: I18nService, useValue: { t: (key: string) => key } },
+        { provide: SecretDetailService, useValue: secretDetail },
+        { provide: DialogService, useValue: dialogService },
+        { provide: PlatformUtilsService, useValue: platformUtils },
+        { provide: ToastService, useValue: toastService },
+        {
+          provide: I18nService,
+          useValue: { t: (key: string, ...args: string[]) => [key, ...args].join(" ") },
+        },
       ],
     });
     harness = await RouterTestingHarness.create();
@@ -104,5 +124,61 @@ describe("SecretsComponent", () => {
     expect(harness.routeNativeElement?.querySelector('[role="alert"]')?.textContent).toContain(
       "errorOccurred",
     );
+  });
+
+  it("opens the read-only view for a secret", async () => {
+    await open("org-a");
+    const detail$ = of({ status: "loading" } as const);
+    secretDetail.secret$.mockReturnValue(detail$);
+
+    harness.routeNativeElement?.querySelector<HTMLButtonElement>("button[bitLink]")?.click();
+
+    expect(secretDetail.secret$).toHaveBeenCalledWith("id-alpha-key");
+    expect(dialogService.open).toHaveBeenCalledWith(SecretViewDialogComponent, {
+      data: { secret$: detail$ },
+    });
+  });
+
+  it("copies a name and a UUID without fetching the value", async () => {
+    await open("org-a");
+    const row = secret("alpha-key");
+
+    component["copySecretName"](row);
+    component["copySecretUuid"](row);
+
+    expect(platformUtils.copyToClipboard).toHaveBeenNthCalledWith(1, "alpha-key");
+    expect(platformUtils.copyToClipboard).toHaveBeenNthCalledWith(2, "id-alpha-key");
+    expect(secretDetail.value).not.toHaveBeenCalled();
+    expect(toastService.showToast).toHaveBeenCalledWith({
+      variant: "success",
+      message: "valueCopied uuid",
+    });
+  });
+
+  it("fetches and copies a value on demand", async () => {
+    await open("org-a");
+    secretDetail.value.mockResolvedValue("synthetic-value");
+
+    await component["copySecretValue"](secret("alpha-key"));
+
+    expect(secretDetail.value).toHaveBeenCalledWith("id-alpha-key");
+    expect(platformUtils.copyToClipboard).toHaveBeenCalledWith("synthetic-value");
+    expect(toastService.showToast).toHaveBeenCalledWith({
+      variant: "success",
+      message: "valueCopied value",
+    });
+  });
+
+  it("copies nothing when the value cannot be loaded", async () => {
+    await open("org-a");
+    secretDetail.value.mockResolvedValue(undefined);
+
+    await component["copySecretValue"](secret("alpha-key"));
+
+    expect(platformUtils.copyToClipboard).not.toHaveBeenCalled();
+    expect(toastService.showToast).toHaveBeenCalledWith({
+      variant: "error",
+      message: "errorOccurred",
+    });
   });
 });

@@ -4,8 +4,11 @@ import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/an
 import { NEVER, Observable, of } from "rxjs";
 
 import { SecretListView, SecretProjectView } from "@bitwarden/bit-sm";
+import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { DialogService, ToastService } from "@bitwarden/components";
 import { STORY_NOW } from "@bitwarden/storybook";
 
+import { SecretDetailService } from "./secret-detail.service";
 import { SecretListService, SecretListState } from "./secret-list.service";
 import { SecretsComponent } from "./secrets.component";
 
@@ -42,6 +45,14 @@ function withList(list$: Observable<SecretListState>) {
           },
         },
         { provide: SecretListService, useValue: { list$: () => list$ } },
+        // Viewing and copying are covered by the Secret View Dialog stories.
+        {
+          provide: SecretDetailService,
+          useValue: { secret$: () => NEVER, value: () => Promise.resolve(undefined) },
+        },
+        { provide: DialogService, useValue: { open: () => {} } },
+        { provide: PlatformUtilsService, useValue: { copyToClipboard: () => {} } },
+        { provide: ToastService, useValue: { showToast: () => {} } },
       ],
     }),
   ];

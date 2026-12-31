@@ -45,6 +45,23 @@
     "message": "Cannot decrypt project name",
     "description": "Tooltip text for project badges when the project name cannot be decrypted."
   },
+  "viewSecret": {
+    "message": "View secret"
+  },
+  "copySecretName": {
+    "message": "Copy secret name",
+    "description": "Action to copy the name of a secret to the system's clipboard."
+  },
+  "copySecretValue": {
+    "message": "Copy secret value",
+    "description": "Action to copy the value of a secret to the system's clipboard."
+  },
+  "copyUuid": {
+    "message": "Copy UUID"
+  },
+  "uuid": {
+    "message": "UUID"
+  },
   "filters": {
     "message": "Filters"
   },

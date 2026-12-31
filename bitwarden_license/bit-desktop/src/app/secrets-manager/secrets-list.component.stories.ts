@@ -1,5 +1,6 @@
 import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { applicationConfig, Meta, StoryObj } from "@storybook/angular";
+import { userEvent, within } from "storybook/test";
 
 import { SecretListView, SecretProjectView } from "@bitwarden/bit-sm";
 import { STORY_NOW } from "@bitwarden/storybook";
@@ -44,3 +45,11 @@ export const Default: Story = {};
 export const Filtered: Story = { args: { search: "staging" } };
 
 export const Empty: Story = { args: { secrets: [] } };
+
+/** Row actions: view the secret, or copy its name, value or UUID. */
+export const RowMenuOpen: Story = {
+  play: async ({ canvasElement }) => {
+    const [firstRowOptions] = within(canvasElement).getAllByRole("button", { name: "Options" });
+    await userEvent.click(firstRowOptions);
+  },
+};
