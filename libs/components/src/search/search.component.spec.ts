@@ -10,6 +10,7 @@ import { MenuModule, MenuTriggerForDirective } from "../menu";
 import { dialogOver, dialogWith } from "../utils/dialog-mock";
 import { I18nMockService } from "../utils/i18n-mock.service";
 
+import { SearchOptionDirective } from "./search-option.directive";
 import { SearchComponent } from "./search.component";
 
 @Component({
@@ -447,5 +448,180 @@ describe("SearchComponent when the form reverts a change before the next render"
 
     expect(ctrl.value).toBe("a");
     expect(input.value).toBe("a");
+  });
+});
+
+describe("SearchComponent as a combobox", () => {
+  @Component({
+    imports: [SearchComponent, SearchOptionDirective],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `
+      <bit-search [combobox]="combobox()">
+        @for (item of items; track item) {
+          <div bitSearchOption (selected)="picked.push([item, $event.type])">{{ item }}</div>
+        }
+      </bit-search>
+    `,
+  })
+  class ComboboxHostComponent {
+    readonly combobox = signal(true);
+    readonly items = ["one", "two", "three"];
+    readonly picked: [string, string][] = [];
+  }
+
+  let fixture: ComponentFixture<ComboboxHostComponent>;
+  let reachedDocument: jest.Mock;
+
+  const input = () => fixture.nativeElement.querySelector("input") as HTMLInputElement;
+  const options = () =>
+    Array.from(fixture.nativeElement.querySelectorAll("[role=option]")) as HTMLElement[];
+  const picked = () => fixture.componentInstance.picked;
+
+  const setText = async (text: string) => {
+    input().value = text;
+    input().dispatchEvent(new Event("input"));
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
+
+  const press = async (key: string) => {
+    const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
+    input().dispatchEvent(event);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return event;
+  };
+
+  beforeEach(async () => {
+    reachedDocument = jest.fn();
+    document.addEventListener("keydown", reachedDocument);
+
+    await TestBed.configureTestingModule({
+      imports: [ComboboxHostComponent],
+      providers: [
+        { provide: Dialog, useValue: dialogWith([]) },
+        { provide: I18nService, useFactory: i18nMock },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(ComboboxHostComponent);
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    document.removeEventListener("keydown", reachedDocument);
+  });
+
+  it("renders none of the combobox attributes without the opt-in", () => {
+    fixture.componentInstance.combobox.set(false);
+    fixture.detectChanges();
+
+    for (const attr of [
+      "role",
+      "aria-autocomplete",
+      "aria-controls",
+      "aria-expanded",
+      "aria-activedescendant",
+    ]) {
+      expect(input().hasAttribute(attr)).toBe(false);
+    }
+  });
+
+  it("expands once the user types", async () => {
+    expect(input().getAttribute("aria-expanded")).toBe("false");
+
+    await setText("o");
+
+    expect(input().getAttribute("aria-expanded")).toBe("true");
+    expect(input().getAttribute("aria-controls")).toBe(
+      fixture.nativeElement.querySelector("[role=listbox]").id,
+    );
+  });
+
+  it("ArrowDown starts at the first option and wraps past the last", async () => {
+    await setText("o");
+
+    await press("ArrowDown");
+    expect(input().getAttribute("aria-activedescendant")).toBe(options()[0].id);
+    expect(options()[0].getAttribute("aria-selected")).toBe("true");
+
+    await press("ArrowDown");
+    await press("ArrowDown");
+    await press("ArrowDown");
+    expect(input().getAttribute("aria-activedescendant")).toBe(options()[0].id);
+  });
+
+  it("ArrowUp starts at the last option", async () => {
+    await setText("o");
+
+    await press("ArrowUp");
+
+    expect(input().getAttribute("aria-activedescendant")).toBe(options()[2].id);
+  });
+
+  it("typing clears the active option", async () => {
+    await setText("o");
+    await press("ArrowDown");
+
+    await setText("on");
+
+    expect(input().hasAttribute("aria-activedescendant")).toBe(false);
+  });
+
+  it("Enter selects the active option and collapses the list", async () => {
+    await setText("o");
+    await press("ArrowDown");
+    await press("ArrowDown");
+
+    const event = await press("Enter");
+
+    expect(picked()).toEqual([["two", "keydown"]]);
+    expect(event.defaultPrevented).toBe(true);
+    expect(input().getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("Enter without an active option selects nothing", async () => {
+    await setText("o");
+
+    const event = await press("Enter");
+
+    expect(picked()).toEqual([]);
+    expect(event.defaultPrevented).toBe(false);
+  });
+
+  it("selects an option on click", async () => {
+    await setText("o");
+
+    options()[2].click();
+    fixture.detectChanges();
+
+    expect(picked()).toEqual([["three", "click"]]);
+    expect(input().getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("Esc collapses the list before it clears the field", async () => {
+    await setText("o");
+    await press("ArrowDown");
+    reachedDocument.mockClear();
+
+    await press("Escape");
+
+    expect(input().getAttribute("aria-expanded")).toBe("false");
+    expect(input().hasAttribute("aria-activedescendant")).toBe(false);
+    expect(input().value).toBe("o");
+    expect(reachedDocument).not.toHaveBeenCalled();
+
+    await press("Escape");
+
+    expect(input().value).toBe("");
+  });
+
+  it("collapses when the input loses focus", async () => {
+    await setText("o");
+
+    input().dispatchEvent(new FocusEvent("blur"));
+    fixture.detectChanges();
+
+    expect(input().getAttribute("aria-expanded")).toBe("false");
   });
 });
