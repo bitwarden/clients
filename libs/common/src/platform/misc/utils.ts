@@ -508,6 +508,19 @@ export class Utils {
         if (parseResult.domain != null) {
           return parseResult.domain;
         }
+
+        // A host that is itself a private public suffix (e.g. `bearblog.dev`,
+        // a PSL entry with no registrable part) has no `domain`, but it is
+        // still a concrete host users save logins for. Treat the hostname
+        // itself as its domain so base-domain matching works. ICANN suffixes
+        // (e.g. `com`) are deliberately excluded: the hostname is not a
+        // registrable domain there.
+        if (
+          parseResult.isPrivate &&
+          parseResult.publicSuffix === parseResult.hostname
+        ) {
+          return parseResult.hostname;
+        }
         return null;
       }
     } catch {
