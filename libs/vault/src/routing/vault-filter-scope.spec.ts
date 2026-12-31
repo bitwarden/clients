@@ -146,8 +146,18 @@ describe("vaultScopeOf", () => {
 describe("rememberableParams", () => {
   it("keeps the filter chips' params", () => {
     expect(
-      rememberableParams({ "vault.type": "1", "vault.folder": "f-1", "vault.favorites": "true" }),
-    ).toEqual({ "vault.type": "1", "vault.folder": "f-1", "vault.favorites": "true" });
+      rememberableParams({
+        "vault.type": "1",
+        "vault.passkey": "has",
+        "vault.folder": "f-1",
+        "vault.favorites": "true",
+      }),
+    ).toEqual({
+      "vault.type": "1",
+      "vault.passkey": "has",
+      "vault.folder": "f-1",
+      "vault.favorites": "true",
+    });
   });
 
   it("keeps sort, which shares the filter namespace", () => {

@@ -205,6 +205,9 @@ export { VAULT_BASE_ROUTE } from "./routing/vault-base-route";
 export { VAULT_FILTER_SCOPE, type VaultScopeRouteData } from "./routing/vault-filter-scope";
 export {
   matchesType,
+  matchesPasskey,
+  PASSKEY_FILTER,
+  type PasskeyFilterValue,
   matchesFavorite,
   matchesVault,
   matchesSharedFolder,

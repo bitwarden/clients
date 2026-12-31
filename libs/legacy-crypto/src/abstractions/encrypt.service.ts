@@ -111,18 +111,6 @@ export abstract class EncryptService {
     wrappingKey: SymmetricCryptoKey,
   ): Promise<Uint8Array>;
   /**
-   * Wraps an encapsulation key (Public key) with a symmetric key
-   * @see {@link https://en.wikipedia.org/wiki/Key_wrap}
-   * @param encapsulationKeySpki - The public key in SPKI format
-   * @param wrappingKey - The symmetric key to wrap the public key with
-   * @returns The unwrapped public key as a Uint8Array
-   * @throws Error if unwrapping fails
-   */
-  abstract unwrapEncapsulationKey(
-    wrappedEncapsulationKey: EncString,
-    wrappingKey: SymmetricCryptoKey,
-  ): Promise<Uint8Array>;
-  /**
    * Unwraps a symmetric key with another symmetric key
    * @see {@link https://en.wikipedia.org/wiki/Key_wrap}
    * @param keyToBeWrapped - The symmetric key to wrap
@@ -166,14 +154,4 @@ export abstract class EncryptService {
     decapsulationKey: Uint8Array,
     namespace: UnsignedSharedKeyNamespace,
   ): Promise<SymmetricCryptoKey>;
-
-  /**
-   * Generates a base64-encoded hash of the given value
-   * @param value The value to hash
-   * @param algorithm The hashing algorithm to use
-   */
-  abstract hash(
-    value: string | Uint8Array,
-    algorithm: "sha1" | "sha256" | "sha512",
-  ): Promise<string>;
 }

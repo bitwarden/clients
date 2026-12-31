@@ -1,5 +1,7 @@
 import { CipherType } from "@bitwarden/common/vault/enums";
 
+import type { PasskeyFilterValue } from "../../utils/vault-filter-predicates";
+
 /**
  * The `key` values for each filter chip in the vault table.
  * Export these so consumers (the guard, deep-link builders) can reference them
@@ -7,6 +9,7 @@ import { CipherType } from "@bitwarden/common/vault/enums";
  */
 export const VAULT_FILTER_KEYS = Object.freeze({
   type: "type",
+  passkey: "passkey",
   favorites: "favorites",
   vault: "vault",
   myItems: "myItems",
@@ -24,6 +27,8 @@ export type VaultItemsTableFilters = {
    */
   search?: string;
   type?: CipherType;
+  /** Logins with or without a passkey. Unset is "Any": no passkey filtering. */
+  passkey?: PasskeyFilterValue;
   favorites?: boolean;
   /** Organization ids, or {@link MY_VAULT}. Multi-select: a cipher matches any selected value. */
   vault?: string[];

@@ -5653,6 +5653,9 @@
   "includeSharedFolders": {
     "message": "Include shared folders"
   },
+  "includeLastPassSharedFolders": {
+    "message": "Include LastPass shared folders"
+  },
   "lastPassEmail": {
     "message": "LastPass Email"
   },
@@ -8105,5 +8108,13 @@
   "settingsSearchKeywordsBiometrics": {
     "message": "Biometrics, fingerprint, face recognition, touchid, touch id, windows hello, windows-hello, system unlock, system-unlock, polkit",
     "description": "Comma-separated search synonyms for the biometric unlock settings. Not shown in the UI; translate as words a user might type to find this setting."
-  }
+  },
+  "passkeys": {
+    "message": "Passkeys"
+  },
+  "hasPasskey": {
+    "message": "Has passkey"
+  },
+  "noPasskey": {
+    "message": "No passkey"  }
 }
