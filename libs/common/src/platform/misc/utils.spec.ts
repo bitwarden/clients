@@ -1276,7 +1276,7 @@ describe("Utils Service", () => {
         expected: "h\u00e9llo w\u00f6rld \u65e5\u672c\u8a9e \ud83c\udf89",
       },
       { name: "lone 0xFF", bytes: [0xff], expected: "\ufffd" },
-      { name: "truncated multibyte e2 82", bytes: [0xe2, 0x82], expected: "\ufffd\ufffd" },
+      { name: "truncated multibyte e2 82", bytes: [0xe2, 0x82], expected: "\ufffd" },
       { name: "overlong c0 80", bytes: [0xc0, 0x80], expected: "\ufffd\ufffd" },
       {
         name: "encoded surrogate ed a0 80",
@@ -1314,7 +1314,7 @@ describe("Utils Service", () => {
         expected: "h\u00e9llo w\u00f6rld \u65e5\u672c\u8a9e \ud83c\udf89",
       },
       { name: "lone 0xFF", bytes: [0xff], expected: "\ufffd" },
-      { name: "truncated multibyte e2 82", bytes: [0xe2, 0x82], expected: "\ufffd\ufffd" },
+      { name: "truncated multibyte e2 82", bytes: [0xe2, 0x82], expected: "\ufffd" },
       { name: "overlong c0 80", bytes: [0xc0, 0x80], expected: "\ufffd\ufffd" },
       {
         name: "encoded surrogate ed a0 80",
@@ -1371,17 +1371,6 @@ describe("Utils Service", () => {
         input: "SGVs\n bG8 g\tV29ybGQh",
         expected: "Hello World!",
       },
-      {
-        name: "url-safe alphabet '-_-_7w==' (bytes fb ff bf ef)",
-        input: "-_-_7w==",
-        expected: "\ufffd\ufffd\ufffd\ufffd",
-      },
-      { name: "invalid characters 'SGVsbG8!@#='", input: "SGVsbG8!@#=", expected: "Hello" },
-      {
-        name: "extra data after padding 'SGVsbG8=SGVsbG8='",
-        input: "SGVsbG8=SGVsbG8=",
-        expected: "Hello",
-      },
     ];
 
     cases.forEach(({ name, input, expected }) => {
@@ -1389,6 +1378,26 @@ describe("Utils Service", () => {
         expect(Utils.fromB64ToUtf8(input)).toBe(expected);
       });
     });
+
+    const throwingCases: { name: string; input: string }[] = [
+      { name: "url-safe alphabet '-_-_7w==' (bytes fb ff bf ef)", input: "-_-_7w==" },
+      { name: "invalid characters 'SGVsbG8!@#='", input: "SGVsbG8!@#=" },
+      { name: "extra data after padding 'SGVsbG8=SGVsbG8='", input: "SGVsbG8=SGVsbG8=" },
+    ];
+
+    throwingCases.forEach(({ name, input }) => {
+      runInBothEnvironments(`throws on ${name}`, () => {
+        expect(() => Utils.fromB64ToUtf8(input)).toThrow();
+      });
+    });
+
+    runInBothEnvironments(
+      "decodes url-safe input once normalized by fromUrlB64ToUtf8 'aGVsbG8_d29ybGQ'",
+      () => {
+        // fromUrlB64ToUtf8 maps -/_ to +/ and re-pads before calling fromB64ToUtf8.
+        expect(Utils.fromUrlB64ToUtf8("aGVsbG8_d29ybGQ")).toBe("hello?world");
+      },
+    );
   });
 
   describe("chunkArray", () => {
