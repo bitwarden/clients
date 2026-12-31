@@ -1,0 +1,23 @@
+<div class="tw-flex tw-flex-col tw-gap-4 tw-p-6">
+  <div class="tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-4">
+    <h1 bitTypography="h1" noMargin>{{ "projects" | i18n }}</h1>
+    <bit-search
+      id="projects_input_search"
+      class="tw-w-80"
+      [placeholder]="'searchProjects' | i18n"
+      [formControl]="searchControl"
+    ></bit-search>
+  </div>
+
+  @if (state(); as current) {
+    @if (current.status === "loaded") {
+      <app-projects-list [projects]="current.projects" [search]="search()" />
+    } @else if (current.status === "error") {
+      <p class="tw-text-fg-danger" role="alert">{{ "errorOccurred" | i18n }}</p>
+    } @else {
+      <div class="tw-flex tw-justify-center tw-pt-16">
+        <bit-spinner />
+      </div>
+    }
+  }
+</div>

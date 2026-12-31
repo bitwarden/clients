@@ -103,6 +103,7 @@ export enum FeatureFlag {
 
   /* Secrets Manager */
   SecretVersioning = "sm-1587-secrets-versioning",
+  SmDesktop = "sm-desktop-navigation",
   SmCli = "sm-2107-cli",
   SmTableV2 = "sm-2034-table-v-2",
 
@@ -219,6 +220,7 @@ export const DefaultFeatureFlagValue = {
 
   /* Secrets Manager */
   [FeatureFlag.SecretVersioning]: FALSE,
+  [FeatureFlag.SmDesktop]: FALSE,
   [FeatureFlag.SmCli]: FALSE,
   [FeatureFlag.SmTableV2]: FALSE,
 
