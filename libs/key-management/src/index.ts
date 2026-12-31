@@ -11,6 +11,5 @@ export { CipherDecryptionKeys, KeyService, SdkUnlockData } from "./abstractions/
 export { DefaultKeyService } from "./key.service";
 export { KdfConfigService } from "./abstractions/kdf-config.service";
 export { DefaultKdfConfigService } from "./kdf-config.service";
-export { KDF_CONFIG } from "@bitwarden/common/key-management/state-definitions";
 
 export * from "./user-asymmetric-key-regeneration";

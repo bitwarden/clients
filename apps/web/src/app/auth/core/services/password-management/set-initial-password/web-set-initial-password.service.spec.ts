@@ -20,7 +20,7 @@ import { InternalMasterPasswordServiceAbstraction } from "@bitwarden/common/key-
 import { MasterPasswordSalt } from "@bitwarden/common/key-management/master-password/types/master-password.types";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
-import { KdfConfigService, KeyService } from "@bitwarden/key-management";
+import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService } from "@bitwarden/legacy-crypto";
 import { UnlockService } from "@bitwarden/unlock";
@@ -34,7 +34,6 @@ describe("WebSetInitialPasswordService", () => {
   let apiService: MockProxy<ApiService>;
   let encryptService: MockProxy<EncryptService>;
   let i18nService: MockProxy<I18nService>;
-  let kdfConfigService: MockProxy<KdfConfigService>;
   let keyService: MockProxy<KeyService>;
   let masterPasswordApiService: MockProxy<MasterPasswordApiService>;
   let masterPasswordService: MockProxy<InternalMasterPasswordServiceAbstraction>;
@@ -62,7 +61,6 @@ describe("WebSetInitialPasswordService", () => {
     apiService = mock<ApiService>();
     encryptService = mock<EncryptService>();
     i18nService = mock<I18nService>();
-    kdfConfigService = mock<KdfConfigService>();
     keyService = mock<KeyService>();
     masterPasswordApiService = mock<MasterPasswordApiService>();
     masterPasswordService = mock<InternalMasterPasswordServiceAbstraction>();
@@ -79,7 +77,6 @@ describe("WebSetInitialPasswordService", () => {
       apiService,
       encryptService,
       i18nService,
-      kdfConfigService,
       keyService,
       masterPasswordApiService,
       masterPasswordService,

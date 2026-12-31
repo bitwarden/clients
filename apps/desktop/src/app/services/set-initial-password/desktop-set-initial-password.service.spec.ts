@@ -19,9 +19,9 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { newGuid } from "@bitwarden/guid";
-import { KdfConfigService, KeyService } from "@bitwarden/key-management";
+import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
-import { DEFAULT_KDF_CONFIG, EncryptService } from "@bitwarden/legacy-crypto";
+import { EncryptService } from "@bitwarden/legacy-crypto";
 import { UnlockService } from "@bitwarden/unlock";
 
 import { DesktopSetInitialPasswordService } from "./desktop-set-initial-password.service";
@@ -32,7 +32,6 @@ describe("DesktopSetInitialPasswordService", () => {
   let apiService: MockProxy<ApiService>;
   let encryptService: MockProxy<EncryptService>;
   let i18nService: MockProxy<I18nService>;
-  let kdfConfigService: MockProxy<KdfConfigService>;
   let keyService: MockProxy<KeyService>;
   let masterPasswordApiService: MockProxy<MasterPasswordApiService>;
   let masterPasswordService: MockProxy<InternalMasterPasswordServiceAbstraction>;
@@ -48,7 +47,6 @@ describe("DesktopSetInitialPasswordService", () => {
     apiService = mock<ApiService>();
     encryptService = mock<EncryptService>();
     i18nService = mock<I18nService>();
-    kdfConfigService = mock<KdfConfigService>();
     keyService = mock<KeyService>();
     masterPasswordApiService = mock<MasterPasswordApiService>();
     masterPasswordService = mock<InternalMasterPasswordServiceAbstraction>();
@@ -64,7 +62,6 @@ describe("DesktopSetInitialPasswordService", () => {
       apiService,
       encryptService,
       i18nService,
-      kdfConfigService,
       keyService,
       masterPasswordApiService,
       masterPasswordService,
@@ -124,7 +121,6 @@ describe("DesktopSetInitialPasswordService", () => {
       credentials = {
         newPassword: "newPassword123!",
         salt: "user@example.com" as MasterPasswordSalt,
-        kdfConfig: DEFAULT_KDF_CONFIG,
         newPasswordHint: "newPasswordHint",
         orgSsoIdentifier: "orgSsoIdentifier",
         orgId: "orgId" as OrganizationId,

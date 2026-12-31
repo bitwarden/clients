@@ -6,8 +6,6 @@ import { of } from "rxjs";
 import { PasswordInputResult } from "@bitwarden/auth/angular";
 import { MasterPasswordSalt } from "@bitwarden/common/key-management/master-password/types/master-password.types";
 import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
-// eslint-disable-next-line no-restricted-imports
-import { DEFAULT_KDF_CONFIG } from "@bitwarden/legacy-crypto";
 
 import { DefaultRegistrationFinishService } from "./default-registration-finish.service";
 
@@ -53,7 +51,6 @@ describe("DefaultRegistrationFinishService", () => {
 
       passwordInputResult = {
         newPassword: "newPassword",
-        kdfConfig: DEFAULT_KDF_CONFIG,
         newPasswordHint: "newPasswordHint",
         salt: salt,
       };
@@ -80,20 +77,6 @@ describe("DefaultRegistrationFinishService", () => {
         await expect(promise).rejects.toThrow(`${key} is falsy. Could not finish registration.`);
         expect(postKeysForUserPasswordRegistration).not.toHaveBeenCalled();
       });
-    });
-
-    it("should throw if kdfConfig is undefined on the PasswordInputResult object", async () => {
-      const invalidPasswordInputResult: PasswordInputResult = {
-        ...passwordInputResult,
-        kdfConfig: undefined,
-      };
-
-      const promise = service.finishRegistration(email, invalidPasswordInputResult);
-
-      await expect(promise).rejects.toThrow(
-        "kdfConfig is null or undefined. Could not finish registration.",
-      );
-      expect(postKeysForUserPasswordRegistration).not.toHaveBeenCalled();
     });
 
     it("throws an error if the SDK client is not available", async () => {

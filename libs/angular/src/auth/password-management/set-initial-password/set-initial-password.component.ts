@@ -271,7 +271,6 @@ export class SetInitialPasswordComponent implements OnInit {
 
     assertTruthy(passwordInputResult.newPassword, "newPassword", ctx);
     assertTruthy(passwordInputResult.salt, "salt", ctx);
-    assertNonNullish(passwordInputResult.kdfConfig, "kdfConfig", ctx);
     assertNonNullish(passwordInputResult.newPasswordHint, "newPasswordHint", ctx); // can have an empty string as a valid value, so check non-nullish
     assertTruthy(this.orgSsoIdentifier, "orgSsoIdentifier", ctx);
     assertTruthy(this.orgId, "orgId", ctx);
@@ -282,7 +281,6 @@ export class SetInitialPasswordComponent implements OnInit {
       const credentials: SetInitialPasswordTdeUserWithPermissionCredentials = {
         newPassword: passwordInputResult.newPassword,
         salt: passwordInputResult.salt,
-        kdfConfig: passwordInputResult.kdfConfig,
         newPasswordHint: passwordInputResult.newPasswordHint,
         orgSsoIdentifier: this.orgSsoIdentifier,
         orgId: this.orgId as OrganizationId,
@@ -309,7 +307,6 @@ export class SetInitialPasswordComponent implements OnInit {
     const ctx = "Could not set initial password.";
     assertTruthy(passwordInputResult.newPassword, "newPassword", ctx);
     assertTruthy(passwordInputResult.salt, "salt", ctx);
-    assertNonNullish(passwordInputResult.kdfConfig, "kdfConfig", ctx);
     assertNonNullish(passwordInputResult.newPasswordHint, "newPasswordHint", ctx); // can have an empty string as a valid value, so check non-nullish
     assertTruthy(this.userId, "userId", ctx);
 
@@ -317,7 +314,6 @@ export class SetInitialPasswordComponent implements OnInit {
       const credentials: SetInitialPasswordTdeOffboardingCredentials = {
         newPassword: passwordInputResult.newPassword,
         salt: passwordInputResult.salt,
-        kdfConfig: passwordInputResult.kdfConfig,
         newPasswordHint: passwordInputResult.newPasswordHint,
       };
 
