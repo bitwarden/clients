@@ -114,7 +114,7 @@ function decorators() {
               removeEmailVerification: "Remove email verification",
               itemCount: (num) => `${num} Items`,
               create: "Create",
-              editItemWithName: (name) => `Edit item - ${name}`,
+              viewSendWithName: (name) => `View Send - ${name}`,
               copyLink: "Copy link",
               valueCopied: (name) => `${name} copied`,
               sendLink: "Send link",

@@ -162,6 +162,17 @@ describe("SendTableV2Component", () => {
       expect(emitSpy).toHaveBeenCalledTimes(1);
       expect(emitSpy).toHaveBeenCalledWith(expect.objectContaining({ id: "1" }));
     });
+
+    it("should title the name button as viewing the Send, which is what clicking it opens", () => {
+      const nameButton = fixture.debugElement
+        .queryAll(By.css("bit-cell"))[0]
+        .query(By.css("button"));
+
+      expect(i18nService.t.mock.calls).toContainEqual(
+        expect.arrayContaining(["viewSendWithName", "Send 1"]),
+      );
+      expect(nameButton.nativeElement.title).toBe("viewSendWithName");
+    });
   });
 
   describe("addSend", () => {

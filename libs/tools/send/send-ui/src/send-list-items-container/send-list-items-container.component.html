@@ -9,7 +9,7 @@
     <bit-item *ngFor="let send of sends">
       <button
         bit-item-content
-        appA11yTitle="{{ 'edit' | i18n }} - {{ send.name }}"
+        [appA11yTitle]="'viewSendWithName' | i18n: send.name"
         routerLink="/edit-send"
         [queryParams]="{ sendId: send.id, type: send.type }"
         appStopClick
