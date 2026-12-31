@@ -36,8 +36,9 @@ describe("TabLifecycles", () => {
   it("starts the machine of a tab first heard of while signed in from cold", () => {
     activate(1, true);
 
-    expect(edges.map(([, edge]) => [edge.from, edge.to])).toEqual([
-      [TabState.Cold, TabState.WarmUp],
+    expect(edges.map(([, edge]) => [edge.from, edge.to, edge.cause])).toEqual([
+      [TabState.Frozen, TabState.Cold, TabEdgeCause.Seed],
+      [TabState.Cold, TabState.WarmUp, TabEdgeCause.Activate],
     ]);
   });
 
@@ -64,6 +65,99 @@ describe("TabLifecycles", () => {
     expect(edges).toEqual([]);
   });
 
+  describe("a frame injection", () => {
+    const injected = (tabId: number, signedIn: boolean) =>
+      lifecycles.apply({ kind: TabSignalKind.Injected, tabId, signedIn });
+
+    it("makes a tab known while signed in by seeding it into cold", () => {
+      injected(1, true);
+
+      expect(edges).toEqual([
+        [1, { from: TabState.Frozen, to: TabState.Cold, cause: TabEdgeCause.Seed, focused: false }],
+      ]);
+    });
+
+    it("reports nothing while signed out, so the tab stays frozen", () => {
+      injected(1, false);
+
+      expect(edges).toEqual([]);
+    });
+
+    it("thaws a tab injected while signed out on login, with a login edge and no seed", () => {
+      injected(1, false);
+
+      lifecycles.apply({
+        kind: TabSignalKind.All,
+        event: { kind: TabEvent.Login },
+        signedIn: true,
+      });
+
+      expect(edges.map(([, edge]) => [edge.from, edge.to, edge.cause])).toEqual([
+        [TabState.Frozen, TabState.Cold, TabEdgeCause.Login],
+      ]);
+    });
+
+    it("reports nothing for a tab that is already known", () => {
+      activate(1, true);
+      edges.length = 0;
+
+      injected(1, true);
+
+      expect(edges).toEqual([]);
+    });
+
+    it("gives the tab a machine that later events drive", () => {
+      injected(1, true);
+      edges.length = 0;
+
+      activate(1, true);
+
+      expect(edges.map(([, edge]) => [edge.from, edge.to])).toEqual([
+        [TabState.Cold, TabState.WarmUp],
+      ]);
+    });
+  });
+
+  describe("an interaction", () => {
+    it("settles a warming tab before the timer", () => {
+      activate(1, true);
+      edges.length = 0;
+
+      lifecycles.interact(1);
+
+      expect(edges.map(([, edge]) => [edge.from, edge.to, edge.cause])).toEqual([
+        [TabState.WarmUp, TabState.Hot, TabEdgeCause.Interact],
+      ]);
+    });
+
+    it("starts no machine for a tab that has none, so the tab's first event still seeds it", () => {
+      lifecycles.interact(1);
+      activate(1, true);
+
+      expect(edges.map(([, edge]) => [edge.from, edge.to])).toEqual([
+        [TabState.Frozen, TabState.Cold],
+        [TabState.Cold, TabState.WarmUp],
+      ]);
+    });
+  });
+
+  it("lets a listener activate a tab from within its seed's delivery", () => {
+    // `edges` subscribed in `beforeEach`, before this listener, so it hears the seed before the
+    // activation the listener causes. A listener subscribed after this one would hear them reversed.
+    lifecycles.tabLifecycleChanged$.subscribe(([tabId, edge]) => {
+      if (edge.cause === TabEdgeCause.Seed) {
+        activate(tabId, true);
+      }
+    });
+
+    lifecycles.apply({ kind: TabSignalKind.Injected, tabId: 1, signedIn: true });
+
+    expect(edges.map(([, edge]) => [edge.from, edge.to, edge.cause])).toEqual([
+      [TabState.Frozen, TabState.Cold, TabEdgeCause.Seed],
+      [TabState.Cold, TabState.WarmUp, TabEdgeCause.Activate],
+    ]);
+  });
+
   describe("a command", () => {
     it("makes a warming tab hot before it settles", async () => {
       activate(1, true);
@@ -81,6 +175,7 @@ describe("TabLifecycles", () => {
       activate(1, true);
 
       expect(edges.map(([, edge]) => [edge.from, edge.to])).toEqual([
+        [TabState.Frozen, TabState.Cold],
         [TabState.Cold, TabState.WarmUp],
       ]);
     });

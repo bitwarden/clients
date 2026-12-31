@@ -3,8 +3,7 @@ import { CipherType } from "@bitwarden/common/vault/enums";
 
 import { AutofillOverlayElementType } from "../../enums/autofill-overlay.enum";
 import AutofillScript from "../../models/autofill-script";
-
-import { AutofillMonitor } from "./autofill-monitor";
+import type { AutofillMonitor, AutofillSensor, Sensor } from "../monitoring";
 
 export type AutofillExtensionMessage = {
   command: string;
@@ -41,11 +40,18 @@ export type AutofillExtensionMessageHandlers = {
   fillForm: ({ message }: AutofillExtensionMessageParam) => void;
   applyTargetedFields: ({ message }: AutofillExtensionMessageParam) => void;
   clearTargetingRulesCache: () => void;
-  startAutofillMonitors: () => void;
-  stopAutofillMonitors: () => void;
 };
 
-export interface AutofillInit extends AutofillMonitor {
-  init(): void;
+/**
+ * The autofill content script. It acts like a fill-targeting sensor without being one, and it
+ * registers the fill-targeting services with the frame's monitor.
+ */
+export interface AutofillInit extends AutofillSensor<typeof Sensor.FillTargeting> {
+  /**
+   * Sets up the extension message listeners and registers the fill-targeting implementations with
+   * `monitor`. Call it once, with the frame's monitor.
+   */
+  init(monitor: AutofillMonitor): void;
+  /** Destroys the content script. Call it after disposing the frame's monitor. */
   destroy(): void;
 }

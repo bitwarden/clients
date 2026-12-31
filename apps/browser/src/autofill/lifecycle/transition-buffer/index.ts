@@ -1,9 +1,9 @@
 export {
   bufferPageTransition,
+  dropPageTransition,
   edgeBufferAction,
   reportBufferAction,
   resolvePageTransition,
-  retirePageTransition,
 } from "./actions";
 export { BufferAction, TransitionValidity } from "./enums";
 export { pageTransitionResolver } from "./page-transitions.rx";

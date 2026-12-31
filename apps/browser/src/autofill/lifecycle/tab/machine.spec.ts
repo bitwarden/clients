@@ -9,6 +9,7 @@ const deactivate: TabLifecycleEvent = { kind: TabEvent.Deactivate };
 const focus: TabLifecycleEvent = { kind: TabEvent.Focus };
 const blur: TabLifecycleEvent = { kind: TabEvent.Blur };
 const command: TabLifecycleEvent = { kind: TabEvent.Command };
+const interact: TabLifecycleEvent = { kind: TabEvent.Interact };
 const login: TabLifecycleEvent = { kind: TabEvent.Login };
 const logout: TabLifecycleEvent = { kind: TabEvent.Logout };
 
@@ -81,12 +82,23 @@ describe("transition (pure)", () => {
         TabState.Hot,
         true,
       ],
+      [
+        "interaction settles focused warm-up to hot",
+        ctx(TabState.WarmUp, true),
+        interact,
+        TabState.Hot,
+        true,
+      ],
     ];
     it.each(cases)("%s", (_name, from, event, expectedState, expectedFocused) => {
       const next = transition(from, event);
       expect(next.state).toBe(expectedState);
       expect(next.focused).toBe(expectedFocused);
     });
+  });
+
+  it("names the interaction as the cause of the settle", () => {
+    expect(transition(ctx(TabState.WarmUp, true), interact).cause).toBe(TabEdgeCause.Interact);
   });
 
   describe("no-op events return the same reference (so step re-arms no timer)", () => {
@@ -102,6 +114,13 @@ describe("transition (pure)", () => {
       ["blur while cool-down", ctx(TabState.CoolDown), blur],
       ["command while hot", ctx(TabState.Hot, true), command],
       ["command while cool-down", ctx(TabState.CoolDown), command],
+      // Unlike a command, an interaction is not taken as word that the window is focused.
+      ["interaction while warm-up in an unfocused window", ctx(TabState.WarmUp, false), interact],
+      ["interaction while frozen", ctx(TabState.Frozen), interact],
+      ["interaction while cold", ctx(TabState.Cold), interact],
+      ["interaction while warm", ctx(TabState.Warm), interact],
+      ["interaction while hot", ctx(TabState.Hot, true), interact],
+      ["interaction while cool-down", ctx(TabState.CoolDown), interact],
       ["redundant focus while already-focused hot", ctx(TabState.Hot, true), focus],
     ];
     it.each(cases)("%s", (_name, from, event) => {

@@ -113,6 +113,17 @@ describe("selectLogin", () => {
     expect(f.fillCipherPolicy.nextCipherForUrl).toHaveBeenCalledWith(URL, USER);
   });
 
+  it("selects by the target's URL when the tab's URL has changed since the fill was requested", async () => {
+    const f = fakeServices();
+    f.browser.tab.mockResolvedValue({ ...target.tab, url: `${URL}#changed` });
+    f.fillCipherPolicy.nextCipherForUrl.mockResolvedValue(cipherOf("next"));
+
+    const result = await selectLogin(f.services, LoginChoice.Next).execute(context, NEVER_CANCEL);
+
+    expect(f.fillCipherPolicy.nextCipherForUrl).toHaveBeenCalledWith(URL, USER);
+    expect(result).toEqual({ selection: expect.objectContaining({ rotation: URL }) });
+  });
+
   it.each<[LoginChoice, string, boolean]>([
     [LoginChoice.Recent, "among every login", false],
     [LoginChoice.ForEagerFill, "among the logins allowed to fill eagerly", true],

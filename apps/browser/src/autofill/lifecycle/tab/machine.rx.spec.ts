@@ -1,4 +1,4 @@
-import { of } from "rxjs";
+import { of, Subject } from "rxjs";
 import { TestScheduler } from "rxjs/testing";
 
 import { TabEdgeCause, TabState } from "../enums";
@@ -18,18 +18,22 @@ const timings = { settleMs$: of(SETTLE_MS), coolDownMs$: of(COOL_DOWN_MS) };
 // than a single character and the diagrams below use a fixed legend.
 //
 //   w  warm-up      h  hot       p  cool-down     f/g/t/u/v  booleans
-//   m  warm         c  cold      z  frozen
+//   m  warm         c  cold      z  frozen      s  the cold seed
 //
 /** Terse edge builder for the marble value maps. */
 function edge(from: TabState, to: TabState, cause: TabEdgeCause, focused: boolean): TabEdge {
   return { from, to, cause, focused };
 }
 
+/** The edge a tab seeded cold reports on subscription. */
+const SEED = edge(TabState.Frozen, TabState.Cold, TabEdgeCause.Seed, false);
+
 const activate = (focused: boolean): TabLifecycleEvent => ({ kind: TabEvent.Activate, focused });
 const deactivate: TabLifecycleEvent = { kind: TabEvent.Deactivate };
 const focus: TabLifecycleEvent = { kind: TabEvent.Focus };
 const blur: TabLifecycleEvent = { kind: TabEvent.Blur };
 const command: TabLifecycleEvent = { kind: TabEvent.Command };
+const interact: TabLifecycleEvent = { kind: TabEvent.Interact };
 const login: TabLifecycleEvent = { kind: TabEvent.Login };
 const logout: TabLifecycleEvent = { kind: TabEvent.Logout };
 
@@ -37,6 +41,54 @@ describe("tabLifecycle", () => {
   let scheduler: TestScheduler;
   beforeEach(() => {
     scheduler = new TestScheduler((actual, expected) => expect(actual).toEqual(expected));
+  });
+
+  it("reports a cold seed on subscription, before any event", () => {
+    scheduler.run(({ cold, expectObservable }) => {
+      const events = cold<TabLifecycleEvent>("");
+      expectObservable(events.pipe(tabLifecycle(TabState.Cold, timings))).toBe("s", { s: SEED });
+    });
+  });
+
+  it("is listening for events when it reports the seed, so an event sent from the seed is not lost", () => {
+    const events = new Subject<TabLifecycleEvent>();
+    const edges: TabEdge[] = [];
+
+    events.pipe(tabLifecycle(TabState.Cold, timings)).subscribe((reported) => {
+      edges.push(reported);
+      if (reported.cause === TabEdgeCause.Seed) {
+        events.next(activate(true));
+      }
+    });
+
+    expect(edges).toEqual([
+      SEED,
+      edge(TabState.Cold, TabState.WarmUp, TabEdgeCause.Activate, true),
+    ]);
+  });
+
+  it("reports a cold seed once, so a login after it changes nothing", () => {
+    scheduler.run(({ cold, expectObservable }) => {
+      const events = cold("a", { a: login });
+      expectObservable(events.pipe(tabLifecycle(TabState.Cold, timings))).toBe("s", { s: SEED });
+    });
+  });
+
+  it("reports a cold seed before an event in the same frame", () => {
+    scheduler.run(({ cold, expectObservable }) => {
+      const events = cold("a", { a: logout });
+      expectObservable(events.pipe(tabLifecycle(TabState.Cold, timings))).toBe("(sz)", {
+        s: SEED,
+        z: edge(TabState.Cold, TabState.Frozen, TabEdgeCause.Logout, false),
+      });
+    });
+  });
+
+  it("reports nothing for a frozen seed", () => {
+    scheduler.run(({ cold, expectObservable }) => {
+      const events = cold<TabLifecycleEvent>("");
+      expectObservable(events.pipe(tabLifecycle(TabState.Frozen, timings))).toBe("");
+    });
   });
 
   it("login enters Thawed at cold", () => {
@@ -48,21 +100,11 @@ describe("tabLifecycle", () => {
     });
   });
 
-  it("seeds frozen when no seed is supplied", () => {
-    scheduler.run(({ cold, expectObservable }) => {
-      // A machine built before any auth fact has arrived must presume logged out. Seeded `Cold`
-      // instead, this `login` would be a no-op and emit no edge at all.
-      const events = cold("a", { a: login });
-      expectObservable(events.pipe(tabLifecycle(TabState.Frozen, timings))).toBe("c", {
-        c: edge(TabState.Frozen, TabState.Cold, TabEdgeCause.Login, false),
-      });
-    });
-  });
-
   it("a focused activation commits to hot after SETTLE_MS", () => {
     scheduler.run(({ cold, expectObservable }) => {
       const events = cold("a", { a: activate(true) });
-      expectObservable(events.pipe(tabLifecycle(TabState.Cold, timings))).toBe(`w 499ms h`, {
+      expectObservable(events.pipe(tabLifecycle(TabState.Cold, timings))).toBe(`(sw) 496ms h`, {
+        s: SEED,
         w: edge(TabState.Cold, TabState.WarmUp, TabEdgeCause.Activate, true),
         h: edge(TabState.WarmUp, TabState.Hot, TabEdgeCause.Settle, true),
       });
@@ -72,7 +114,8 @@ describe("tabLifecycle", () => {
   it("an unfocused activation commits to warm after SETTLE_MS", () => {
     scheduler.run(({ cold, expectObservable }) => {
       const events = cold("a", { a: activate(false) });
-      expectObservable(events.pipe(tabLifecycle(TabState.Cold, timings))).toBe(`w 499ms m`, {
+      expectObservable(events.pipe(tabLifecycle(TabState.Cold, timings))).toBe(`(sw) 496ms m`, {
+        s: SEED,
         w: edge(TabState.Cold, TabState.WarmUp, TabEdgeCause.Activate, false),
         m: edge(TabState.WarmUp, TabState.Warm, TabEdgeCause.Settle, false),
       });
@@ -83,7 +126,8 @@ describe("tabLifecycle", () => {
     scheduler.run(({ cold, expectObservable }) => {
       // active@0, gone@100 — before the settle fires
       const events = cold("a 99ms d", { a: activate(true), d: deactivate });
-      expectObservable(events.pipe(tabLifecycle(TabState.Cold, timings))).toBe("w 99ms c", {
+      expectObservable(events.pipe(tabLifecycle(TabState.Cold, timings))).toBe("(sw) 96ms c", {
+        s: SEED,
         w: edge(TabState.Cold, TabState.WarmUp, TabEdgeCause.Activate, true),
         c: edge(TabState.WarmUp, TabState.Cold, TabEdgeCause.Deactivate, true),
       });
@@ -96,7 +140,8 @@ describe("tabLifecycle", () => {
       // The blur restarts the settle timer (a switchScan limitation, benign), so warm arrives
       // SETTLE_MS after the blur (@100 + 500 = 600), not after the activation.
       const events = cold("a 99ms b", { a: activate(true), b: blur });
-      expectObservable(events.pipe(tabLifecycle(TabState.Cold, timings))).toBe(`w 599ms m`, {
+      expectObservable(events.pipe(tabLifecycle(TabState.Cold, timings))).toBe(`(sw) 596ms m`, {
+        s: SEED,
         w: edge(TabState.Cold, TabState.WarmUp, TabEdgeCause.Activate, true),
         m: edge(TabState.WarmUp, TabState.Warm, TabEdgeCause.Settle, false),
       });
@@ -108,8 +153,9 @@ describe("tabLifecycle", () => {
       // settle to warm @500, then focus the window @1000
       const events = cold(`a 999ms f`, { a: activate(false), f: focus });
       expectObservable(events.pipe(tabLifecycle(TabState.Cold, timings))).toBe(
-        `w 499ms m 499ms h`,
+        `(sw) 496ms m 499ms h`,
         {
+          s: SEED,
           w: edge(TabState.Cold, TabState.WarmUp, TabEdgeCause.Activate, false),
           m: edge(TabState.WarmUp, TabState.Warm, TabEdgeCause.Settle, false),
           h: edge(TabState.Warm, TabState.Hot, TabEdgeCause.Focus, true),
@@ -122,11 +168,15 @@ describe("tabLifecycle", () => {
     scheduler.run(({ cold, expectObservable }) => {
       // hot @500, blur @600
       const events = cold(`a 599ms b`, { a: activate(true), b: blur });
-      expectObservable(events.pipe(tabLifecycle(TabState.Cold, timings))).toBe(`w 499ms h 99ms m`, {
-        w: edge(TabState.Cold, TabState.WarmUp, TabEdgeCause.Activate, true),
-        h: edge(TabState.WarmUp, TabState.Hot, TabEdgeCause.Settle, true),
-        m: edge(TabState.Hot, TabState.Warm, TabEdgeCause.Blur, false),
-      });
+      expectObservable(events.pipe(tabLifecycle(TabState.Cold, timings))).toBe(
+        `(sw) 496ms h 99ms m`,
+        {
+          s: SEED,
+          w: edge(TabState.Cold, TabState.WarmUp, TabEdgeCause.Activate, true),
+          h: edge(TabState.WarmUp, TabState.Hot, TabEdgeCause.Settle, true),
+          m: edge(TabState.Hot, TabState.Warm, TabEdgeCause.Blur, false),
+        },
+      );
     });
   });
 
@@ -134,11 +184,15 @@ describe("tabLifecycle", () => {
     scheduler.run(({ cold, expectObservable }) => {
       // warm @500, deactivate @600
       const events = cold(`a 599ms d`, { a: activate(false), d: deactivate });
-      expectObservable(events.pipe(tabLifecycle(TabState.Cold, timings))).toBe(`w 499ms m 99ms c`, {
-        w: edge(TabState.Cold, TabState.WarmUp, TabEdgeCause.Activate, false),
-        m: edge(TabState.WarmUp, TabState.Warm, TabEdgeCause.Settle, false),
-        c: edge(TabState.Warm, TabState.Cold, TabEdgeCause.Deactivate, false),
-      });
+      expectObservable(events.pipe(tabLifecycle(TabState.Cold, timings))).toBe(
+        `(sw) 496ms m 99ms c`,
+        {
+          s: SEED,
+          w: edge(TabState.Cold, TabState.WarmUp, TabEdgeCause.Activate, false),
+          m: edge(TabState.WarmUp, TabState.Warm, TabEdgeCause.Settle, false),
+          c: edge(TabState.Warm, TabState.Cold, TabEdgeCause.Deactivate, false),
+        },
+      );
     });
   });
 
@@ -150,8 +204,9 @@ describe("tabLifecycle", () => {
       // computed from the constant it exists to pin moves with it and pins nothing. 14999ms is
       // COOL_DOWN_MS - 1.
       expectObservable(events.pipe(tabLifecycle(TabState.Cold, timings))).toBe(
-        `w 499ms h 99ms p 14999ms c`,
+        `(sw) 496ms h 99ms p 14999ms c`,
         {
+          s: SEED,
           w: edge(TabState.Cold, TabState.WarmUp, TabEdgeCause.Activate, true),
           h: edge(TabState.WarmUp, TabState.Hot, TabEdgeCause.Settle, true),
           p: edge(TabState.Hot, TabState.CoolDown, TabEdgeCause.Deactivate, true),
@@ -170,8 +225,9 @@ describe("tabLifecycle", () => {
         r: activate(true),
       });
       expectObservable(events.pipe(tabLifecycle(TabState.Cold, timings))).toBe(
-        `w 499ms h 99ms p 99ms H`,
+        `(sw) 496ms h 99ms p 99ms H`,
         {
+          s: SEED,
           w: edge(TabState.Cold, TabState.WarmUp, TabEdgeCause.Activate, true),
           h: edge(TabState.WarmUp, TabState.Hot, TabEdgeCause.Settle, true),
           p: edge(TabState.Hot, TabState.CoolDown, TabEdgeCause.Deactivate, true),
@@ -190,8 +246,9 @@ describe("tabLifecycle", () => {
         r: activate(false),
       });
       expectObservable(events.pipe(tabLifecycle(TabState.Cold, timings))).toBe(
-        `w 499ms h 99ms p 99ms m`,
+        `(sw) 496ms h 99ms p 99ms m`,
         {
+          s: SEED,
           w: edge(TabState.Cold, TabState.WarmUp, TabEdgeCause.Activate, true),
           h: edge(TabState.WarmUp, TabState.Hot, TabEdgeCause.Settle, true),
           p: edge(TabState.Hot, TabState.CoolDown, TabEdgeCause.Deactivate, true),
@@ -206,7 +263,8 @@ describe("tabLifecycle", () => {
       // unfocused activation heading for warm, then focus before the settle — must land hot.
       // The focus restarts the settle timer, so hot arrives SETTLE_MS after the focus (@100 + 500).
       const events = cold("a 99ms f", { a: activate(false), f: focus });
-      expectObservable(events.pipe(tabLifecycle(TabState.Cold, timings))).toBe(`w 599ms h`, {
+      expectObservable(events.pipe(tabLifecycle(TabState.Cold, timings))).toBe(`(sw) 596ms h`, {
+        s: SEED,
         w: edge(TabState.Cold, TabState.WarmUp, TabEdgeCause.Activate, false),
         h: edge(TabState.WarmUp, TabState.Hot, TabEdgeCause.Settle, true),
       });
@@ -217,9 +275,33 @@ describe("tabLifecycle", () => {
     scheduler.run(({ cold, expectObservable }) => {
       // command arrives 100ms into the 500ms warm-up
       const events = cold("a 99ms k", { a: activate(true), k: command });
-      expectObservable(events.pipe(tabLifecycle(TabState.Cold, timings))).toBe("w 99ms h", {
+      expectObservable(events.pipe(tabLifecycle(TabState.Cold, timings))).toBe("(sw) 96ms h", {
+        s: SEED,
         w: edge(TabState.Cold, TabState.WarmUp, TabEdgeCause.Activate, true),
         h: edge(TabState.WarmUp, TabState.Hot, TabEdgeCause.Command, true),
+      });
+    });
+  });
+
+  it("an interaction settles a warm-up target ahead of the timer", () => {
+    scheduler.run(({ cold, expectObservable }) => {
+      // interaction arrives 100ms into the 500ms warm-up
+      const events = cold("a 99ms i", { a: activate(true), i: interact });
+      expectObservable(events.pipe(tabLifecycle(TabState.Cold, timings))).toBe("(sw) 96ms h", {
+        s: SEED,
+        w: edge(TabState.Cold, TabState.WarmUp, TabEdgeCause.Activate, true),
+        h: edge(TabState.WarmUp, TabState.Hot, TabEdgeCause.Interact, true),
+      });
+    });
+  });
+
+  it("an interaction after the settle is a machine no-op (no edge)", () => {
+    scheduler.run(({ cold, expectObservable }) => {
+      const events = cold(`a 599ms i`, { a: activate(true), i: interact });
+      expectObservable(events.pipe(tabLifecycle(TabState.Cold, timings))).toBe(`(sw) 496ms h`, {
+        s: SEED,
+        w: edge(TabState.Cold, TabState.WarmUp, TabEdgeCause.Activate, true),
+        h: edge(TabState.WarmUp, TabState.Hot, TabEdgeCause.Settle, true),
       });
     });
   });
@@ -228,7 +310,8 @@ describe("tabLifecycle", () => {
     scheduler.run(({ cold, expectObservable }) => {
       // hot @500, command @600 — no further edge
       const events = cold(`a 599ms k`, { a: activate(true), k: command });
-      expectObservable(events.pipe(tabLifecycle(TabState.Cold, timings))).toBe(`w 499ms h`, {
+      expectObservable(events.pipe(tabLifecycle(TabState.Cold, timings))).toBe(`(sw) 496ms h`, {
+        s: SEED,
         w: edge(TabState.Cold, TabState.WarmUp, TabEdgeCause.Activate, true),
         h: edge(TabState.WarmUp, TabState.Hot, TabEdgeCause.Settle, true),
       });
@@ -243,7 +326,8 @@ describe("tabLifecycle", () => {
         // The activation arms the settle for @500; the redundant focus @100 is a no-op on an
         // already-focused warm-up and does not cancel it.
         const events = cold("a 99ms f", { a: activate(true), f: focus });
-        expectObservable(events.pipe(tabLifecycle(TabState.Cold, timings))).toBe(`w 499ms h`, {
+        expectObservable(events.pipe(tabLifecycle(TabState.Cold, timings))).toBe(`(sw) 496ms h`, {
+          s: SEED,
           w: edge(TabState.Cold, TabState.WarmUp, TabEdgeCause.Activate, true),
           h: edge(TabState.WarmUp, TabState.Hot, TabEdgeCause.Settle, true),
         });
@@ -259,8 +343,9 @@ describe("tabLifecycle", () => {
           k: command,
         });
         expectObservable(events.pipe(tabLifecycle(TabState.Cold, timings))).toBe(
-          "w 499ms h 99ms p 14999ms c",
+          "(sw) 496ms h 99ms p 14999ms c",
           {
+            s: SEED,
             w: edge(TabState.Cold, TabState.WarmUp, TabEdgeCause.Activate, true),
             h: edge(TabState.WarmUp, TabState.Hot, TabEdgeCause.Settle, true),
             p: edge(TabState.Hot, TabState.CoolDown, TabEdgeCause.Deactivate, true),
@@ -276,7 +361,8 @@ describe("tabLifecycle", () => {
       scheduler.run(({ cold, expectObservable }) => {
         const events = cold("a", { a: activate(true) });
         const shortSettle = { settleMs$: of(10), coolDownMs$: of(20) };
-        expectObservable(events.pipe(tabLifecycle(TabState.Cold, shortSettle))).toBe("w 9ms h", {
+        expectObservable(events.pipe(tabLifecycle(TabState.Cold, shortSettle))).toBe("(sw) 6ms h", {
+          s: SEED,
           w: edge(TabState.Cold, TabState.WarmUp, TabEdgeCause.Activate, true),
           h: edge(TabState.WarmUp, TabState.Hot, TabEdgeCause.Settle, true),
         });
@@ -288,8 +374,9 @@ describe("tabLifecycle", () => {
         const events = cold("a 599ms d", { a: activate(true), d: deactivate });
         const shortCoolDown = { settleMs$: of(SETTLE_MS), coolDownMs$: of(20) };
         expectObservable(events.pipe(tabLifecycle(TabState.Cold, shortCoolDown))).toBe(
-          "w 499ms h 99ms p 19ms c",
+          "(sw) 496ms h 99ms p 19ms c",
           {
+            s: SEED,
             w: edge(TabState.Cold, TabState.WarmUp, TabEdgeCause.Activate, true),
             h: edge(TabState.WarmUp, TabState.Hot, TabEdgeCause.Settle, true),
             p: edge(TabState.Hot, TabState.CoolDown, TabEdgeCause.Deactivate, true),
@@ -309,8 +396,9 @@ describe("tabLifecycle", () => {
         o: logout,
       });
       expectObservable(events.pipe(tabLifecycle(TabState.Cold, timings))).toBe(
-        `w 499ms h 99ms p 99ms z`,
+        `(sw) 496ms h 99ms p 99ms z`,
         {
+          s: SEED,
           w: edge(TabState.Cold, TabState.WarmUp, TabEdgeCause.Activate, true),
           h: edge(TabState.WarmUp, TabState.Hot, TabEdgeCause.Settle, true),
           p: edge(TabState.Hot, TabState.CoolDown, TabEdgeCause.Deactivate, true),

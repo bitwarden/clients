@@ -1,5 +1,8 @@
 import type { Observable } from "rxjs";
 
+// Imported from the module's enums, not its barrel: the barrel also exports the content-script
+// sensors and their polyfill import, which must not be bundled into the background.
+import type { Sensor } from "../../content/monitoring/enums";
 import type { TabEdge } from "../types";
 
 import type { MonitoringEventKind } from "./enums";
@@ -11,8 +14,8 @@ export type FrameRef = Readonly<{
   frameId: number | undefined;
 }>;
 
-/** A command to start or stop the monitors in one frame. */
-export type FrameCommand = FrameRef & Readonly<{ command: "start" | "stop" }>;
+/** A command carrying one frame's complete enabled set. An empty set leaves nothing live. */
+export type FrameCommand = FrameRef & Readonly<{ sensors: readonly Sensor[] }>;
 
 /** A frame the controller no longer tracks. */
 export type FrameLost = Readonly<{ tabId: number; frameId: number | undefined }>;
@@ -38,6 +41,11 @@ export type MonitoringControllerSources = Readonly<{
    * frame and disconnects every port.
    */
   scriptsReloading$: Observable<unknown>;
+  /**
+   * Whether the navigation sensor may be enabled, as the autofill-on-page-load setting decides: its
+   * current value, then each change.
+   */
+  navigationEnabled$: Observable<boolean>;
 }>;
 
 /** An event the controller applies. See `monitoringEvents$`. */
@@ -51,4 +59,8 @@ export type MonitoringEvent =
     }>
   | Readonly<{ kind: typeof MonitoringEventKind.PortConnected; port: chrome.runtime.Port }>
   | Readonly<{ kind: typeof MonitoringEventKind.PortDisconnected; port: chrome.runtime.Port }>
-  | Readonly<{ kind: typeof MonitoringEventKind.ScriptsReloading }>;
+  | Readonly<{ kind: typeof MonitoringEventKind.ScriptsReloading }>
+  | Readonly<{
+      kind: typeof MonitoringEventKind.NavigationEnabledChanged;
+      navigationEnabled: boolean;
+    }>;

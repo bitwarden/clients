@@ -12,5 +12,7 @@ export const MonitoringEventKind = Object.freeze({
   PortDisconnected: "portDisconnected",
   /** The autofill scripts are about to be injected into every frame anew. */
   ScriptsReloading: "scriptsReloading",
+  /** Whether the navigation sensor may be enabled changed. */
+  NavigationEnabledChanged: "navigationEnabledChanged",
 } as const);
 export type MonitoringEventKind = (typeof MonitoringEventKind)[keyof typeof MonitoringEventKind];

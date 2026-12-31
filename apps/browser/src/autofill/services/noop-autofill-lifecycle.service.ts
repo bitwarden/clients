@@ -1,4 +1,4 @@
-import { EMPTY, of } from "rxjs";
+import { EMPTY } from "rxjs";
 
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 
@@ -7,7 +7,7 @@ import { AutofillLifecycleService } from "./abstractions/autofill-lifecycle.serv
 /**
  * Foreground stand-in for the autofill lifecycle. The lifecycle is a
  * background-only responsibility — it owns the injected-script ports,
- * monitoring state, and page-transition buffering, all of which live in the
+ * each frame's enabled set, and page-transition buffering, all of which live in the
  * service worker. The popup builds its own `AutofillService` but never drives
  * the injection paths that touch the lifecycle, so it binds this no-op rather
  * than a second, partially-live `DefaultAutofillLifecycleService`.
@@ -29,11 +29,8 @@ export class NoopAutofillLifecycleService implements AutofillLifecycleService {
   readonly automatedLoginStepReady$ = EMPTY;
   readonly autoSubmitFlowComplete$ = EMPTY;
   readonly autoSubmitInvalidated$ = EMPTY;
-  readonly tabRemoved$ = () => EMPTY;
-  // `liveTabs$` emits an (empty) set rather than `EMPTY`: a `withLatestReady`
-  // consumer must receive a value or it would stall. The popup never drives fills,
-  // so the contents are moot — it just must be a valid, non-erroring emission.
-  readonly liveTabs$ = of<ReadonlySet<number>>(new Set());
+  readonly lifecycleEnded$ = () => EMPTY;
+  readonly monitoring$ = () => EMPTY;
 
   init() {
     this.warnInvoked("init");
@@ -41,6 +38,14 @@ export class NoopAutofillLifecycleService implements AutofillLifecycleService {
 
   reportPageTransition() {
     this.warnInvoked("reportPageTransition");
+  }
+
+  reportCommand() {
+    this.warnInvoked("reportCommand");
+  }
+
+  reportActivity() {
+    this.warnInvoked("reportActivity");
   }
 
   reportAutomatedLoginStepReady() {
@@ -60,8 +65,8 @@ export class NoopAutofillLifecycleService implements AutofillLifecycleService {
     return Promise.resolve();
   }
 
-  retireAllFrames() {
-    this.warnInvoked("retireAllFrames");
+  scriptsReloading() {
+    this.warnInvoked("scriptsReloading");
   }
 
   /**

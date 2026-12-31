@@ -47,7 +47,7 @@ type Arrival = Readonly<{
 export class TransitionBufferController implements Disposable {
   private readonly dispositions = new Map<number, BufferAction>();
   private readonly removedTabs = new Set<number>();
-  private readonly signedIn = new Set<UserId>();
+  private readonly unlocked = new Set<UserId>();
   private active: UserId | undefined;
   private bootstrapped = false;
   private admitting = false;
@@ -213,14 +213,15 @@ export class TransitionBufferController implements Disposable {
 
   private account(event: AccountEvent): void {
     const was = this.admitting;
-    if (event.kind === AccountEventKind.Login) {
-      this.signedIn.add(event.userId);
-    } else if (event.kind === AccountEventKind.Logout) {
-      this.signedIn.delete(event.userId);
+    if (event.kind === AccountEventKind.Login || event.kind === AccountEventKind.Unlock) {
+      // the login of a locked account is followed by its lock
+      this.unlocked.add(event.userId);
+    } else if (event.kind === AccountEventKind.Logout || event.kind === AccountEventKind.Lock) {
+      this.unlocked.delete(event.userId);
     } else if (event.kind === AccountEventKind.Switch) {
       this.active = event.to;
     }
-    this.admitting = this.active !== undefined && this.signedIn.has(this.active);
+    this.admitting = this.active !== undefined && this.unlocked.has(this.active);
 
     if (event.kind === AccountEventKind.Bootstrapped) {
       this.bootstrapped = true;
@@ -231,12 +232,9 @@ export class TransitionBufferController implements Disposable {
       return;
     }
 
-    // The session the waiting transitions belonged to has ended when the active account locks or
-    // changes, while admission continues.
-    const sessionEnded =
-      event.kind === AccountEventKind.Switch ||
-      (event.kind === AccountEventKind.Lock && event.userId === this.active);
-    if (sessionEnded && was && this.admitting) {
+    // The session the waiting transitions belonged to has ended, while admission is left on. A lock
+    // or logout ends admission, which clears the buffer below.
+    if (event.kind === AccountEventKind.Switch && was && this.admitting) {
       this.waiting = [];
       this.buffer.clear();
     } else if (this.admitting !== was) {

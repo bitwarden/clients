@@ -10,6 +10,7 @@ export const EVENTS = {
   KEYDOWN: "keydown",
   KEYPRESS: "keypress",
   KEYUP: "keyup",
+  POINTERDOWN: "pointerdown",
   BLUR: "blur",
   CLICK: "click",
   FOCUS: "focus",

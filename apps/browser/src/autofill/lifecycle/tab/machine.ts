@@ -92,5 +92,14 @@ export function transition(ctx: MachineContext, event: TabLifecycleEvent): Machi
       return state === TabState.WarmUp
         ? { state: TabState.Hot, focused: true, cause: TabEdgeCause.Command }
         : ctx;
+
+    case TabEvent.Interact:
+      // The user becomes active in the page while it settles in the focused window — typically
+      // clicking into a field. They are plainly working in the tab, so it settles to hot now.
+      // Unlike a command, interaction is not proof of user intent, so focus is sourced from
+      // the browser.
+      return state === TabState.WarmUp && focused
+        ? { state: TabState.Hot, focused: true, cause: TabEdgeCause.Interact }
+        : ctx;
   }
 }

@@ -26,6 +26,8 @@ const edge = (from: TabState, to: TabState, cause: TabEdgeCause): TabEdge => ({
 });
 const hot = edge(TabState.WarmUp, TabState.Hot, TabEdgeCause.Settle);
 const warmUp = edge(TabState.Cold, TabState.WarmUp, TabEdgeCause.Activate);
+const warm = edge(TabState.WarmUp, TabState.Warm, TabEdgeCause.Settle);
+const warmToHot = edge(TabState.Warm, TabState.Hot, TabEdgeCause.Focus);
 const coolDownEnds = edge(TabState.CoolDown, TabState.Cold, TabEdgeCause.CoolDownElapsed);
 
 const login = (id: UserId): AccountEvent => ({ kind: AccountEventKind.Login, userId: id });
@@ -262,13 +264,44 @@ describe("pageTransitionResolver", () => {
       expect(resolved).toEqual([]);
     });
 
-    it("is dropped when the active account locks, though later reports are kept", () => {
+    it("is dropped when the active account locks, as is one reported before the unlock", () => {
       accountEvents$.next({ kind: AccountEventKind.Lock, userId: user });
-      report$.next(frame(1, 5, "later"));
+      report$.next(frame(1, 5, "while-locked"));
+      accountEvents$.next({ kind: AccountEventKind.Unlock, userId: user });
+      report$.next(frame(1, 6, "unlocked"));
 
       tabLifecycleChanged$.next([1, hot]);
 
-      expect(resolved).toEqual([resolvedAs(1, 5, "later")]);
+      expect(resolved).toEqual([resolvedAs(1, 6, "unlocked")]);
+    });
+
+    it("resolves when its tab changes from warm into hot", () => {
+      tabLifecycleChanged$.next([1, warm]);
+      report$.next(frame(1, 5, "unfocused"));
+      expect(resolved).toEqual([]);
+
+      tabLifecycleChanged$.next([1, warmToHot]);
+
+      expect(resolved).toEqual([resolvedAs(1, 5, "unfocused")]);
+    });
+
+    it("is dropped when its tab changes into warm", () => {
+      tabLifecycleChanged$.next([1, warm]);
+
+      tabLifecycleChanged$.next([1, warmToHot]);
+
+      expect(resolved).toEqual([]);
+    });
+
+    it("is dropped when its tab changes from warm into cold", () => {
+      tabLifecycleChanged$.next([1, warm]);
+      report$.next(frame(1, 5, "unfocused"));
+
+      tabLifecycleChanged$.next([1, edge(TabState.Warm, TabState.Cold, TabEdgeCause.Deactivate)]);
+      tabLifecycleChanged$.next([1, warmUp]);
+      tabLifecycleChanged$.next([1, hot]);
+
+      expect(resolved).toEqual([]);
     });
 
     it("is dropped when the scripts begin reloading, though later reports are kept", () => {
@@ -334,15 +367,19 @@ describe("pageTransitionResolver", () => {
       expect(resolved).toEqual([resolvedAs(1, 0, "restored")]);
     });
 
-    it("is dropped when its tab is warm", async () => {
-      restart(record(stamped(1, 0, "restored")));
-      tabLifecycleChanged$.next([1, edge(TabState.WarmUp, TabState.Warm, TabEdgeCause.Settle)]);
-
+    // The restarted worker settles each tab again, so the record is read before the tab is warm.
+    it("is dropped when its tab settles into warm", async () => {
+      restart(record(stamped(1, 0, "restored"), stamped(2, 0, "control")));
       observeAccounts();
+      tabLifecycleChanged$.next([1, warmUp]);
       await settle();
-      tabLifecycleChanged$.next([1, hot]);
 
-      expect(resolved).toEqual([]);
+      tabLifecycleChanged$.next([1, warm]);
+      tabLifecycleChanged$.next([1, warmToHot]);
+      tabLifecycleChanged$.next([2, hot]);
+
+      // the other tab shows that the record was restored
+      expect(resolved).toEqual([resolvedAs(2, 0, "control")]);
     });
   });
 

@@ -71,3 +71,18 @@ export const windowFocusChanged$ = (): Observable<number> =>
 /** Emits the closed window's id each time a window is removed (`chrome.windows.onRemoved`). */
 export const windowRemoved$ = (): Observable<number> =>
   fromChromeEvent(chrome.windows.onRemoved).pipe(map(([windowId]) => windowId));
+
+/**
+ * Emits the `Port` each time a script connects to the extension (`chrome.runtime.onConnect`). It
+ * emits ports of every name. The consumer filters by name.
+ */
+export const portConnected$ = (): Observable<chrome.runtime.Port> =>
+  fromChromeEvent(chrome.runtime.onConnect).pipe(map(([port]) => port));
+
+/**
+ * Emits the `Port` when the other end disconnects, including when its document unloads
+ * (`port.onDisconnect`). It does not emit when the extension disconnects the port. Subscribe when
+ * the port is received: a disconnect that occurs before subscription is not reported.
+ */
+export const portDisconnected$ = (port: chrome.runtime.Port): Observable<chrome.runtime.Port> =>
+  fromChromeEvent(port.onDisconnect).pipe(map(([disconnected]) => disconnected));

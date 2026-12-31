@@ -1,6 +1,7 @@
 import { mock, MockProxy } from "jest-mock-extended";
 
 import AutofillInit from "../../../content/autofill-init";
+import { AutofillMonitor } from "../../../content/monitoring";
 import { NotificationType } from "../../../enums/notification-type.enum";
 import { DomQueryService } from "../../../services/abstractions/dom-query.service";
 import DomElementVisibilityService from "../../../services/dom-element-visibility.service";
@@ -33,7 +34,7 @@ describe("OverlayNotificationsContentService", () => {
       undefined,
       overlayNotificationsContentService,
     );
-    autofillInit.init();
+    autofillInit.init(new AutofillMonitor());
     bodyAppendChildSpy = jest.spyOn(globalThis.document.body, "appendChild");
   });
 

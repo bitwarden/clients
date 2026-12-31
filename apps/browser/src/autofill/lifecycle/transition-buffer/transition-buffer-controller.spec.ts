@@ -32,6 +32,8 @@ const toCoolDown = edge(TabState.Hot, TabState.CoolDown, TabEdgeCause.Deactivate
 const toWarm = edge(TabState.WarmUp, TabState.Warm, TabEdgeCause.Settle);
 const toFrozen = edge(TabState.Cold, TabState.Frozen, TabEdgeCause.Logout);
 const hotToWarm = edge(TabState.Hot, TabState.Warm, TabEdgeCause.Blur);
+const warmToHot = edge(TabState.Warm, TabState.Hot, TabEdgeCause.Focus);
+const warmToCold = edge(TabState.Warm, TabState.Cold, TabEdgeCause.Deactivate);
 
 const login = (id: UserId): AccountEvent => ({ kind: AccountEventKind.Login, userId: id });
 const logout = (id: UserId): AccountEvent => ({ kind: AccountEventKind.Logout, userId: id });
@@ -217,6 +219,7 @@ describe("TransitionBufferController", () => {
     it.each([
       ["cold", toCold],
       ["warming up", toWarmUp],
+      ["warm", toWarm],
       ["cooling down", toCoolDown],
     ])("is to buffer for a tab that is %s", (_name, change) => {
       tabLifecycleChanged$.next([1, change]);
@@ -243,11 +246,8 @@ describe("TransitionBufferController", () => {
       expect(resolved).toEqual([stamped(1, 0, "a")]);
     });
 
-    it.each([
-      ["warm", toWarm],
-      ["frozen", toFrozen],
-    ])("is to drop for a tab that is %s", (_name, change) => {
-      tabLifecycleChanged$.next([1, change]);
+    it("is to drop for a tab that is frozen", () => {
+      tabLifecycleChanged$.next([1, toFrozen]);
 
       report$.next(frame(1, 0, "a"));
 
@@ -303,12 +303,12 @@ describe("TransitionBufferController", () => {
       expect(buffer.buffer).not.toHaveBeenCalled();
     });
 
-    it("is dropped for a tab that is warm", () => {
+    it("is buffered for a tab that is warm", () => {
       tabLifecycleChanged$.next([1, toWarm]);
 
       bufferRestored$.next(stamped(1, 0, "restored"));
 
-      expect(buffer.buffer).not.toHaveBeenCalled();
+      expect(buffer.buffer).toHaveBeenCalledWith(stamped(1, 0, "restored"));
       expect(resolved).toEqual([]);
     });
 
@@ -481,22 +481,28 @@ describe("TransitionBufferController", () => {
       expect(buffer.resolve).not.toHaveBeenCalled();
     });
 
-    it("into warm drops them", () => {
-      tabLifecycleChanged$.next([1, toWarm]);
-
-      expect(buffer.drop).toHaveBeenCalledWith(1);
-    });
-
     it("into frozen drops them", () => {
       tabLifecycleChanged$.next([1, toFrozen]);
 
       expect(buffer.drop).toHaveBeenCalledWith(1);
     });
 
-    it("that leaves hot for warm drops them", () => {
-      tabLifecycleChanged$.next([1, hotToWarm]);
+    it.each([
+      ["from warming up into warm", toWarm],
+      ["from hot into warm", hotToWarm],
+      ["from warm into cold", warmToCold],
+    ])("%s drops them", (_name, change) => {
+      tabLifecycleChanged$.next([1, change]);
 
       expect(buffer.drop).toHaveBeenCalledWith(1);
+      expect(buffer.resolve).not.toHaveBeenCalled();
+    });
+
+    it("from warm into hot resolves them", () => {
+      tabLifecycleChanged$.next([1, warmToHot]);
+
+      expect(buffer.resolve).toHaveBeenCalledWith(1);
+      expect(buffer.drop).not.toHaveBeenCalled();
     });
 
     it.each([
@@ -545,11 +551,21 @@ describe("TransitionBufferController", () => {
   });
 
   describe("the accounts", () => {
-    it("enable the buffer at the first observation when the active account is signed in", () => {
+    it("turn admission on at the first observation when the active account is unlocked", () => {
       observeAccounts();
 
       expect(buffer.setEnabled).toHaveBeenCalledTimes(1);
       expect(buffer.setEnabled).toHaveBeenCalledWith(true);
+    });
+
+    it("leave admission off at the first observation when the active account is locked", () => {
+      accountEvents$.next(login(user));
+      accountEvents$.next(switchTo(user));
+      accountEvents$.next(lock(user));
+      accountEvents$.next(bootstrapped);
+
+      expect(buffer.setEnabled).toHaveBeenCalledTimes(1);
+      expect(buffer.setEnabled).toHaveBeenCalledWith(false);
     });
 
     it("disable the buffer at the first observation when nobody is signed in", () => {
@@ -587,14 +603,36 @@ describe("TransitionBufferController", () => {
         expect(buffer.setEnabled).toHaveBeenCalledWith(true);
       });
 
-      it("clear the buffer at a lock of the active account, and keep admitting", () => {
+      it("end admission at a lock of the active account, and drop a transition reported afterwards", () => {
         accountEvents$.next(lock(user));
+        report$.next(frame(1, 0, "while-locked"));
 
-        expect(buffer.clear).toHaveBeenCalledTimes(1);
-        expect(buffer.setEnabled).not.toHaveBeenCalled();
+        expect(buffer.setEnabled).toHaveBeenCalledTimes(1);
+        expect(buffer.setEnabled).toHaveBeenCalledWith(false);
+        expect(buffer.buffer).not.toHaveBeenCalled();
       });
 
-      it("clear the buffer at a switch between signed-in accounts, and keep admitting", () => {
+      it("resume admission at an unlock of the active account", () => {
+        accountEvents$.next(lock(user));
+        buffer.setEnabled.mockClear();
+
+        accountEvents$.next(unlock(user));
+        report$.next(frame(1, 0, "after"));
+
+        expect(buffer.setEnabled).toHaveBeenCalledWith(true);
+        expect(buffer.buffer).toHaveBeenCalledWith(stamped(1, 0, "after"));
+      });
+
+      it("end admission at a switch to an account that is locked", () => {
+        accountEvents$.next(login(otherUser));
+        accountEvents$.next(lock(otherUser));
+
+        accountEvents$.next(switchTo(otherUser, user));
+
+        expect(buffer.setEnabled).toHaveBeenCalledWith(false);
+      });
+
+      it("clear the buffer at a switch between unlocked accounts, and leave admission on", () => {
         accountEvents$.next(login(otherUser));
         accountEvents$.next(switchTo(otherUser, user));
 
@@ -609,10 +647,10 @@ describe("TransitionBufferController", () => {
         expect(buffer.clear).not.toHaveBeenCalled();
       });
 
-      it("leave the buffer alone at an unlock, or a lock of an account that is not active", () => {
+      it("leave the buffer alone at a lock or an unlock of an account that is not active", () => {
         accountEvents$.next(login(otherUser));
-        accountEvents$.next(unlock(user));
         accountEvents$.next(lock(otherUser));
+        accountEvents$.next(unlock(otherUser));
 
         expect(buffer.clear).not.toHaveBeenCalled();
         expect(buffer.setEnabled).not.toHaveBeenCalled();

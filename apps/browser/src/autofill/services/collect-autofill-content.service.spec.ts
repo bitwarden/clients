@@ -3152,11 +3152,11 @@ describe("CollectAutofillContentService", () => {
     });
   });
 
-  describe("startMonitoring / stopMonitoring", () => {
+  describe("startFillTargeting / stopFillTargeting", () => {
     it("observes the document element on start", () => {
       const observeSpy = jest.spyOn(collectAutofillContentService["mutationObserver"], "observe");
 
-      collectAutofillContentService.startMonitoring();
+      collectAutofillContentService.startFillTargeting();
 
       expect(observeSpy).toHaveBeenCalledWith(document.documentElement, expect.any(Object));
     });
@@ -3164,8 +3164,8 @@ describe("CollectAutofillContentService", () => {
     it("is idempotent on repeated start calls", () => {
       const observeSpy = jest.spyOn(collectAutofillContentService["mutationObserver"], "observe");
 
-      collectAutofillContentService.startMonitoring();
-      collectAutofillContentService.startMonitoring();
+      collectAutofillContentService.startFillTargeting();
+      collectAutofillContentService.startFillTargeting();
 
       expect(observeSpy).toHaveBeenCalledTimes(1);
     });
@@ -3180,12 +3180,12 @@ describe("CollectAutofillContentService", () => {
         "disconnect",
       );
 
-      collectAutofillContentService.startMonitoring();
+      collectAutofillContentService.startFillTargeting();
       collectAutofillContentService["_autofillFormElements"].set(
         document.createElement("form") as any,
         {} as any,
       );
-      collectAutofillContentService.stopMonitoring();
+      collectAutofillContentService.stopFillTargeting();
 
       expect(mutationDisconnect).toHaveBeenCalled();
       expect(intersectionDisconnect).toHaveBeenCalled();
@@ -3198,13 +3198,13 @@ describe("CollectAutofillContentService", () => {
         "observe",
       );
 
-      collectAutofillContentService.startMonitoring();
-      collectAutofillContentService.stopMonitoring();
-      collectAutofillContentService.stopMonitoring();
+      collectAutofillContentService.startFillTargeting();
+      collectAutofillContentService.stopFillTargeting();
+      collectAutofillContentService.stopFillTargeting();
       // A successful restart after repeated stops proves the start
       // guard cleared; behavior check rather than touching the private
       // `isMonitoring` flag directly.
-      collectAutofillContentService.startMonitoring();
+      collectAutofillContentService.startFillTargeting();
 
       expect(mutationObserve).toHaveBeenCalledTimes(2);
     });
@@ -3613,8 +3613,8 @@ describe("CollectAutofillContentService", () => {
       it("resets the tracker when monitoring stops", () => {
         const resetSpy = jest.spyOn(collectAutofillContentService["shadowTracker"], "reset");
 
-        collectAutofillContentService.startMonitoring();
-        collectAutofillContentService.stopMonitoring();
+        collectAutofillContentService.startFillTargeting();
+        collectAutofillContentService.stopFillTargeting();
 
         expect(resetSpy).toHaveBeenCalled();
       });
@@ -4171,14 +4171,14 @@ describe("CollectAutofillContentService", () => {
     });
   });
 
-  describe("stopMonitoring (deferred work cleanup)", () => {
+  describe("stopFillTargeting (deferred work cleanup)", () => {
     it("clears the updateAfterMutationIdleCallback", () => {
       jest.spyOn(window, "clearTimeout");
-      collectAutofillContentService.startMonitoring();
+      collectAutofillContentService.startFillTargeting();
       const callbackId = setTimeout(jest.fn, 100);
       collectAutofillContentService["updateAfterMutationIdleCallback"] = callbackId;
 
-      collectAutofillContentService.stopMonitoring();
+      collectAutofillContentService.stopFillTargeting();
 
       expect(clearTimeout).toHaveBeenCalledWith(callbackId);
     });
@@ -4191,7 +4191,7 @@ describe("CollectAutofillContentService", () => {
         "input",
       ) as ElementWithOpId<FormFieldElement>;
       const clearTimeoutSpy = jest.spyOn(window, "clearTimeout");
-      collectAutofillContentService.startMonitoring();
+      collectAutofillContentService.startFillTargeting();
       collectAutofillContentService["pendingOverlaySetup"].set(
         formFieldElement1,
         setTimeout(jest.fn, 100),
@@ -4201,7 +4201,7 @@ describe("CollectAutofillContentService", () => {
         setTimeout(jest.fn, 100),
       );
 
-      collectAutofillContentService.stopMonitoring();
+      collectAutofillContentService.stopFillTargeting();
 
       expect(clearTimeoutSpy).toHaveBeenCalledTimes(2);
       expect(collectAutofillContentService["pendingOverlaySetup"].size).toBe(0);

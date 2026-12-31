@@ -23,7 +23,7 @@ import type { FillPhase, ReadPlan } from "../types";
 import { invalid, REQUEST_MISMATCH } from "./results";
 import { verifyTarget, type TargetServices } from "./target";
 
-const MONITORING_UNAVAILABLE = "the tab's monitoring state is unavailable";
+const MONITORING_UNAVAILABLE = "the tab's enabled set is unavailable";
 
 /** The services a read's check works with. */
 export type ReadCheckServices = TargetServices & Pick<FillServices, "monitoring$">;

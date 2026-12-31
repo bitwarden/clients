@@ -61,6 +61,7 @@ import {
   RedirectFocusDirection,
 } from "../enums/autofill-overlay.enum";
 import { AutofillOrchestrator, FillResult } from "../orchestration";
+import { AutofillLifecycleService } from "../services/abstractions/autofill-lifecycle.service";
 import { AutofillService } from "../services/abstractions/autofill.service";
 import { CipherUse } from "../services/abstractions/fill-cipher-policy";
 import { DefaultFillCipherPolicy } from "../services/default-fill-cipher-policy";
@@ -137,6 +138,9 @@ describe("OverlayBackground", () => {
   let generatorService: MockProxy<CredentialGeneratorService>;
   let generatorHistoryService: MockProxy<GeneratorHistoryService>;
   let autofillOrchestrator: MockProxy<AutofillOrchestrator>;
+  let autofillLifecycleService: MockProxy<AutofillLifecycleService>;
+  /** Each tab's monitoring state, as the lifecycle service reports it. A tab monitors by default. */
+  let monitoringOf: Map<number, BehaviorSubject<boolean>>;
   let overlayBackground: OverlayBackground;
   // A real channel rather than a mock: what is under test is that the class reads the
   // channel's own messages, which no mocked listener would demonstrate.
@@ -262,9 +266,19 @@ describe("OverlayBackground", () => {
     generatorHistoryService.track.mockResolvedValue(null);
     autofillOrchestrator = mock<AutofillOrchestrator>();
     autofillOrchestrator.collectPageDetails.mockResolvedValue([]);
+    monitoringOf = new Map();
+    autofillLifecycleService = mock<AutofillLifecycleService>();
+    autofillLifecycleService.monitoring$.mockImplementation((tabId) => {
+      const monitoring$ = monitoringOf.get(tabId) ?? new BehaviorSubject(true);
+      monitoringOf.set(tabId, monitoring$);
+      return monitoring$;
+    });
     // The overlay routes fills through the orchestrator; default to a filled-without-TOTP outcome so
     // handlers that destructure the result do not choke on the mock's undefined default.
-    autofillOrchestrator.fillCipher.mockResolvedValue({ outcome: AutofillOutcome.Filled });
+    autofillOrchestrator.fillUnsavedCipher.mockResolvedValue({ outcome: AutofillOutcome.Filled });
+    autofillOrchestrator.fillInlineMenuCipher.mockResolvedValue({
+      outcome: AutofillOutcome.Filled,
+    });
     fillCipherPolicy = new DefaultFillCipherPolicy(cipherService);
     jest.spyOn(fillCipherPolicy, "ciphersForUrl");
     overlayBackground = new OverlayBackground(
@@ -290,6 +304,7 @@ describe("OverlayBackground", () => {
       intraprocessMessageSender,
       // Wired as `MainBackground` wires it, so ingest tagging is exercised rather than faked.
       new MessageListener(intraprocessMessageSender.messages$({ external$: externalMessages })),
+      autofillLifecycleService,
       fillCipherPolicy,
     );
     portKeyForTabSpy = overlayBackground["portKeyForTab"];
@@ -461,6 +476,95 @@ describe("OverlayBackground", () => {
 
       expect(pageDetailsForTabSpy[tabId]).toBeUndefined();
       expect(portKeyForTabSpy[tabId]).toBeUndefined();
+    });
+
+    it("stops watching the tab's monitoring once its page details are removed", () => {
+      const tabId = 1;
+      sendMockExtensionMessage(
+        { command: "collectPageDetailsResponse", details: createAutofillPageDetailsMock() },
+        mock<chrome.runtime.MessageSender>({ tab: createChromeTabMock({ id: tabId }), frameId: 0 }),
+      );
+
+      overlayBackground.removePageDetails(tabId);
+
+      expect(monitoringOf.get(tabId)?.observed).toBe(false);
+    });
+  });
+
+  describe("a tab stops monitoring", () => {
+    const store = (tabId: number) =>
+      sendMockExtensionMessage(
+        { command: "collectPageDetailsResponse", details: createAutofillPageDetailsMock() },
+        mock<chrome.runtime.MessageSender>({ tab: createChromeTabMock({ id: tabId }), frameId: 0 }),
+      );
+
+    it("clears that tab's page details, and no other tab's", () => {
+      store(1);
+      store(2);
+
+      monitoringOf.get(1)?.next(false);
+
+      expect(pageDetailsForTabSpy[1]).toBeUndefined();
+      expect(pageDetailsForTabSpy[2]).toBeDefined();
+    });
+
+    it("keeps the port key and the focused field, which are not the tab's monitoring state", () => {
+      portKeyForTabSpy[1] = "portKey";
+      const focusedFieldData = createFocusedFieldDataMock({ tabId: 1 });
+      overlayBackground["focusedFieldData"] = focusedFieldData;
+      store(1);
+
+      monitoringOf.get(1)?.next(false);
+
+      expect(portKeyForTabSpy[1]).toBe("portKey");
+      expect(overlayBackground["focusedFieldData"]).toBe(focusedFieldData);
+    });
+
+    it("clears page details that arrive while the tab is not monitoring", () => {
+      monitoringOf.set(1, new BehaviorSubject(false));
+
+      store(1);
+
+      expect(pageDetailsForTabSpy[1]).toBeUndefined();
+    });
+
+    it("watches a tab once, however many of its frames it caches", () => {
+      store(1);
+      sendMockExtensionMessage(
+        { command: "collectPageDetailsResponse", details: createAutofillPageDetailsMock() },
+        mock<chrome.runtime.MessageSender>({ tab: createChromeTabMock({ id: 1 }), frameId: 2 }),
+      );
+
+      expect(autofillLifecycleService.monitoring$).toHaveBeenCalledTimes(1);
+    });
+
+    it("stops watching a tab whose targeted page details are all cleared", () => {
+      sendMockExtensionMessage(
+        {
+          command: "collectPageDetailsResponse",
+          details: createAutofillPageDetailsMock({
+            fields: [createAutofillFieldMock({ targeted: true })],
+          }),
+        },
+        mock<chrome.runtime.MessageSender>({ tab: createChromeTabMock({ id: 1 }), frameId: 0 }),
+      );
+
+      overlayBackground["clearCachedTargetedPageDetails"]();
+
+      expect(pageDetailsForTabSpy[1]).toBeUndefined();
+      expect(monitoringOf.get(1)?.observed).toBe(false);
+    });
+
+    it("clears page details stored after a stop, once the tab stops again", () => {
+      store(1);
+      monitoringOf.get(1)?.next(false);
+      monitoringOf.get(1)?.next(true);
+
+      store(1);
+      expect(pageDetailsForTabSpy[1]).toBeDefined();
+      monitoringOf.get(1)?.next(false);
+
+      expect(pageDetailsForTabSpy[1]).toBeUndefined();
     });
   });
 
@@ -4147,7 +4251,7 @@ describe("OverlayBackground", () => {
         await flushPromises();
 
         expect(autofillService.isPasswordRepromptRequired).not.toHaveBeenCalled();
-        expect(autofillOrchestrator.fillCipher).not.toHaveBeenCalled();
+        expect(autofillOrchestrator.fillInlineMenuCipher).not.toHaveBeenCalled();
       });
 
       it("ignores the fill request if the tab does not contain any identified page details", async () => {
@@ -4159,7 +4263,7 @@ describe("OverlayBackground", () => {
         await flushPromises();
 
         expect(autofillService.isPasswordRepromptRequired).not.toHaveBeenCalled();
-        expect(autofillOrchestrator.fillCipher).not.toHaveBeenCalled();
+        expect(autofillOrchestrator.fillInlineMenuCipher).not.toHaveBeenCalled();
       });
 
       it("ignores the fill request if a master password reprompt is required", async () => {
@@ -4181,7 +4285,7 @@ describe("OverlayBackground", () => {
         await flushPromises();
 
         expect(autofillService.isPasswordRepromptRequired).toHaveBeenCalledWith(cipher, sender.tab);
-        expect(autofillOrchestrator.fillCipher).not.toHaveBeenCalled();
+        expect(autofillOrchestrator.fillInlineMenuCipher).not.toHaveBeenCalled();
       });
 
       it("autofills the selected cipher and moves it to the top of the front of the ciphers map", async () => {
@@ -4219,16 +4323,20 @@ describe("OverlayBackground", () => {
           cipher2,
           sender.tab,
         );
-        expect(autofillOrchestrator.fillCipher).toHaveBeenCalledWith({
-          tab: sender.tab,
-          cipher: cipher2,
-          pageDetails: [pageDetailsForTab],
-          fillNewPassword: true,
-          allowTotpAutofill: true,
-          focusedFieldForm: undefined,
-          focusedFieldOpid: undefined,
-          inlineMenuFillType: undefined,
-        });
+        // The fill collects its own page, so the overlay hands on no page details, and names no
+        // fields.
+        expect(autofillOrchestrator.fillInlineMenuCipher).toHaveBeenCalledWith(
+          sender.tab,
+          cipher2,
+          {
+            fillNewPassword: true,
+            allowTotpAutofill: true,
+            focusedFieldForm: undefined,
+            focusedFieldOpid: undefined,
+            inlineMenuFillType: undefined,
+          },
+          undefined,
+        );
         expect(overlayBackground["inlineMenuCiphers"].entries()).toStrictEqual(
           new Map([
             ["inline-menu-cipher-2", cipher2],
@@ -4251,7 +4359,9 @@ describe("OverlayBackground", () => {
           [sender.frameId, { frameId: sender.frameId, tab: sender.tab, details: pageDetails }],
         ]);
         autofillService.isPasswordRepromptRequired.mockResolvedValue(false);
-        autofillOrchestrator.fillCipher.mockResolvedValue({ outcome: AutofillOutcome.Absent });
+        autofillOrchestrator.fillInlineMenuCipher.mockResolvedValue({
+          outcome: AutofillOutcome.Absent,
+        });
 
         sendPortMessage(listMessageConnectorSpy, {
           command: "fillAutofillInlineMenuCipher",
@@ -4261,7 +4371,7 @@ describe("OverlayBackground", () => {
         await flushPromises();
 
         // The fill was attempted, but a no-fill must not mark the cipher last-used, so order is kept.
-        expect(autofillOrchestrator.fillCipher).toHaveBeenCalled();
+        expect(autofillOrchestrator.fillInlineMenuCipher).toHaveBeenCalled();
         expect(overlayBackground["inlineMenuCiphers"].entries()).toStrictEqual(
           new Map([
             ["inline-menu-cipher-1", cipher1],
@@ -4281,7 +4391,7 @@ describe("OverlayBackground", () => {
         const copyToClipboardSpy = jest
           .spyOn(overlayBackground["platformUtilsService"], "copyToClipboard")
           .mockImplementation();
-        autofillOrchestrator.fillCipher.mockResolvedValue({
+        autofillOrchestrator.fillInlineMenuCipher.mockResolvedValue({
           outcome: AutofillOutcome.Filled,
           totp: "totp-code",
           canAutoCopyTotp: true,
@@ -4313,7 +4423,7 @@ describe("OverlayBackground", () => {
         );
         // An absent fill is a failure the user's explicit choice of cipher lets us mitigate: the
         // attempt still releases the code, so the request goes on to copy it.
-        autofillOrchestrator.fillCipher.mockResolvedValue({
+        autofillOrchestrator.fillInlineMenuCipher.mockResolvedValue({
           outcome: AutofillOutcome.Absent,
           totp: "hidden-field-totp",
           canAutoCopyTotp: true,
@@ -4343,7 +4453,7 @@ describe("OverlayBackground", () => {
           .mockImplementation();
         // A released code is not licence to copy it: the preference decides, so reading `totp`
         // directly rather than asking would copy against the user's wishes.
-        autofillOrchestrator.fillCipher.mockResolvedValue({
+        autofillOrchestrator.fillInlineMenuCipher.mockResolvedValue({
           outcome: AutofillOutcome.Filled,
           totp: "withheld-totp",
           canAutoCopyTotp: false,
@@ -4372,7 +4482,7 @@ describe("OverlayBackground", () => {
         // A denial terminates the request. The type gives the denied arm no `totp`, so this forces
         // the shape the type forbids to prove the check is a runtime backstop and not only a
         // compile-time one.
-        autofillOrchestrator.fillCipher.mockResolvedValue({
+        autofillOrchestrator.fillInlineMenuCipher.mockResolvedValue({
           outcome: AutofillOutcome.Denied,
           totp: "must-not-copy",
           canAutoCopyTotp: true,
@@ -4398,7 +4508,9 @@ describe("OverlayBackground", () => {
         const copyToClipboardSpy = jest
           .spyOn(overlayBackground["platformUtilsService"], "copyToClipboard")
           .mockImplementation();
-        autofillOrchestrator.fillCipher.mockResolvedValue({ outcome: AutofillOutcome.Filled });
+        autofillOrchestrator.fillInlineMenuCipher.mockResolvedValue({
+          outcome: AutofillOutcome.Filled,
+        });
 
         sendPortMessage(listMessageConnectorSpy, {
           command: "fillAutofillInlineMenuCipher",
@@ -4505,9 +4617,6 @@ describe("OverlayBackground", () => {
       });
 
       it("fills the current password fields exclusively when filling for a current password update", async () => {
-        // JSON stands in for the real boundary because `structuredClone` is absent from this Jest environment.
-        // FIXME: Once the environment includes `structuredClone`, remove this assignment.
-        globalThis.structuredClone = jest.fn((value) => JSON.parse(JSON.stringify(value)));
         sendMockExtensionMessage(
           {
             command: "updateFocusedFieldData",
@@ -4548,12 +4657,11 @@ describe("OverlayBackground", () => {
         });
         await flushPromises();
 
-        pageDetails.fields = [currentPasswordField];
-        expect(autofillOrchestrator.fillCipher).toHaveBeenCalledWith(
-          expect.objectContaining({
-            pageDetails: [expect.objectContaining({ details: pageDetails })],
-          }),
-        );
+        const [, , , fields] = autofillOrchestrator.fillInlineMenuCipher.mock.calls[0];
+        expect(fields).toBeDefined();
+        expect(pageDetails.fields.filter((field) => fields!(field))).toEqual([
+          currentPasswordField,
+        ]);
       });
     });
 
@@ -4751,7 +4859,7 @@ describe("OverlayBackground", () => {
 
           sendPortMessage(listMessageConnectorSpy, { command: "fillGeneratedPassword", portKey });
 
-          expect(autofillOrchestrator.fillCipher).not.toHaveBeenCalled();
+          expect(autofillOrchestrator.fillUnsavedCipher).not.toHaveBeenCalled();
         });
 
         it("skips filling when the page details for the tab are not set", () => {
@@ -4759,7 +4867,7 @@ describe("OverlayBackground", () => {
 
           sendPortMessage(listMessageConnectorSpy, { command: "fillGeneratedPassword", portKey });
 
-          expect(autofillOrchestrator.fillCipher).not.toHaveBeenCalled();
+          expect(autofillOrchestrator.fillUnsavedCipher).not.toHaveBeenCalled();
         });
 
         it("skips filling when the page details for the tab does not contain a value", () => {
@@ -4767,7 +4875,7 @@ describe("OverlayBackground", () => {
 
           sendPortMessage(listMessageConnectorSpy, { command: "fillGeneratedPassword", portKey });
 
-          expect(autofillOrchestrator.fillCipher).not.toHaveBeenCalled();
+          expect(autofillOrchestrator.fillUnsavedCipher).not.toHaveBeenCalled();
         });
       });
 
@@ -4787,7 +4895,7 @@ describe("OverlayBackground", () => {
         sendPortMessage(listMessageConnectorSpy, { command: "fillGeneratedPassword", portKey });
         await flushPromises();
 
-        expect(autofillOrchestrator.fillCipher).toHaveBeenCalledWith({
+        expect(autofillOrchestrator.fillUnsavedCipher).toHaveBeenCalledWith({
           tab: sender.tab,
           cipher: expect.any(Object),
           pageDetails: [overlayBackground["pageDetailsForTab"][sender.tab.id].get(sender.frameId)],
@@ -4826,8 +4934,8 @@ describe("OverlayBackground", () => {
         sendPortMessage(listMessageConnectorSpy, { command: "fillGeneratedPassword", portKey });
         await flushPromises();
 
-        const passedPageDetails = (autofillOrchestrator.fillCipher as jest.Mock).mock.calls[0][0]
-          .pageDetails;
+        const passedPageDetails = (autofillOrchestrator.fillUnsavedCipher as jest.Mock).mock
+          .calls[0][0].pageDetails;
         const filteredOpids = passedPageDetails[0].details.fields
           .map((f: { opid: string }) => f.opid)
           .sort();

@@ -48,5 +48,11 @@ export function monitoringEvents$(
     sources.scriptsReloading$.pipe(
       map((): MonitoringEvent => ({ kind: MonitoringEventKind.ScriptsReloading })),
     ),
+    sources.navigationEnabled$.pipe(
+      map((navigationEnabled): MonitoringEvent => ({
+        kind: MonitoringEventKind.NavigationEnabledChanged,
+        navigationEnabled,
+      })),
+    ),
   );
 }

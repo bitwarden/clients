@@ -71,11 +71,11 @@ import {
   createGenerateFillScriptOptionsMock,
 } from "../spec/autofill-mocks";
 import { flushPromises } from "../spec/testing-utils";
+import { AutoFillOptions } from "../types";
 import * as qualification from "../utils/qualification";
 
 import { AutofillLifecycleService } from "./abstractions/autofill-lifecycle.service";
 import {
-  AutoFillOptions,
   CollectPageDetailsResponseMessage,
   GenerateFillScriptOptions,
 } from "./abstractions/autofill.service";
@@ -395,7 +395,6 @@ describe("AutofillService", () => {
       jest
         .spyOn(autofillService, "getInlineMenuVisibility")
         .mockResolvedValue(AutofillOverlayVisibility.OnFieldFocus);
-      jest.spyOn(autofillService, "getAutofillOnPageLoad").mockResolvedValue(true);
     });
 
     it("queries all browser tabs and injects the autofill scripts into them", async () => {
@@ -467,7 +466,7 @@ describe("AutofillService", () => {
 
       void autofillService.reloadAutofillScripts();
 
-      expect(autofillLifecycleService.retireAllFrames).toHaveBeenCalled();
+      expect(autofillLifecycleService.scriptsReloading).toHaveBeenCalled();
       expect(autofillService["injectAutofillScriptsInAllTabs"]).toHaveBeenCalled();
     });
   });
@@ -478,7 +477,7 @@ describe("AutofillService", () => {
     const autofillOverlayMenuBootstrapScript = "bootstrap-autofill-overlay-menu.js";
     const autofillOverlayNotificationsBootstrapScript =
       "bootstrap-autofill-overlay-notifications.js";
-    const defaultAutofillScripts = ["autofiller.js", "contextMenuHandler.js"];
+    const defaultAutofillScripts = ["contextMenuHandler.js"];
     const defaultExecuteScriptOptions = { runAt: "document_start" };
     let tabMock: chrome.tabs.Tab;
     let sender: chrome.runtime.MessageSender;
@@ -494,7 +493,6 @@ describe("AutofillService", () => {
       jest
         .spyOn(autofillService, "getInlineMenuVisibility")
         .mockResolvedValue(AutofillOverlayVisibility.OnFieldFocus);
-      jest.spyOn(autofillService, "getAutofillOnPageLoad").mockResolvedValue(true);
     });
 
     it("accepts an extension message sender and injects the autofill scripts into the tab of the sender", async () => {
@@ -512,32 +510,17 @@ describe("AutofillService", () => {
       });
     });
 
-    it("skips injecting autofiller script when autofill on load setting is disabled", async () => {
-      jest.spyOn(autofillService, "getAutofillOnPageLoad").mockResolvedValue(false);
-
+    it("does not inject the autofiller script", async () => {
       await autofillService.injectAutofillScripts(sender.tab, sender.frameId, true);
 
-      expect(BrowserApi.executeScriptInTab).not.toHaveBeenCalledWith(tabMock.id, {
-        file: "content/autofiller.js",
-        frameId: sender.frameId,
-        ...defaultExecuteScriptOptions,
-      });
-    });
-
-    it("skips injecting the autofiller script when the user's account is not unlocked", async () => {
-      activeAccountStatusMock$.next(AuthenticationStatus.Locked);
-
-      await autofillService.injectAutofillScripts(sender.tab, sender.frameId, true);
-
-      expect(BrowserApi.executeScriptInTab).not.toHaveBeenCalledWith(tabMock.id, {
-        file: "content/autofiller.js",
-        frameId: sender.frameId,
-        ...defaultExecuteScriptOptions,
-      });
+      expect(BrowserApi.executeScriptInTab).not.toHaveBeenCalledWith(
+        tabMock.id,
+        expect.objectContaining({ file: "content/autofiller.js" }),
+      );
     });
 
     it("will inject the bootstrap-autofill-overlay script if the user has the autofill overlay enabled", async () => {
-      await autofillService.injectAutofillScripts(sender.tab, sender.frameId);
+      await autofillService.injectAutofillScripts(sender.tab, sender.frameId, true);
 
       expect(BrowserApi.executeScriptInTab).toHaveBeenCalledWith(tabMock.id, {
         file: `content/${autofillOverlayBootstrapScript}`,
@@ -556,7 +539,7 @@ describe("AutofillService", () => {
         .spyOn(autofillService, "getInlineMenuVisibility")
         .mockResolvedValue(AutofillOverlayVisibility.Off);
 
-      await autofillService.injectAutofillScripts(sender.tab, sender.frameId);
+      await autofillService.injectAutofillScripts(sender.tab, sender.frameId, true);
       expect(BrowserApi.executeScriptInTab).not.toHaveBeenCalledWith(tabMock.id, {
         file: `content/${autofillOverlayBootstrapScript}`,
         frameId: sender.frameId,
@@ -570,7 +553,7 @@ describe("AutofillService", () => {
         .mockResolvedValue(AutofillOverlayVisibility.Off);
       enableChangedPasswordPromptMock$.next(true);
 
-      await autofillService.injectAutofillScripts(sender.tab, sender.frameId);
+      await autofillService.injectAutofillScripts(sender.tab, sender.frameId, true);
 
       expect(BrowserApi.executeScriptInTab).toHaveBeenCalledWith(tabMock.id, {
         file: `content/${autofillOverlayNotificationsBootstrapScript}`,
@@ -589,14 +572,21 @@ describe("AutofillService", () => {
       });
     });
 
-    it("hands the injected frame to the lifecycle service to begin monitoring", async () => {
-      await autofillService.injectAutofillScripts(sender.tab, sender.frameId, true);
+    it.each([
+      ["arrived with the document's load", true],
+      ["arrived again in a loaded document", false],
+    ])(
+      "hands the injected frame to the lifecycle service, saying whether its scripts %s",
+      async (_, arrivedWithLoad) => {
+        await autofillService.injectAutofillScripts(sender.tab, sender.frameId, arrivedWithLoad);
 
-      expect(autofillLifecycleService.startMonitoringFrame).toHaveBeenCalledWith(
-        sender.tab,
-        sender.frameId,
-      );
-    });
+        expect(autofillLifecycleService.startMonitoringFrame).toHaveBeenCalledWith(
+          sender.tab,
+          sender.frameId,
+          arrivedWithLoad,
+        );
+      },
+    );
   });
 
   describe("getFormsWithPasswordFields", () => {

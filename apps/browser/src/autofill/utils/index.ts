@@ -188,18 +188,22 @@ export function setupExtensionDisconnectAction(callback: (port: chrome.runtime.P
 }
 
 /**
- * Handles setup of the extension disconnect action for the autofill init class
- * in both instances where the overlay might or might not be initialized.
+ * Tears down the frame's autofill content script when the extension context is lost. It disposes
+ * the frame's monitor first, which stops every live sensor, then destroys the autofill init content
+ * script and forgets it so a later injection can bootstrap anew. Does nothing when no autofill init
+ * content script is in place.
  *
  * @param windowContext - The global window context
+ * @param monitor - The frame's autofill monitor
  */
-export function setupAutofillInitDisconnectAction(windowContext: Window) {
+export function setupAutofillInitDisconnectAction(windowContext: Window, monitor: Disposable) {
   const bitwardenAutofillInit = windowContext.bitwardenAutofillInit;
   if (!bitwardenAutofillInit) {
     return;
   }
 
   const onDisconnectCallback = () => {
+    monitor[Symbol.dispose]();
     bitwardenAutofillInit.destroy();
     delete windowContext.bitwardenAutofillInit;
   };

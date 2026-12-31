@@ -16,8 +16,9 @@ export type TabState = (typeof TabState)[keyof typeof TabState];
 /**
  * The reason a `TabEdge` happened, named for the transition it represents. The machine takes
  * `TabEvent`s as input and reports `TabEdge`s as output. A cause says which input produced the edge.
- * Seven causes have the value of the `TabEvent` of the same name (`./tab/enums.ts`). `Settle` and
- * `CoolDownElapsed` are the machine's own timers expiring.
+ * Eight causes have the value of the `TabEvent` of the same name (`./tab/enums.ts`). `Settle` and
+ * `CoolDownElapsed` are the machine's own timers expiring. `Seed` is the machine's creation while
+ * anyone is signed in: the tab enters its initial state.
  */
 export const TabEdgeCause = Object.freeze({
   Login: "login",
@@ -29,6 +30,8 @@ export const TabEdgeCause = Object.freeze({
   Settle: "settle",
   CoolDownElapsed: "cool-down-elapsed",
   Command: "command",
+  Interact: "interact",
+  Seed: "seed",
 } as const);
 
 export type TabEdgeCause = (typeof TabEdgeCause)[keyof typeof TabEdgeCause];
@@ -36,13 +39,14 @@ export type TabEdgeCause = (typeof TabEdgeCause)[keyof typeof TabEdgeCause];
 /** What an {@link AccountEvent} reports. */
 export const AccountEventKind = Object.freeze({
   /**
-   * The account signed in, whether locked or unlocked. Each account already signed in at the first
-   * observation is reported immediately.
+   * The account signed in. An account that is locked when it signs in is also reported as a
+   * {@link AccountEventKind.Lock} in the same observation. Each account already signed in at the
+   * first observation is reported immediately.
    */
   Login: "login",
   /** A signed-in account changed from locked to unlocked. */
   Unlock: "unlock",
-  /** A signed-in account changed from unlocked to locked. */
+  /** A signed-in account changed from unlocked to locked, or was locked when it signed in. */
   Lock: "lock",
   /** The account signed out. */
   Logout: "logout",

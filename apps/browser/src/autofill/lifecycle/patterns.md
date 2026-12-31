@@ -76,13 +76,14 @@ controller translates what the environment says into what the directed object un
 
 ### What it keeps
 
-- **It keeps conclusions, not copies.** A controller accumulates what a change of state implies, such
-  as whether a tab's frames should be monitoring, as a flag for each tab. It does not keep another
-  component's state. A state that no signal has reported is the initial state, and the controller
-  declares what the initial state implies. It says whether a thing it has not seen is allowed or
-  not, and it says so for each concern. It does not start from a read of every other component.
-- **It forgets with its subject.** When the thing a flag belongs to ends, the flag ends with it. An
-  ended thing stays ended: a signal that arrives for it afterwards is dropped.
+- **It keeps conclusions, not copies.** A controller accumulates what a change of state implies,
+  such as which sensors a tab's frames are eligible for, as a set for each tab. It does not keep
+  another component's state. A state that no signal has reported is the initial state, and the
+  controller declares what the initial state implies. It says what a thing it has not seen is
+  allowed, and it says so for each concern. It does not start from a read of every other
+  component.
+- **It forgets with its subject.** When the thing a conclusion belongs to ends, the conclusion ends
+  with it. An ended thing stays ended: a signal that arrives for it afterwards is dropped.
 
 ### The object it directs
 

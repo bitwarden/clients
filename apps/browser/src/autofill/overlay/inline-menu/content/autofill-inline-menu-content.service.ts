@@ -33,6 +33,12 @@ const experienceValidationBackoffThresholds = {
 
 type BackoffCheckType = keyof typeof experienceValidationBackoffThresholds;
 
+/**
+ * Follows the sensor pattern because it contains fill-targeting sensor logic: it implements
+ * `AutofillSensor` for fill targeting, and `AutofillInit` registers it with the frame's
+ * `AutofillMonitor`. It is an implementation of the fill-targeting sensor, not itself a sensor.
+ * See `content/monitoring/model.md`.
+ */
 export class AutofillInlineMenuContentService implements AutofillInlineMenuContentServiceInterface {
   private readonly sendExtensionMessage = sendExtensionMessage;
   private readonly generateRandomCustomElementName = generateRandomCustomElementName;
@@ -95,11 +101,19 @@ export class AutofillInlineMenuContentService implements AutofillInlineMenuConte
     );
   }
 
+  /** Whether fill targeting is live in this service. */
+  get fillTargetingLive(): boolean {
+    return this.isMonitoring;
+  }
+
+  /** The service captures nothing before fill targeting starts. */
+  fillTargetingRegistered(): void {}
+
   /**
    * Attaches the page-attribute mutation observers that guard the inline menu
    * against website style interference. Idempotent.
    */
-  startMonitoring(): void {
+  startFillTargeting(): void {
     if (this.isMonitoring) {
       return;
     }
@@ -108,12 +122,12 @@ export class AutofillInlineMenuContentService implements AutofillInlineMenuConte
   }
 
   /**
-   * Detaches the page-attribute observers, clears monitoring-scoped
+   * Detaches the page-attribute observers, clears sensor-scoped
    * iteration counters, and removes the inline-menu UI from the DOM so
-   * a logged-out user does not see an orphaned iframe. The iframes
-   * themselves are torn down in `destroy()`. Idempotent.
+   * a page whose fill targeting is inert shows no orphaned inline menu.
+   * The iframes themselves are torn down in `destroy()`. Idempotent.
    */
-  stopMonitoring(): void {
+  stopFillTargeting(): void {
     this.isMonitoring = false;
     this.closeInlineMenu();
     this.unobservePageAttributes();
@@ -848,11 +862,11 @@ export class AutofillInlineMenuContentService implements AutofillInlineMenuConte
   }
 
   /**
-   * Stops monitoring (which closes the inline menu UI) and then tears
+   * Stops fill targeting (which closes the inline menu UI) and then tears
    * down the iframe wrappers for terminal disposal.
    */
   destroy() {
-    this.stopMonitoring();
+    this.stopFillTargeting();
     this.buttonIframe?.destroy();
     this.listIframe?.destroy();
   }

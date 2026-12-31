@@ -6,29 +6,42 @@ import { BufferAction } from "./enums";
 // The questions the controller asks of each edge the machine reports. See `model.md`, "Semantics",
 // and `lifecycle/design.md`, "Buffering transitions", for what the answers mean.
 
-/** The states that hold a reported page transition. */
-function holdsPageTransition(state: TabState): boolean {
-  return state === TabState.Cold || state === TabState.WarmUp || state === TabState.CoolDown;
-}
-
-/** Whether this edge retires a held page transition. */
-export function retirePageTransition({ from }: TabEdge): boolean {
-  return !holdsPageTransition(from);
+/** Whether `state` is a buffering state: a page transition reported in it is buffered. */
+function isBufferingState(state: TabState): boolean {
+  return (
+    state === TabState.Cold ||
+    state === TabState.WarmUp ||
+    state === TabState.Warm ||
+    state === TabState.CoolDown
+  );
 }
 
 /**
- * Whether this edge ends the span in which a resolved page transition may be acted on.
+ * Whether this edge drops the tab's waiting page transitions. A tab's seed is its creation, not a
+ * change that leaves a state, so a transition buffered before the tab was known keeps waiting.
+ *
+ * A change into warm drops the waiting transitions. So does a change from warm into any state but
+ * hot: what is buffered on a warm tab waits only for the user to return to its window.
  */
+export function dropPageTransition({ from, to, cause }: TabEdge): boolean {
+  if (cause === TabEdgeCause.Seed) {
+    return false;
+  }
+  const fromWarmToNotHot = from === TabState.Warm && to !== TabState.Hot;
+  return !isBufferingState(from) || to === TabState.Warm || fromWarmToNotHot;
+}
+
+/** Whether this edge ends the release of the tab's opportunities, so that they expire. */
 export function endResolvedPageTransition({ from }: TabEdge): boolean {
   return from === TabState.Hot;
 }
 
-/** Whether this edge keeps a held page transition waiting. */
+/** Whether a page transition reported after this edge is buffered. */
 export function bufferPageTransition({ to }: TabEdge): boolean {
-  return holdsPageTransition(to);
+  return isBufferingState(to);
 }
 
-/** Whether this edge resolves a held page transition into a fill opportunity. */
+/** Whether this edge resolves the tab's waiting page transitions into opportunities. */
 export function resolvePageTransition({ to }: TabEdge): boolean {
   return to === TabState.Hot;
 }
@@ -47,9 +60,9 @@ export function reportBufferAction(edge: TabEdge | undefined): BufferAction {
   return bufferPageTransition(edge) ? BufferAction.Buffer : BufferAction.Drop;
 }
 
-/** What to do with a page transition already held when `edge` arrives. */
+/** What to do with the page transitions already waiting when `edge` arrives. */
 export function edgeBufferAction(edge: TabEdge): BufferAction {
-  if (retirePageTransition(edge)) {
+  if (dropPageTransition(edge)) {
     return BufferAction.Drop;
   }
   if (resolvePageTransition(edge)) {

@@ -66,6 +66,12 @@ import {
   targetedFormCategoryFillTypes,
 } from "./autofill-constants";
 
+/**
+ * Follows the sensor pattern because it contains fill-targeting sensor logic: it implements
+ * `AutofillSensor` for fill targeting, and `AutofillInit` registers it with the frame's
+ * `AutofillMonitor`. It is an implementation of the fill-targeting sensor, not itself a sensor.
+ * See `content/monitoring/model.md`.
+ */
 export class AutofillOverlayContentService implements AutofillOverlayContentServiceInterface {
   pageDetailsUpdateRequired = false;
   private showInlineMenuIdentities: boolean = false;
@@ -176,12 +182,20 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
     private inlineMenuContentService?: AutofillInlineMenuContentService,
   ) {}
 
+  /** Whether fill targeting is live in this service. */
+  get fillTargetingLive(): boolean {
+    return this.isMonitoring;
+  }
+
+  /** The service captures nothing before fill targeting starts. */
+  fillTargetingRegistered(): void {}
+
   /**
    * Attaches the global event listeners that drive inline menu placement and
    * focus tracking. Defers attachment until DOMContentLoaded when the page
    * is still loading. Idempotent.
    */
-  startMonitoring(): void {
+  startFillTargeting(): void {
     if (this.isMonitoring) {
       return;
     }
@@ -200,11 +214,11 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
   }
 
   /**
-   * Detaches global and per-field event listeners, clears monitoring-scoped
+   * Detaches global and per-field event listeners, clears sensor-scoped
    * timers and caches, and resets focus tracking so a future
-   * `startMonitoring()` begins fresh. Idempotent.
+   * `startFillTargeting()` begins fresh. Idempotent.
    */
-  stopMonitoring(): void {
+  stopFillTargeting(): void {
     this.isMonitoring = false;
     globalThis.document.removeEventListener(
       EVENTS.DOMCONTENTLOADED,
@@ -227,7 +241,7 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
     this.clearFocusInlineMenuListTimeout();
     this.clearCloseInlineMenuOnRedirectTimeout();
 
-    // Clear caches so that message handlers that arrive while monitoring is stopped
+    // Clear caches so that message handlers that arrive while fill targeting is inert
     // short-circuit on empty state instead of walking stale data.
     this.formFieldElements.clear();
     this.formElements.clear();
@@ -2050,11 +2064,11 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
   }
 
   /**
-   * Stops monitoring (detaching listeners, clearing caches) and releases
+   * Stops fill targeting (detaching listeners, clearing caches) and releases
    * the userFilledFields reference for terminal disposal.
    */
   destroy() {
-    this.stopMonitoring();
+    this.stopFillTargeting();
     this.userFilledFields = null;
   }
 }

@@ -2,8 +2,10 @@ import {
   concat,
   defer,
   distinctUntilChanged,
+  EMPTY,
   filter,
   map,
+  merge,
   Observable,
   of,
   OperatorFunction,
@@ -51,7 +53,10 @@ function step(
 
 /**
  * The lifecycle of one tab, as `lifecycle/design.md` describes it: events in, state changes out.
- * The seed is not emitted. It runs one tab; `TabLifecycles` runs every tab.
+ * A tab seeded cold reports its entry, on subscription, as an edge from frozen to cold with cause
+ * `Seed`. The seed is reported once the machine is listening for events, so whatever hears it can
+ * send the tab an event. A tab seeded frozen reports nothing until an event changes its state. It runs one tab;
+ * `TabLifecycles` runs every tab.
  *
  * Events that change nothing are dropped. The source should still deliver one event per genuine
  * change, addressed only to the tabs it concerns.
@@ -63,11 +68,11 @@ export function tabLifecycle(
   seed: TabState,
   timings: Waits,
 ): OperatorFunction<TabLifecycleEvent, TabEdge> {
-  const initial: MachineContext = { state: seed, focused: false, cause: TabEdgeCause.Login };
+  const initial: MachineContext = { state: seed, focused: false, cause: TabEdgeCause.Seed };
   return (events$) =>
     defer(() => {
       let latest = initial;
-      return events$.pipe(
+      const changes$ = events$.pipe(
         filter((event) => transition(latest, event) !== latest),
         switchScan((ctx, event) => step(timings, ctx, event), initial),
         tap((ctx) => (latest = ctx)),
@@ -81,5 +86,11 @@ export function tabLifecycle(
           focused: next.focused,
         })),
       );
+      // Merged after the changes, so the events are subscribed before the seed is reported.
+      const seed$: Observable<TabEdge> =
+        seed === TabState.Frozen
+          ? EMPTY
+          : of({ from: TabState.Frozen, to: seed, cause: TabEdgeCause.Seed, focused: false });
+      return merge(changes$, seed$);
     });
 }
