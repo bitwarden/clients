@@ -56,6 +56,7 @@ describe("Fido2 page script with native WebAuthn support", () => {
   const mockCredentialRequestOptions = createCredentialRequestOptionsMock();
   const mockCredentialAssertResult = createAssertCredentialResultMock();
   setupMockedWebAuthnSupport();
+  const nativeCredentialsGet = navigator.credentials.get as jest.Mock;
 
   beforeAll(() => {
     // FIXME: Remove when updating file. Eslint update
@@ -143,6 +144,27 @@ describe("Fido2 page script with native WebAuthn support", () => {
       expect(WebauthnUtils.mapCredentialAssertResult).toHaveBeenCalledWith(
         mockCredentialAssertResult,
       );
+    });
+
+    it("leaves a conditional mediated request to the browser when a fallback is requested", async () => {
+      mockCredentialRequestOptions.mediation = "conditional";
+      mockCredentialRequestOptions.signal = new AbortController().signal;
+      messenger.request = jest.fn().mockRejectedValue({ fallbackRequested: true });
+      const nativeCredential = { id: "native-credential" };
+      let resolveNative: (value: unknown) => void;
+      nativeCredentialsGet.mockImplementationOnce(
+        () => new Promise((resolve) => (resolveNative = resolve)),
+      );
+
+      const request = navigator.credentials.get(mockCredentialRequestOptions);
+      // Let the rejected Bitwarden request settle before the browser answers.
+      for (let i = 0; i < 20; i++) {
+        await Promise.resolve();
+      }
+      resolveNative(nativeCredential);
+      const returnValue = await request;
+
+      expect(returnValue).toBe(nativeCredential);
     });
   });
 

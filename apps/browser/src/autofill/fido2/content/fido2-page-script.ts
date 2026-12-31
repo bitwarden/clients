@@ -173,7 +173,17 @@ import { Messenger } from "./messaging/messenger";
           }
 
           return WebauthnUtils.mapCredentialAssertResult(response.result);
-        } catch {
+        } catch (error) {
+          if (
+            fallbackSupported &&
+            error instanceof Object &&
+            "fallbackRequested" in error &&
+            error.fallbackRequested
+          ) {
+            // Bitwarden is opting out (e.g. excluded or blocked domain), so let the browser's
+            // own conditional request settle the race instead of resolving early with `null`.
+            return new Promise<never>(() => {});
+          }
           // Ignoring error
         }
       };
