@@ -632,6 +632,36 @@ describe("classifyFields", () => {
     });
   });
 
+  describe("a new account without a password", () => {
+    const names = [text("First name"), text("Last name")];
+    const email = text("Email", { type: "email" });
+
+    it("is offered on the email where the address names it", () => {
+      const form = formWith({ htmlAction: "https://example.com/account/registration" });
+      const fields = [...names, email, text("Phone number"), text("Zip code")];
+
+      expect(fillTypesOf(pageWith(fields, [form]))).toEqual([
+        ...["Identity", "Identity", "AccountCreation", "Identity", "Identity"],
+      ]);
+    });
+
+    it("is offered on the email where the heading names it, whatever it is for", () => {
+      const form = formWith({
+        htmlAncestorHeadings: ["Create your account to find and book care"],
+      });
+
+      expect(fillTypesOf(pageWith([email, ...names], [form]))).toEqual([
+        ...["AccountCreation", "Identity", "Identity"],
+      ]);
+    });
+
+    it("is not offered on the registration for an event", () => {
+      const form = formWith({ htmlAction: "https://example.com/event/registration" });
+
+      expect(fillTypesOf(pageWith([...names, email], [form]))[2]).toBe("Identity");
+    });
+  });
+
   describe("the address of a form", () => {
     const offersAt = (path: string, fields: Partial<AutofillField>[]) =>
       fillTypesOf(pageWith(fields, [formWith({ htmlAction: `https://example.com${path}` })]));

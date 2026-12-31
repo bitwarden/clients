@@ -6,6 +6,7 @@ import { CreditCardAutoFillConstants } from "../services/autofill-constants";
 import { listsOtherThanCountries, rolesOfOptions } from "./dropdown-options";
 import { FieldRole, FieldSignal, FieldSignals, FormSignal, FormSignals } from "./types";
 import {
+  AccountRegistrationWords,
   ConfirmPasswordWords,
   CurrentPasswordWords,
   FormTopic,
@@ -331,6 +332,9 @@ const findInVocabulary = createFinder(Vocabulary);
 const findInFormVocabulary = createFinder(FormVocabulary);
 const findNewAccount = createFinder({ newAccount: { words: [...NewAccountWords] } });
 const findSignUpAddress = createFinder({ signUp: SignUpAddressWords });
+const findAccountRegistration = createFinder({
+  newAccount: { words: [...AccountRegistrationWords] },
+});
 
 /** Written without spaces, as the finder returns them. */
 const phrasesOf = (words: readonly string[]): ReadonlySet<string> =>
@@ -634,6 +638,7 @@ export function extractSignals({ form, pageAddress, fields }: FieldGroup): Group
       ...(hasSignUpAddress(form ? pathOf(form.htmlAction) : pagePath, fromFields)
         ? [FormSignals.HasSignUpAddress]
         : []),
+      ...(form && namesNewAccount(form, inUse) ? [FormSignals.NamesNewAccount] : []),
     ]),
   };
 }
@@ -643,6 +648,22 @@ function hasSignUpAddress(path: string, fromFields: readonly FormSignal[]): bool
     (!fromFields.includes(FormSignals.NoPassword) ||
       fromFields.includes(FormSignals.HasLoneEmail)) &&
     findSignUpAddress([path]).size > 0
+  );
+}
+
+function namesNewAccount(
+  form: AutofillForm,
+  evidence: ReadonlyMap<AutofillField, FieldEvidence>,
+): boolean {
+  const fields = [...evidence];
+  const asksFor = (roles: ReadonlySet<FieldRole>) =>
+    fields.some(([, { named }]) => [...named].some((role) => roles.has(role)));
+  return (
+    fields.every(([{ type }]) => type !== "password") &&
+    fields.some(([field, found]) => isEmail(field, found)) &&
+    [nameRoles, phoneRoles, addressRoles].some(asksFor) &&
+    findAccountRegistration([pathOf(form.htmlAction), nearestTellingHeading(form)?.heading]).size >
+      0
   );
 }
 
@@ -836,8 +857,6 @@ function signalsFromFields(
   const names = (roles: ReadonlySet<FieldRole>) =>
     all.some(({ named }) => [...named].some((role) => roles.has(role)));
   const declares = (role: FieldRole) => all.some(({ autocomplete }) => autocomplete.has(role));
-  const isEmail = (field: AutofillField) =>
-    field.type === "email" || !!evidence.get(field)?.named.has("email");
 
   const declaresCurrentPassword = declares("password") || all.some(namesCurrentPassword);
   const hasCodeField = !hasCardFields && all.some(({ named }) => named.has("oneTimeCode"));
@@ -855,7 +874,9 @@ function signalsFromFields(
     [FormSignals.HasCodeField]: hasCodeField,
     [FormSignals.HasCodeStep]: hasCodeField && !showsPasswordOrTextArea,
     [FormSignals.HasLoneEmail]:
-      passwords === 0 && textFields.length === 1 && isEmail(textFields[0]),
+      passwords === 0 &&
+      textFields.length === 1 &&
+      isEmail(textFields[0], evidence.get(textFields[0])!),
     [FormSignals.HasNameFields]: names(nameRoles),
     [FormSignals.HasAddressFields]: names(addressRoles),
     [FormSignals.HasCardFields]: hasCardFields,
@@ -883,6 +904,10 @@ function asksForNewAccount(field: AutofillField): boolean {
   );
 }
 
+function isEmail({ type }: AutofillField, { named }: FieldEvidence): boolean {
+  return type === "email" || named.has("email");
+}
+
 function isTextInput({ tagName, type }: AutofillField): boolean {
   return (tagName ?? "input") === "input" && (!type || textInputTypes.has(type));
 }
@@ -896,16 +921,21 @@ function isTextArea({ tagName, type }: AutofillField): boolean {
 }
 
 function signalsFromWords(form: AutofillForm): FormSignal[] {
-  // Headings are ordered closest first. A nearer one says more than one further away.
-  const inHeading =
-    form.htmlAncestorHeadings
-      ?.map((heading) => findTopics([heading]))
-      .find((topics) => topics.size > 0) ?? new Map<FormTopic, string>();
+  const inHeading: Iterable<FormTopic> = nearestTellingHeading(form)?.topics.keys() ?? [];
 
   return [
     ...signalsFromFormTexts([form.htmlID, form.htmlName, form.htmlClass, pathOf(form.htmlAction)]),
-    ...[...inHeading.keys()].map((topic) => `${topic}WordsInHeading` as const),
+    ...[...inHeading].map((topic) => `${topic}WordsInHeading` as const),
   ];
+}
+
+/** Headings are ordered closest first. A nearer one says more than one further away. */
+function nearestTellingHeading({
+  htmlAncestorHeadings,
+}: AutofillForm): { heading: string; topics: Matches<FormTopic> } | undefined {
+  return htmlAncestorHeadings
+    ?.map((heading) => ({ heading, topics: findTopics([heading]) }))
+    .find(({ topics }) => topics.size > 0);
 }
 
 function signalsFromFormTexts(texts: readonly unknown[]): FormSignal[] {

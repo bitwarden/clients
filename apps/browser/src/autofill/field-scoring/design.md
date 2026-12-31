@@ -117,6 +117,11 @@ payment beside it do not outvote it. The second password input has to say that i
 two of them may as well be a login beside a sign-up. A form that also asks for the current password
 changes it. The signal speaks for a recovery too, where one more word for it is then enough.
 
+**Personal details with an email but without a password** are a form for a new account if the form's
+address or the nearest telling heading names the account, as in "/account/registration" or "Create your
+account". The email then gets a new account and the other fields an identity. "Registration" alone may
+be the one for an event or a warranty.
+
 **The address of a form** is its path and, in a single-page app, the route after "#", as in
 "/#/sign-up". A part after "#" is a route if it starts with "/" or "!/". Any other is a place on the
 page and does not count, and neither does the query.

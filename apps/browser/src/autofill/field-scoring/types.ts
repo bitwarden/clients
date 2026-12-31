@@ -101,6 +101,11 @@ export const FormSignals = Object.freeze({
    * a password may as well be those for an event.
    */
   HasSignUpAddress: "hasSignUpAddress",
+  /**
+   * The address of a form or the heading near it names the account that is created. Counts for
+   * personal details with an email and without a password.
+   */
+  NamesNewAccount: "namesNewAccount",
 
   // Words in the form's own attributes, or in the page address for a single text field without a form
   LoginWordsInForm: "loginWordsInForm",

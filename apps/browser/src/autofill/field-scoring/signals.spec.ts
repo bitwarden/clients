@@ -899,6 +899,47 @@ describe("extractSignals", () => {
     });
   });
 
+  describe("the name of a new account", () => {
+    const email = { "label-tag": "Email" };
+    const details = [email, { "label-tag": "First name" }];
+
+    it.each<Partial<AutofillForm>>([
+      { htmlAction: "https://example.com/account/registration" },
+      { htmlAction: "https://example.com/createuser/details" },
+      { htmlAction: "https://example.com/#/create-account" },
+      { htmlAncestorHeadings: ["Create your account"] },
+      { htmlAncestorHeadings: ["Welcome", "Create an account"] },
+    ])("is seen in %j", (form) => {
+      expect(formSignals(details, form)).toContain("namesNewAccount");
+    });
+
+    it.each<Partial<AutofillForm>>([
+      { htmlAction: "https://example.com/event/registration" },
+      { htmlAction: "https://example.com/?next=/create-account" },
+      { htmlAncestorHeadings: ["Warranty registration"] },
+      { htmlAncestorHeadings: ["Contact us", "Create an account"] },
+      { htmlClass: "create-account" },
+    ])("is not seen in %j", (form) => {
+      expect(formSignals(details, form)).not.toContain("namesNewAccount");
+    });
+
+    it.each(["Last name", "Phone number", "City"])("counts for an email beside a %s", (label) => {
+      const form = { htmlAncestorHeadings: ["Create your account"] };
+
+      expect(formSignals([email, { "label-tag": label }], form)).toContain("namesNewAccount");
+    });
+
+    it.each<[string, Partial<AutofillField>[]]>([
+      ["an email on its own", [email]],
+      ["personal details without an email", [{ "label-tag": "First name" }]],
+      ["a form with a password", [...details, { type: "password" }]],
+    ])("does not count for %s", (_, fields) => {
+      const form = { htmlAncestorHeadings: ["Create your account"] };
+
+      expect(formSignals(fields, form)).not.toContain("namesNewAccount");
+    });
+  });
+
   describe("a sign-up address", () => {
     const email = { "label-tag": "Email" };
     const password = { type: "password" };

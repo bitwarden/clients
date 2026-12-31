@@ -23,6 +23,22 @@ export type RoleVocabulary = {
   insideWords?: readonly string[];
 };
 
+const createAccountWords: readonly string[] = [
+  "create an account",
+  "create your account",
+  "create a new account",
+  "new account",
+  "konto erstellen",
+];
+
+/** Words of an address or a heading for a new account. "Registration" may be the one for an event. */
+export const AccountRegistrationWords: readonly string[] = [
+  ...createAccountWords,
+  "create account",
+  "create user",
+  "account registration",
+];
+
 /**
  * Words that ask for a new account. A form that resets a password asks for a "new password", so that
  * is not among them.
@@ -35,12 +51,8 @@ export const NewAccountWords: readonly string[] = [
   "create user password",
   "choose a password",
   "choose your password",
-  "create an account",
-  "create your account",
-  "create a new account",
-  "new account",
   "passwort erstellen",
-  "konto erstellen",
+  ...createAccountWords,
 ];
 
 /** Words that make an address the one of a sign-up. "Create" and "join" may be about anything. */
@@ -499,11 +511,7 @@ export const FormVocabulary: Record<FormTopic, RoleVocabulary> = {
     words: [
       ...AutoFillConstants.RegistrationKeywords,
       ...SignUpAddressWords.words,
-      "create account",
-      "create an account",
-      "create your account",
-      "new account",
-      "konto erstellen",
+      ...AccountRegistrationWords,
     ],
     insideWords: SignUpAddressWords.insideWords,
   },
