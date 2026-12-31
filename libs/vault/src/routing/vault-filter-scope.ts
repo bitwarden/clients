@@ -31,6 +31,7 @@ const SORT_KEYS = ["sort", "direction"] as const;
 const REMEMBERED_KEYS: ReadonlySet<string> = new Set(
   [
     VAULT_FILTER_KEYS.type,
+    VAULT_FILTER_KEYS.passkey,
     VAULT_FILTER_KEYS.favorites,
     VAULT_FILTER_KEYS.vault,
     VAULT_FILTER_KEYS.sharedFolder,

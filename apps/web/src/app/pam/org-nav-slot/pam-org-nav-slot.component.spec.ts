@@ -3,10 +3,12 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { BehaviorSubject } from "rxjs";
 
+import { OrganizationUserType } from "@bitwarden/common/admin-console/enums";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { buildTestOrganization } from "@bitwarden/common/spec";
 import { I18nMockService, NavigationModule } from "@bitwarden/components";
 
 import { PamOrgNavSlotComponent } from "./pam-org-nav-slot.component";
@@ -16,12 +18,14 @@ function org(
   canManageAccessRules: boolean,
   canAccessEventLogs = false,
   canManageRotation = canManageAccessRules,
+  canAccessCoverage = false,
 ): Organization {
   return {
     usePam: true,
     canManageAccessRules,
     canAccessEventLogs,
     canManageRotation,
+    canAccessCoverage,
     isProviderUser: false,
   } as Organization;
 }
@@ -30,15 +34,24 @@ describe("PamOrgNavSlotComponent", () => {
   let fixture: ComponentFixture<PamOrgNavSlotComponent>;
   let pamEnabled$: BehaviorSubject<boolean>;
   let rotationEnabled$: BehaviorSubject<boolean>;
+  let coverageEnabled$: BehaviorSubject<boolean>;
   let getFeatureFlag$: jest.Mock;
 
   beforeEach(async () => {
     pamEnabled$ = new BehaviorSubject<boolean>(true);
     // Off by default, as the flag ships.
     rotationEnabled$ = new BehaviorSubject<boolean>(false);
-    getFeatureFlag$ = jest.fn((flag: FeatureFlag) =>
-      flag === FeatureFlag.PamAccessConnector ? rotationEnabled$ : pamEnabled$,
-    );
+    coverageEnabled$ = new BehaviorSubject<boolean>(false);
+    getFeatureFlag$ = jest.fn((flag: FeatureFlag) => {
+      switch (flag) {
+        case FeatureFlag.PamAccessConnector:
+          return rotationEnabled$;
+        case FeatureFlag.PamGovernanceCoverage:
+          return coverageEnabled$;
+        default:
+          return pamEnabled$;
+      }
+    });
 
     await TestBed.configureTestingModule({
       imports: [PamOrgNavSlotComponent],
@@ -51,6 +64,7 @@ describe("PamOrgNavSlotComponent", () => {
             pamAccessRules: "Access rules",
             pamAuditLog: "Audit log",
             pamRotation: "Rotation",
+            pamCoverageOverview: "Overview",
           }),
         },
       ],
@@ -174,6 +188,122 @@ describe("PamOrgNavSlotComponent", () => {
       rotationEnabled$.next(true);
       fixture.detectChanges();
       expect(navGroup()).toBeNull();
+    });
+  });
+
+  describe("overview", () => {
+    // An Owner/Admin, or a Custom member holding AccessReports, without any other PAM item.
+    const reportsReader = () => org(false, false, false, true);
+
+    it("follows the governance feature flag as it changes", () => {
+      coverageEnabled$.next(false);
+      fixture.componentRef.setInput("organization", reportsReader());
+      fixture.detectChanges();
+      expect(navGroup()).toBeNull();
+
+      coverageEnabled$.next(true);
+      fixture.detectChanges();
+      expect(navItemRoutes()).toEqual(["pam/overview"]);
+    });
+
+    it("hides Overview when its flag is off", () => {
+      coverageEnabled$.next(false);
+      fixture.componentRef.setInput("organization", org(true, true, true, true));
+      fixture.detectChanges();
+      expect(navItemRoutes()).not.toContain("pam/overview");
+    });
+
+    it("hides Overview when the PAM flag is off, even with its own flag on", () => {
+      pamEnabled$.next(false);
+      coverageEnabled$.next(true);
+      fixture.componentRef.setInput("organization", reportsReader());
+      fixture.detectChanges();
+      expect(navGroup()).toBeNull();
+    });
+
+    it("hides Overview when the org cannot access coverage", () => {
+      coverageEnabled$.next(true);
+      fixture.componentRef.setInput("organization", org(true, false, false, false));
+      fixture.detectChanges();
+      expect(navItemRoutes()).toEqual(["pam/access-rules"]);
+    });
+
+    it("renders nothing for a member who can access coverage when its flag is off", () => {
+      coverageEnabled$.next(false);
+      fixture.componentRef.setInput("organization", reportsReader());
+      fixture.detectChanges();
+      expect(navGroup()).toBeNull();
+    });
+
+    it("shows the PAM group from Overview alone", () => {
+      coverageEnabled$.next(true);
+      fixture.componentRef.setInput("organization", reportsReader());
+      fixture.detectChanges();
+      expect(navGroup()).not.toBeNull();
+      expect(navItemRoutes()).toEqual(["pam/overview"]);
+    });
+
+    it("lists Overview first, ahead of the other PAM items", () => {
+      coverageEnabled$.next(true);
+      rotationEnabled$.next(true);
+      fixture.componentRef.setInput("organization", org(true, true, true, true));
+      fixture.detectChanges();
+      expect(navItemRoutes()).toEqual([
+        "pam/overview",
+        "pam/access-rules",
+        "pam/audit",
+        "pam/rotation",
+      ]);
+    });
+
+    // Real organizations, so these exercise `canAccessCoverage` rather than a stubbed answer.
+    describe("by membership", () => {
+      const member = (overrides: Parameters<typeof buildTestOrganization>[0]) =>
+        buildTestOrganization({ enabled: true, usePam: true, ...overrides });
+
+      beforeEach(() => coverageEnabled$.next(true));
+
+      it("shows Overview to an admin", () => {
+        fixture.componentRef.setInput("organization", member({ type: OrganizationUserType.Admin }));
+        fixture.detectChanges();
+        expect(navItemRoutes()).toContain("pam/overview");
+      });
+
+      it("shows Overview to a custom member holding AccessReports", () => {
+        fixture.componentRef.setInput(
+          "organization",
+          member({ type: OrganizationUserType.Custom, permissions: { accessReports: true } }),
+        );
+        fixture.detectChanges();
+        expect(navItemRoutes()).toEqual(["pam/overview"]);
+      });
+
+      it("hides Overview from a custom member without AccessReports", () => {
+        fixture.componentRef.setInput(
+          "organization",
+          member({ type: OrganizationUserType.Custom, permissions: { manageAccessRules: true } }),
+        );
+        fixture.detectChanges();
+        expect(navItemRoutes()).toEqual(["pam/access-rules"]);
+      });
+
+      it("hides Overview from a provider user, whom isAdmin counts as an Owner", () => {
+        fixture.componentRef.setInput(
+          "organization",
+          member({ type: OrganizationUserType.Owner, isProviderUser: true }),
+        );
+        fixture.detectChanges();
+        expect(navItemRoutes()).not.toContain("pam/overview");
+      });
+
+      it("hides Overview in an organization without PAM", () => {
+        fixture.componentRef.setInput(
+          "organization",
+          member({ type: OrganizationUserType.Admin, usePam: false }),
+        );
+        fixture.detectChanges();
+        expect(navGroup()).toBeNull();
+      });
     });
   });
 });

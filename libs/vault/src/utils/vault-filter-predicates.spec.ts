@@ -1,10 +1,14 @@
+import { CipherType } from "@bitwarden/common/vault/enums";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
+import { Fido2CredentialView } from "@bitwarden/common/vault/models/view/fido2-credential.view";
 
 import {
   matchesFolder,
   matchesMyItems,
+  matchesPasskey,
   matchesSharedFolder,
   NO_FOLDER,
+  PASSKEY_FILTER,
 } from "./vault-filter-predicates";
 
 const buildCipher = ({
@@ -97,4 +101,43 @@ describe("matchesMyItems", () => {
   ])("matches everything when myItems is %p and the collection id is %p", (myItems, id) => {
     expect(matchesMyItems(notInMyItems, myItems, id)).toBe(true);
   });
+});
+
+describe("matchesPasskey", () => {
+  const login = ({ passkey = false, password }: { passkey?: boolean; password?: string } = {}) => {
+    const cipher = new CipherView();
+    cipher.type = CipherType.Login;
+    cipher.login.password = password;
+    cipher.login.fido2Credentials = passkey ? [new Fido2CredentialView()] : [];
+    return cipher;
+  };
+  const card = () => {
+    const cipher = new CipherView();
+    cipher.type = CipherType.Card;
+    return cipher;
+  };
+
+  it.each([[undefined], [null]])("matches everything when unset (%p)", (selection) => {
+    expect(matchesPasskey(login({ passkey: true }), selection)).toBe(true);
+    expect(matchesPasskey(login(), selection)).toBe(true);
+    expect(matchesPasskey(card(), selection)).toBe(true);
+  });
+
+  it("Has passkey matches logins with a passkey, with or without a password", () => {
+    expect(matchesPasskey(login({ passkey: true, password: "pw" }), PASSKEY_FILTER.has)).toBe(true);
+    expect(matchesPasskey(login({ passkey: true }), PASSKEY_FILTER.has)).toBe(true);
+    expect(matchesPasskey(login({ password: "pw" }), PASSKEY_FILTER.has)).toBe(false);
+  });
+
+  it("No passkey matches logins without a passkey", () => {
+    expect(matchesPasskey(login({ password: "pw" }), PASSKEY_FILTER.none)).toBe(true);
+    expect(matchesPasskey(login({ passkey: true }), PASSKEY_FILTER.none)).toBe(false);
+  });
+
+  it.each([PASSKEY_FILTER.has, PASSKEY_FILTER.none])(
+    "never matches a cipher that isn't a login (%p)",
+    (selection) => {
+      expect(matchesPasskey(card(), selection)).toBe(false);
+    },
+  );
 });
