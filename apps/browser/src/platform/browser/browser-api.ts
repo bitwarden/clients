@@ -542,6 +542,28 @@ export class BrowserApi {
   }
 
   /**
+   * Returns true if the toolbar popup is currently open on a URL containing the passed text.
+   *
+   * @param urlPart - The text to look for in the URL of the popup.
+   */
+  static async isPopupOpenWithUrl(urlPart: string): Promise<boolean> {
+    if (
+      typeof (chrome.runtime as any).getContexts === "function" &&
+      BrowserApi.isManifestVersion(3)
+    ) {
+      const contexts = await chrome.runtime.getContexts({});
+      return contexts.some(
+        (context) => context.contextType === "POPUP" && context.documentUrl?.includes(urlPart),
+      );
+    }
+
+    // MV2/Safari — background page can use getExtensionViews
+    return BrowserApi.getExtensionViews({ type: "popup" }).some((view) =>
+      view.location.href.includes(urlPart),
+    );
+  }
+
+  /**
    * Returns true if the toolbar popup or any popout window is currently open.
    *
    * Used to gate `chrome.runtime.reload()` so it doesn't fire while a popout is mid-teardown.

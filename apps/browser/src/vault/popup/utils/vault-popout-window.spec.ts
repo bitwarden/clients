@@ -20,6 +20,12 @@ describe("VaultPopoutWindow", () => {
   const openPopoutSpy = jest
     .spyOn(BrowserPopupUtils, "openPopout")
     .mockResolvedValue(mock<chrome.windows.Window>({ id: 10 }));
+  const openToolbarPopupSpy = jest
+    .spyOn(BrowserPopupUtils, "openToolbarPopupIfFullscreen")
+    .mockResolvedValue(false);
+  const closeToolbarPopupSpy = jest
+    .spyOn(BrowserPopupUtils, "closeSingleActionToolbarPopup")
+    .mockResolvedValue();
   const closeSingleActionPopoutSpy = jest
     .spyOn(BrowserPopupUtils, "closeSingleActionPopout")
     .mockImplementation();
@@ -241,6 +247,25 @@ describe("VaultPopoutWindow", () => {
     );
   });
 
+  describe("openFido2Popout in a fullscreen window", () => {
+    it("uses the toolbar popup and opens no window", async () => {
+      openToolbarPopupSpy.mockResolvedValueOnce(true);
+
+      const returnedWindowId = await openFido2Popout({ id: 1, windowId: 2 } as chrome.tabs.Tab, {
+        sessionId: "sessionId",
+        fallbackSupported: true,
+        senderUrl: undefined,
+      });
+
+      expect(returnedWindowId).toBeUndefined();
+      expect(openToolbarPopupSpy).toHaveBeenCalledWith(
+        "popup/index.html#/fido2?sessionId=sessionId&fallbackSupported=true&senderTabId=1",
+        { singleActionKey: `${VaultPopoutType.fido2Popout}_sessionId`, senderWindowId: 2 },
+      );
+      expect(openPopoutSpy).not.toHaveBeenCalled();
+    });
+  });
+
   describe("closeFido2Popout", () => {
     it("closes the fido2 popout window", async () => {
       const sessionId = "sessionId";
@@ -248,6 +273,9 @@ describe("VaultPopoutWindow", () => {
       await closeFido2Popout(sessionId);
 
       expect(closeSingleActionPopoutSpy).toHaveBeenCalledWith(
+        `${VaultPopoutType.fido2Popout}_${sessionId}`,
+      );
+      expect(closeToolbarPopupSpy).toHaveBeenCalledWith(
         `${VaultPopoutType.fido2Popout}_${sessionId}`,
       );
     });
