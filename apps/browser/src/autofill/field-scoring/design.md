@@ -25,8 +25,8 @@ are in [field-scoring.allium](./field-scoring.allium).
   stay with the features that act on the answer. The classifier reads visibility only as evidence of
   what a form is for and which field is the username.
 - **Only page details count.** The same page details always give the same answer. They include the
-  address of the page, of which only the path is read. A field's value is never read, and reasons
-  never quote the page.
+  address of the page, of which only the path and a route after "#" are read. A field's value is never
+  read, and reasons never quote the page.
 - **A form is judged on its own.** A field's answer depends only on the fields of its own form, or on
   the other formless fields of its frame. Narrowing page details down to one form changes nothing.
 - **Visible fields decide once there is a password among them.** Pages keep a second form hidden
@@ -108,6 +108,10 @@ captcha or confirm a new account.
 or password field is a form signal for account creation. "New password" is not among these words,
 because a form that resets a password asks for one too. A checkbox does not count: on a checkout form
 it only offers an account.
+
+**The address of a form** is its path and, in a single-page app, the route after "#", as in
+"/#/sign-up". A part after "#" is a route if it starts with "/" or "!/". Any other is a place on the
+page and does not count, and neither does the query.
 
 **The page address** counts for formless fields if exactly one of them is a visible text field. Its
 path is then read like the action of a form, so a lone email field on "/login" is a login. With more

@@ -867,7 +867,14 @@ function signalsFromFormTexts(texts: readonly unknown[]): FormSignal[] {
   return [...findTopics(texts).keys()].map((topic) => `${topic}WordsInForm` as const);
 }
 
-/** The path of an address. The site's name and the query say nothing about the form. */
-function pathOf(action: string | null | undefined): string | undefined {
-  return action?.replace(/^[a-z][a-z\d+.-]*:\/\/[^/?#]*/i, "").replace(/[?#].*$/, "");
+/**
+ * The path of an address, and the route after "#" that a single-page app adds to it. The site's name,
+ * the query and a place on the page say nothing about the form.
+ */
+function pathOf(address: string | null | undefined): string {
+  const [beforeHash, afterHash = ""] = (address ?? "")
+    .replace(/^[a-z][a-z\d+.-]*:\/\/[^/?#]*/i, "")
+    .split("#");
+  const route = /^!?\//.test(afterHash) ? afterHash : "";
+  return [beforeHash, route].map((part) => part.replace(/\?.*$/, "")).join(" ");
 }

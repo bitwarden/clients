@@ -882,6 +882,26 @@ describe("extractSignals", () => {
       );
     });
 
+    it.each(["/#/sign-up", "/?locale=en#/sign-up", "/#!/sign-up", "/app#/sign-up?next=/home"])(
+      "reads the route of a single-page app in %s",
+      (address) => {
+        const htmlAction = `https://example.com${address}`;
+
+        expect(formSignals([{}], { htmlAction })).toContain("signUpWordsInForm");
+      },
+    );
+
+    it.each([
+      "/news#register",
+      "/news#!register",
+      "/#/news?next=/register",
+      "/?next=/register#/news",
+    ])("leaves out what is no route in %s", (address) => {
+      const htmlAction = `https://example.com${address}`;
+
+      expect(formSignals([{}], { htmlAction })).not.toContain("signUpWordsInForm");
+    });
+
     it.each<[string, FormSignal]>([
       ["Log in", "loginWordsInHeading"],
       ["Create an account", "signUpWordsInHeading"],

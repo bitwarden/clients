@@ -18,7 +18,7 @@ A line marked `-` is a loss. The rule stays only if there is none, see Decision 
 
 For each: write the scenarios as tests in `signals.spec.ts` or `classifier.spec.ts` with made-up page details, see them fail, add the rule, score it, note the figures under Results in this change's `design.md`, and describe the rule in `field-scoring/design.md`.
 
-- [ ] 2.1 Routes after "#"; verify the scenarios of "Route after the hash" and score it
+- [x] 2.1 Routes after "#"; verify the scenarios of "Route after the hash" and score it
 - [ ] 2.2 A signal for a sign-up address; verify the scenarios of "Lone email on a sign-up address" and score it
 - [ ] 2.3 A confirmed password; verify the scenarios of "Password asked for twice" and score it
 - [ ] 2.4 A wrong `current-password`; verify the scenarios of "Wrong declaration of a current password" and score it

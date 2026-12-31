@@ -578,6 +578,22 @@ describe("classifyFields", () => {
     });
   });
 
+  describe("the address of a form", () => {
+    const offersAt = (path: string, fields: Partial<AutofillField>[]) =>
+      fillTypesOf(pageWith(fields, [formWith({ htmlAction: `https://example.com${path}` })]));
+    const email = text("Email", { type: "email" });
+
+    it("tells a sign-up by the route of a single-page app", () => {
+      const fields = [email, password()];
+
+      expect(offersAt("/?locale=en#/sign-up", fields)).toEqual([
+        "AccountCreation",
+        "AccountCreation",
+      ]);
+      expect(offersAt("/?locale=en#sign-up", fields)).toEqual(["Login", "Login"]);
+    });
+  });
+
   describe("the page address", () => {
     const at = (path: string, fields: Partial<AutofillField>[]): AutofillPageDetails => ({
       ...pageWith(fields.map((field): Partial<AutofillField> => ({ form: null, ...field }))),

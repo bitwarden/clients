@@ -107,6 +107,7 @@ All figures at the start are those under Context: `fix-single-cue-offers` change
 
 Unwanted offers are T0 / T1 / T2 / T3. New accounts are right offers on T1 / T2 / T3, of 14 / 27 / 33. Recovery is of 24. Right offers and values filled are T2 / T3. "Lost" counts right offers and right values.
 
-| After | Unwanted offers | New accounts | Recovery | Right offers | Values    | Lost |
-| ----- | --------------- | ------------ | -------- | ------------ | --------- | ---- |
-| Start | 0 / 0 / 4 / 1   | 10 / 20 / 25 | 22       | 777 / 517    | 526 / 342 |      |
+| After            | Unwanted offers | New accounts | Recovery | Right offers | Values    | Lost |
+| ---------------- | --------------- | ------------ | -------- | ------------ | --------- | ---- |
+| Start            | 0 / 0 / 4 / 1   | 10 / 20 / 25 | 22       | 777 / 517    | 526 / 342 |      |
+| Routes after "#" | 0 / 0 / 4 / 1   | 10 / 20 / 25 | 22       | 777 / 517    | 526 / 342 | 0    |
