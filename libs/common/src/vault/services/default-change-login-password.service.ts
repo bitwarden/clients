@@ -19,16 +19,12 @@ export class DefaultChangeLoginPasswordService implements ChangeLoginPasswordSer
   /**
    * @inheritDoc
    */
-  async getChangePasswordUrl(cipher: CipherView): Promise<string | null> {
-    // Ensure we have a cipher with at least one URI
-    if (cipher.type !== CipherType.Login || cipher.login == null || !cipher.login.hasUris) {
-      return null;
-    }
+  canChangePassword(cipher: CipherView): boolean {
+    return this.httpUrls(cipher).length > 0;
+  }
 
-    // Filter for valid URLs that are HTTP(S)
-    const urls = cipher.login.uris
-      .map((m) => Utils.getUrl(m.uri))
-      .filter((m) => m != null && (m.protocol === "http:" || m.protocol === "https:"));
+  async getChangePasswordUrl(cipher: CipherView): Promise<string | null> {
+    const urls = this.httpUrls(cipher);
 
     if (urls.length === 0) {
       return null;
@@ -53,6 +49,17 @@ export class DefaultChangeLoginPasswordService implements ChangeLoginPasswordSer
 
     // No reliable well-known URL found, fallback to the first URL
     return urls[0].href;
+  }
+
+  /** The cipher's valid HTTP(S) URLs, or none for a non-Login or a Login without any. */
+  private httpUrls(cipher: CipherView): URL[] {
+    if (cipher.type !== CipherType.Login || cipher.login == null || !cipher.login.hasUris) {
+      return [];
+    }
+
+    return cipher.login.uris
+      .map((m) => Utils.getUrl(m.uri))
+      .filter((m): m is URL => m != null && (m.protocol === "http:" || m.protocol === "https:"));
   }
 
   /**

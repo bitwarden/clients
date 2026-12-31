@@ -267,8 +267,8 @@ export class AtRiskPasswordsComponent implements OnInit {
     await this.atRiskPasswordPageService.dismissCallout(userId);
   }
 
-  protected hasLoginUri(cipher: CipherView) {
-    return cipher.login?.hasUris;
+  protected canChangePassword(cipher: CipherView) {
+    return this.changeLoginPasswordService.canChangePassword(cipher);
   }
 
   readonly launchChangePassword = async (cipher: CipherView) => {
