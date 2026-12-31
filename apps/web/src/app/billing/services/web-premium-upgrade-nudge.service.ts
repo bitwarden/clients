@@ -13,7 +13,7 @@ import { PersonalSubscriptionPricingTierIds } from "@bitwarden/common/billing/ty
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
-import { DialogService } from "@bitwarden/components";
+import { DialogRef, DialogService } from "@bitwarden/components";
 import {
   UnifiedUpgradeDialogComponent,
   UnifiedUpgradeDialogStatus,
@@ -31,6 +31,7 @@ export class WebPremiumUpgradeNudgeService implements PremiumUpgradeNudgeService
   private readonly logService = inject(LogService);
 
   private readonly subscriptionPageRoute = "settings/subscription/premium";
+  private openNudge?: DialogRef<unknown, PremiumUpgradeNudgeComponent>;
 
   async hasPremiumOrShowUpgradeNudge(options: PremiumUpgradeNudgeOptions): Promise<boolean> {
     const account = await this.activeAccount();
@@ -40,7 +41,8 @@ export class WebPremiumUpgradeNudgeService implements PremiumUpgradeNudgeService
     if (hasPremium) {
       return true;
     }
-    PremiumUpgradeNudgeComponent.open(this.dialogService, {
+    void this.openNudge?.close();
+    this.openNudge = PremiumUpgradeNudgeComponent.open(this.dialogService, {
       data: { options, upgrade: () => this.upgrade(account) },
     });
     return false;
