@@ -36,6 +36,7 @@ export * from "./import-clipperz.icon";
 export * from "./import-codebook.icon";
 export * from "./import-dashlane.icon";
 export * from "./import-delinea.icon";
+export * from "./import-devolutions.icon";
 export * from "./import-edge.icon";
 export * from "./import-encryptr.icon";
 export * from "./import-enpass.icon";

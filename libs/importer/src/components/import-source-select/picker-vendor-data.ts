@@ -75,6 +75,10 @@ const PICKER_VENDOR_DATA: Partial<Record<UpgradeImportType, PickerVendorData>> =
   netwrixpasswordsecure: { displayName: "Netwrix" },
   passworddepot17xml: { displayName: "Password Depot" },
   delinea: { displayName: "Delinea", formats: ["delineaxml", "delineacsv"] },
+  devolutions: {
+    displayName: "Devolutions",
+    formats: ["devolutionscsv", "devolutionsjson", "devolutionsxml"],
+  },
   gnomejson: { displayName: "GNOME" },
   blurcsv: { displayName: "Blur" },
   remembearcsv: { displayName: "RememBear" },
