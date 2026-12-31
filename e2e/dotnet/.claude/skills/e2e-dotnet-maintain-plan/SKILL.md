@@ -37,6 +37,8 @@ Link to a merged or open PR from:
 
 **Example**: `https://github.com/bitwarden/clients/pull/12345`
 
+If only a PR number is given, ask with `AskUserQuestion` whether it's in `bitwarden/server` or `bitwarden/clients` before fetching. The same number can exist in both.
+
 ## Workflow
 
 ### Step 1: Fetch PR Details

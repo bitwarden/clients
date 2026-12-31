@@ -76,7 +76,7 @@ FileInput.SendKeys(file.FullName);
 
 ## Search Commands for Pattern Discovery
 
-`{Platform}` is the project suffix: `Web`, `Extension`, `Desktop`, or `CommandLine` for CLI. So `Bitwarden.{Platform}` is e.g. `Bitwarden.Desktop` and `Bitwarden.{Platform}.Tests` is `Bitwarden.Desktop.Tests`. CLI has no page objects.
+`{Platform}` is defined in `e2e/dotnet/.claude/references/platform-scope.md`.
 
 ### Find file downloads
 

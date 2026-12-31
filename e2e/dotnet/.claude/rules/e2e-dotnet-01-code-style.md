@@ -16,8 +16,8 @@ C# conventions for the .NET end-to-end suite.
 ## Naming Conventions
 
 - **PascalCase**: Public members, classes, methods, properties
-- **camelCase**: Private fields, local variables, parameters
-- **\_underscore**: Private backing fields (e.g., `_browser`)
+- **camelCase**: Local variables, parameters
+- **\_camelCase**: Private fields (e.g., `_browser`)
 
 ## Method Signatures
 

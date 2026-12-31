@@ -6,7 +6,7 @@ Complete test examples for each platform in the .NET end-to-end suite.
 
 `[RequiresCapability(X)]` skips the test unless the target provides `X` (gate on an `InstallType`, `Region`, `Edition`, or `ExternalDependency` value). A target has one `InstallType`, one `Region`, and one `Edition`, so gating on two of any of those (e.g. `Cloud` **and** `SelfHost`) can never match and always ignores the test. `ExternalDependency` flags stack freely.
 
-A **class-level** gate applies to every test in the fixture. When adding a test to an **existing** class, create a new class instead if the fixture's class-level gate (own or inherited from a base fixture) is one the new test doesn't need, or gates a different `InstallType`/`Region`/`Edition` than the test requires. Otherwise the test is silently `Ignored` on non-matching targets (`ExternalDependency` gates stack and never conflict).
+A **class-level** gate applies to every test in the fixture. Before adding a test to an **existing** class, check the fixture's class-level gate (own or inherited from a base fixture). If the new test doesn't need that gate, or needs a different `InstallType`/`Region`/`Edition`, the test would be silently `Ignored` on non-matching targets (`ExternalDependency` gates stack and never conflict). It needs a different class, but don't create one on your own: stop and report the conflict so the user can approve the new target class.
 
 ```csharp
 [RequiresCapability(InstallType.SelfHost)]        // one InstallType

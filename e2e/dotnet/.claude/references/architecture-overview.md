@@ -1,15 +1,10 @@
 # Architecture Overview
 
-Detailed project structure for the .NET end-to-end suite. Paths are relative to `e2e/dotnet/`.
+Key abstractions and directory conventions for the .NET end-to-end suite. Paths are relative to `e2e/dotnet/`.
 
 ## Project Structure
 
-`{Platform}` is the project suffix: `Web`, `Extension`, `Desktop`, or `CommandLine` for CLI. So `Bitwarden.{Platform}` is e.g. `Bitwarden.Desktop` and `Bitwarden.{Platform}.Tests` is `Bitwarden.Desktop.Tests`. CLI has no page objects.
-
-- **Platform Projects** (`Bitwarden.{Platform}/`): Page objects, components, services
-- **Test Projects** (`Bitwarden.{Platform}.Tests/`): Test classes inheriting TestBase
-- **Core Project** (`Bitwarden.Core/`): Shared utilities, base classes, enums, models
-- **API Projects** (`Bitwarden.API/`, `Bitwarden.API.Admin/`): Seeder wrappers and API controllers for test data setup/cleanup
+See "Project Structure" in `e2e/dotnet/CLAUDE.md` for the projects and what `{Platform}` means.
 
 ## Key Abstractions
 
