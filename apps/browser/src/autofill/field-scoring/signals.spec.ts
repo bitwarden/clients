@@ -864,6 +864,56 @@ describe("extractSignals", () => {
     });
   });
 
+  describe("a sign-up address", () => {
+    const email = { "label-tag": "Email" };
+    const password = { type: "password" };
+    const at = (path: string): Partial<AutofillForm> => ({
+      htmlAction: `https://example.com${path}`,
+    });
+
+    it.each(["/register", "/users/sign_up", "/signup", "/account/registration", "/#/sign-up"])(
+      "is seen in %s",
+      (path) => {
+        expect(formSignals([email], at(path))).toContain("hasSignUpAddress");
+      },
+    );
+
+    it.each(["/", "/login", "/create", "/join", "/?next=/register", "/news#register"])(
+      "is not seen in %s",
+      (path) => {
+        expect(formSignals([email], at(path))).not.toContain("hasSignUpAddress");
+      },
+    );
+
+    it.each<[string, Partial<AutofillForm>]>([
+      ["id", { htmlID: "register" }],
+      ["name", { htmlName: "register" }],
+      ["class", { htmlClass: "signup-form" }],
+      ["heading", { htmlAncestorHeadings: ["Sign up"] }],
+    ])("is not seen in the %s", (_, form) => {
+      expect(formSignals([email], form)).not.toContain("hasSignUpAddress");
+    });
+
+    it("counts for a form with a password, whatever else it asks for", () => {
+      const fields = [email, { "label-tag": "First name" }, password];
+
+      expect(formSignals(fields, at("/register"))).toContain("hasSignUpAddress");
+    });
+
+    it("does not count for personal details without a password, as an event asks for", () => {
+      const fields = [email, { "label-tag": "First name" }];
+
+      expect(formSignals(fields, at("/register"))).not.toContain("hasSignUpAddress");
+    });
+
+    it("is the page address for a formless email", () => {
+      const page = pageWith([{ ...email, form: null }]);
+      const [group] = groupFields({ ...page, documentUrl: "https://example.com/register" });
+
+      expect([...extractSignals(group).form]).toContain("hasSignUpAddress");
+    });
+  });
+
   describe("a form's words", () => {
     it.each<[string, Partial<AutofillForm>]>([
       ["id", { htmlID: "loginForm" }],

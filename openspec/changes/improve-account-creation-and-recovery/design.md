@@ -111,3 +111,8 @@ Unwanted offers are T0 / T1 / T2 / T3. New accounts are right offers on T1 / T2 
 | ---------------- | --------------- | ------------ | -------- | ------------ | --------- | ---- |
 | Start            | 0 / 0 / 4 / 1   | 10 / 20 / 25 | 22       | 777 / 517    | 526 / 342 |      |
 | Routes after "#" | 0 / 0 / 4 / 1   | 10 / 20 / 25 | 22       | 777 / 517    | 526 / 342 | 0    |
+| Sign-up address  | 0 / 0 / 4 / 1   | 10 / 20 / 33 | 22       | 777 / 525    | 526 / 343 | 0    |
+
+**Automatic fills on forms for a new account are not counted as lost.** form-corpus calls it right when a saved login is filled there on page load. The spec `autofill-field-selection` asks for the opposite, and `improve-field-scoring-accuracy` says that losing these fills is intended. They go whenever such a form is recognised as one.
+
+**A sign-up address** also settles the form that declares a wrong `current-password`, as Decision 2 hoped.

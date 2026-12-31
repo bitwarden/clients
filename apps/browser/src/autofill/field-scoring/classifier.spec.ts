@@ -592,6 +592,30 @@ describe("classifyFields", () => {
       ]);
       expect(offersAt("/?locale=en#sign-up", fields)).toEqual(["Login", "Login"]);
     });
+
+    it.each(["/register", "/signup/", "/account/registration"])(
+      "takes a lone email on %s for the first step of a new account",
+      (path) => {
+        expect(offersAt(path, [email])).toEqual(["AccountCreation"]);
+      },
+    );
+
+    it.each(["/newsletter/signup", "/", "/create"])(
+      "offers an identity on a lone email on %s",
+      (path) => {
+        expect(offersAt(path, [email])).toEqual(["Identity"]);
+      },
+    );
+
+    it("offers an identity on a newsletter that only its class calls a sign-up", () => {
+      const form = formWith({
+        htmlAction: "https://example.com/",
+        htmlClass: "signup-form",
+        htmlAncestorHeadings: ["Subscribe to our newsletter"],
+      });
+
+      expect(fillTypesOf(pageWith([email], [form]))).toEqual(["Identity"]);
+    });
   });
 
   describe("the page address", () => {

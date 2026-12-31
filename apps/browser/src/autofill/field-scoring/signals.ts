@@ -13,6 +13,7 @@ import {
   NewAccountWords,
   RoleVocabulary,
   SearchVerbs,
+  SignUpAddressWords,
   Vocabulary,
   WordsBesideCode,
 } from "./vocabulary";
@@ -328,6 +329,7 @@ const rolesOfSearchText: ReadonlySet<FieldRole> = new Set<FieldRole>(["searchTer
 const findInVocabulary = createFinder(Vocabulary);
 const findTopics = createFinder(FormVocabulary);
 const findNewAccount = createFinder({ newAccount: { words: [...NewAccountWords] } });
+const findSignUpAddress = createFinder({ signUp: SignUpAddressWords });
 
 /** Written without spaces, as the finder returns them. */
 const phrasesOf = (words: readonly string[]): ReadonlySet<string> =>
@@ -604,20 +606,33 @@ export function extractSignals({ form, pageAddress, fields }: FieldGroup): Group
     });
   }
 
+  const fromFields = signalsFromFields(
+    inUse,
+    [...inUse.values()].some((found) => plainlyNamesCard(found)),
+  );
+  // With more text fields, the address says more about the page than about the group.
+  const pagePath =
+    visible.filter(([field]) => isTextInput(field)).length === 1 ? pathOf(pageAddress) : "";
+
   return {
     fields: rolesBySignal,
     form: new Set([
-      ...signalsFromFields(
-        inUse,
-        [...inUse.values()].some((found) => plainlyNamesCard(found)),
-      ),
+      ...fromFields,
       ...(form ? signalsFromWords(form) : []),
-      // With more text fields, the address says more about the page than about the group.
-      ...(visible.filter(([field]) => isTextInput(field)).length === 1
-        ? signalsFromFormTexts([pathOf(pageAddress)])
+      ...signalsFromFormTexts([pagePath]),
+      ...(hasSignUpAddress(form ? pathOf(form.htmlAction) : pagePath, fromFields)
+        ? [FormSignals.HasSignUpAddress]
         : []),
     ]),
   };
+}
+
+function hasSignUpAddress(path: string, fromFields: readonly FormSignal[]): boolean {
+  return (
+    (!fromFields.includes(FormSignals.NoPassword) ||
+      fromFields.includes(FormSignals.HasLoneEmail)) &&
+    findSignUpAddress([path]).size > 0
+  );
 }
 
 /**

@@ -43,6 +43,12 @@ export const NewAccountWords: readonly string[] = [
   "konto erstellen",
 ];
 
+/** Words that make an address the one of a sign-up. "Create" and "join" may be about anything. */
+export const SignUpAddressWords: RoleVocabulary = {
+  words: ["register", "sign up", "registration", "registrieren", "registrierung"],
+  insideWords: ["register", "signup"],
+};
+
 /**
  * Words for the password that is valid now. They tell a form that changes a password from one that
  * asks for a new account's password twice.
@@ -486,16 +492,14 @@ export const FormVocabulary: Record<FormTopic, RoleVocabulary> = {
   signUp: {
     words: [
       ...AutoFillConstants.RegistrationKeywords,
-      "registration",
+      ...SignUpAddressWords.words,
       "create account",
       "create an account",
       "create your account",
       "new account",
-      "registrieren",
-      "registrierung",
       "konto erstellen",
     ],
-    insideWords: ["register", "signup"],
+    insideWords: SignUpAddressWords.insideWords,
   },
   newsletter: {
     words: [...AutoFillConstants.ComprehensiveNonLoginKeywords, "stay up to date"],
