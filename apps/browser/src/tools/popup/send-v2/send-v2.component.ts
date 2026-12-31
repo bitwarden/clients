@@ -4,6 +4,7 @@ import { toSignal } from "@angular/core/rxjs-interop";
 import { Router } from "@angular/router";
 import { combineLatest, distinctUntilChanged, map, shareReplay } from "rxjs";
 
+import { PremiumTrialChipComponent } from "@bitwarden/browser/billing/popup/premium-trial/premium-trial-chip.component";
 import { BrowserPremiumUpgradePromptService } from "@bitwarden/browser/billing/popup/services/browser-premium-upgrade-prompt.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { SendView } from "@bitwarden/common/tools/send/models/view/send.view";
@@ -37,6 +38,7 @@ import { SendFabComponent } from "./send-fab/send-fab.component";
     PopupPageComponent,
     PopupHeaderComponent,
     PopOutComponent,
+    PremiumTrialChipComponent,
     CurrentAccountComponent,
     SendFabComponent,
     SendTableV2Component,

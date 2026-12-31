@@ -2,6 +2,7 @@ import { Component } from "@angular/core";
 import { RouterModule } from "@angular/router";
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
+import { PremiumTrialChipComponent } from "@bitwarden/browser/billing/popup/premium-trial/premium-trial-chip.component";
 import { ItemModule } from "@bitwarden/components";
 import { GeneratorModule } from "@bitwarden/generator-components";
 
@@ -20,6 +21,7 @@ import { PopupPageComponent } from "../../../platform/popup/layout/popup-page.co
     CurrentAccountComponent,
     JslibModule,
     PopOutComponent,
+    PremiumTrialChipComponent,
     PopupHeaderComponent,
     PopupPageComponent,
     RouterModule,

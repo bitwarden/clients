@@ -17,6 +17,7 @@ import {
 import { CurrentAccountComponent } from "@bitwarden/browser/auth/popup/account-switching/current-account.component";
 import { FillAssistDefaultOnDialogService } from "@bitwarden/browser/autofill/popup/settings/fill-assist-default-on-dialog/fill-assist-default-on-dialog.service";
 import AutofillService from "@bitwarden/browser/autofill/services/autofill.service";
+import { PremiumTrialChipComponent } from "@bitwarden/browser/billing/popup/premium-trial/premium-trial-chip.component";
 import { PopOutComponent } from "@bitwarden/browser/platform/popup/components/pop-out.component";
 import { PopupHeaderComponent } from "@bitwarden/browser/platform/popup/layout/popup-header.component";
 import { PopupRouterCacheService } from "@bitwarden/browser/platform/popup/view-cache/popup-router-cache.service";
@@ -107,6 +108,14 @@ class CurrentAccountStubComponent {}
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class PopOutStubComponent {}
+
+@Component({
+  selector: "app-premium-trial-chip",
+  standalone: true,
+  template: "",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class PremiumTrialChipStubComponent {}
 
 @Component({
   selector: "blocked-injection-banner",
@@ -406,6 +415,7 @@ describe("VaultComponent", () => {
           PopupHeaderComponent,
           CurrentAccountComponent,
           PopOutComponent,
+          PremiumTrialChipComponent,
           BlockedInjectionBanner,
           FillAssistActiveBannerComponent,
           AtRiskPasswordCalloutComponent,
@@ -423,6 +433,7 @@ describe("VaultComponent", () => {
           PopupHeaderStubComponent,
           CurrentAccountStubComponent,
           PopOutStubComponent,
+          PremiumTrialChipStubComponent,
           BlockedInjectionBannerStubComponent,
           FillAssistActiveBannerStubComponent,
           VaultAtRiskCalloutStubComponent,
