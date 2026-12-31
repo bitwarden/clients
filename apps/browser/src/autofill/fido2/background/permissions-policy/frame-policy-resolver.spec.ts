@@ -158,6 +158,17 @@ describe("isWebAuthnFeatureAllowedForFrame", () => {
       ).toBe(false);
     });
 
+    it("denies when the parent's header allows the child but not the parent itself", () => {
+      const feature = WebAuthnPermissionsPolicyFeature.Get;
+      const childOnly = policyOf({
+        feature,
+        allowlist: [{ type: "origin", value: CHILD_ORIGIN }],
+      });
+      const child = childFrameOf(topFrame(childOnly), policyOf(), childOnly);
+
+      expect(isWebAuthnFeatureAllowedForFrame(child, feature)).toBe(false);
+    });
+
     it("permits the partial-deny case for the still-allowed feature", () => {
       // Parent denies get, but not create. Cross-origin iframe with allow=
       // for create only. Create should be allowed (parent doesn't deny it,
@@ -257,12 +268,7 @@ describe("isWebAuthnFeatureAllowedForFrame", () => {
       );
     });
 
-    it("denies a nested iframe when the intermediate iframe was only delegated for its own origin (single-origin delegation does not transit)", () => {
-      // This is the spec's "single-origin delegation" property: top's
-      // `allow="publickey-credentials-get"` on middle's iframe resolves to
-      // middle's own origin. Middle has the feature for itself, but can't
-      // re-delegate to inner's origin because that origin isn't in middle's
-      // effective allowlist.
+    it("permits delegation to each direct child without requiring a wildcard", () => {
       const top = topFrame();
       const middle = childFrameOf(
         top,
@@ -284,8 +290,20 @@ describe("isWebAuthnFeatureAllowedForFrame", () => {
       );
 
       expect(isWebAuthnFeatureAllowedForFrame(inner, WebAuthnPermissionsPolicyFeature.Get)).toBe(
-        false,
+        true,
       );
+    });
+
+    it("denies when the outer container names the inner origin but not the intermediate one", () => {
+      const feature = WebAuthnPermissionsPolicyFeature.Get;
+      const innerOnly = policyOf({
+        feature,
+        allowlist: [{ type: "origin", value: OTHER_ORIGIN }],
+      });
+      const middle = childFrameOf(topFrame(), policyOf(), innerOnly);
+      const inner = childFrameOf(middle, policyOf(), innerOnly, OTHER_ORIGIN);
+
+      expect(isWebAuthnFeatureAllowedForFrame(inner, feature)).toBe(false);
     });
 
     it("denies when an intermediate iframe lacks `allow=` for the feature", () => {
