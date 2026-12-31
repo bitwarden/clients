@@ -1,5 +1,12 @@
+import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree } from "@angular/router";
+import {
+  ActivatedRouteSnapshot,
+  provideRouter,
+  Router,
+  RouterStateSnapshot,
+  UrlTree,
+} from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, firstValueFrom, Observable, of } from "rxjs";
 
@@ -13,8 +20,12 @@ import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { UserId } from "@bitwarden/common/types/guid";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
+import { AnonLayoutWrapperComponent } from "@bitwarden/components";
 
 import { hasPremiumGuard } from "./has-premium.guard";
+
+@Component({ template: "", changeDetection: ChangeDetectionStrategy.OnPush })
+class TestPageComponent {}
 
 describe("hasPremiumGuard", () => {
   const route = Object.freeze({}) as ActivatedRouteSnapshot;
@@ -26,6 +37,7 @@ describe("hasPremiumGuard", () => {
     unlockedFeatureKeys: ["unlockedFeatureKey"],
   };
 
+  let router: Router;
   let configService: MockProxy<ConfigService>;
   let premiumUpgradeNudgeService: MockProxy<PremiumUpgradeNudgeService>;
   let premiumUpgradePromptService: MockProxy<PremiumUpgradePromptService>;
@@ -36,6 +48,11 @@ describe("hasPremiumGuard", () => {
     configService.getFeatureFlag.mockImplementation(async (flag) =>
       flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths ? enabled : false,
     );
+  }
+
+  function setPremium(hasPremium: boolean) {
+    premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(hasPremium);
+    billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(of(hasPremium));
   }
 
   function runGuard(): Observable<boolean | UrlTree> {
@@ -54,7 +71,27 @@ describe("hasPremiumGuard", () => {
 
     TestBed.configureTestingModule({
       providers: [
-        { provide: Router, useValue: { url: "/" } },
+        provideRouter([
+          { path: "", pathMatch: "full", redirectTo: "vault" },
+          {
+            path: "",
+            component: AnonLayoutWrapperComponent,
+            children: [
+              { path: "login", component: TestPageComponent },
+              { path: "lock", component: TestPageComponent },
+            ],
+          },
+          { path: "vault", component: TestPageComponent },
+          {
+            path: "organizations",
+            children: [{ path: "members", component: TestPageComponent }],
+          },
+          {
+            path: "report",
+            component: TestPageComponent,
+            canActivate: [hasPremiumGuard(nudgeOptions)],
+          },
+        ]),
         { provide: AccountService, useValue: { activeAccount$ } },
         { provide: ConfigService, useValue: configService },
         { provide: PremiumUpgradeNudgeService, useValue: premiumUpgradeNudgeService },
@@ -65,11 +102,14 @@ describe("hasPremiumGuard", () => {
         },
       ],
     });
+
+    router = TestBed.inject(Router);
   });
 
   describe("when the feature-based upgrade paths flag is on", () => {
-    beforeEach(() => {
+    beforeEach(async () => {
       setFlag(true);
+      await router.navigateByUrl("/vault");
     });
 
     it("allows navigation when the nudge service reports Premium", async () => {
@@ -112,8 +152,9 @@ describe("hasPremiumGuard", () => {
   });
 
   describe("when the feature-based upgrade paths flag is off", () => {
-    beforeEach(() => {
+    beforeEach(async () => {
       setFlag(false);
+      await router.navigateByUrl("/vault");
     });
 
     it("allows navigation for a Premium user", async () => {
@@ -143,6 +184,66 @@ describe("hasPremiumGuard", () => {
       await firstValueFrom(runGuard());
 
       expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
+    });
+  });
+
+  describe.each([
+    { flagState: "on", enabled: true },
+    { flagState: "off", enabled: false },
+  ])("opening a premium report with the flag $flagState", ({ enabled }) => {
+    beforeEach(() => {
+      setFlag(enabled);
+    });
+
+    it("returns a UrlTree to / when it blocks a free user on /login", async () => {
+      setPremium(false);
+      await router.navigateByUrl("/login");
+
+      const result = await firstValueFrom(runGuard());
+
+      expect(result).toBeInstanceOf(UrlTree);
+      expect(router.serializeUrl(result as UrlTree)).toBe("/");
+    });
+
+    it.each(["/login", "/lock?promptBiometric=true"])(
+      "sends a blocked free user to the vault from %s",
+      async (startUrl) => {
+        setPremium(false);
+        await router.navigateByUrl(startUrl);
+
+        await router.navigateByUrl("/report");
+
+        expect(router.url).toBe("/vault");
+      },
+    );
+
+    it("sends a blocked free user to the vault when the report is the first page opened", async () => {
+      setPremium(false);
+
+      await router.navigateByUrl("/report");
+
+      expect(router.url).toBe("/vault");
+    });
+
+    it.each(["/vault", "/organizations/members"])(
+      "keeps a blocked free user on %s",
+      async (startUrl) => {
+        setPremium(false);
+        await router.navigateByUrl(startUrl);
+
+        await router.navigateByUrl("/report");
+
+        expect(router.url).toBe(startUrl);
+      },
+    );
+
+    it("opens the report for a Premium user coming from /login", async () => {
+      setPremium(true);
+      await router.navigateByUrl("/login");
+
+      await router.navigateByUrl("/report");
+
+      expect(router.url).toBe("/report");
     });
   });
 });
