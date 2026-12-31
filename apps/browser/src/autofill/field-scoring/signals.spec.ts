@@ -464,10 +464,30 @@ describe("extractSignals", () => {
       expect(rolesOf("label", { "label-tag": label }).includes("oneTimeCode")).toBe(isOneTimeCode);
     });
 
-    it("is judged by each text on its own", () => {
-      const field = { "label-tag": "Class code", htmlName: "code" };
+    it.each<[string, Partial<AutofillField>]>([
+      ["label", { "label-tag": "Class code" }],
+      ["label around it", { "label-left": "Class code" }],
+      ["placeholder", { placeholder: "Enter Access Code" }],
+    ])("takes the word code in the name for the same if its %s says so", (_, field) => {
+      expect(rolesOf("nameOrId", { ...field, htmlName: "code" })).toEqual([]);
+      expect(rolesOf("longestMatch", { ...field, htmlName: "code" })).toEqual([]);
+    });
 
-      expect(rolesOf("label", field)).toEqual([]);
+    it.each([
+      "Enter the code from Google Authenticator",
+      "Code for your class",
+      "Verification code",
+      "Enter your 6-digit code",
+      "Class",
+    ])("leaves the word code in the name alone beside %j", (label) => {
+      const field = { "label-tag": label, htmlName: "code" };
+
+      expect(rolesOf("nameOrId", field)).toEqual(["oneTimeCode"]);
+    });
+
+    it("leaves a longer phrase for a code in the name alone", () => {
+      const field = { "label-tag": "Access code", htmlName: "otp_code" };
+
       expect(rolesOf("nameOrId", field)).toEqual(["oneTimeCode"]);
     });
   });

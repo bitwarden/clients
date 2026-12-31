@@ -493,6 +493,18 @@ describe("classifyFields", () => {
       expect(fillTypesOf(page).at(-1)).toBe("none");
     });
 
+    it("offers nothing on a code of something else with a plain name", () => {
+      const field = { htmlName: "code", placeholder: "Enter Access Code" };
+
+      expect(fillTypesOf(pageWith([field]))).toEqual(["none"]);
+    });
+
+    it("takes a code from an app for a one-time code", () => {
+      const code = text("Enter the code from Google Authenticator", { htmlName: "code" });
+
+      expect(answers(pageWith([code]))[0].role).toBe("oneTimeCode");
+    });
+
     it("offers nothing on a password input for a code", () => {
       expect(fillTypesOf(pageWith([password("Verification code")]))).toEqual(["none"]);
     });

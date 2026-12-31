@@ -268,10 +268,28 @@ function outsideLongerPhrases(found: Found<FieldRole>[]): Found<FieldRole>[] {
  * the word before the code counts, since the others may be about anything.
  */
 function isCodeOfSomethingElse(words: readonly string[]): boolean {
-  const saysNothing = (word: string) => wordsBesideCode.has(word) || /^\d+$/.test(word);
   return words.length <= MostWordsAboutCode
-    ? !words.every(saysNothing)
-    : !words.some((word, i) => weakCodePhrases.has(word) && (i === 0 || saysNothing(words[i - 1])));
+    ? !words.every(saysNothingOfCode)
+    : !words.some(
+        (word, i) => weakCodePhrases.has(word) && (i === 0 || saysNothingOfCode(words[i - 1])),
+      );
+}
+
+function saysNothingOfCode(word: string): boolean {
+  return wordsBesideCode.has(word) || /^\d+$/.test(word);
+}
+
+/**
+ * True if the word right before a "code" says that it is one for something else. Unlike above, the
+ * rest of the text does not count: "the code from Google Authenticator" is a one-time code.
+ */
+function namesOtherCode(text: unknown): boolean {
+  return (
+    typeof text === "string" &&
+    toWords(text)
+      .slice(0, MaxWords)
+      .some((word, i, words) => codeOnly.has(word) && i > 0 && !saysNothingOfCode(words[i - 1]))
+  );
 }
 
 /** "Search by name or email" names what to search for, not what the field holds. */
@@ -319,22 +337,26 @@ type FieldEvidence = FieldWords & {
 };
 
 function readField(field: AutofillField): FieldEvidence {
-  const ownLabels = findRoles(field, [
-    field["label-tag"],
-    field["label-aria"],
-    field["label-data"],
-  ]);
   const hasOwnLabel = !!(field["label-tag"] || field["label-aria"] || field["label-data"]);
   // Text around a field may belong to another one, so it counts only without a real label.
-  const label = hasOwnLabel
-    ? ownLabels
-    : findRoles(field, [field["label-left"], field["label-top"]]);
+  const labels = hasOwnLabel
+    ? [field["label-tag"], field["label-aria"], field["label-data"]]
+    : [field["label-left"], field["label-top"]];
+  const label = findRoles(field, labels);
+  const placeholderOrTitle = findRoles(field, [field.placeholder, field.title]);
   const nameOrId = findRolesInAttributes(field, [
     field.htmlName,
     field.htmlID,
     field["data-stripe"],
   ]);
-  const placeholderOrTitle = findRoles(field, [field.placeholder, field.title]);
+  const isOtherCode =
+    nameOrId.get("oneTimeCode") === "code" &&
+    !label.has("oneTimeCode") &&
+    !placeholderOrTitle.has("oneTimeCode") &&
+    [...labels, field.placeholder].some(namesOtherCode);
+  if (isOtherCode) {
+    nameOrId.delete("oneTimeCode");
+  }
 
   const evidence = withoutGeneralCardWords(
     withPinAsPassword(

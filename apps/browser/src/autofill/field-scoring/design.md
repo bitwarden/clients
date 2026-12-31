@@ -67,6 +67,8 @@ A few words are read with care, because they mean something else more often than
 - **"Code" or "pin" on its own** is a one-time code only if every other word of the text is filler, as
   in "enter your code". A class code or a customer code is something else. In a text of more than
   twelve words only the word before it has to be filler, since the others may be about anything.
+- **"Code" on its own in a name or id** does not count beside a label or placeholder for another code,
+  such as "Access code". Only the word right before "code" decides that.
 - **A password input that names a code**, and no password, wants nothing, except in a card form. No
   saved password belongs there.
 - **A form's only visible password** is the current one, unless its words or `autocomplete` name a

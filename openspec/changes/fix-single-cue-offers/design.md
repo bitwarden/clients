@@ -103,6 +103,7 @@ Unwanted offers are T0 / T1 / T2 / T3. Right offers and values filled are T2 / T
 | Shared `autocomplete`      | 0 / 0 / 6 / 2   | 775 / 516    | 526 / 342 | 0    |
 | Email in a dropdown        | 0 / 0 / 5 / 2   | 776 / 516    | 526 / 342 | 0    |
 | Dates with a day           | 0 / 0 / 5 / 2   | 776 / 516    | 526 / 342 | 0    |
+| Code with a plain name     | 0 / 0 / 5 / 1   | 776 / 517    | 526 / 342 | 0    |
 
 **Name of a thing was left out.** It removed 3 unwanted offers and lost 1 right one: a first name whose label is misspelled on its page. No value was lost, as that field had been filled with a wrong one. Decision 1 allows no loss, so Cesar decided against an exception, and against a further rule that would fit this page only.
 
