@@ -571,11 +571,36 @@ export class BrowserApi {
   }
 
   /**
+   * Returns true if an extension page is open in its own tab (`uilocation=tab`), e.g. the import flow.
+   *
+   * Uses `chrome.runtime.getContexts()` on MV3 (Chrome/Edge),
+   * and falls back to `chrome.extension.getViews()` for MV2 (Firefox) and Safari.
+   */
+  static async isExtensionTabOpen(): Promise<boolean> {
+    if (
+      typeof (chrome.runtime as any).getContexts === "function" &&
+      BrowserApi.isManifestVersion(3)
+    ) {
+      const contexts = await chrome.runtime.getContexts({});
+      return contexts.some(
+        (c) => c.contextType === "TAB" && c.documentUrl?.includes("uilocation=tab"),
+      );
+    }
+
+    return BrowserApi.getExtensionViews({ type: "tab" }).some((v) =>
+      v.location.href.includes("uilocation=tab"),
+    );
+  }
+
+  /**
    * Returns true if any extension view is currently active/focused.
    *
    * - Main popup: always considered focused (auto-closes on blur).
    * - Sidebar: always considered focused (always visible).
    * - Popout windows: only focused if the window is currently focused.
+   * - Extension tabs (`uilocation=tab`, e.g. the import flow): only focused if the tab is the selected tab
+   *   of a focused window, like popouts. A native file picker is covered separately, by a short, fixed
+   *   timeout suppression while it is open.
    *
    * Uses `chrome.runtime.getContexts()` on MV3 (Chrome/Edge),
    * and falls back to `chrome.extension.getViews()` for MV2 (Firefox) and Safari.
@@ -605,6 +630,15 @@ export class BrowserApi {
           return true;
         }
       }
+
+      const extensionTabs = contexts.filter(
+        (c) => c.contextType === "TAB" && c.documentUrl?.includes("uilocation=tab"),
+      );
+      for (const context of extensionTabs) {
+        if (await BrowserApi.isExtensionTabFocused(context.tabId)) {
+          return true;
+        }
+      }
       return false;
     }
 
@@ -616,8 +650,24 @@ export class BrowserApi {
     return BrowserApi.getExtensionViews({ type: "tab" }).some(
       (v) =>
         v.location.href.includes("uilocation=sidebar") ||
-        (v.location.href.includes("uilocation=popout") && v.document.hasFocus()),
+        ((v.location.href.includes("uilocation=popout") ||
+          v.location.href.includes("uilocation=tab")) &&
+          v.document.hasFocus()),
     );
+  }
+
+  // A tab that closed mid-check, or a window that no longer resolves, is not focused.
+  private static async isExtensionTabFocused(tabId: number): Promise<boolean> {
+    try {
+      const tab = await BrowserApi.getTab(tabId);
+      if (tab?.active !== true) {
+        return false;
+      }
+      const win = await BrowserApi.getWindowById(tab.windowId);
+      return win?.focused === true;
+    } catch {
+      return false;
+    }
   }
 
   static createNewTab(url: string, active = true): Promise<chrome.tabs.Tab> {

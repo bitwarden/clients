@@ -46,6 +46,24 @@ describe("BrowserPopupUtils", () => {
     });
   });
 
+  describe("inExtensionTab", () => {
+    it("should return true if the window URL contains uilocation=tab", () => {
+      const win = {
+        location: { href: "https://jest-testing.com?uilocation=tab#/import-source-select" },
+      } as Window;
+
+      expect(BrowserPopupUtils.inExtensionTab(win)).toBe(true);
+    });
+
+    it("should return false if the window URL does not contain uilocation=tab", () => {
+      const win = {
+        location: { href: "https://jest-testing.com?uilocation=popout" },
+      } as Window;
+
+      expect(BrowserPopupUtils.inExtensionTab(win)).toBe(false);
+    });
+  });
+
   describe("inPopout", () => {
     it("should return true if the window contains the popout query param", () => {
       const win = { location: { href: "https://jest-testing.com?uilocation=popout" } } as Window;
@@ -93,6 +111,41 @@ describe("BrowserPopupUtils", () => {
       const win = { location: { href: "https://jest-testing.com?uilocation=sidebar" } } as Window;
 
       expect(BrowserPopupUtils.inPopup(win)).toBe(false);
+    });
+  });
+
+  describe("isInTab", () => {
+    const currentTab = (tab: chrome.tabs.Tab | undefined) =>
+      jest.spyOn(BrowserApi, "getCurrentTab").mockResolvedValue(tab as chrome.tabs.Tab);
+
+    it("returns false when there is no current tab", async () => {
+      currentTab(undefined);
+
+      await expect(BrowserPopupUtils.isInTab()).resolves.toBe(false);
+    });
+
+    it("returns false when the tab has no extension views", async () => {
+      currentTab(createChromeTabMock({ id: 5 }));
+      jest.spyOn(BrowserApi, "getExtensionViews").mockReturnValue([]);
+
+      await expect(BrowserPopupUtils.isInTab()).resolves.toBe(false);
+    });
+
+    it("returns true when this window is one of the tab's extension views", async () => {
+      currentTab(createChromeTabMock({ id: 5 }));
+      jest.spyOn(BrowserApi, "getExtensionViews").mockReturnValue([window]);
+
+      await expect(BrowserPopupUtils.isInTab()).resolves.toBe(true);
+      expect(BrowserApi.getExtensionViews).toHaveBeenCalledWith({ tabId: 5, type: "tab" });
+    });
+
+    // Safari returns the active tab from tabs.getCurrent() for a toolbar popup. When that tab is
+    // an extension page, such as the import tab, it is not this popup.
+    it("returns false when the tab's extension views are other pages", async () => {
+      currentTab(createChromeTabMock({ id: 5 }));
+      jest.spyOn(BrowserApi, "getExtensionViews").mockReturnValue([{} as Window]);
+
+      await expect(BrowserPopupUtils.isInTab()).resolves.toBe(false);
     });
   });
 

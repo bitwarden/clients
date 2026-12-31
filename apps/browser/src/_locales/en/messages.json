@@ -1136,6 +1136,12 @@
   "loginExpired": {
     "message": "Your login session has expired."
   },
+  "importSessionTimedOutLock": {
+    "message": "Session timed out. Unlock to restart your import."
+  },
+  "importSessionTimedOutLogout": {
+    "message": "Session timed out. Log in to restart your import."
+  },
   "logIn": {
     "message": "Log in"
   },
