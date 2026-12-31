@@ -76,6 +76,8 @@ A few words are read with care, because they mean something else more often than
   code, such as a name of "verification_code".
 - **`autocomplete="new-password"`** counts on password inputs only. On other fields, sites use it to
   keep the browser from suggesting values.
+- **One `autocomplete` value on several dropdowns** of a form counts only on those whose own words name
+  its role, if any do. Pages copy the value of "State" to unrelated questions.
 - **"Number" on its own** is a card number only if another field of the form names a card. Elsewhere
   it is part of an order number or a number of guests.
 - **A card number nearby** strengthens the card roles that a field's own words or `autocomplete`

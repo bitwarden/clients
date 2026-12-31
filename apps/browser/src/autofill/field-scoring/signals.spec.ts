@@ -301,6 +301,43 @@ describe("extractSignals", () => {
     );
   });
 
+  describe("an autocomplete value on several dropdowns", () => {
+    const dropdown = (label: string, more: Partial<AutofillField> = {}) => ({
+      ...{ type: "select-one", tagName: "select", autoCompleteType: "address-level1" },
+      ...{ "label-tag": label, ...more },
+    });
+
+    it("counts only on those whose own words name its role", () => {
+      expect(rolesOf("autocomplete", dropdown("Grower type"), dropdown("State"))).toEqual([]);
+      expect(rolesOf("autocomplete", dropdown("State"), dropdown("Grower type"))).toEqual([
+        "addressLevel1",
+      ]);
+    });
+
+    it("counts on every one of them if none names its role", () => {
+      const fields = [dropdown("Grower type"), dropdown("Growing method")];
+
+      expect(rolesOf("autocomplete", ...fields)).toEqual(["addressLevel1"]);
+    });
+
+    it.each<[string, Partial<AutofillField>]>([
+      ["a text field", { "label-tag": "State", autoCompleteType: "address-level1" }],
+      ["a dropdown with another value", dropdown("State", { autoCompleteType: "off" })],
+      [
+        "a dropdown for another address",
+        dropdown("State", { autoCompleteType: "billing address-level1" }),
+      ],
+    ])("counts beside %s that names its role", (_, other) => {
+      expect(rolesOf("autocomplete", dropdown("Grower type"), other)).toEqual(["addressLevel1"]);
+    });
+
+    it("is the same value in another case", () => {
+      const state = dropdown("State", { autoCompleteType: " Address-Level1" });
+
+      expect(rolesOf("autocomplete", dropdown("Grower type"), state)).toEqual([]);
+    });
+  });
+
   describe("input type", () => {
     it("reads a password input that says which it is as a current or a new password", () => {
       const field = { type: "password", "label-tag": "Password" };

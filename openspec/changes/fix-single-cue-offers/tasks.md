@@ -19,7 +19,7 @@ A line marked `-` is a loss. The rule stays only if there is none, see Decision 
 For each: write the scenarios as tests in `signals.spec.ts` or `classifier.spec.ts` with made-up page details, see them fail, add the rule, score it, note the figures under Results in this change's `design.md`, and describe the rule in `field-scoring/design.md`.
 
 - [x] 2.1 Name of a thing: tried, scored and left out, because it lost a right offer. See Results in design.md
-- [ ] 2.2 One `autocomplete` value on several dropdowns; verify the scenarios of "Autocomplete shared by several dropdowns" and score it
+- [x] 2.2 One `autocomplete` value on several dropdowns; verify the scenarios of "Autocomplete shared by several dropdowns" and score it
 - [ ] 2.3 No email in a dropdown; verify the scenario of "Email in a dropdown" and score it
 - [ ] 2.4 No expiry date with a day; verify the scenarios of "Dates with a day" and score it
 - [ ] 2.5 Code of something else with a plain name; verify the scenarios of "Codes in context" and score it

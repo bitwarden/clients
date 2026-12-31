@@ -513,7 +513,9 @@ function isSearchBox(field: AutofillField): boolean {
  * login screens may hide its password.
  */
 export function extractSignals({ form, pageAddress, fields }: FieldGroup): GroupSignals {
-  const read = withoutListRows(fields.map((field) => [field, readField(field)] as const));
+  const read = withoutSharedAutocomplete(
+    withoutListRows(fields.map((field) => [field, readField(field)] as const)),
+  );
   const hasCardFields = read.some(([, found]) => plainlyNamesCard(found));
   const evidence = new Map(
     hasCardFields ? read : read.map(([field, found]) => [field, withoutLoneNumber(found)]),
@@ -598,6 +600,31 @@ function withoutListRows(
       !found.nameOrId.size &&
       !found.named.has("oneTimeCode");
     return [field, isInListRow ? withoutWords(found, () => true) : found] as const;
+  });
+}
+
+/**
+ * Takes an `autocomplete` value that several dropdowns declare from those whose own words do not name
+ * its role, if the words of another one do. Pages copy the value of "State" to unrelated questions.
+ */
+function withoutSharedAutocomplete(
+  read: (readonly [AutofillField, FieldEvidence])[],
+): (readonly [AutofillField, FieldEvidence])[] {
+  const valueOf = ({ autoCompleteType }: AutofillField) => autoCompleteType?.trim().toLowerCase();
+  const namesItsRole = (found: FieldEvidence) =>
+    wordsOf(found).some((matches) => [...found.autocomplete].some((role) => matches.has(role)));
+  const valuesInWords = new Set(
+    read
+      .filter(([field, found]) => isDropdown(field) && namesItsRole(found))
+      .map(([field]) => valueOf(field)),
+  );
+  return read.map(([field, found]) => {
+    const isCopied =
+      isDropdown(field) &&
+      found.autocomplete.size > 0 &&
+      !namesItsRole(found) &&
+      valuesInWords.has(valueOf(field));
+    return [field, isCopied ? evidenceFrom(found, noRoles) : found] as const;
   });
 }
 
@@ -760,6 +787,10 @@ function asksForNewAccount(field: AutofillField): boolean {
 
 function isTextInput({ tagName, type }: AutofillField): boolean {
   return (tagName ?? "input") === "input" && (!type || textInputTypes.has(type));
+}
+
+function isDropdown({ tagName, type }: AutofillField): boolean {
+  return tagName === "select" || type === "select-one" || type === "select-multiple";
 }
 
 function isTextArea({ tagName, type }: AutofillField): boolean {

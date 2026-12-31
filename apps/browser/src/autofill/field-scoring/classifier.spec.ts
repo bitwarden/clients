@@ -597,6 +597,35 @@ describe("classifyFields", () => {
       expect(answers(page)[2]).toMatchObject({ role: "country", fillType: "Identity" });
     });
 
+    describe("that declare the same autocomplete value", () => {
+      const declared = (label: string) => list(label, [], { autoCompleteType: "address-level1" });
+
+      it("offers an identity on the state only, not on unrelated questions", () => {
+        const page = pageWith([
+          ...[text("First name"), text("Last name"), text("Street address"), text("City")],
+          declared("State"),
+          declared("Choose what best describes you"),
+          declared("Primary growing method"),
+        ]);
+
+        const [state, ...questions] = answers(page).slice(4);
+        expect(state).toMatchObject({ role: "addressLevel1", fillType: "Identity" });
+        expect(questions.map(({ fillType }) => fillType)).toEqual(["none", "none"]);
+      });
+
+      it("takes both for a state if both say so", () => {
+        const page = pageWith([declared("State"), declared("State")]);
+
+        expect(answers(page).map(({ role }) => role)).toEqual(["addressLevel1", "addressLevel1"]);
+      });
+
+      it("believes the value on the only one, whatever its label", () => {
+        const page = pageWith([text("City"), declared("Please choose")]);
+
+        expect(answers(page)[1].role).toBe("addressLevel1");
+      });
+    });
+
     it("believes autocomplete about a list it does not know", () => {
       const countries = ["Tir A", "Tir B", "Tir C", "Tir D", "Tir E"];
       const field = list("Country", countries, { autoCompleteType: "country" });
