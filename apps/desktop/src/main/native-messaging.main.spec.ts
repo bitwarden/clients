@@ -316,6 +316,15 @@ describe("NativeMessagingMain", () => {
         );
       });
 
+      it("installs the manifest for Roar", async () => {
+        const roar = path.join(home, "Library", "Application Support", "Roar");
+        mkdirSync(roar, { recursive: true });
+
+        await sut.generateManifests();
+
+        expect(manifestIn(roar)).toEqual(expect.objectContaining({ path: binary }));
+      });
+
       it("still installs the other browsers when the Mozilla directory cannot be created", async () => {
         mkdirSync(firefoxProfiles, { recursive: true });
         mkdirSync(chrome, { recursive: true });
