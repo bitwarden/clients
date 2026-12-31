@@ -40,6 +40,9 @@ export const TrendWidgetViewType = Object.freeze({
 } as const);
 export type TrendWidgetViewType = (typeof TrendWidgetViewType)[keyof typeof TrendWidgetViewType];
 
+// Counts are whole numbers; small orgs still get a readable 0 to 5 scale.
+const COUNT_AXIS_CONFIG = { yTickPrecision: 0, ySuggestedMax: 5 } as const;
+
 export interface TrendWidgetData {
   timeframe: TimePeriod;
   dataView: TrendWidgetViewType;
@@ -189,12 +192,13 @@ export class TrendWidgetComponent {
 
     if (timespan === TimePeriod.AllTime && dataPoints.length > 0) {
       const range = this.getAllTimeRange(dataPoints);
-      return { xAxisType: "datetime", autoSkip: false, ...range };
+      return { xAxisType: "datetime", autoSkip: false, ...COUNT_AXIS_CONFIG, ...range };
     }
 
     const tickConfig = this.getTimeUnitAndFormat(timespan);
     return {
       xAxisType: "datetime",
+      ...COUNT_AXIS_CONFIG,
       xMin: this.getXMinForTimespan(timespan),
       xMax: this.getXMaxForTimespan(timespan),
       ...tickConfig,

@@ -45,6 +45,8 @@ const sourceChart = {
       },
       y: {
         beginAtZero: true,
+        suggestedMax: 5,
+        ticks: { precision: 0 },
         title: { text: "Y Axis Label" },
       },
     },
@@ -112,6 +114,17 @@ describe("ChartExportService", () => {
         fileName: "test-chart.png",
         blobData: expect.any(Blob),
         blobOptions: { type: "image/png" },
+      });
+    });
+
+    it("copies the source chart's y-axis scale settings into the exported chart", () => {
+      service.downloadAsPNG("line", sourceChart, "test-chart.png");
+
+      const exportConfig = (Chart as jest.MockedClass<typeof Chart>).mock.lastCall?.[1] as any;
+      expect(exportConfig.options.scales.y).toMatchObject({
+        beginAtZero: true,
+        suggestedMax: 5,
+        ticks: { precision: 0 },
       });
     });
   });

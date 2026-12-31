@@ -442,6 +442,32 @@ describe("TrendWidgetComponent", () => {
     });
   });
 
+  describe("lineChartConfiguration y-axis", () => {
+    const allTimespans = Object.values(TimePeriod);
+
+    it.each(allTimespans)(
+      "uses whole-number ticks and a 0 to 5 minimum scale for %s",
+      (timespan) => {
+        fixture.componentRef.setInput("data", mockData);
+        component.selectedTimespan.set(timespan);
+        fixture.detectChanges();
+
+        expect(getChartConfig(fixture)).toMatchObject({ yTickPrecision: 0, ySuggestedMax: 5 });
+      },
+    );
+
+    it.each(allTimespans)(
+      "keeps the same y-axis for %s when there are no data points",
+      (timespan) => {
+        fixture.componentRef.setInput("data", { ...mockData, dataPoints: [] });
+        component.selectedTimespan.set(timespan);
+        fixture.detectChanges();
+
+        expect(getChartConfig(fixture)).toMatchObject({ yTickPrecision: 0, ySuggestedMax: 5 });
+      },
+    );
+  });
+
   describe("download button", () => {
     beforeEach(() => {
       fixture.componentRef.setInput("data", mockData);
