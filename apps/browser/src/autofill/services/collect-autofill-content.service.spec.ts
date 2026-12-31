@@ -2503,6 +2503,20 @@ describe("CollectAutofillContentService", () => {
 
       expect(labelTag).toEqual("Helper text");
     });
+
+    it("does not collect CSS text from a sibling style element", () => {
+      document.body.innerHTML = `
+        <div>
+          <input type="text" name="toggle" id="toggle-id">
+          <style>.email-input { color: red; }</style>
+        </div>
+      `;
+      const element = document.querySelector("#toggle-id") as FillableFormFieldElement;
+
+      const labelTag = collectAutofillContentService["createAutofillFieldRightLabel"](element);
+
+      expect(labelTag).toEqual("");
+    });
   });
 
   describe("createAutofillFieldLeftLabel", () => {
@@ -2566,6 +2580,35 @@ describe("CollectAutofillContentService", () => {
       const labelTag = collectAutofillContentService["createAutofillFieldLeftLabel"](element);
 
       expect(labelTag).toEqual("Helpful label");
+    });
+
+    it("does not collect CSS text from a preceding style element", () => {
+      document.body.innerHTML = `
+        <div>
+          <style>.email-badge { display: none; }</style>
+          <input type="text" name="toggle" id="toggle-id">
+        </div>
+      `;
+      const element = document.querySelector("#toggle-id") as FillableFormFieldElement;
+
+      const labelTag = collectAutofillContentService["createAutofillFieldLeftLabel"](element);
+
+      expect(labelTag).toEqual("");
+    });
+
+    it("stops at a preceding style element while keeping adjacent label text", () => {
+      document.body.innerHTML = `
+        <div>
+          <style>.email-badge { display: none; }</style>
+          <span>Username</span>
+          <input type="text" id="username-id">
+        </div>
+      `;
+      const element = document.querySelector("#username-id") as FillableFormFieldElement;
+
+      const labelTag = collectAutofillContentService["createAutofillFieldLeftLabel"](element);
+
+      expect(labelTag).toEqual("Username");
     });
   });
 
@@ -2748,6 +2791,7 @@ describe("CollectAutofillContentService", () => {
       "option",
       "script",
       "select",
+      "style",
       "table",
       "textarea",
     ];
