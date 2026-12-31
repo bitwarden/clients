@@ -20,14 +20,9 @@ describe("CLI storage emissions", () => {
     fs.rmSync(dir, { recursive: true, force: true });
   });
 
-  itFollowsEmissionSpec(
-    "LowdbStorageService",
-    async () => {
-      const service = new LowdbStorageService(mock<LogService>(), null, dir, false, true);
-      await service.init();
-      return service;
-    },
-    // Stores null instead of removing the key.
-    ["nullSave"],
-  );
+  itFollowsEmissionSpec("LowdbStorageService", async () => {
+    const service = new LowdbStorageService(mock<LogService>(), null, dir, false, true);
+    await service.init();
+    return service;
+  });
 });
