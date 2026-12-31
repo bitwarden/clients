@@ -435,6 +435,26 @@ describe("VaultComponent", () => {
 
       expect(organizationWarningsService.showInactiveSubscriptionDialog$).not.toHaveBeenCalled();
     });
+
+    it("does not show again when the same organization is emitted again", () => {
+      organizations$.next([organization]);
+      organizations$.next([buildOrganization(organizationId, "Acme corporation")]);
+
+      expect(organizationWarningsService.showInactiveSubscriptionDialog$).toHaveBeenCalledTimes(1);
+    });
+
+    it("stays subscribed to the dialog until the page is destroyed", () => {
+      const dialog$ = new Subject<void>();
+      organizationWarningsService.showInactiveSubscriptionDialog$.mockReturnValue(dialog$);
+
+      organizations$.next([organization]);
+
+      expect(dialog$.observed).toBe(true);
+
+      fixture.destroy();
+
+      expect(dialog$.observed).toBe(false);
+    });
   });
 
   describe("ciphers", () => {

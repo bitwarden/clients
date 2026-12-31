@@ -12,7 +12,16 @@ import {
 } from "@angular/core";
 import { takeUntilDestroyed, toObservable, toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, Router, RouterLink } from "@angular/router";
-import { combineLatest, filter, firstValueFrom, map, shareReplay, switchMap, take } from "rxjs";
+import {
+  combineLatest,
+  distinctUntilChanged,
+  filter,
+  firstValueFrom,
+  map,
+  shareReplay,
+  switchMap,
+  take,
+} from "rxjs";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
@@ -362,6 +371,8 @@ export class VaultComponent implements OnInit {
       switchMap((userId) => this.organizationService.organizations$(userId)),
       filter((organizations) => organizations.length === 1),
       map((organizations) => organizations[0]),
+      // Every sync emits the organizations again, which would otherwise reopen the dialog.
+      distinctUntilChanged((previous, current) => previous.id === current.id),
       switchMap((organization) =>
         this.organizationWarningsService.showInactiveSubscriptionDialog$(organization),
       ),
