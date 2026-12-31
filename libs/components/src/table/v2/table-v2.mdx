@@ -250,6 +250,7 @@ preference. A **Customize** button then appears in the toolbar.
 
 - Register the `stateKey` in `TABLE_STATE_KEYS` (`table-state-keys.ts`).
 - A `removable` column without a `label` is ignored and stays visible.
+- Hiding the sorted column falls back to `defaultSort`.
 - `displayedColumns` decides which columns are available; the user's choice hides a subset of those.
 - Not offered in `list` presentation.
 - Leave the row's identity column and any row-action columns unmarked, so the table can't be
@@ -339,6 +340,10 @@ sortByName = (a: User, b: User) => a.name.localeCompare(b.name);
   <bit-cell *bitCellDef="table.columns.name; let row">{{ row.name }}</bit-cell>
 </bit-column>
 ```
+
+The sort's `column` must be a `sortable` column, unless the `SortState` includes its own `fn`.
+Otherwise the table shows `defaultSort`, and applies the requested sort if that column appears
+later.
 
 Bind `[(sort)]` to a `SortState` signal (`{ column, direction }`) to read the current sort or set it
 programmatically — for example, to persist and restore it:

@@ -95,6 +95,104 @@ class FilterSeedHostComponent {
   readonly filtersInput = signal<{ type?: string } | undefined>(undefined);
 }
 
+type SortRow = { name: string; date: string; folder: string };
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    BitTableV2Component,
+    BitColumnComponent,
+    BitCellDefDirective,
+    BitHeaderCellComponent,
+    BitCellComponent,
+  ],
+  template: `
+    <bit-table-v2 [tableDef]="table" queryParam="vault">
+      <bit-column sortable defaultSort="asc">
+        <bit-header-cell>Name</bit-header-cell>
+        <bit-cell *bitCellDef="table.columns.name; let row">{{ row.name }}</bit-cell>
+      </bit-column>
+      <bit-column>
+        <bit-header-cell>Folder</bit-header-cell>
+        <bit-cell *bitCellDef="table.columns.folder; let row">{{ row.folder }}</bit-cell>
+      </bit-column>
+      <!-- Mirrors a flag-gated column that registers after the table's first render. -->
+      @if (showDate()) {
+        <bit-column sortable>
+          <bit-header-cell>Date</bit-header-cell>
+          <bit-cell *bitCellDef="table.columns.date; let row">{{ row.date }}</bit-cell>
+        </bit-column>
+      }
+    </bit-table-v2>
+  `,
+})
+class SortHostComponent {
+  protected readonly table = defineTable<SortRow>(
+    signal<SortRow[]>([
+      { name: "a", date: "2", folder: "z" },
+      { name: "b", date: "1", folder: "y" },
+    ]),
+  );
+  readonly showDate = signal(false);
+}
+
+describe("BitTableV2Component sort from the URL", () => {
+  async function setup(url: string) {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: "**", component: SortHostComponent }]),
+        { provide: I18nService, useValue: mockI18nService },
+        { provide: DialogService, useValue: mockDialogService },
+      ],
+    });
+    const harness = await RouterTestingHarness.create(url);
+    const host = harness.routeDebugElement!.componentInstance as SortHostComponent;
+    const table = harness.fixture.debugElement.query(By.directive(BitTableV2Component))
+      .componentInstance as BitTableV2Component<SortRow>;
+    const showDate = async () => {
+      host.showDate.set(true);
+      harness.detectChanges();
+      await harness.fixture.whenStable();
+    };
+    return { harness, table, showDate, router: TestBed.inject(Router) };
+  }
+
+  it("shows the default sort while the URL's column hasn't registered", async () => {
+    const { table, router } = await setup("/?vault.sort=date&vault.direction=desc");
+
+    expect(table.sort()).toEqual({ column: "name", direction: "asc" });
+    expect(table.sorted().map((r) => r.name)).toEqual(["a", "b"]);
+    expect(router.url).toContain("vault.sort=date");
+  });
+
+  it("applies the URL's sort once its column registers", async () => {
+    const { table, showDate } = await setup("/?vault.sort=date&vault.direction=asc");
+
+    await showDate();
+
+    expect(table.sort()).toEqual({ column: "date", direction: "asc" });
+    expect(table.sorted().map((r) => r.name)).toEqual(["b", "a"]);
+  });
+
+  it("drops the URL's sort once another sort is chosen", async () => {
+    const { table, showDate, harness, router } = await setup("/?vault.sort=date");
+
+    table.sort.set({ column: "name", direction: "desc" });
+    harness.detectChanges();
+    await harness.fixture.whenStable();
+    await showDate();
+
+    expect(table.sort()).toEqual({ column: "name", direction: "desc" });
+    expect(router.url).not.toContain("vault.sort=date");
+  });
+
+  it("ignores a column that isn't sortable", async () => {
+    const { table } = await setup("/?vault.sort=folder");
+
+    expect(table.sort()).toEqual({ column: "name", direction: "asc" });
+  });
+});
+
 describe("BitTableV2Component (router integration)", () => {
   async function setup(url: string) {
     TestBed.configureTestingModule({
