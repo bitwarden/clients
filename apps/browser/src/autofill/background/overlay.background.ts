@@ -160,9 +160,11 @@ export class OverlayBackground implements OverlayBackgroundInterface {
   private readonly addNewVaultItem$ = new Subject<CurrentAddNewItemData>();
   private readonly requestGeneratedPassword$ = new Subject<GenerateRequest>();
   private readonly clearGeneratedPassword$ = new Subject<void>();
-  private readonly inlineMenuVisibility$ = new BehaviorSubject<
-    InlineMenuVisibilitySetting | undefined
-  >(undefined);
+  private readonly inlineMenuVisibility$ = new BehaviorSubject<InlineMenuVisibilitySetting>(
+    AutofillOverlayVisibility.Off,
+  );
+  private inlineMenuVisibilityInitialized = false;
+  private inlineMenuVisibilityInitPromise: Promise<void> | null = null;
   private credential$ = new BehaviorSubject<string>("");
   private credentialPipelineSubscription: Subscription | undefined;
   private pageDetailsForTab: PageDetailsForTab = {};
@@ -318,6 +320,7 @@ export class OverlayBackground implements OverlayBackgroundInterface {
    */
   async init() {
     this.setupExtensionListeners();
+    this.initInlineMenuVisibility();
     const yieldedPassword$ = merge(
       this.generatorService.generate$({
         on$: this.requestGeneratedPassword$,
@@ -352,13 +355,43 @@ export class OverlayBackground implements OverlayBackgroundInterface {
         )
         .subscribe(this.credential$);
     }
+
+    await this.inlineMenuVisibilityInitPromise;
+  }
+
+  private initInlineMenuVisibility() {
+    if (this.inlineMenuVisibilityInitPromise !== null) {
+      return;
+    }
+
+    this.inlineMenuVisibilityInitPromise = new Promise<void>((resolve) => {
+      const markInitialized = () => {
+        if (!this.inlineMenuVisibilityInitialized) {
+          this.inlineMenuVisibilityInitialized = true;
+          resolve();
+        }
+      };
+
+      this.autofillSettingsService.inlineMenuVisibility$.subscribe({
+        next: (visibility) => {
+          this.inlineMenuVisibility$.next(visibility);
+          markInitialized();
+        },
+        error: (error: unknown) => {
+          this.logService.error(error);
+          markInitialized();
+        },
+        complete: () => {
+          markInitialized();
+        },
+      });
+    });
   }
 
   /**
    * Initializes event observables that handle events which affect the overlay's behavior.
    */
   private initOverlayEventObservables() {
-    this.autofillSettingsService.inlineMenuVisibility$?.subscribe(this.inlineMenuVisibility$);
     this.updateOverlayCiphers$
       .pipe(
         throttleTime(100, undefined, { leading: true, trailing: true }),
@@ -2664,23 +2697,25 @@ export class OverlayBackground implements OverlayBackgroundInterface {
 
   /**
    * Runs `action` only when the inline menu is enabled. Reads synchronously from the
-   * cached `BehaviorSubject` once initialized, and falls back to awaiting the setting
-   * if a message arrives before the initial storage emission (e.g. on service worker cold start).
+   * cached `BehaviorSubject` once `init()` receives the initial setting emission, and
+   * awaits the shared initialization promise if a message arrives before that emission.
    */
   private runIfInlineMenuEnabled(action: () => void | Promise<unknown>): void {
-    const visibility = this.inlineMenuVisibility$.value;
-    if (visibility === AutofillOverlayVisibility.Off) {
+    if (this.inlineMenuVisibilityInitialized) {
+      if (this.inlineMenuVisibility$.value !== AutofillOverlayVisibility.Off) {
+        void Promise.resolve(action()).catch((error) => this.logService.error(error));
+      }
       return;
     }
 
-    if (visibility !== undefined) {
-      void Promise.resolve(action()).catch((error) => this.logService.error(error));
+    const initPromise = this.inlineMenuVisibilityInitPromise;
+    if (initPromise === null) {
       return;
     }
 
-    void this.getInlineMenuVisibility()
-      .then((resolvedVisibility) => {
-        if (resolvedVisibility !== AutofillOverlayVisibility.Off) {
+    void initPromise
+      .then(() => {
+        if (this.inlineMenuVisibility$.value !== AutofillOverlayVisibility.Off) {
           return action();
         }
       })

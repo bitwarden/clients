@@ -1,5 +1,5 @@
 import { mock, MockProxy, mockReset } from "jest-mock-extended";
-import { BehaviorSubject, of, Subject } from "rxjs";
+import { BehaviorSubject, Observable, of, Subject } from "rxjs";
 import { map } from "rxjs/operators";
 
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
@@ -456,9 +456,16 @@ describe("OverlayBackground", () => {
         );
       });
 
-      it("waits for delayed inlineMenuVisibility$ initialization and uses cached value on subsequent messages", async () => {
+      it("waits for delayed inlineMenuVisibility$ initialization in init() and uses cached value afterward", async () => {
         const delayedVisibility$ = new Subject<InlineMenuVisibilitySetting>();
-        autofillSettingsService.inlineMenuVisibility$ = delayedVisibility$;
+        let subscriptionCount = 0;
+        autofillSettingsService.inlineMenuVisibility$ = new Observable<InlineMenuVisibilitySetting>(
+          (subscriber) => {
+            subscriptionCount++;
+            const sub = delayedVisibility$.subscribe(subscriber);
+            return () => sub.unsubscribe();
+          },
+        );
         const delayedOverlay = new OverlayBackground(
           logService,
           cipherService,
@@ -486,6 +493,14 @@ describe("OverlayBackground", () => {
         const getVisibilitySpy = jest.spyOn(delayedOverlay as any, "getInlineMenuVisibility");
         const tab = createChromeTabMock({ id: tabId });
 
+        let initResolved = false;
+        const initPromise = delayedOverlay.init().then(() => {
+          initResolved = true;
+        });
+        await flushPromises();
+        expect(initResolved).toBe(false);
+        expect(subscriptionCount).toBe(1);
+
         delayedOverlay["handleExtensionMessage"](
           { command: "collectPageDetailsResponse", details: createAutofillPageDetailsMock() },
           mock<chrome.runtime.MessageSender>({ tab, frameId: 1 }),
@@ -493,18 +508,19 @@ describe("OverlayBackground", () => {
         );
         await flushPromises();
         expect(getFrameDetailsSpy).not.toHaveBeenCalled();
-        expect(getVisibilitySpy).toHaveBeenCalledTimes(1);
+        expect(subscriptionCount).toBe(1);
 
         delayedVisibility$.next(AutofillOverlayVisibility.OnFieldFocus);
+        await initPromise;
         await flushPromises();
 
+        expect(initResolved).toBe(true);
         expect(getFrameDetailsSpy).toHaveBeenCalled();
         expect(tabsSendMessageSpy).toHaveBeenCalledWith(tab, {
           command: "setupRebuildSubFrameOffsetsListeners",
         });
 
         getFrameDetailsSpy.mockClear();
-        getVisibilitySpy.mockClear();
         getFrameCounter = 3;
 
         delayedOverlay["handleExtensionMessage"](
@@ -516,9 +532,10 @@ describe("OverlayBackground", () => {
 
         expect(getFrameDetailsSpy).toHaveBeenCalled();
         expect(getVisibilitySpy).not.toHaveBeenCalled();
+        expect(subscriptionCount).toBe(1);
       });
 
-      it("waits for delayed inlineMenuVisibility$ initialization and skips when setting resolves to Off", async () => {
+      it("waits for delayed inlineMenuVisibility$ initialization in init() and skips when setting resolves to Off", async () => {
         const delayedVisibility$ = new Subject<InlineMenuVisibilitySetting>();
         autofillSettingsService.inlineMenuVisibility$ = delayedVisibility$;
         const delayedOverlay = new OverlayBackground(
@@ -547,6 +564,13 @@ describe("OverlayBackground", () => {
         );
         const tab = createChromeTabMock({ id: tabId });
 
+        let initResolved = false;
+        const initPromise = delayedOverlay.init().then(() => {
+          initResolved = true;
+        });
+        await flushPromises();
+        expect(initResolved).toBe(false);
+
         delayedOverlay["handleExtensionMessage"](
           { command: "collectPageDetailsResponse", details: createAutofillPageDetailsMock() },
           mock<chrome.runtime.MessageSender>({ tab, frameId: 1 }),
@@ -555,6 +579,106 @@ describe("OverlayBackground", () => {
         await flushPromises();
 
         delayedVisibility$.next(AutofillOverlayVisibility.Off);
+        await initPromise;
+        await flushPromises();
+
+        expect(initResolved).toBe(true);
+        expect(getFrameDetailsSpy).not.toHaveBeenCalled();
+        expect(tabsSendMessageSpy).not.toHaveBeenCalledWith(
+          tab,
+          expect.objectContaining({ command: "setupRebuildSubFrameOffsetsListeners" }),
+        );
+      });
+
+      it("logs error, resolves init(), and falls back to Off if inlineMenuVisibility$ errors before emitting", async () => {
+        const erroringVisibility$ = new Subject<InlineMenuVisibilitySetting>();
+        autofillSettingsService.inlineMenuVisibility$ = erroringVisibility$;
+        const delayedOverlay = new OverlayBackground(
+          logService,
+          cipherService,
+          autofillService,
+          authService,
+          environmentService,
+          domainSettingsService,
+          autofillSettingsService,
+          i18nService,
+          platformUtilsService,
+          vaultSettingsServiceMock,
+          fido2ActiveRequestManager,
+          inlineMenuFieldQualificationService,
+          themeStateService,
+          totpService,
+          accountService,
+          generatorHistoryService,
+          generatorService,
+          autofillOrchestrator,
+          configService,
+          intraprocessMessageSender,
+          new MessageListener(intraprocessMessageSender.messages$({ external$: externalMessages })),
+          fillCipherPolicy,
+        );
+        const tab = createChromeTabMock({ id: tabId });
+        const initError = new Error("storage read failed");
+
+        const initPromise = delayedOverlay.init();
+        delayedOverlay["handleExtensionMessage"](
+          { command: "collectPageDetailsResponse", details: createAutofillPageDetailsMock() },
+          mock<chrome.runtime.MessageSender>({ tab, frameId: 1 }),
+          jest.fn(),
+        );
+        await flushPromises();
+
+        erroringVisibility$.error(initError);
+        await initPromise;
+        await flushPromises();
+
+        expect(logService.error).toHaveBeenCalledWith(initError);
+        expect(getFrameDetailsSpy).not.toHaveBeenCalled();
+        expect(tabsSendMessageSpy).not.toHaveBeenCalledWith(
+          tab,
+          expect.objectContaining({ command: "setupRebuildSubFrameOffsetsListeners" }),
+        );
+      });
+
+      it("resolves init() and falls back to Off if inlineMenuVisibility$ completes before emitting", async () => {
+        const completingVisibility$ = new Subject<InlineMenuVisibilitySetting>();
+        autofillSettingsService.inlineMenuVisibility$ = completingVisibility$;
+        const delayedOverlay = new OverlayBackground(
+          logService,
+          cipherService,
+          autofillService,
+          authService,
+          environmentService,
+          domainSettingsService,
+          autofillSettingsService,
+          i18nService,
+          platformUtilsService,
+          vaultSettingsServiceMock,
+          fido2ActiveRequestManager,
+          inlineMenuFieldQualificationService,
+          themeStateService,
+          totpService,
+          accountService,
+          generatorHistoryService,
+          generatorService,
+          autofillOrchestrator,
+          configService,
+          intraprocessMessageSender,
+          new MessageListener(intraprocessMessageSender.messages$({ external$: externalMessages })),
+          fillCipherPolicy,
+        );
+        const tab = createChromeTabMock({ id: tabId });
+
+        const initPromise = delayedOverlay.init();
+        delayedOverlay["handleExtensionMessage"](
+          { command: "collectPageDetailsResponse", details: createAutofillPageDetailsMock() },
+          mock<chrome.runtime.MessageSender>({ tab, frameId: 1 }),
+          jest.fn(),
+        );
+        await flushPromises();
+
+        completingVisibility$.complete();
+        await initPromise;
         await flushPromises();
 
         expect(getFrameDetailsSpy).not.toHaveBeenCalled();
