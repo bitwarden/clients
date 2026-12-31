@@ -94,8 +94,15 @@ export class BitInputDirective implements AfterViewInit {
       return;
     }
     const textarea = el;
+    // Keep the scroll container from clamping its scroll position while the textarea
+    // temporarily shrinks to its default rows for measurement.
+    const previousMargin = textarea.style.marginBottom;
+    if (textarea.matches(":focus")) {
+      textarea.style.marginBottom = `${textarea.clientHeight}px`;
+    }
     textarea.style.height = "auto";
     textarea.style.height = `${textarea.scrollHeight}px`;
+    textarea.style.marginBottom = previousMargin;
   }
 
   protected readonly standaloneInputClasses = computed(() => [
