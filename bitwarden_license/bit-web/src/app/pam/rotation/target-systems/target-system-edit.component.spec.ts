@@ -20,6 +20,7 @@ import {
   ToastService,
 } from "@bitwarden/components";
 
+import { enMessage } from "../../testing/en-messages";
 import { leaveThroughGuard } from "../../testing/unsaved-changes";
 import { CONFIG_QUERY_PARAM, THEN_CREDENTIAL, THEN_QUERY_PARAM } from "../create-flow";
 import type {
@@ -451,6 +452,21 @@ describe("TargetSystemEditComponent: create mode", () => {
     expect(value.kind).toBe(TargetSystemKind.ActiveDirectory);
   });
 
+  it.each([
+    ["database", TargetSystemKind.Database],
+    ["host-local-admin", TargetSystemKind.HostLocalAdmin],
+  ])(
+    "seeds Automatic and the matching kind from the ?template=%s query param",
+    async (template, kind) => {
+      TestBed.resetTestingModule();
+      const comp = await setupCreateWithTemplate(template);
+      const value = comp.createForm.getRawValue();
+
+      expect(value.method).toBe(TargetSystemMethod.Automatic);
+      expect(value.kind).toBe(kind);
+    },
+  );
+
   /** The managed-credential create page sends operators here when no target fits. */
   it("returns to the credential create page with the new target when ?then=managed-credential", async () => {
     TestBed.resetTestingModule();
@@ -816,6 +832,43 @@ describe("TargetSystemEditComponent: create mode", () => {
     expect(request).toMatchObject({ supportsSessionTermination: true });
   });
 
+  it.each([TargetSystemKind.Database, TargetSystemKind.HostLocalAdmin])(
+    "submits kind %s with supportsSessionTermination=true even when the control is unchecked",
+    async (kind) => {
+      rotationSdk.createTargetSystem.mockResolvedValue(makeSystem());
+      jest.spyOn(router, "navigate").mockResolvedValue(true);
+
+      const comp = fixture.componentInstance as unknown as {
+        createForm: { patchValue: (v: unknown) => void };
+        policyForm: { patchValue: (v: unknown) => void };
+        submitCreate: () => Promise<void>;
+      };
+      comp.createForm.patchValue({
+        name: "Orders",
+        method: TargetSystemMethod.Automatic,
+        kind,
+      });
+      comp.policyForm.patchValue({
+        minLength: 14,
+        maxLength: 64,
+        includeUppercase: true,
+        includeLowercase: true,
+        includeDigits: true,
+        includeSymbols: true,
+        supportsSessionTermination: false,
+      });
+      fixture.detectChanges();
+      await comp.submitCreate();
+
+      const request = rotationSdk.createTargetSystem.mock.calls[0]![1];
+      expect(request).toMatchObject({
+        method: "automatic",
+        kind,
+        supportsSessionTermination: true,
+      });
+    },
+  );
+
   it("submits supportsSessionTermination=false for Active Directory even when the control is checked", async () => {
     rotationSdk.createTargetSystem.mockResolvedValue(makeSystem());
     jest.spyOn(router, "navigate").mockResolvedValue(true);
@@ -1144,15 +1197,31 @@ describe("TargetSystemEditComponent: create mode (rendered)", () => {
     ]);
   });
 
-  it("offers Entra and a custom script as the only integrations", () => {
+  it("offers the integrations with a custom script last", () => {
     const { kindOptions } = fixture.componentInstance as unknown as {
       kindOptions: readonly { label: string }[];
     };
     expect(kindOptions.map((o) => o.label)).toEqual([
       "pamTargetSystemTypeEntra",
       "pamTargetSystemTypeActiveDirectory",
+      "pamTargetSystemTypeDatabase",
+      "pamTargetSystemTypeHostLocalAdmin",
       "pamTargetSystemTypeCustomScript",
     ]);
+  });
+
+  it.each([
+    [TargetSystemKind.Database, "pamTargetSystemEndingSessionsDatabaseHint"],
+    [TargetSystemKind.HostLocalAdmin, "pamTargetSystemEndingSessionsHostHint"],
+  ])("shows Supported and its own helper for %s, with no checkbox", (kind, hint) => {
+    patchKind(kind);
+    const el = fixture.nativeElement as HTMLElement;
+    const block = el.querySelector('[data-testid="target-system-edit-ending-sessions"]')!;
+    expect(block.textContent).toContain("pamTargetSystemSessionTerminationSupported");
+    expect(block.textContent).toContain(hint);
+    expect(block.textContent).not.toContain("pamTargetSystemEndingSessionsEntraHint");
+    expect(el.querySelector("#target-system-edit_checkbox_session-termination")).toBeNull();
+    expect(el.querySelector("#target-system-edit_session-termination-unsupported")).toBeNull();
   });
 
   function patchKind(kind: TargetSystemKind): void {
@@ -1163,6 +1232,48 @@ describe("TargetSystemEditComponent: create mode (rendered)", () => {
     ).createForm.controls.kind.setValue(kind);
     fixture.detectChanges();
   }
+
+  describe("the System type hint", () => {
+    function systemTypeHint(): string | undefined {
+      return (fixture.nativeElement as HTMLElement)
+        .querySelector("#target-system-edit_select_kind")
+        ?.closest("bit-form-field")
+        ?.querySelector("bit-hint")
+        ?.textContent?.trim();
+    }
+
+    it("is the general hint before a kind is chosen", () => {
+      expect(systemTypeHint()).toBe("pamTargetSystemSystemTypeHint");
+    });
+
+    it.each([
+      [TargetSystemKind.Entra, "pamTargetSystemSystemTypeHint"],
+      [TargetSystemKind.ActiveDirectory, "pamTargetSystemSystemTypeHint"],
+      [TargetSystemKind.CustomScript, "pamTargetSystemSystemTypeHint"],
+      [TargetSystemKind.Database, "pamTargetSystemSystemTypeDatabaseHint"],
+      [TargetSystemKind.HostLocalAdmin, "pamTargetSystemSystemTypeHostHint"],
+    ])("follows %s", (kind, hint) => {
+      patchKind(kind);
+      expect(systemTypeHint()).toBe(hint);
+    });
+
+    it.each(["pamTargetSystemSystemTypeDatabaseHint", "pamTargetSystemSystemTypeHostHint"])(
+      "%s says the server address lives on the access connector",
+      (key) => {
+        expect(enMessage(key)).toContain("address");
+      },
+    );
+
+    // A non-root SSH login needs NOPASSWD sudo on the host itself for every command the host
+    // driver runs, and every host target is sealed with session termination.
+    it("names the sudo rights the host needs for rotation and ending sessions", () => {
+      const hint = enMessage("pamTargetSystemSystemTypeHostHint");
+      expect(hint).toContain("On the host");
+      for (const command of ["chpasswd", "loginctl", "pkill"]) {
+        expect(hint).toContain(command);
+      }
+    });
+  });
 
   it("hides the session-termination checkbox for native integrations", () => {
     const el = fixture.nativeElement as HTMLElement;
@@ -1644,6 +1755,55 @@ describe("TargetSystemEditComponent: Active Directory edit mode", () => {
     const comp = fixture.componentInstance as unknown as { kindLabelKey: () => string | null };
 
     expect(comp.kindLabelKey()).toBe("pamTargetSystemTypeActiveDirectory");
+  });
+});
+
+describe.each([
+  [TargetSystemKind.Database, "pamTargetSystemTypeDatabase"],
+  [TargetSystemKind.HostLocalAdmin, "pamTargetSystemTypeHostLocalAdmin"],
+])("TargetSystemEditComponent: %s edit mode", (kind, labelKey) => {
+  let fixture: ComponentFixture<TargetSystemEditComponent>;
+  let rotationSdk: ReturnType<typeof mock<RotationSdkService>>;
+
+  const system = makeSystem({
+    name: "Orders",
+    sealed: targetSystemSealedFields({ kind, supportsSessionTermination: true }),
+  });
+
+  beforeEach(async () => {
+    TestBed.resetTestingModule();
+    rotationSdk = mock<RotationSdkService>();
+    rotationSdk.listTargetSystems.mockResolvedValue([system]);
+    rotationSdk.updateTargetSystem.mockResolvedValue(undefined);
+    await setupEdit(rotationSdk);
+    fixture = TestBed.createComponent(TargetSystemEditComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  });
+
+  it("names the integration on the loaded system", () => {
+    const comp = fixture.componentInstance as unknown as { kindLabelKey: () => string | null };
+
+    expect(comp.kindLabelKey()).toBe(labelKey);
+  });
+
+  it("keeps supportsSessionTermination=true on save", async () => {
+    const comp = fixture.componentInstance as unknown as {
+      nameForm: { patchValue: (v: unknown) => void };
+      showRetainedTermination: () => boolean;
+      submitEdit: () => Promise<void>;
+    };
+
+    comp.nameForm.patchValue({ name: "Orders (EU)" });
+    await comp.submitEdit();
+
+    expect(rotationSdk.updateTargetSystem).toHaveBeenCalledWith(
+      ORG_ID,
+      system.id,
+      expect.objectContaining({ name: "Orders (EU)", kind, supportsSessionTermination: true }),
+    );
+    expect(comp.showRetainedTermination()).toBe(false);
   });
 });
 
@@ -3094,6 +3254,28 @@ describe("TargetSystemEditComponent: seal status", () => {
       expect(component.showEditKindPicker()).toBe(false);
     });
 
+    it.each([
+      [TargetSystemKind.Entra, null],
+      [TargetSystemKind.Database, "pamTargetSystemSystemTypeDatabaseHint"],
+      [TargetSystemKind.HostLocalAdmin, "pamTargetSystemSystemTypeHostHint"],
+    ])("adds what %s sets on the access connector to the unverified hint", async (kind, hint) => {
+      await render({ status: TargetSystemStatus.PendingSeal, sealed: undefined });
+      component.editKindControl.setValue(kind);
+      fixture.detectChanges();
+
+      const hints = el()
+        .querySelector("#target-system-edit_select_kind")!
+        .closest("bit-form-field")!
+        .querySelectorAll("bit-hint");
+      expect(hints).toHaveLength(1);
+      const text = hints[0].textContent!.replace(/\s+/g, " ").trim();
+      expect(text).toBe(
+        hint == null
+          ? "pamTargetSystemTypeUnverifiedHint"
+          : `pamTargetSystemTypeUnverifiedHint ${hint}`,
+      );
+    });
+
     it("sends the picked kind on save, since there is no sealed value to resend", async () => {
       await render({ status: TargetSystemStatus.PendingSeal, sealed: undefined });
       rotationSdk.updateTargetSystem.mockResolvedValue(undefined);
@@ -3462,6 +3644,19 @@ describe("TargetSystemEditComponent: session termination withdrawal (rendered)",
 
     expect(endingSessions()).toContain("pamTargetSystemSessionTerminationSupported");
     expect(endingSessions()).toContain("pamTargetSystemEndingSessionsEntraHint");
+  });
+
+  it.each([
+    [TargetSystemKind.Database, "pamTargetSystemEndingSessionsDatabaseHint"],
+    [TargetSystemKind.HostLocalAdmin, "pamTargetSystemEndingSessionsHostHint"],
+  ])("states how a saved %s target ends sessions, not the Entra helper", async (kind, hint) => {
+    await render({
+      sealed: targetSystemSealedFields({ kind, supportsSessionTermination: true }),
+    });
+
+    expect(endingSessions()).toContain("pamTargetSystemSessionTerminationSupported");
+    expect(endingSessions()).toContain(hint);
+    expect(endingSessions()).not.toContain("pamTargetSystemEndingSessionsEntraHint");
   });
 
   describe("naming the integration", () => {

@@ -1513,7 +1513,9 @@ describe("TargetSystemsTabComponent filter options", () => {
     expect(component.kindOptions).toEqual([
       { value: TargetSystemKind.ActiveDirectory, label: "pamTargetSystemTypeActiveDirectory" },
       { value: TargetSystemKind.CustomScript, label: "pamTargetSystemTypeCustomScript" },
+      { value: TargetSystemKind.Database, label: "pamTargetSystemTypeDatabase" },
       { value: TargetSystemKind.Entra, label: "pamTargetSystemTypeEntra" },
+      { value: TargetSystemKind.HostLocalAdmin, label: "pamTargetSystemTypeHostLocalAdmin" },
     ]);
   });
 
@@ -1753,6 +1755,25 @@ describe("TargetSystemsTabComponent table", () => {
         "",
       ],
     ]);
+  });
+
+  it.each([
+    [TargetSystemKind.Database, "pamTargetSystemTypeDatabase"],
+    [TargetSystemKind.HostLocalAdmin, "pamTargetSystemTypeHostLocalAdmin"],
+  ])("names the %s system type in its row", async (kind, labelKey) => {
+    const el = await render([
+      makeSystem({
+        id: sysId("4"),
+        name: "Orders",
+        method: TargetSystemMethod.Automatic,
+        sealed: targetSystemSealedFields({ kind }),
+        status: TargetSystemStatus.Active,
+      }),
+    ]);
+    const row = el.querySelector("bit-table-v2 bit-row")!;
+
+    expect(text(row.querySelectorAll('[role="cell"]')[4])).toBe(labelKey);
+    expect(text(row.querySelector('[data-testid="target-systems-tab-type-cell"]')!)).toBe(labelKey);
   });
 
   it("shows a dash for the count while the managed credentials are unread", async () => {

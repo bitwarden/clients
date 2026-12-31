@@ -168,29 +168,49 @@ describe("RotationJobDrawerComponent", () => {
   });
 
   describe("Ending sessions", () => {
-    it("says Entra can sign out sessions for a supporting Entra target", async () => {
-      await render(succeeded(), false, { kind: "entra", supported: true });
+    const ALL_HINTS = [
+      "pamTargetSystemEndingSessionsEntraHint",
+      "pamTargetSystemEndingSessionsDatabaseHint",
+      "pamTargetSystemEndingSessionsHostHint",
+    ];
+
+    it.each([
+      ["entra", "pamTargetSystemEndingSessionsEntraHint"],
+      ["database", "pamTargetSystemEndingSessionsDatabaseHint"],
+      ["host_local_admin", "pamTargetSystemEndingSessionsHostHint"],
+    ] as const)("states how a supporting %s target ends sessions", async (kind, hint) => {
+      await render(succeeded(), false, { kind, supported: true });
 
       const field = query("drawer-ending-sessions").nativeElement.textContent;
       expect(field).toContain("pamTargetSystemSessionTerminationSupported");
-      expect(field).toContain("pamTargetSystemEndingSessionsEntraHint");
+      expect(field).toContain(hint);
+      for (const other of ALL_HINTS.filter((key) => key !== hint)) {
+        expect(field).not.toContain(other);
+      }
     });
 
-    it("shows the badge alone for another kind that supports it", async () => {
-      await render(succeeded(), false, { kind: "mssql", supported: true });
+    it("shows the badge alone for a custom script that supports it", async () => {
+      await render(succeeded(), false, { kind: "custom_script", supported: true });
 
       const field = query("drawer-ending-sessions").nativeElement.textContent;
       expect(field).toContain("pamTargetSystemSessionTerminationSupported");
-      expect(field).not.toContain("pamTargetSystemEndingSessionsEntraHint");
+      for (const hint of ALL_HINTS) {
+        expect(field).not.toContain(hint);
+      }
     });
 
-    it("says not supported, with no helper, for a target that cannot", async () => {
-      await render(succeeded(), false, { kind: "entra", supported: false });
+    it.each(["entra", "database", "host_local_admin"] as const)(
+      "says not supported, with no helper, for a %s target that cannot",
+      async (kind) => {
+        await render(succeeded(), false, { kind, supported: false });
 
-      const field = query("drawer-ending-sessions").nativeElement.textContent;
-      expect(field).toContain("pamTargetSystemSessionTerminationNo");
-      expect(field).not.toContain("pamTargetSystemEndingSessionsEntraHint");
-    });
+        const field = query("drawer-ending-sessions").nativeElement.textContent;
+        expect(field).toContain("pamTargetSystemSessionTerminationNo");
+        for (const hint of ALL_HINTS) {
+          expect(field).not.toContain(hint);
+        }
+      },
+    );
 
     it("is left out when there is no target to describe", async () => {
       await render(succeeded());

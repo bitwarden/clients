@@ -31,6 +31,7 @@ import {
 } from "@bitwarden/components";
 import type { CipherId } from "@bitwarden/sdk-internal";
 
+import { enMessage } from "../../testing/en-messages";
 import { leaveThroughGuard } from "../../testing/unsaved-changes";
 import { CONFIG_QUERY_PARAM, THEN_CREDENTIAL, THEN_QUERY_PARAM } from "../create-flow";
 import {
@@ -803,6 +804,49 @@ describe("RotationConfigEditComponent: add form", () => {
       expect(
         el.querySelector("#rotation-config-edit_input_account-identity")!.hasAttribute("required"),
       ).toBe(true);
+    });
+
+    describe("the account ID hint", () => {
+      const accountIdHint = (el: HTMLElement) =>
+        el
+          .querySelector("#rotation-config-edit_input_account-identity")
+          ?.closest("bit-form-field")
+          ?.querySelector("bit-hint")
+          ?.textContent?.trim();
+
+      it("is the generic hint before a target is picked", async () => {
+        const { fixture } = await ready({ template: "real" });
+
+        expect(accountIdHint(fixture.nativeElement)).toBe("pamRotationConfigUsernameHint");
+      });
+
+      it.each([
+        ["entra", "pamRotationDetailUsernameHintEntra"],
+        ["custom_script", "pamRotationDetailUsernameHintCustomScript"],
+        ["database", "pamRotationDetailUsernameHintDatabase"],
+        ["host_local_admin", "pamRotationDetailUsernameHintHost"],
+        ["active_directory", "pamRotationDetailUsernameHintDefault"],
+      ] as const)("follows the picked %s target", async (kind, key) => {
+        const system = targetSystem({ sealed: targetSystemSealedFields({ kind }) });
+        const { fixture, component } = await ready({ template: "real", targetSystems: [system] });
+
+        component.createForm.controls.targetSystemId.setValue(String(system.id));
+        fixture.detectChanges();
+
+        expect(accountIdHint(fixture.nativeElement)).toBe(key);
+      });
+
+      it("is the manual hint for a manual target", async () => {
+        const { fixture, component } = await ready({
+          template: "real",
+          targetSystems: [targetSystem(), manual],
+        });
+
+        component.createForm.controls.targetSystemId.setValue(String(manual.id));
+        fixture.detectChanges();
+
+        expect(accountIdHint(fixture.nativeElement)).toBe("pamRotationDetailUsernameHintManual");
+      });
     });
 
     it("labels the schedule Due schedule for a manual target", async () => {
@@ -2380,14 +2424,29 @@ describe("RotationConfigEditComponent: managed credential detail", () => {
     it.each([
       ["entra", "pamRotationDetailUsernameHintEntra"],
       ["custom_script", "pamRotationDetailUsernameHintCustomScript"],
+      ["database", "pamRotationDetailUsernameHintDatabase"],
+      ["host_local_admin", "pamRotationDetailUsernameHintHost"],
+      ["active_directory", "pamRotationDetailUsernameHintDefault"],
       ["unknown", "pamRotationDetailUsernameHintDefault"],
     ] as const)("follows a %s target", async (kind, key) => {
-      const { component, fixture } = setup({
-        configId: configId("cfg-1"),
+      const fixture = await renderPage({
         targetSystems: [targetSystem({ sealed: targetSystemSealedFields({ kind }) })],
       });
-      await fixture.whenStable();
+      const component = fixture.componentInstance as unknown as { usernameHintKey: () => string };
       expect(component.usernameHintKey()).toBe(key);
+      const field = (fixture.nativeElement as HTMLElement)
+        .querySelector("#rotation-config-edit_input_account-identity-edit")
+        ?.closest("bit-form-field");
+      expect(field?.querySelector("bit-hint")?.textContent?.trim()).toBe(key);
+    });
+
+    // The host driver rotates any existing account, root included; only ending sessions refuses
+    // root and the connector's own login.
+    it("doesn't tell admins that root or the connector's login can't be rotated on a host", () => {
+      const hint = enMessage("pamRotationDetailUsernameHintHost");
+      expect(hint).not.toContain("can't use");
+      expect(hint).toContain("Sessions can't be ended for root");
+      expect(hint).toContain("lock it out");
     });
 
     it("is the manual hint for a manual credential", async () => {

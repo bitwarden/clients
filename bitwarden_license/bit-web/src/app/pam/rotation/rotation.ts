@@ -52,6 +52,8 @@ export const TargetSystemKind = Object.freeze({
   Entra: "entra",
   CustomScript: "custom_script",
   ActiveDirectory: "active_directory",
+  Database: "database",
+  HostLocalAdmin: "host_local_admin",
   Unknown: "unknown",
 } as const satisfies Record<string, SdkTargetSystemKind>);
 export type TargetSystemKind = SdkTargetSystemKind;

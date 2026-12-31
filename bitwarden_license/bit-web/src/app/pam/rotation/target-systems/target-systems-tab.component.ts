@@ -126,6 +126,8 @@ export type TargetSystemRow = {
 const FILTERABLE_KINDS: readonly TargetSystemKind[] = [
   TargetSystemKind.Entra,
   TargetSystemKind.ActiveDirectory,
+  TargetSystemKind.Database,
+  TargetSystemKind.HostLocalAdmin,
   TargetSystemKind.CustomScript,
 ];
 

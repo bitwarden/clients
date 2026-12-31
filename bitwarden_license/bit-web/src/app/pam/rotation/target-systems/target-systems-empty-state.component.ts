@@ -14,7 +14,8 @@ import {
 import { I18nPipe } from "@bitwarden/ui-common";
 
 /** Starter templates on the empty state; the parent maps each key to a create-form prefill. */
-export type TargetSystemTemplateKey = "manual" | "entra" | "active-directory" | "custom-script";
+export type TargetSystemTemplateKey =
+  "manual" | "entra" | "active-directory" | "database" | "host-local-admin" | "custom-script";
 
 type TargetSystemTemplate = {
   key: TargetSystemTemplateKey;
@@ -41,6 +42,18 @@ const TEMPLATES: TargetSystemTemplate[] = [
     icon: "bwi-business",
     titleKey: "pamTargetSystemTypeActiveDirectory",
     summaryKey: "pamTargetSystemTemplateActiveDirectorySummary",
+  },
+  {
+    key: "database",
+    icon: "bwi-list-alt",
+    titleKey: "pamTargetSystemTypeDatabase",
+    summaryKey: "pamTargetSystemTemplateDatabaseSummary",
+  },
+  {
+    key: "host-local-admin",
+    icon: "bwi-desktop-user",
+    titleKey: "pamTargetSystemTypeHostLocalAdmin",
+    summaryKey: "pamTargetSystemTemplateHostLocalAdminSummary",
   },
   {
     key: "custom-script",

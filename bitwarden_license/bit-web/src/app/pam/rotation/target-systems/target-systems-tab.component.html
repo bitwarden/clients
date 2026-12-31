@@ -69,6 +69,7 @@
           linkType="secondary"
           (click)="openEdit(r.system)"
           id="target-systems-tab_button_name-{{ r.id }}"
+          data-testid="target-systems-tab-name-button"
         >
           {{ r.name }}
         </button>
@@ -128,7 +129,11 @@
 
     <bit-column>
       <bit-header-cell>{{ "pamTargetSystemSystemTypeLabel" | i18n }}</bit-header-cell>
-      <bit-cell *bitCellDef="table.columns.kindLabel; let r" [truncate]="false">
+      <bit-cell
+        *bitCellDef="table.columns.kindLabel; let r"
+        [truncate]="false"
+        data-testid="target-systems-tab-type-cell"
+      >
         @if (r.kindLabel) {
           <span class="tw-text-sm">{{ r.kindLabel }}</span>
         } @else if (r.system.method === TargetSystemMethod.Manual) {
