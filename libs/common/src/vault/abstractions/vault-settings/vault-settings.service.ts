@@ -17,6 +17,11 @@ export abstract class VaultSettingsService {
    */
   abstract showIdentitiesCurrentTab$: Observable<boolean>;
   /**
+   * An observable monitoring whether clicking an item in the Autofill suggestions list
+   * autofills it (true) or opens the item view (false). Defaults to true when unset.
+   */
+  abstract clickItemsToAutofillVaultView$: Observable<boolean>;
+  /**
    * An observable monitoring the state of the visibility of at-risk password
    * notifications.
    *
@@ -41,6 +46,11 @@ export abstract class VaultSettingsService {
    * @param value The new value for the show identities on tab page setting.
    */
   abstract setShowIdentitiesCurrentTab(value: boolean): Promise<void>;
+  /**
+   * Saves the click items to autofill setting for Autofill suggestions to disk.
+   * @param value The new value for the setting.
+   */
+  abstract setClickItemsToAutofillVaultView(value: boolean): Promise<void>;
   /**
    * Saves the visibility state of at-risk password notifications to disk.
    * @param value The new value for the visibility of at-risk password notifications.
