@@ -528,7 +528,11 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
       this.formElements.add(formElement);
       formElement.addEventListener(EVENTS.SUBMIT, this.handleFormFieldSubmitEvent);
 
-      const closestSubmitButton = await this.findSubmitButton(formElement);
+      // Allow a matching submit button inside the form to be used even when it is not
+      // currently viewable (e.g. below the fold). Falling back to the formless search in
+      // that case walks every ancestor's whole subtree, which can freeze long pages,
+      // even though the form already has its own submit button to listen to.
+      const closestSubmitButton = await this.findSubmitButton(formElement, true);
 
       // If we cannot find a submit button within the form, check for a submit button outside the form.
       if (!closestSubmitButton) {
@@ -599,35 +603,44 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
    * submit element before attempting to find a button or button-like element.
    *
    * @param element - The element to find the submit button within.
+   * @param allowNonViewableSubmitButton - Whether a matching submit button that is not
+   * currently viewable (e.g. below the fold) may be returned when no viewable one exists.
    */
-  private async findSubmitButton(element: HTMLElement): Promise<HTMLElement | null> {
-    const genericSubmitElement = await this.querySubmitButtonElement(
-      element,
-      "[type='submit']",
-      (element) => elementIsTypeSubmitElement(element),
-    );
-    if (genericSubmitElement) {
-      return genericSubmitElement;
+  private async findSubmitButton(
+    element: HTMLElement,
+    allowNonViewableSubmitButton = false,
+  ): Promise<HTMLElement | null> {
+    const submitButtonQueries: {
+      selector: string;
+      treeWalkerFilter: (element: Element) => boolean;
+    }[] = [
+      {
+        selector: "[type='submit']",
+        treeWalkerFilter: (element) => elementIsTypeSubmitElement(element),
+      },
+      {
+        selector: "button, [type='button']",
+        treeWalkerFilter: (element) => elementIsButtonElement(element),
+      },
+      // If the submit button is not a traditional button element, check for an anchor element that contains submission keywords.
+      {
+        selector: "a",
+        treeWalkerFilter: (element) => elementIsAnchorElement(element),
+      },
+    ];
+
+    let nonViewableSubmitButton: HTMLElement | null = null;
+
+    for (const { selector, treeWalkerFilter } of submitButtonQueries) {
+      const { viewableSubmitButton, firstNonViewableSubmitButton } =
+        await this.querySubmitButtonElement(element, selector, treeWalkerFilter);
+      if (viewableSubmitButton) {
+        return viewableSubmitButton;
+      }
+      nonViewableSubmitButton ??= firstNonViewableSubmitButton;
     }
 
-    const submitButtonElement = await this.querySubmitButtonElement(
-      element,
-      "button, [type='button']",
-      (element) => elementIsButtonElement(element),
-    );
-    if (submitButtonElement) {
-      return submitButtonElement;
-    }
-
-    // If the submit button is not a traditional button element, check for an anchor element that contains submission keywords.
-    const submitAnchorElement = await this.querySubmitButtonElement(element, "a", (element) =>
-      elementIsAnchorElement(element),
-    );
-    if (submitAnchorElement) {
-      return submitAnchorElement;
-    }
-
-    return null;
+    return allowNonViewableSubmitButton ? nonViewableSubmitButton : null;
   }
 
   /**
@@ -641,21 +654,27 @@ export class AutofillOverlayContentService implements AutofillOverlayContentServ
     element: HTMLElement,
     selector: string,
     treeWalkerFilter: (element: Element) => boolean,
-  ) {
+  ): Promise<{
+    viewableSubmitButton: HTMLElement | null;
+    firstNonViewableSubmitButton: HTMLElement | null;
+  }> {
     const submitButtonElements = this.domQueryService.query<HTMLButtonElement>(
       element,
       selector,
       treeWalkerFilter,
     );
+    let firstNonViewableSubmitButton: HTMLElement | null = null;
     for (let index = 0; index < submitButtonElements.length; index++) {
       const submitElement = submitButtonElements[index];
-      if (
-        this.isElementSubmitButton(submitElement) &&
-        (await this.domElementVisibilityService.isElementViewable(submitElement))
-      ) {
-        return submitElement;
+      if (!this.isElementSubmitButton(submitElement)) {
+        continue;
       }
+      if (await this.domElementVisibilityService.isElementViewable(submitElement)) {
+        return { viewableSubmitButton: submitElement, firstNonViewableSubmitButton };
+      }
+      firstNonViewableSubmitButton ??= submitElement;
     }
+    return { viewableSubmitButton: null, firstNonViewableSubmitButton };
   }
 
   /**

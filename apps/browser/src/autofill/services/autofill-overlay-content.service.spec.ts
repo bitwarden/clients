@@ -1857,6 +1857,37 @@ describe("AutofillOverlayContentService", () => {
               expect.any(Object),
             );
           });
+
+          it("uses the form's own submit button when it is not viewable instead of searching the rest of the page", async () => {
+            // The form's submit button is below the fold, so it is not viewable yet.
+            domElementVisibilityService.isElementViewable = jest.fn().mockReturnValue(false);
+            const outsideSubmitButton = document.createElement("button");
+            outsideSubmitButton.textContent = "Login In";
+            document.body.appendChild(outsideSubmitButton);
+            const querySpy = jest.spyOn(domQueryService, "query");
+
+            await autofillOverlayContentService.setupOverlayListeners(
+              autofillFieldElement,
+              autofillFieldData,
+              pageDetailsMock,
+            );
+            await flushPromises();
+
+            // The formless fallback walks the whole page from <body>; it must not run
+            // when the form already has a matching submit button.
+            expect(querySpy).not.toHaveBeenCalledWith(
+              document.body,
+              expect.any(String),
+              expect.any(Function),
+            );
+
+            genericSubmitElement.dispatchEvent(new KeyboardEvent("keyup", { code: "Enter" }));
+
+            expect(sendExtensionMessageSpy).toHaveBeenCalledWith(
+              "formFieldSubmitted",
+              expect.any(Object),
+            );
+          });
         });
 
         describe("triggering submission trough interaction of a button element", () => {
