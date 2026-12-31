@@ -1,0 +1,7 @@
+<bit-control-card>
+  <bit-label>{{ text.label() }}<ng-content select="[slot=label-end]" /></bit-label>
+  @if (descriptionText(); as description) {
+    <bit-hint>{{ description }}</bit-hint>
+  }
+  <ng-content />
+</bit-control-card>
