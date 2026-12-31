@@ -1,6 +1,7 @@
 import { mock, MockProxy } from "jest-mock-extended";
 import { firstValueFrom, Subscription } from "rxjs";
 
+import { Region } from "@bitwarden/common/platform/abstractions/environment.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import {
   FakeAccountService,
@@ -118,6 +119,173 @@ describe("BrowserEnvironmentService", () => {
         base: "https://vault.example.com",
         api: "https://api.example.com",
       });
+    });
+
+    /** Applies the given policy and returns the environment the client now uses. */
+    async function applyPolicy(policy: GroupPolicyEnvironment) {
+      await service.setUrlsToManagedEnvironment(policy);
+
+      return await firstValueFrom(service.environment$);
+    }
+
+    describe("when the urls belong to a Bitwarden cloud region", () => {
+      it.each([
+        {
+          name: "EU with only base",
+          policy: { base: "https://vault.bitwarden.eu" },
+          region: Region.EU,
+          hostname: "bitwarden.eu",
+        },
+        {
+          name: "EU with base and notifications, as the docs describe",
+          policy: {
+            base: "https://vault.bitwarden.eu",
+            notifications: "https://notifications.bitwarden.eu",
+          },
+          region: Region.EU,
+          hostname: "bitwarden.eu",
+        },
+        {
+          name: "EU with every key set to the region's own urls",
+          policy: {
+            base: "https://vault.bitwarden.eu",
+            webVault: "https://vault.bitwarden.eu",
+            api: "https://api.bitwarden.eu",
+            identity: "https://identity.bitwarden.eu",
+            icons: "https://icons.bitwarden.eu",
+            notifications: "https://notifications.bitwarden.eu",
+            events: "https://events.bitwarden.eu",
+          },
+          region: Region.EU,
+          hostname: "bitwarden.eu",
+        },
+        {
+          name: "US with only base",
+          policy: { base: "https://vault.bitwarden.com" },
+          region: Region.US,
+          hostname: "bitwarden.com",
+        },
+        {
+          name: "Gov with only base",
+          policy: { base: "https://vault.bitwarden-gov.com" },
+          region: Region.Gov,
+          hostname: "bitwarden-gov.com",
+        },
+      ])("selects the region for $name", async ({ policy, region, hostname }) => {
+        const environment = await applyPolicy(policy);
+
+        expect(environment.getRegion()).toBe(region);
+        expect(environment.getHostname()).toBe(hostname);
+        expect(environment.isCloud()).toBe(true);
+      });
+
+      it.each([
+        { name: "a trailing slash", base: "https://vault.bitwarden.eu/" },
+        { name: "no scheme", base: "vault.bitwarden.eu" },
+        { name: "upper case", base: "https://Vault.Bitwarden.EU" },
+        { name: "surrounding whitespace", base: " https://vault.bitwarden.eu " },
+        { name: "a trailing slash and trailing whitespace", base: "https://vault.bitwarden.eu/ " },
+        { name: "all of the above", base: " Vault.Bitwarden.EU/ " },
+      ])("still selects EU when base has $name", async ({ base }) => {
+        const environment = await applyPolicy({ base });
+
+        expect(environment.getRegion()).toBe(Region.EU);
+        expect(environment.isCloud()).toBe(true);
+      });
+
+      it("selects the region when only keys other than base are set and all of them match", async () => {
+        const environment = await applyPolicy({
+          api: "https://api.bitwarden.eu",
+          notifications: "https://notifications.bitwarden.eu",
+        });
+
+        expect(environment.getRegion()).toBe(Region.EU);
+        expect(environment.isCloud()).toBe(true);
+      });
+
+      it("ignores keys that are set to an empty string", async () => {
+        const environment = await applyPolicy({ base: "https://vault.bitwarden.eu", icons: "" });
+
+        expect(environment.getRegion()).toBe(Region.EU);
+      });
+
+      it("uses the region's own urls instead of urls derived from base", async () => {
+        const environment = await applyPolicy({ base: "https://vault.bitwarden.eu" });
+
+        expect(environment.getNotificationsUrl()).toBe("https://notifications.bitwarden.eu");
+        expect(environment.getApiUrl()).toBe("https://api.bitwarden.eu");
+      });
+    });
+
+    describe("when the urls do not belong to a Bitwarden cloud region", () => {
+      it("keeps a real self-hosted server as self-hosted", async () => {
+        const environment = await applyPolicy({ base: "https://bitwarden.mycompany.com" });
+
+        expect(environment.getRegion()).toBe(Region.SelfHosted);
+        expect(environment.getHostname()).toBe("bitwarden.mycompany.com");
+        expect(environment.isCloud()).toBe(false);
+        expect(environment.getUrls().base).toBe("https://bitwarden.mycompany.com");
+      });
+
+      it("keeps every managed url for a self-hosted server", async () => {
+        const environment = await applyPolicy({
+          base: "https://bitwarden.mycompany.com",
+          notifications: "https://notifications.mycompany.com",
+        });
+
+        expect(environment.getRegion()).toBe(Region.SelfHosted);
+        expect(environment.getUrls().base).toBe("https://bitwarden.mycompany.com");
+        expect(environment.getUrls().notifications).toBe("https://notifications.mycompany.com");
+      });
+
+      it("stays self-hosted when one url points elsewhere, so a custom url is never dropped", async () => {
+        const environment = await applyPolicy({
+          base: "https://vault.bitwarden.eu",
+          icons: "https://icons.mycompany.com",
+        });
+
+        expect(environment.getRegion()).toBe(Region.SelfHosted);
+        expect(environment.getUrls().base).toBe("https://vault.bitwarden.eu");
+        expect(environment.getUrls().icons).toBe("https://icons.mycompany.com");
+      });
+
+      it("stays self-hosted when notifications points at a different region", async () => {
+        const environment = await applyPolicy({
+          base: "https://vault.bitwarden.eu",
+          notifications: "https://notifications.bitwarden.com",
+        });
+
+        expect(environment.getRegion()).toBe(Region.SelfHosted);
+      });
+
+      it("stays self-hosted when a url is only equivalent to the region's url", async () => {
+        const environment = await applyPolicy({
+          base: "https://vault.bitwarden.eu",
+          api: "https://vault.bitwarden.eu/api",
+        });
+
+        expect(environment.getRegion()).toBe(Region.SelfHosted);
+      });
+
+      it("does not treat an insecure scheme as the cloud region", async () => {
+        const environment = await applyPolicy({ base: "http://vault.bitwarden.eu" });
+
+        expect(environment.getRegion()).toBe(Region.SelfHosted);
+      });
+
+      it("does not treat a look-alike host as the cloud region", async () => {
+        const environment = await applyPolicy({ base: "https://vault.bitwarden.eu.example.com" });
+
+        expect(environment.getRegion()).toBe(Region.SelfHosted);
+        expect(environment.isCloud()).toBe(false);
+      });
+    });
+
+    it("keeps the existing behavior for a policy without any url", async () => {
+      const environment = await applyPolicy({});
+
+      // Nothing to match and nothing to save as self-hosted, so the default region applies.
+      expect(environment.getRegion()).toBe(Region.US);
     });
   });
 
