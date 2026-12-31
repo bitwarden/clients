@@ -97,7 +97,7 @@ export const Default: Story = {
   render: (args) => ({
     props: args,
     template: /*html*/ `
-      <button type="button" bitButton ${formatArgsForCodeSnippet<ButtonComponent>(args)}>Button</button>
+      <button type="button" bitButton ${formatArgsForCodeSnippet<ButtonComponent>(args)}>Chromatic fork test</button>
     `,
   }),
   args: {
