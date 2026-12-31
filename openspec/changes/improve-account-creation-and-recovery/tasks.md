@@ -28,9 +28,9 @@ For each: write the scenarios as tests in `signals.spec.ts` or `classifier.spec.
 
 ## 3. Checks
 
-- [ ] 3.1 Verify the goals in design.md on all tiers
-- [ ] 3.2 Verify that both flags off give the same answers and fills: score `heuristics` with `--same` against 1.1
-- [ ] 3.3 Run ESLint and Prettier on the changed files, `pnpm run test:types` and `pnpm test apps/browser/src/autofill`
+- [x] 3.1 Verify the goals in design.md on all tiers
+- [x] 3.2 Verify that both flags off give the same answers and fills: score `heuristics` with `--same` against 1.1
+- [x] 3.3 Run ESLint and Prettier on the changed files, `pnpm run test:types` and `pnpm test apps/browser/src/autofill`
 
 ## 4. Fresh check
 

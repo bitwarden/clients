@@ -121,3 +121,9 @@ Unwanted offers are T0 / T1 / T2 / T3. New accounts are right offers on T1 / T2 
 **Automatic fills on forms for a new account are not counted as lost.** form-corpus calls it right when a saved login is filled there on page load. The spec `autofill-field-selection` asks for the opposite, and `improve-field-scoring-accuracy` says that losing these fills is intended. They go whenever such a form is recognised as one.
 
 **A sign-up address** also settles the form that declares a wrong `current-password`, as Decision 2 hoped. So the rule for it added tests only. The scored pages have one newsletter with such an address, the first risk above. It stays an identity because its name and class say "newsletter".
+
+**In the end** 59 of the 60 fields for a new account on T2 and T3 are right, against a goal of 52, and both recovery emails. No right offer or value of the start is lost, there are as many unwanted offers as before, and login on T0 and T1 is the same. With both flags off, all answers and fills are the same as before. The field that is left is the form that only has the id "join" (Decision 5).
+
+These pages shaped the rules, most of which rest on one to three forms each. The figures say that the known mistakes are gone, not how often others occur. That is for the fresh check (Decision 8).
+
+**"Forgot your password?" is never a field's label.** This came up with the last rule: an email without a label of its own, or a telling name, was ignored because of the word "forgot".
