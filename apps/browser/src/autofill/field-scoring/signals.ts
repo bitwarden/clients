@@ -6,6 +6,7 @@ import { CreditCardAutoFillConstants } from "../services/autofill-constants";
 import { listsOtherThanCountries, rolesOfOptions } from "./dropdown-options";
 import { FieldRole, FieldSignal, FieldSignals, FormSignal, FormSignals } from "./types";
 import {
+  ConfirmPasswordWords,
   CurrentPasswordWords,
   FormTopic,
   FormVocabulary,
@@ -335,6 +336,7 @@ const findSignUpAddress = createFinder({ signUp: SignUpAddressWords });
 const phrasesOf = (words: readonly string[]): ReadonlySet<string> =>
   new Set(words.map((phrase) => toWords(phrase).join("")));
 const currentPasswordPhrases = phrasesOf(CurrentPasswordWords);
+const confirmPasswordPhrases = phrasesOf(ConfirmPasswordWords);
 const generalCardPhrases = phrasesOf(GeneralCardWords);
 const ambiguousNames = phrasesOf(CreditCardAutoFillConstants.AmbiguousCardHolderFieldNames);
 
@@ -787,9 +789,22 @@ function plainlyNamesCard(evidence: FieldEvidence) {
 }
 
 function namesCurrentPassword(evidence: FieldEvidence): boolean {
+  return namesWith(evidence, "password", currentPasswordPhrases);
+}
+
+function namesConfirmation(evidence: FieldEvidence): boolean {
+  return namesWith(evidence, "newPassword", confirmPasswordPhrases);
+}
+
+/** True if one of the phrases names the role in a text of the field. */
+function namesWith(
+  evidence: FieldEvidence,
+  role: FieldRole,
+  phrases: ReadonlySet<string>,
+): boolean {
   return wordsOf(evidence).some((matches) => {
-    const phrase = matches.get("password");
-    return phrase != null && currentPasswordPhrases.has(phrase);
+    const phrase = matches.get(role);
+    return phrase != null && phrases.has(phrase);
   });
 }
 
@@ -803,7 +818,8 @@ function signalsFromFields(
 ): FormSignal[] {
   const fields = [...evidence.keys()];
   const all = [...evidence.values()];
-  const passwords = fields.filter(({ type }) => type === "password").length;
+  const passwordFields = fields.filter(({ type }) => type === "password");
+  const passwords = passwordFields.length;
   const textFields = fields.filter(isTextInput);
   // One code is often split over an input for each digit. That makes no long form.
   const codeFields = textFields.filter((f) => isOnly(evidence.get(f)!.named, "oneTimeCode"));
@@ -814,6 +830,7 @@ function signalsFromFields(
   const isEmail = (field: AutofillField) =>
     field.type === "email" || !!evidence.get(field)?.named.has("email");
 
+  const declaresCurrentPassword = declares("password") || all.some(namesCurrentPassword);
   const hasCodeField = !hasCardFields && all.some(({ named }) => named.has("oneTimeCode"));
   const showsPasswordOrTextArea = fields.some(
     (field) => field.viewable && (field.type === "password" || isTextArea(field)),
@@ -836,8 +853,12 @@ function signalsFromFields(
     [FormSignals.HasSearchField]: all.some(({ named }) => isOnly(named, "searchTerm")),
     [FormSignals.HasTextArea]: fields.some(isTextArea),
     [FormSignals.DeclaresNewPassword]: declares("newPassword"),
-    [FormSignals.DeclaresCurrentPassword]: declares("password") || all.some(namesCurrentPassword),
+    [FormSignals.DeclaresCurrentPassword]: declaresCurrentPassword,
     [FormSignals.AsksForNewAccount]: fields.some(asksForNewAccount),
+    [FormSignals.ConfirmsNewPassword]:
+      passwords > 1 &&
+      !declaresCurrentPassword &&
+      passwordFields.some((field) => namesConfirmation(evidence.get(field)!)),
   };
   return Object.values(FormSignals).filter((signal) => present[signal]);
 }

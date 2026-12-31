@@ -864,6 +864,41 @@ describe("extractSignals", () => {
     });
   });
 
+  describe("a password that is confirmed", () => {
+    const password = { type: "password", "label-tag": "Password" };
+
+    it.each<Partial<AutofillField>>([
+      { "label-tag": "Confirm password" },
+      { "label-tag": "Password Confirm" },
+      { "label-tag": "Passwort wiederholen" },
+      { htmlName: "new_password_confirm" },
+      { placeholder: "Re-enter password" },
+    ])("is seen in the words of %j", (field) => {
+      expect(formSignals([password, { type: "password", ...field }])).toContain(
+        "confirmsNewPassword",
+      );
+    });
+
+    it.each<[string, Partial<AutofillField>[]]>([
+      ["in a login beside a sign-up", [password, password]],
+      ["without a first one", [{ type: "password", "label-tag": "Confirm password" }]],
+      [
+        "beside a text field that asks for it",
+        [password, password, { "label-tag": "Confirm password" }],
+      ],
+      [
+        "beside the current one",
+        [
+          { type: "password", "label-tag": "Current password" },
+          password,
+          { type: "password", "label-tag": "Confirm password" },
+        ],
+      ],
+    ])("is not seen %s", (_, fields) => {
+      expect(formSignals(fields)).not.toContain("confirmsNewPassword");
+    });
+  });
+
   describe("a sign-up address", () => {
     const email = { "label-tag": "Email" };
     const password = { type: "password" };

@@ -578,6 +578,45 @@ describe("classifyFields", () => {
     });
   });
 
+  describe("a password that is asked for twice", () => {
+    const email = text("Email", { type: "email" });
+    const twice = [password(), password("Password Confirm")];
+    const categoriesUnder = (heading: string, fields: Partial<AutofillField>[]) =>
+      new Set(
+        answers(pageWith(fields, [formWith({ htmlAncestorHeadings: [heading] })])).map(
+          ({ category }) => category,
+        ),
+      );
+
+    it("offers a new account on a membership that is paid for", () => {
+      const page = pageWith(
+        [
+          ...[text("First name"), text("Last name"), email, ...twice],
+          ...[list("Country", []), text("State")],
+        ],
+        [formWith({ htmlAncestorHeadings: ["Payment"] })],
+      );
+
+      expect(fillTypesOf(page)).toEqual([
+        ...["Identity", "Identity"],
+        ...["AccountCreation", "AccountCreation", "AccountCreation"],
+        ...["Identity", "Identity"],
+      ]);
+    });
+
+    it("stands for a recovery where the heading speaks of a reset", () => {
+      const fields = [password("New password"), password("Confirm password")];
+
+      expect(categoriesUnder("Reset your password", fields)).toEqual(new Set(["account-recovery"]));
+    });
+
+    it("stands for a change where the current password is asked for as well", () => {
+      const fields = [password("Current password"), ...twice];
+
+      expect(categoriesUnder("Password", fields)).toEqual(new Set(["account-update"]));
+    });
+  });
+
   describe("the address of a form", () => {
     const offersAt = (path: string, fields: Partial<AutofillField>[]) =>
       fillTypesOf(pageWith(fields, [formWith({ htmlAction: `https://example.com${path}` })]));

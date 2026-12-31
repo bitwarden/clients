@@ -109,6 +109,11 @@ or password field is a form signal for account creation. "New password" is not a
 because a form that resets a password asks for one too. A checkbox does not count: on a checkout form
 it only offers an account.
 
+**A password that is asked for twice** is a form signal for a new account, so that names, an address or a
+payment beside it do not outvote it. The second password input has to say that it confirms the first:
+two of them may as well be a login beside a sign-up. A form that also asks for the current password
+changes it. The signal speaks for a recovery too, where one more word for it is then enough.
+
 **The address of a form** is its path and, in a single-page app, the route after "#", as in
 "/#/sign-up". A part after "#" is a route if it starts with "/" or "!/". Any other is a place on the
 page and does not count, and neither does the query.

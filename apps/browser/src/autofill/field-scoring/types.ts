@@ -94,6 +94,8 @@ export const FormSignals = Object.freeze({
   DeclaresCurrentPassword: "declaresCurrentPassword",
   /** A field asks to create a password or an account. */
   AsksForNewAccount: "asksForNewAccount",
+  /** A second password input confirms the first, and no field asks for the current password. */
+  ConfirmsNewPassword: "confirmsNewPassword",
   /**
    * The address of a form with a password or a lone email names signing up. Personal details without
    * a password may as well be those for an event.

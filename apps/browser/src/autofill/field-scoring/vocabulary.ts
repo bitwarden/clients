@@ -61,6 +61,24 @@ export const CurrentPasswordWords: readonly string[] = [
   "altes passwort",
 ];
 
+/** Words for a password that is typed a second time to rule out a mistake. */
+export const ConfirmPasswordWords: readonly string[] = [
+  "confirm password",
+  "confirm new password",
+  "confirm your password",
+  "confirm account password",
+  "confirm user password",
+  "password confirm",
+  "password confirmation",
+  "repeat password",
+  "retype password",
+  "re-enter password",
+  "verify password",
+  "pwdcheck",
+  "passwort bestätigen",
+  "passwort wiederholen",
+];
+
 /**
  * Words that name a card as a whole. They mean its number only on a field that names no other value
  * of a card.
@@ -216,21 +234,9 @@ export const Vocabulary: Record<FieldRole, RoleVocabulary> = {
       "create account password",
       "create user password",
       "choose a password",
-      "confirm password",
-      "confirm new password",
-      "confirm your password",
-      "confirm account password",
-      "confirm user password",
-      "password confirmation",
-      "repeat password",
-      "retype password",
-      "re-enter password",
-      "verify password",
-      "pwdcheck",
+      ...ConfirmPasswordWords,
       "neues passwort",
       "neues kennwort",
-      "passwort bestätigen",
-      "passwort wiederholen",
     ],
   },
   oneTimeCode: {

@@ -20,7 +20,7 @@ For each: write the scenarios as tests in `signals.spec.ts` or `classifier.spec.
 
 - [x] 2.1 Routes after "#"; verify the scenarios of "Route after the hash" and score it
 - [x] 2.2 A signal for a sign-up address; verify the scenarios of "Lone email on a sign-up address" and score it
-- [ ] 2.3 A confirmed password; verify the scenarios of "Password asked for twice" and score it
+- [x] 2.3 A confirmed password; verify the scenarios of "Password asked for twice" and score it
 - [ ] 2.4 A wrong `current-password`; verify the scenarios of "Wrong declaration of a current password" and score it
 - [ ] 2.5 "Find" beside an account; verify the scenarios of "Finding an account" and score it
 - [ ] 2.6 Accounts without a password; verify the scenarios of "New account without a password" and score it
