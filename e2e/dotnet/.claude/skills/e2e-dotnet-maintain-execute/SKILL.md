@@ -57,7 +57,7 @@ Check the conversation context for a completed `/e2e-dotnet-maintain-plan` outpu
 
 ### Step 1: Update Seeder Wrappers (if needed)
 
-Invoke `e2e-dotnet-api-maintenance` skill for each row in the plan's "Seeder/API Wrapper Changes" section. Do this first so new tests can seed through the new wrappers, and so callers of a removed wrapper are fixed in Step 3.
+Invoke `e2e-dotnet-api-maintenance` skill for each row in the plan's "Seeder/API Wrapper Changes" section. Do this first so updated tests can seed through the new wrappers, and so callers of a changed or removed wrapper are fixed in Step 3.
 
 ### Step 2: Update Page Objects (if needed)
 
@@ -81,7 +81,7 @@ Invoke `e2e-dotnet-test-writing` skill (auto-detects platform) to:
 
 - Update test logic where workflows changed
 - Fix assertions for modified behaviors
-- Fix callers of any wrapper removed in Step 1
+- Fix callers of any wrapper changed or removed in Step 1, or page-object member renamed or removed in Step 2, and add those tests to the Step 5 run list
 
 Never edit a test to make failing product code pass. Changing an assertion, expected value, or wait, or removing a check, needs a stated reason that the test itself is wrong (e.g. the PR intentionally changed the behavior). Without one, leave the test as is and report the failure as a possible product bug.
 
@@ -96,11 +96,11 @@ dotnet format <project>   # once per project changed, e.g. Bitwarden.Web and Bit
 
 Format only the projects this run changed, so files outside them aren't reformatted.
 
+If the build fails, analyze errors and fix them before running any tests.
+
 ### Step 5: Run the Affected Tests
 
-Run each test the plan touched, including every test under the plan's Possible Product Bugs, with `dotnet test Bitwarden.{Platform}.Tests --filter "Description=<testmo-id>"` from `e2e/dotnet/`. Running needs a configured environment and Seeder settings (see `e2e/dotnet/.claude/references/configuration-decision-rule.md`). If they aren't set up, say the test wasn't run instead of reporting it as passing. Confirm the output shows the test ran (e.g. `Total tests: 1`). If no test matched the filter, report it as not run, never as passed. Before running, state the target environment and whether it includes the PR's build. If it doesn't, mark each affected test "not run: environment lacks PR". Diagnose and fix failures caused by changes made in Steps 1 to 3 before reporting. Report Possible Product Bugs as the plan's entries plus any new failure whose cause is product behavior, and mark each one confirmed (ran and failed) or not run.
-
-If the build fails, analyze errors and fix issues before reporting.
+Run each test the plan touched, including every test under the plan's Possible Product Bugs, with `dotnet test Bitwarden.{Platform}.Tests --filter "Description=<testmo-id>"` from `e2e/dotnet/`. Running needs a configured environment and Seeder settings (see `e2e/dotnet/.claude/references/configuration-decision-rule.md`). If they aren't set up, say the test wasn't run instead of reporting it as passing. Confirm the output shows the test ran (e.g. `Total tests: 1`). If no test matched the filter, report it as not run, never as passed. Before running, state the target environment and whether it includes the PR's build. If it doesn't, mark each affected test "not run: environment lacks PR". Diagnose and fix failures caused by changes made in Steps 1 to 3 before reporting. Report Possible Product Bugs as the plan's entries plus any new failure whose cause is product behavior, and mark each one confirmed (ran and failed), not reproduced (ran and passed), or not run.
 
 ## Task Management
 
@@ -127,7 +127,7 @@ Use `TaskCreate`/`TaskUpdate` to track execution progress:
 
 1. **Summary**: PR impact scope, platform(s), changes applied
 2. **Updates Made**: Page objects modified, selectors updated, tests changed, Seeder wrappers updated
-3. **Possible Product Bugs**: Failures left unfixed because the test still matches intended behavior
+3. **Possible Product Bugs**: Failures left unfixed because the test still matches intended behavior, plus any the plan predicted that were not reproduced or not run, each marked as in Step 5
 4. **Files Changed**: List of files created or modified with paths
 5. **Build Result**: Compilation pass/fail status
 6. **Run Result**: Per Testmo ID, passed, failed, or not run, with the reason when failed or not run

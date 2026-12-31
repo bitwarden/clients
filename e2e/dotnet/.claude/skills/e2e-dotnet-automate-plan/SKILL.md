@@ -17,15 +17,14 @@ Collect these arguments if not provided:
 
 ### 1. Gherkin Test Case (REQUIRED)
 
-A Gherkin-style test scenario in Given/When/Then format:
+A Gherkin-style test scenario in Given/When/Then format (see `e2e/dotnet/.claude/references/gherkin.md`):
 
 ```gherkin
-Given I am logged in as a free user
-When I navigate to the vault
-And I click the "Add Item" button
-And I enter "Test Login" as the item name
-And I click Save
-Then I should see "Test Login" in the vault
+Background: User has a Free account and is logged into the Web Vault
+
+Given the user navigates to the Vault tab
+When the user submits a new login item named "Test Login"
+Then "Test Login" appears in the vault list
 ```
 
 ### 2. Test Case ID (REQUIRED)
@@ -74,8 +73,8 @@ Any additional context the user provides.
 
 **BEFORE starting any work**, verify ALL required arguments are provided:
 
-1. **Gherkin Test Case** - If missing, read the case steps for the Test Case ID with a tool that can read a Testmo case's steps, if one is available, otherwise ask the user to paste them. Never guess the steps from the case title (rule 10)
-2. **Test Case ID** - If missing, ask user for Testmo test case ID
+1. **Test Case ID** - If missing, ask user for Testmo test case ID
+2. **Gherkin Test Case** - If missing, read the case steps for the Test Case ID with a tool that can read a Testmo case's steps, if one is available, otherwise ask the user to paste them. Never guess the steps from the case title (rule 10)
 3. **Team Category** - If missing, ask sequential single-select questions (max 4 options each) until every member of the `Team` enum has been offered, as specified in section 3
 4. **Test Category** - If missing, use `AskUserQuestion` with single-select showing Smoke/Regression
 
@@ -98,7 +97,7 @@ See `e2e/dotnet/.claude/references/platform-scope.md` for platform detection key
 **CRITICAL**: Before proposing a new test class, search for existing ones:
 
 1. **Identify Feature Area**: From Gherkin scenario (e.g., "Vault", "Settings", "Authentication")
-2. **Search Test Classes**: Use Glob to find `**/Bitwarden.{Platform}.Tests/**/*.cs`. `{Platform}` is the project suffix: `Web`, `Extension`, `Desktop`, or `CommandLine` for CLI. So `Bitwarden.{Platform}` is e.g. `Bitwarden.Desktop` and `Bitwarden.{Platform}.Tests` is `Bitwarden.Desktop.Tests`. CLI has no page objects.
+2. **Search Test Classes**: Use Glob to find `**/Bitwarden.{Platform}.Tests/**/*.cs`. `{Platform}` is defined in `e2e/dotnet/.claude/references/platform-scope.md`.
 3. **Read Candidates**: Read test classes that match the feature area
 4. **Check Affinity**: Look for tests with similar:
    - Team attribute `[Team(Team.{TeamName})]`
@@ -123,7 +122,7 @@ For CLI, which has no page objects, assess the `bw` command extensions in `Bitwa
 
 ### Step 4: Plan Test Data
 
-For every platform, including CLI, plan the `// Arrange` data per `e2e/dotnet/.claude/rules/e2e-dotnet-07-test-data-setup.md`: the tier, the `Seeded*` helpers to reuse, and any Seeder scene or API controller wrapper that's missing and needs adding.
+For every platform, including CLI, plan the `// Arrange` data per `e2e/dotnet/.claude/rules/e2e-dotnet-07-test-data-setup.md`: the setup method (Seeder, API, or UI), the `Seeded*` helpers to reuse, and any Seeder scene or API controller wrapper that's missing and needs adding.
 
 ### Step 5: Write the Plan
 
@@ -184,7 +183,7 @@ For CLI, list the command extensions instead (each **Exists** or **Missing**).
 
 #### Test Data Setup
 
-- **Tier**: Seeder / API / UI (per rule 07)
+- **Setup method**: Seeder / API / UI (per rule 07)
 - **Reuse**: `Seeded*` helpers and Add* methods the test calls
 - **Wrappers to add**: missing Seeder scenes or API controller methods (or "None")
 

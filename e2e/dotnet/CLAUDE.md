@@ -16,8 +16,8 @@ Run from `e2e/dotnet/`. Changes only under `e2e/dotnet/` are verified with these
 # Build the solution in e2e/dotnet/
 dotnet restore && dotnet build
 
-# Format
-dotnet format
+# Format each project you changed, e.g. Bitwarden.Web.Tests
+dotnet format <project>
 ```
 
 Run `npm run prettier` from the repo root for any Markdown or JSON touched.
@@ -80,50 +80,11 @@ Load detailed patterns as needed:
 - **Code examples**: [code-examples.md](.claude/references/code-examples.md)
 - **Architecture details**: [architecture-overview.md](.claude/references/architecture-overview.md)
 - **Utilities**: [utilities-reference.md](.claude/references/utilities-reference.md)
+- **HTTP client with Play ID**: [http-client.md](.claude/references/http-client.md)
+- **Gherkin best practices**: [gherkin.md](.claude/references/gherkin.md)
 - **Platform mappings**: [platform-scope.md](.claude/references/platform-scope.md)
 - **Common patterns**: [common-patterns.md](.claude/skills/e2e-dotnet-page-object-maintenance/references/common-patterns.md)
 
 ## Platform Quick Reference
 
 See [platform-scope.md](.claude/references/platform-scope.md) for platform-to-project mappings, navigation patterns, and selector strategies.
-
-## HTTP Client with Play ID
-
-Use `HttpClientFactory` to create HTTP clients with automatic `x-play-id` header for parallel test isolation.
-
-```csharp
-using Bitwarden.Core.Utilities;
-
-var client = HttpClientFactory.CreateRestClient(baseUrl);
-var httpClient = HttpClientFactory.CreateHttpClient(baseUrl);
-var playId = HttpClientFactory.PlayId;
-```
-
-Direct instantiation (`new RestClient()` or `new HttpClient()`) is blocked by compiler (RS0030).
-
-## Gherkin Best Practices
-
-Gherkin test cases should have the following elements:
-
-- Background = sets the stage with all preconditions. Do not repeat these in Given
-  - Preconditions as a single "and"-separated sentence
-- Given = the starting point of the test action (not a restatement of Background)
-  - Given should never repeat what is already stated in Background
-  - If Background says "user is logged in", Given should not say "user is logged in"
-  - Given moves the narrative forward from Background's established context
-- When = the action being tested
-- Then = the expected outcome
-- And statements = must be on separate lines, not combined with Given/When/Then
-
-### Example
-
-```
-[Smoke] User can create a new login item
-
-Background: User has a Premium account and is logged into the Web Vault
-
-Given the user navigates to the Vault tab
-When the user submits a new login item with credentials
-Then the login item is created successfully
-And appears in the vault list
-```

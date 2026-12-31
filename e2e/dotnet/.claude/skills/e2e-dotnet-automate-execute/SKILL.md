@@ -48,7 +48,7 @@ Check the conversation context for a completed `/e2e-dotnet-automate-plan` outpu
 - Platform detection result
 - Test class decision (Action: extend existing test, add to existing class, or create new class, plus the target file path)
 - Page object assessment (each marked Exists, Needs elements, or Missing), or the CLI command extensions (each Exists or Missing)
-- Test Data Setup (tier, `Seeded*` helpers to reuse, wrappers to add, or "None")
+- Test Data Setup (setup method, `Seeded*` helpers to reuse, wrappers to add, or "None")
 - Proposed test method name and attributes
 
 **If no plan is found**: Inform the user and suggest running `/e2e-dotnet-automate-plan` first.
@@ -57,7 +57,7 @@ Check the conversation context for a completed `/e2e-dotnet-automate-plan` outpu
 
 Invoke `e2e-dotnet-page-object-maintenance` skill (auto-detects platform) for each page object the plan marks **Missing** (create it) or **Needs elements** (add the named elements). Skip rows marked **Exists**.
 
-**Before creating**: Search `**/Bitwarden.{Platform}/PageObjects/**/*.cs` for existing page objects (verify plan assessment is still accurate). `{Platform}` is the project suffix: `Web`, `Extension`, `Desktop`, or `CommandLine` for CLI. So `Bitwarden.{Platform}` is e.g. `Bitwarden.Desktop` and `Bitwarden.{Platform}.Tests` is `Bitwarden.Desktop.Tests`. CLI has no page objects. For CLI, add each command extension the plan marks **Missing** directly in `Bitwarden.CommandLine/Extensions/CommandExtensions/`, following its sibling extensions, instead of invoking page-object maintenance.
+**Before creating**: Search `**/Bitwarden.{Platform}/PageObjects/**/*.cs` for existing page objects (verify plan assessment is still accurate). `{Platform}` is defined in `e2e/dotnet/.claude/references/platform-scope.md`. For CLI, which has no page objects, add each command extension the plan marks **Missing** directly in `Bitwarden.CommandLine/Extensions/CommandExtensions/`, following its sibling extensions, instead of invoking page-object maintenance.
 
 ### Step 1b: Add Seeder/API Wrappers (if needed)
 
@@ -106,7 +106,7 @@ Use `TaskCreate`/`TaskUpdate` to track execution progress:
 ## Error Handling
 
 - If no plan exists in conversation, tell user to run `/e2e-dotnet-automate-plan` first
-- If plan is stale (files changed since planning), re-verify and adapt
+- If plan is stale (files changed since planning), re-verify it. If the target class, Action, page object status, or wrappers no longer hold, stop and confirm the change with the user via `AskUserQuestion` before continuing
 - If page object creation fails, report error and suggest manual review
 - If build fails, analyze errors, attempt fix, report results
 
@@ -116,7 +116,7 @@ Provide user with:
 
 1. **Summary**: What was created/updated based on the plan
 2. **Files Changed**: List of files created or modified with paths
-3. **Test Location**: File path and line number of new test method
+3. **Test Location**: File path and line number of the new or extended test method
 4. **Build Result**: Compilation pass/fail status
 5. **Run Result**: Passed, failed, or not run, with the reason when failed or not run
 6. **Possible Product Bugs**: Failures left unfixed because the test still matches intended behavior (or "None")

@@ -64,3 +64,5 @@ For wait strategies, file downloads, and anti-patterns, see `references/common-p
 ## Done When
 
 `dotnet build` and `dotnet format Bitwarden.{Platform}` run from `e2e/dotnet/` succeed, or the only remaining build errors are in test-project callers. List those callers (rule 01) and hand them to `e2e-dotnet-test-writing`.
+
+If a `data-testid` was added under `apps/` or `libs/`, also run `npx eslint <file>` and `npx prettier --check <file>` on that template from the repo root and fix what they report.

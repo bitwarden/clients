@@ -10,11 +10,12 @@ allowed-tools:
   - Bash(dotnet build)
   - Bash(dotnet format Bitwarden.API)
   - Bash(dotnet format Bitwarden.API.Admin)
+user-invocable: false
 ---
 
 # API Maintenance
 
-Writes under `e2e/dotnet/Bitwarden.API/` and `e2e/dotnet/Bitwarden.API.Admin/` only. Search first per `e2e/dotnet/.claude/rules/e2e-dotnet-03-search-first.md` and confirm the wrapper is missing. Every wrapper mirrors server source in the `server` repo cloned next to `clients` (e.g. `../server` from the clients repo root) (`util/Seeder/` for scenes and queries, `src/Api/` and `src/Identity/` for controllers and models, `src/Admin/` for `Bitwarden.API.Admin`): read it first, never guess request or response shapes. If a new wrapper has no matching server scene, query, or endpoint, stop and report it. When the server removed a scene, query, or endpoint, delete its wrapper and any models left unused. Don't edit test projects from this skill. List the remaining callers from the build errors and hand them to `e2e-dotnet-test-writing`, or report them.
+Writes under `e2e/dotnet/Bitwarden.API/` and `e2e/dotnet/Bitwarden.API.Admin/` only. When adding a wrapper, search first per `e2e/dotnet/.claude/rules/e2e-dotnet-03-search-first.md` and confirm it's missing. When updating or removing one, find the existing wrapper and its callers. Every wrapper mirrors server source in the `server` repo cloned next to `clients` (e.g. `../server` from the clients repo root) (`util/Seeder/` for scenes and queries, `src/Api/` and `src/Identity/` for controllers and models, `src/Admin/` for `Bitwarden.API.Admin`): read it first, never guess request or response shapes. If a new wrapper has no matching server scene, query, or endpoint, stop and report it. When the server removed a scene, query, or endpoint, delete its wrapper and any models left unused. Don't edit test projects from this skill. List the remaining callers from the build errors and hand them to `e2e-dotnet-test-writing`, or report them.
 
 ## Seeder
 
@@ -31,4 +32,4 @@ Writes under `e2e/dotnet/Bitwarden.API/` and `e2e/dotnet/Bitwarden.API.Admin/` o
 
 ## Done When
 
-`dotnet build` in `e2e/dotnet/`, plus `dotnet format Bitwarden.API` and `dotnet format Bitwarden.API.Admin`, succeed, or, after a removal, the only build errors are in the test-project callers listed for hand-off. Report each wrapper added or removed with its file path.
+`dotnet build` in `e2e/dotnet/`, plus `dotnet format` for each of `Bitwarden.API` and `Bitwarden.API.Admin` this run changed, succeed, or, after a removal or breaking update, the only build errors are in the test-project callers listed for hand-off. Report each wrapper added, changed, or removed with its file path.
