@@ -1,4 +1,4 @@
-<div id="web-authn-frame" class="tw-mb-3" *ngIf="!webAuthnNewTab">
+<div id="web-authn-frame" class="tw-mb-3" *ngIf="!webAuthnNewTab && !webAuthnInSystemBrowser">
   <div *ngIf="!webAuthnReady" class="tw-flex tw-items-center tw-justify-center">
     <bit-icon name="bwi-spinner" class="bwi-spin bwi-3x" [ariaLabel]="'loading' | i18n"></bit-icon>
   </div>
@@ -9,6 +9,31 @@
     [ngClass]="{ 'tw-hidden': !webAuthnReady }"
   ></iframe>
 </div>
+<ng-container *ngIf="webAuthnInSystemBrowser">
+  <button
+    class="tw-mb-3"
+    buttonType="primary"
+    [block]="true"
+    bitButton
+    type="button"
+    (click)="launchSystemBrowser()"
+    appStopClick
+  >
+    {{ "continueInBrowser" | i18n }}
+  </button>
+  <button
+    *ngIf="webAuthnSupported"
+    class="tw-mb-3"
+    buttonType="secondary"
+    [block]="true"
+    bitButton
+    type="button"
+    (click)="useSecurityKeyInApp()"
+    appStopClick
+  >
+    {{ "useSecurityKeyInApp" | i18n }}
+  </button>
+</ng-container>
 <ng-container *ngIf="webAuthnNewTab">
   <button
     class="tw-mb-3"

@@ -29,6 +29,7 @@ import {
   SsoComponentService,
   DefaultSsoComponentService,
   TwoFactorAuthDuoComponentService,
+  TwoFactorAuthWebAuthnComponentService,
 } from "@bitwarden/auth/angular";
 import {
   InternalUserDecryptionOptionsServiceAbstraction,
@@ -189,6 +190,7 @@ import {
 import { DesktopLoginComponentService } from "../../auth/login/desktop-login-component.service";
 import { DesktopAuthRequestAnsweringService } from "../../auth/services/auth-request-answering/desktop-auth-request-answering.service";
 import { DesktopTwoFactorAuthDuoComponentService } from "../../auth/services/desktop-two-factor-auth-duo-component.service";
+import { DesktopTwoFactorAuthWebAuthnComponentService } from "../../auth/services/desktop-two-factor-auth-webauthn-component.service";
 import { DesktopAppPairingService } from "../../autofill/services/desktop-app-pairing.service";
 import { DesktopAutofillSettingsService } from "../../autofill/services/desktop-autofill-settings.service";
 import { DesktopAutofillService } from "../../autofill/services/desktop-autofill.service";
@@ -659,6 +661,16 @@ const safeProviders: SafeProvider[] = [
   safeProvider({
     provide: TwoFactorAuthDuoComponentService,
     useClass: DesktopTwoFactorAuthDuoComponentService,
+    deps: [
+      MessageListener,
+      EnvironmentService,
+      I18nServiceAbstraction,
+      PlatformUtilsServiceAbstraction,
+    ],
+  }),
+  safeProvider({
+    provide: TwoFactorAuthWebAuthnComponentService,
+    useClass: DesktopTwoFactorAuthWebAuthnComponentService,
     deps: [
       MessageListener,
       EnvironmentService,
