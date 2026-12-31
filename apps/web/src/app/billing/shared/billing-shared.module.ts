@@ -36,12 +36,12 @@ import { UpdateLicenseComponent } from "./update-license.component";
     EnterPaymentMethodComponent,
     FileUploadComponent,
     HeaderModule,
+    SecretsManagerSubscribeComponent,
     SharedModule,
     SpinnerComponent,
   ],
   declarations: [
     BillingHistoryComponent,
-    SecretsManagerSubscribeComponent,
     UpdateLicenseComponent,
     UpdateLicenseDialogComponent,
     OffboardingSurveyComponent,
