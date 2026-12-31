@@ -7,6 +7,8 @@ import { OrganizationService } from "@bitwarden/common/admin-console/abstraction
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
 import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
 
 import {
@@ -15,6 +17,7 @@ import {
   ImportDestinationCollections,
   ImportDestinationServiceAbstraction,
   OrganizationImportDestinationService,
+  SyncedImportDestinationService,
 } from "../services";
 
 import { IMPORT_ORGANIZATION_ID_ROUTE_PARAM } from "./import-owner";
@@ -38,6 +41,8 @@ describe("importShellProviders destination service", () => {
         { provide: AccountService, useValue: mock<AccountService>({ activeAccount$: of(null) }) },
         { provide: RestrictedItemTypesService, useValue: mock<RestrictedItemTypesService>() },
         { provide: I18nService, useValue: mock<I18nService>() },
+        { provide: SyncService, useValue: mock<SyncService>() },
+        { provide: LogService, useValue: mock<LogService>() },
         { provide: PersonalCollections, useValue: mock<ImportDestinationCollections>() },
         {
           provide: ImportCollectionServiceAbstraction,
@@ -50,7 +55,9 @@ describe("importShellProviders destination service", () => {
         ...(importShellProviders(PersonalCollections, options) as Provider[]),
       ],
     });
-    return injector.get(ImportDestinationServiceAbstraction);
+    const service = injector.get(ImportDestinationServiceAbstraction);
+    expect(service).toBeInstanceOf(SyncedImportDestinationService);
+    return (service as SyncedImportDestinationService).inner;
   };
 
   it("is the personal service when no organization collections are passed", () => {

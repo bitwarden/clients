@@ -14,7 +14,7 @@ const WEB_POST_LOGIN_URL = new RegExp(`#\\/vault|${SETUP_EXTENSION_URL.source}`)
 const WEB_POST_LOGIN_TIMEOUT_MS = 60_000;
 
 /** Opens the web vault's login page, once the web vault has attached its automation driver. */
-export async function openLoginPage(page: Page) {
+export async function openLoginPage(page: Page): Promise<void> {
   await page.goto("/");
   await expect(page.getByTestId("login-email-input")).toBeVisible();
 }
@@ -29,7 +29,7 @@ export async function logInToWebVault(
   page: Page,
   targetAccount: Account = account(),
   { beforeLogIn }: { beforeLogIn?: (page: Page) => Promise<void> } = {},
-) {
+): Promise<void> {
   await skipOnboardingDialogs(page);
   await openLoginPage(page);
   await beforeLogIn?.(page);

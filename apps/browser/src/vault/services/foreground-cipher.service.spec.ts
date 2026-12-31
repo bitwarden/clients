@@ -4,7 +4,10 @@ import { firstValueFrom, Subject } from "rxjs";
 import { Message, MessageListener } from "@bitwarden/common/platform/messaging";
 import { UserId } from "@bitwarden/common/types/guid";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
-import { CipherService } from "@bitwarden/common/vault/services/cipher.service";
+import {
+  CipherService,
+  CLEARED_VIEWS_RECOVERY_MS,
+} from "@bitwarden/common/vault/services/cipher.service";
 import { CipherListView } from "@bitwarden/sdk-internal";
 
 import { BrowserApi } from "../../platform/browser/browser-api";
@@ -148,5 +151,41 @@ describe("ForegroundCipherService", () => {
     await Promise.resolve();
 
     expect(emitted.at(-1)).toEqual(listViews("first"));
+  });
+
+  describe("recovery of cleared list views", () => {
+    let latest: CipherListView[] | null;
+
+    beforeEach(async () => {
+      jest.useFakeTimers();
+      jest.spyOn(CipherService.prototype, "clearCache").mockResolvedValue(undefined);
+      service.cipherListViewsIncludingRestricted$(userId).subscribe((views) => (latest = views));
+      await jest.advanceTimersByTimeAsync(0);
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    // E.g. a save that writes identical data: the background's list views do not change.
+    it("fetches again when no announcement follows a clear", async () => {
+      await service.clearCache(userId);
+      expect(latest).toBeNull();
+
+      await jest.advanceTimersByTimeAsync(CLEARED_VIEWS_RECOVERY_MS);
+
+      expect(latest).toEqual(listViews("first"));
+      expect(sendMessageWithResponse).toHaveBeenCalledTimes(2);
+    });
+
+    it("fetches once when an announcement follows a clear", async () => {
+      await service.clearCache(userId);
+      messages$.next({ command: CIPHER_LIST_VIEWS_CHANGED });
+
+      await jest.advanceTimersByTimeAsync(CLEARED_VIEWS_RECOVERY_MS);
+
+      expect(latest).toEqual(listViews("first"));
+      expect(sendMessageWithResponse).toHaveBeenCalledTimes(2);
+    });
   });
 });

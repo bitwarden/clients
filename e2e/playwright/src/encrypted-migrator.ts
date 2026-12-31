@@ -9,6 +9,6 @@ import { automationDriver } from "./automation-driver";
  * page load resets the setting, so call it after each load, e.g. in `logInToWebVault`'s
  * `beforeLogIn`.
  */
-export async function disableEncryptedMigrator(page: Page) {
+export async function disableEncryptedMigrator(page: Page): Promise<void> {
   await automationDriver<EncryptedMigratorCapability>(page, "encryptedMigrator").disable();
 }

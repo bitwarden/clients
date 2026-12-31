@@ -109,6 +109,7 @@ export enum FeatureFlag {
   /* PAM */
   Pam = "pm-37044-pam-v-0",
   PamAccessConnector = "pm-42354-rotation-daemon",
+  PamGovernanceCoverage = "pam-115-governance-coverage",
 
   /* VFO */
   VFO1Foundation = "vfo1-foundation",
@@ -225,6 +226,7 @@ export const DefaultFeatureFlagValue = {
   [FeatureFlag.Pam]: FALSE,
   [FeatureFlag.PamBillingSupport]: FALSE,
   [FeatureFlag.PamAccessConnector]: FALSE,
+  [FeatureFlag.PamGovernanceCoverage]: FALSE,
 
   /* VFO */
   [FeatureFlag.VFO1Foundation]: FALSE,

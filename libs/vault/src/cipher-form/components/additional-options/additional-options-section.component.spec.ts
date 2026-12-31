@@ -94,6 +94,15 @@ describe("AdditionalOptionsSectionComponent", () => {
     jest.clearAllMocks();
   });
 
+  /**
+   * Applies each patch to `cipher` as it is made, as the form container does, so a patch sees the
+   * control's state at the time of the change.
+   */
+  const applyPatchesTo = (cipher: CipherView) =>
+    cipherFormProvider.patchCipher.mockImplementation((updateFn) => {
+      updateFn(cipher);
+    });
+
   it("registers 'additionalOptionsForm' form with CipherFormContainer", () => {
     expect(cipherFormProvider.registerChildForm).toHaveBeenCalledWith(
       "additionalOptions",
@@ -102,25 +111,21 @@ describe("AdditionalOptionsSectionComponent", () => {
   });
 
   it("patches 'additionalOptionsForm' changes to CipherFormContainer", () => {
+    const expectedCipher = new CipherView();
+    expectedCipher.notes = "new notes";
+    expectedCipher.reprompt = CipherRepromptType.Password;
+
+    const cipher = new CipherView();
+    cipher.creationDate = cipher.revisionDate = expectedCipher.creationDate;
+    applyPatchesTo(cipher);
+
     component.additionalOptionsForm.patchValue({
       notes: "new notes",
       reprompt: true,
     });
 
-    const expectedCipher = new CipherView();
-    expectedCipher.notes = "new notes";
-    expectedCipher.reprompt = CipherRepromptType.Password;
-    expectedCipher.login.httpAuthenticationEnabled = false;
-
     expect(cipherFormProvider.patchCipher).toHaveBeenCalled();
-    const patchFn = cipherFormProvider.patchCipher.mock.lastCall[0];
-
-    const newCipher = new CipherView();
-    newCipher.creationDate = newCipher.revisionDate = expectedCipher.creationDate;
-
-    const updated = patchFn(newCipher);
-
-    expect(updated).toEqual(expectedCipher);
+    expect(cipher).toEqual(expectedCipher);
   });
 
   it("disables 'additionalOptionsForm' when in partial-edit mode", () => {
@@ -272,6 +277,26 @@ describe("AdditionalOptionsSectionComponent", () => {
         expect(getHTTPAuthenticationCheckbox()!.checked).toBe(true);
       });
 
+      it("saves the setting on the login when the user confirms", async () => {
+        const cipher = Object.assign(new CipherView(), { type: CipherType.Login });
+        applyPatchesTo(cipher);
+
+        await clickAndRespondToWarning(true);
+
+        expect(cipher.login.httpAuthenticationEnabled).toBe(true);
+      });
+
+      it("saves the setting as off on the login when the user turns it off", async () => {
+        component.additionalOptionsForm.controls.httpAuthentication.setValue(true);
+        const cipher = Object.assign(new CipherView(), { type: CipherType.Login });
+        cipher.login.httpAuthenticationEnabled = true;
+        applyPatchesTo(cipher);
+
+        await clickHTTPAuthenticationCheckbox();
+
+        expect(cipher.login.httpAuthenticationEnabled).toBe(false);
+      });
+
       it.each([
         ["cancels", false],
         ["dismisses the warning", undefined],
@@ -321,34 +346,58 @@ describe("AdditionalOptionsSectionComponent", () => {
         return cipher;
       };
 
-      it.each([true, false])("patches the setting (%s) onto the login", (enabled) => {
-        component.additionalOptionsForm.controls.httpAuthentication.setValue(enabled);
+      /** Sets the control as a click on the checkbox does: with its value and marked dirty. */
+      const change = (enabled: boolean) => {
+        const { httpAuthentication } = component.additionalOptionsForm.controls;
+        httpAuthentication.markAsDirty();
+        httpAuthentication.setValue(enabled);
+      };
 
-        const patchFn = cipherFormProvider.patchCipher.mock.lastCall[0];
-        const updated = patchFn(createCipher(CipherType.Login));
+      it.each([true, false])("patches the setting (%s) once the user changes it", (enabled) => {
+        const cipher = createCipher(CipherType.Login);
+        applyPatchesTo(cipher);
 
-        expect(updated.login.httpAuthenticationEnabled).toBe(enabled);
+        change(enabled);
+
+        expect(cipher.login.httpAuthenticationEnabled).toBe(enabled);
       });
+
+      it.each([true, false, undefined])(
+        "leaves a setting of %s alone when the user has not changed it",
+        (stored) => {
+          const cipher = createCipher(CipherType.Login);
+          cipher.login.httpAuthenticationEnabled = stored;
+          applyPatchesTo(cipher);
+
+          component.additionalOptionsForm.patchValue({
+            notes: "new notes",
+            httpAuthentication: false,
+          });
+
+          expect(cipher.login.httpAuthenticationEnabled).toBe(stored);
+        },
+      );
 
       it("patches the setting while the control is disabled", () => {
         const { httpAuthentication, notes } = component.additionalOptionsForm.controls;
-        httpAuthentication.setValue(true);
+        change(true);
         httpAuthentication.disable({ emitEvent: false });
+        // Applied from here on, so only the patch made while the control is disabled is checked.
+        const cipher = createCipher(CipherType.Login);
+        applyPatchesTo(cipher);
+
         notes.setValue("new notes");
 
-        const patchFn = cipherFormProvider.patchCipher.mock.lastCall[0];
-        const updated = patchFn(createCipher(CipherType.Login));
-
-        expect(updated.login.httpAuthenticationEnabled).toBe(true);
+        expect(cipher.login.httpAuthenticationEnabled).toBe(true);
       });
 
       it("does not patch the setting onto items other than logins", () => {
-        component.additionalOptionsForm.controls.httpAuthentication.setValue(true);
+        const cipher = createCipher(CipherType.Card);
+        applyPatchesTo(cipher);
 
-        const patchFn = cipherFormProvider.patchCipher.mock.lastCall[0];
-        const updated = patchFn(createCipher(CipherType.Card));
+        change(true);
 
-        expect(updated.login.httpAuthenticationEnabled).toBeUndefined();
+        expect(cipher.login.httpAuthenticationEnabled).toBeUndefined();
       });
     });
 

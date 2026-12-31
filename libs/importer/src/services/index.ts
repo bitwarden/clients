@@ -28,9 +28,11 @@ export {
 } from "./import-destination.service.abstraction";
 export { DefaultImportDestinationService } from "./default-import-destination.service";
 export { OrganizationImportDestinationService } from "./organization-import-destination.service";
+export { SyncedImportDestinationService } from "./synced-import-destination.service";
 export {
   FileStepReturn,
   ImportStagingServiceAbstraction,
+  OnePasswordStepReturn,
   StagedImport,
 } from "./import-staging.service.abstraction";
 export { DefaultImportStagingService } from "./default-import-staging.service";

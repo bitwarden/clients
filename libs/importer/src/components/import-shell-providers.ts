@@ -5,6 +5,8 @@ import { OrganizationService } from "@bitwarden/common/admin-console/abstraction
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
 import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
 import { DialogService } from "@bitwarden/components";
 
@@ -15,6 +17,7 @@ import {
   ImportDestinationServiceAbstraction,
   ImportStagingServiceAbstraction,
   OrganizationImportDestinationService,
+  SyncedImportDestinationService,
 } from "../services";
 
 import { DialogImportOutcomePresenter } from "./import-confirmation/dialog-import-outcome-presenter";
@@ -40,7 +43,28 @@ export const importShellProviders = (
   options.organizationCollections == null
     ? safeProvider({
         provide: ImportDestinationServiceAbstraction,
-        useClass: DefaultImportDestinationService,
+        useFactory: (
+          organizationService: OrganizationService,
+          collections: ImportDestinationCollections,
+          policyService: PolicyService,
+          accountService: AccountService,
+          restrictedItemTypesService: RestrictedItemTypesService,
+          i18nService: I18nService,
+          syncService: SyncService,
+          logService: LogService,
+        ): ImportDestinationServiceAbstraction =>
+          new SyncedImportDestinationService(
+            new DefaultImportDestinationService(
+              organizationService,
+              collections,
+              policyService,
+              accountService,
+              restrictedItemTypesService,
+              i18nService,
+            ),
+            syncService,
+            logService,
+          ),
         deps: [
           OrganizationService,
           collectionService,
@@ -48,6 +72,8 @@ export const importShellProviders = (
           AccountService,
           RestrictedItemTypesService,
           I18nService,
+          SyncService,
+          LogService,
         ],
       })
     : safeProvider({
@@ -61,28 +87,31 @@ export const importShellProviders = (
           restrictedItemTypesService: RestrictedItemTypesService,
           i18nService: I18nService,
           organizationCollections: ImportCollectionServiceAbstraction,
+          syncService: SyncService,
+          logService: LogService,
         ): ImportDestinationServiceAbstraction => {
           const owner = importOwnerFromParams(route.snapshot.paramMap);
-          if (owner.kind === "personal") {
-            return new DefaultImportDestinationService(
-              organizationService,
-              collections,
-              policyService,
-              accountService,
-              restrictedItemTypesService,
-              i18nService,
-            );
-          }
-          return new OrganizationImportDestinationService(
-            owner.organizationId,
-            organizationService,
-            organizationCollections,
-            accountService,
-            restrictedItemTypesService,
-            i18nService,
-            policyService,
-            collections,
-          );
+          const inner =
+            owner.kind === "personal"
+              ? new DefaultImportDestinationService(
+                  organizationService,
+                  collections,
+                  policyService,
+                  accountService,
+                  restrictedItemTypesService,
+                  i18nService,
+                )
+              : new OrganizationImportDestinationService(
+                  owner.organizationId,
+                  organizationService,
+                  organizationCollections,
+                  accountService,
+                  restrictedItemTypesService,
+                  i18nService,
+                  policyService,
+                  collections,
+                );
+          return new SyncedImportDestinationService(inner, syncService, logService);
         },
         deps: [
           ActivatedRoute,
@@ -93,6 +122,8 @@ export const importShellProviders = (
           RestrictedItemTypesService,
           I18nService,
           options.organizationCollections,
+          SyncService,
+          LogService,
         ],
       }),
   safeProvider({

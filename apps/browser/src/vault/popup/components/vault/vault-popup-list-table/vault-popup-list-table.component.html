@@ -43,6 +43,26 @@
       }
     </bit-filter-menu>
 
+    <bit-filter-menu
+      key="passkey"
+      [placeholderText]="'passkeys' | i18n"
+      [unsetLabel]="'any' | i18n"
+      icon="bwi-passkey"
+    >
+      <bit-filter-option
+        [value]="PASSKEY_FILTER.has"
+        [count]="optionCount('passkey', PASSKEY_FILTER.has)"
+      >
+        {{ "hasPasskey" | i18n }}
+      </bit-filter-option>
+      <bit-filter-option
+        [value]="PASSKEY_FILTER.none"
+        [count]="optionCount('passkey', PASSKEY_FILTER.none)"
+      >
+        {{ "noPasskey" | i18n }}
+      </bit-filter-option>
+    </bit-filter-menu>
+
     @if (organizationOptions().length && !vaultSelected()) {
       <bit-filter-menu
         key="organization"
@@ -178,6 +198,13 @@
                   [size]="'small'"
                   [appA11yTitle]="orgIconTooltip(row.cipher)"
                 ></i>
+              }
+              @if (CipherViewLikeUtils.hasFido2Credentials(row.cipher)) {
+                <bit-icon
+                  name="bwi-passkey"
+                  class="bwi-sm"
+                  [appA11yTitle]="'typePasskey' | i18n"
+                ></bit-icon>
               }
               @if (CipherViewLikeUtils.hasAttachments(row.cipher)) {
                 <bit-icon

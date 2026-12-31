@@ -42,7 +42,7 @@ export interface SettingsSection<TSettings extends SettingDeclarations = Setting
    * `SettingOverrides` signals with an observable, use `toSignal`; its subscription ends when
    * Settings closes. Catch the observable's errors first, since the signal re-throws them when
    * read. Must not have side effects. Inject `SettingsSearchRefresh` to re-read state that has no
-   * observable when the user starts a search.
+   * observable when the user starts a search or the section's component changes it.
    */
   readonly setup?: () => { readonly [K in keyof TSettings]?: SettingOverrides };
 }
