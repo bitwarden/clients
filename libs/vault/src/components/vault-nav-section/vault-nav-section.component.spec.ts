@@ -13,6 +13,7 @@ import { Account, AccountService } from "@bitwarden/common/auth/abstractions/acc
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { FakeGlobalStateProvider } from "@bitwarden/common/spec";
 import { CollectionId, UserId } from "@bitwarden/common/types/guid";
+import { FolderService } from "@bitwarden/common/vault/abstractions/folder/folder.service.abstraction";
 import {
   HoverRevealDirective,
   NavigationModule,
@@ -235,6 +236,8 @@ describe("VaultNavSectionComponent", () => {
             activePinnedIds: signal([]),
           }),
         },
+        // No folders, so the My folders group stays out of the tests.
+        { provide: FolderService, useValue: mock<FolderService>({ folderViews$: () => of([]) }) },
         { provide: GlobalStateProvider, useValue: new FakeGlobalStateProvider() },
         provideRouter(routes),
       ],

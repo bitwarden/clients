@@ -39,11 +39,12 @@ import {
 import { CoachmarkStep } from "../coachmark/coachmark-step";
 import { CoachmarkComponent } from "../coachmark/coachmark.component";
 import { CoachmarkService } from "../coachmark/coachmark.service";
+import { VaultFoldersNavComponent } from "../vault-folders-nav/vault-folders-nav.component";
 import { VaultPinnedNavComponent } from "../vault-pinned-nav/vault-pinned-nav.component";
 
 /**
- * Renders the Password Manager side-nav Vaults section from the shared {@link VaultNavService}
- * view-model, linking each entry to the vault route that scopes the page to it.
+ * Renders the Password Manager side-nav Vaults section, with My folders above it, from the shared
+ * {@link VaultNavService} view-model, linking each entry to the vault route that scopes the page to it.
  */
 @Component({
   selector: "vault-nav-section",
@@ -61,6 +62,7 @@ import { VaultPinnedNavComponent } from "../vault-pinned-nav/vault-pinned-nav.co
     A11yTitleDirective,
     PopoverModule,
     VaultPinnedNavComponent,
+    VaultFoldersNavComponent,
     CoachmarkComponent,
   ],
 })
