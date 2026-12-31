@@ -91,6 +91,54 @@ describe("Folder", () => {
     });
   });
 
+  describe("SDK conversion", () => {
+    const sdkData: FolderData = {
+      id: "6e6c3bb7-2c38-4e4b-8d3e-5a6f3b0b9a11",
+      name: "2.AAAAAAAAAAAAAAAAAAAAAA==|AAAAAAAAAAAAAAAAAAAAAA==|AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+      revisionDate: "2022-01-31T12:00:00.000Z",
+    };
+
+    it("toSdkFolder maps id, name and revision date", () => {
+      const sdkFolder = new Folder(sdkData).toSdkFolder();
+
+      expect(sdkFolder).toEqual({
+        id: sdkData.id,
+        name: sdkData.name,
+        revisionDate: sdkData.revisionDate,
+      });
+    });
+
+    it("toSdkFolder leaves the id undefined when the folder has none", () => {
+      const folder = new Folder({ ...sdkData, id: "" });
+
+      expect(folder.toSdkFolder().id).toBeUndefined();
+    });
+
+    it("fromSdkFolder returns undefined for a missing SDK folder", () => {
+      expect(Folder.fromSdkFolder(undefined)).toBeUndefined();
+    });
+
+    it("round-trips through the SDK representation", () => {
+      const folder = new Folder(sdkData);
+
+      const actual = Folder.fromSdkFolder(folder.toSdkFolder());
+
+      expect(actual).toEqual(folder);
+      expect(actual?.toFolderData()).toEqual(sdkData);
+    });
+  });
+
+  describe("toFolderData", () => {
+    it("serializes the encrypted name and revision date", () => {
+      const folder = new Folder(data);
+
+      const actual = folder.toFolderData();
+
+      expect(actual).toBeInstanceOf(FolderData);
+      expect(actual).toEqual(data);
+    });
+  });
+
   describe("decryptWithKey", () => {
     let encryptService: MockProxy<EncryptService>;
     const key = makeSymmetricCryptoKey(64);

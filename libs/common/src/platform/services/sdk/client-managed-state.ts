@@ -8,6 +8,7 @@ import { LocalUserDataKeyRecordMapper } from "../../../key-management/local-user
 import { SendRecordMapper } from "../../../tools/send/models/domain/send-sdk-mapper";
 import { UserId } from "../../../types/guid";
 import { CipherRecordMapper } from "../../../vault/models/domain/cipher-sdk-mapper";
+import { FolderRecordMapper } from "../../../vault/models/domain/folder-sdk-mapper";
 import { StateProvider, UserKeyDefinition } from "../../state";
 
 export async function initializeClientManagedState(
@@ -17,7 +18,7 @@ export async function initializeClientManagedState(
 ): Promise<void> {
   stateClient.register_client_managed_repositories({
     cipher: new RepositoryRecord(userId, stateProvider, new CipherRecordMapper(), true),
-    folder: null,
+    folder: new RepositoryRecord(userId, stateProvider, new FolderRecordMapper()),
     local_user_data_key_state: new RepositoryRecord(
       userId,
       stateProvider,
