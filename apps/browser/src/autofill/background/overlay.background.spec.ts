@@ -1249,6 +1249,43 @@ describe("OverlayBackground", () => {
       });
     });
 
+    it("does not count logins without a TOTP code as inline menu ciphers on a TOTP field", async () => {
+      overlayBackground["focusedFieldData"] = createFocusedFieldDataMock({ tabId: tab.id });
+      overlayBackground["inlineMenuCiphers"] = new Map([
+        ["inline-menu-cipher-0", loginCipher1],
+      ]);
+      jest
+        .spyOn(overlayBackground as any, "isTotpFieldForCurrentField")
+        .mockReturnValue(true);
+
+      const ciphers = await overlayBackground["getInlineMenuCipherData"]();
+
+      expect(ciphers).toStrictEqual([]);
+      expect(overlayBackground["currentInlineMenuCiphersCount"]).toBe(0);
+    });
+
+    it("still shows logins with a TOTP code on a TOTP field", async () => {
+      const totpCipher = mock<CipherView>({
+        id: "id-totp",
+        name: "name-totp",
+        type: CipherType.Login,
+        login: { username: "username-totp", password: "password", totp: "totp-secret", uri: url },
+      });
+      overlayBackground["focusedFieldData"] = createFocusedFieldDataMock({ tabId: tab.id });
+      overlayBackground["inlineMenuCiphers"] = new Map([
+        ["inline-menu-cipher-0", loginCipher1],
+        ["inline-menu-cipher-1", totpCipher],
+      ]);
+      jest
+        .spyOn(overlayBackground as any, "isTotpFieldForCurrentField")
+        .mockReturnValue(true);
+
+      const ciphers = await overlayBackground["getInlineMenuCipherData"]();
+
+      expect(ciphers.map(({ id }) => id)).toStrictEqual(["inline-menu-cipher-1"]);
+      expect(overlayBackground["currentInlineMenuCiphersCount"]).toBe(1);
+    });
+
     describe("filtering the inline menu ciphers by the focused field value", () => {
       const getFilteredIds = async () =>
         (await overlayBackground["getInlineMenuCipherData"]()).map(({ id }) => id);
