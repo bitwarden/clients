@@ -1502,6 +1502,9 @@
   "enableUsePasskeys": {
     "message": "Ask to save and use passkeys"
   },
+  "showPasskeyPromptsInToolbarPopup": {
+    "message": "Show passkey prompts in the extension instead of a new window"
+  },
   "usePasskeysDesc": {
     "message": "Ask to save new passkeys or log in with passkeys stored in your vault. Applies to all logged in accounts."
   },

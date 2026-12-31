@@ -8,6 +8,14 @@ export const USER_ENABLE_PASSKEYS = new KeyDefinition<boolean>(
   },
 );
 
+export const SHOW_PASSKEY_PROMPTS_IN_TOOLBAR_POPUP = new KeyDefinition<boolean>(
+  VAULT_SETTINGS_DISK,
+  "showPasskeyPromptsInToolbarPopup",
+  {
+    deserializer: (obj) => obj,
+  },
+);
+
 export const SHOW_CARDS_CURRENT_TAB = new UserKeyDefinition<boolean>(
   VAULT_SETTINGS_DISK,
   "showCardsCurrentTab",

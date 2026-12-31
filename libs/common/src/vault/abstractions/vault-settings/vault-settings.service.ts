@@ -9,6 +9,11 @@ export abstract class VaultSettingsService {
    */
   abstract enablePasskeys$: Observable<boolean>;
   /**
+   * An observable monitoring whether the browser extension shows passkey prompts in its toolbar
+   * popup, rather than in a separate window.
+   */
+  abstract showPasskeyPromptsInToolbarPopup$: Observable<boolean>;
+  /**
    * An observable monitoring the state of the show cards on the current tab.
    */
   abstract showCardsCurrentTab$: Observable<boolean>;
@@ -31,6 +36,11 @@ export abstract class VaultSettingsService {
    * @param value The new value for the passkeys setting.
    */
   abstract setEnablePasskeys(value: boolean): Promise<void>;
+  /**
+   * Saves to disk whether the browser extension shows passkey prompts in its toolbar popup.
+   * @param value The new value for the setting.
+   */
+  abstract setShowPasskeyPromptsInToolbarPopup(value: boolean): Promise<void>;
   /**
    * Saves the show cards on tab page setting to disk.
    * @param value The new value for the show cards on tab page setting.

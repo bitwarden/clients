@@ -21,6 +21,20 @@
           />
           <bit-label for="use-passkeys">{{ "enableUsePasskeys" | i18n }}</bit-label>
         </bit-form-control>
+        @if (canShowPasskeyPromptsInToolbarPopup && enablePasskeys) {
+          <bit-form-control>
+            <input
+              bitCheckbox
+              id="passkey-prompts-in-toolbar-popup"
+              type="checkbox"
+              (change)="updateShowPasskeyPromptsInToolbarPopup()"
+              [(ngModel)]="showPasskeyPromptsInToolbarPopup"
+            />
+            <bit-label for="passkey-prompts-in-toolbar-popup">{{
+              "showPasskeyPromptsInToolbarPopup" | i18n
+            }}</bit-label>
+          </bit-form-control>
+        }
         <bit-form-control>
           <input
             bitCheckbox

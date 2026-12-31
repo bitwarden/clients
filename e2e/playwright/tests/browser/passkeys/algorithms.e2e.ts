@@ -6,6 +6,7 @@ import {
   openPasskeyPopout,
   pickOnlyPasskey,
   savePasskeyAsNewLogin,
+  showPasskeyPromptsInPopout,
 } from "../../../src/browser/passkey-popout";
 import { RelyingPartyPage } from "../../../src/browser/relying-party/page";
 import { CoseAlgorithm, RelyingParty, Verdict } from "../../../src/browser/relying-party/server";
@@ -37,6 +38,7 @@ const test = base.extend<{ relyingParty: RelyingParty; site: Page }>({
       FeatureFlag.MlDsaPasskeys,
     ]);
     await deletePasskeyItems(context, RP_ID);
+    await showPasskeyPromptsInPopout(context);
 
     const site = await context.newPage();
     await site.goto(relyingParty.origin);

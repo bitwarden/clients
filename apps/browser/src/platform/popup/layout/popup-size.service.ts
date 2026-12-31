@@ -1,11 +1,7 @@
 import { inject, Injectable } from "@angular/core";
 import { map, Observable } from "rxjs";
 
-import {
-  GlobalStateProvider,
-  KeyDefinition,
-  POPUP_STYLE_DISK,
-} from "@bitwarden/common/platform/state";
+import { GlobalStateProvider, KeyDefinition, POPUP_STYLE_DISK } from "@bitwarden/state";
 
 import { BrowserApi } from "../../browser/browser-api";
 import BrowserPopupUtils, {
@@ -66,7 +62,8 @@ export class PopupSizeService {
     const availHeight =
       screenAvailHeight < MAX_EXT_HEIGHT ? screenAvailHeight : extensionInnerHeight;
 
-    if (!BrowserPopupUtils.inPopup(window) || isInChromeTab) {
+    const inPopup = BrowserPopupUtils.inPopup(window) || BrowserPopupUtils.inToolbarPopup(window);
+    if (!inPopup || isInChromeTab) {
       window.document.documentElement.classList.add("body-full");
     } else if (availHeight < 300) {
       window.document.documentElement.classList.add("body-3xs");
@@ -83,7 +80,10 @@ export class PopupSizeService {
     const isInTab = await BrowserPopupUtils.isInTab();
     const pxWidth = PopupWidthOptions[width] ?? PopupWidthOptions.default;
 
-    if (BrowserPopupUtils.inPopout(window)) {
+    // The window of a toolbar popup is the user's browser window, which must keep its size
+    const inToolbarPopup = BrowserPopupUtils.inToolbarPopup(window);
+
+    if (BrowserPopupUtils.inPopout(window) && !inToolbarPopup) {
       const currentWindow = await BrowserApi.getCurrentWindow();
       if (currentWindow.id != null) {
         await BrowserApi.updateWindowProperties(currentWindow.id, { width: pxWidth });
@@ -91,7 +91,7 @@ export class PopupSizeService {
       return;
     }
 
-    if (!BrowserPopupUtils.inPopup(window) || isInTab) {
+    if ((!BrowserPopupUtils.inPopup(window) && !inToolbarPopup) || isInTab) {
       return;
     }
 
