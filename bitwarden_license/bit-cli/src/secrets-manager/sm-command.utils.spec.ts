@@ -263,7 +263,7 @@ describe("sm-command.utils", () => {
 
     it("names multiple properties in the plural", () => {
       expect(checkSmUnknownProperties({ key: "A", name: "A", notes: "x" }, "secret")?.message).toBe(
-        "`name`, `notes` are not secret properties. Remove these properties from the request. Properties that can be edited on a secret: `key`, `value`, `note`, `projectIds`, `projects`.",
+        "`name`, `notes` are not secret properties. Remove these properties from the request. Properties that can be edited on a secret: `key`, `value`, `note`, `projectIds`, `projects`, `expiresAt`.",
       );
     });
 

@@ -100,6 +100,9 @@ export class SecretService {
       secretView,
       secretAccessPoliciesView,
     );
+    if (secretView.expiresAt != null) {
+      request.expiresAt = secretView.expiresAt;
+    }
     const r = await this.apiService.send(
       "POST",
       "/organizations/" + organizationId + "/secrets",
@@ -114,13 +117,15 @@ export class SecretService {
 
   /**
    * Updates a secret. Omit `secretAccessPoliciesView` to leave its existing
-   * access policies unchanged.
+   * access policies unchanged. The expiration date is only sent when
+   * `expiresAtChanged` is true; an empty date then removes it.
    */
   async update(
     organizationId: string,
     secretView: SecretView,
     secretAccessPoliciesView?: SecretAccessPoliciesView,
     valueChanged: boolean = false,
+    expiresAtChanged: boolean = false,
   ): Promise<SecretView> {
     const request = await this.getSecretRequest(
       organizationId,
@@ -128,6 +133,10 @@ export class SecretService {
       secretAccessPoliciesView,
       valueChanged,
     );
+    if (expiresAtChanged) {
+      request.expiresAt = secretView.expiresAt ?? null;
+      request.expiresAtChanged = true;
+    }
     const r = await this.apiService.send("PUT", "/secrets/" + secretView.id, request, true, true);
     const secret = await this.createSecretView(new SecretResponse(r));
     this._secret.next(secret);
@@ -234,6 +243,8 @@ export class SecretService {
     secretView.organizationId = secretResponse.organizationId;
     secretView.creationDate = secretResponse.creationDate;
     secretView.revisionDate = secretResponse.revisionDate;
+    secretView.expiresAt = secretResponse.expiresAt;
+    secretView.expirationStatus = secretResponse.expirationStatus;
 
     const [name, value, note] = await Promise.all([
       this.decryptField(new EncString(secretResponse.name), orgKey),
@@ -299,6 +310,8 @@ export class SecretService {
 
         secretListView.read = s.read;
         secretListView.write = s.write;
+        secretListView.expiresAt = s.expiresAt;
+        secretListView.expirationStatus = s.expirationStatus;
 
         return secretListView;
       }),

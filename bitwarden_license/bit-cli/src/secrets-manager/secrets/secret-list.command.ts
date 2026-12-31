@@ -12,13 +12,23 @@ import {
   smNotFoundResponse,
 } from "../sm-command.utils";
 
+import {
+  filterSmSecretsByExpiration,
+  parseSmSecretExpirationFilter,
+  SmSecretExpirationFilterInput,
+} from "./sm-secret-expiration";
+
 export class SecretListCommand {
   constructor(
     private secretService: SecretService,
     private projectService: ProjectService,
   ) {}
 
-  async run(org: SmOrganization, projectId?: string): Promise<Response> {
+  async run(
+    org: SmOrganization,
+    projectId?: string,
+    expiration?: SmSecretExpirationFilterInput,
+  ): Promise<Response> {
     let parsedProjectId: string | undefined;
     if (projectId != null) {
       const project = parseSmId(projectId, "projectid");
@@ -26,6 +36,10 @@ export class SecretListCommand {
         return project.error;
       }
       parsedProjectId = project.id;
+    }
+    const parsedFilter = parseSmSecretExpirationFilter(expiration);
+    if (parsedFilter.error) {
+      return parsedFilter.error;
     }
 
     try {
@@ -39,7 +53,8 @@ export class SecretListCommand {
         parsedProjectId != null
           ? await this.secretService.getSecretsByProject(org.organizationId, parsedProjectId)
           : await this.secretService.getSecrets(org.organizationId);
-      return Response.success(new ListResponse(secrets.map((s) => new SmSecretResponse(s))));
+      const matching = filterSmSecretsByExpiration(secrets, parsedFilter.filter);
+      return Response.success(new ListResponse(matching.map((s) => new SmSecretResponse(s))));
     } catch (e) {
       return smErrorResponse(e, parsedProjectId != null ? "project" : "organization");
     }

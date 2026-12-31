@@ -14,6 +14,7 @@ import { AccessTokenCreateCommand } from "./secrets-manager/access-tokens/access
 import { SmExportCommand } from "./secrets-manager/porting/sm-export.command";
 import { SmImportCommand } from "./secrets-manager/porting/sm-import.command";
 import { ProjectGetCommand } from "./secrets-manager/projects/project-get.command";
+import { SecretListCommand } from "./secrets-manager/secrets/secret-list.command";
 import { mockSmOrganization, smOrg } from "./secrets-manager/spec/sm-test-utils";
 import { TemplateCommand } from "./secrets-manager/templates/template.command";
 import { TrashRestoreCommand } from "./secrets-manager/trash/trash-restore.command";
@@ -332,5 +333,20 @@ describe("BitServeConfigurator", () => {
 
   it("does not register a GET export route", () => {
     expect(() => findRoute("GET", "/sm/:organizationId/export")).toThrow();
+  });
+  it("passes the project and expiration filters from the secrets query to the command", async () => {
+    const run = jest.fn().mockResolvedValue(Response.success());
+    jest
+      .spyOn(SecretListCommand, "create")
+      .mockReturnValue({ run } as unknown as SecretListCommand);
+
+    await call(
+      "GET",
+      "/sm/:organizationId/secrets",
+      { organizationId: orgId },
+      { query: { projectid: id, expiringwithin: "30", expired: "true" } },
+    );
+
+    expect(run).toHaveBeenCalledWith(smOrg, id, { expiringWithin: "30", expired: "true" });
   });
 });

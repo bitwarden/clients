@@ -1,6 +1,6 @@
 import { mock } from "jest-mock-extended";
 
-import { SecretService, SecretView } from "@bitwarden/bit-sm";
+import { SecretExpirationStatus, SecretService, SecretView } from "@bitwarden/bit-sm";
 
 import { smNotFoundError, smOrgId, smOrg, smOtherOrgId } from "../spec/sm-test-utils";
 
@@ -66,5 +66,28 @@ describe("SecretGetCommand", () => {
 
     expect(response.success).toBe(false);
     expect(response.message).toBe("The secret was not found, or you do not have access to it.");
+  });
+  it("returns the expiration date and status", async () => {
+    secretService.getBySecretId.mockResolvedValue(
+      Object.assign(makeSecret(), {
+        expiresAt: "2027-01-31T00:00:00Z",
+        expirationStatus: SecretExpirationStatus.ExpiringSoon,
+      }),
+    );
+
+    const response = await command.run(smOrg, secretId);
+
+    expect(response.data).toMatchObject({
+      expiresAt: "2027-01-31T00:00:00Z",
+      expirationStatus: "expiringSoon",
+    });
+  });
+
+  it("returns null for a secret with no expiration date", async () => {
+    secretService.getBySecretId.mockResolvedValue(makeSecret());
+
+    const response = await command.run(smOrg, secretId);
+
+    expect(response.data).toMatchObject({ expiresAt: null, expirationStatus: null });
   });
 });

@@ -1,6 +1,7 @@
 import { mock } from "jest-mock-extended";
 
 import {
+  SecretExpirationStatus,
   SecretProjectView,
   ProjectService,
   ProjectView,
@@ -8,6 +9,7 @@ import {
   SecretView,
 } from "@bitwarden/bit-sm";
 import { Response } from "@bitwarden/cli/models/response";
+import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 // eslint-disable-next-line no-restricted-imports
 import { DECRYPT_ERROR } from "@bitwarden/legacy-crypto";
 
@@ -81,6 +83,7 @@ describe("SecretEditCommand", () => {
       }),
       undefined,
       true,
+      false,
     );
     expect(response.data).toMatchObject({ object: "sm-secret", value: "new value" });
   });
@@ -95,6 +98,7 @@ describe("SecretEditCommand", () => {
       expect.objectContaining({ name: "RENAMED", value: "hunter2" }),
       undefined,
       false,
+      false,
     );
   });
 
@@ -107,6 +111,7 @@ describe("SecretEditCommand", () => {
       expect.objectContaining({ projects: [expect.objectContaining({ id: otherProjectId })] }),
       undefined,
       false,
+      false,
     );
 
     await command.run(smOrg, secretId, { projects: [] });
@@ -114,6 +119,7 @@ describe("SecretEditCommand", () => {
       smOrgId,
       expect.objectContaining({ projects: [] }),
       undefined,
+      false,
       false,
     );
   });
@@ -182,6 +188,7 @@ describe("SecretEditCommand", () => {
       }),
       undefined,
       true,
+      false,
     );
   });
 
@@ -194,6 +201,7 @@ describe("SecretEditCommand", () => {
       expect.objectContaining({ projects: [expect.objectContaining({ id: otherProjectId })] }),
       undefined,
       false,
+      false,
     );
 
     await command.run(smOrg, secretId, { projectIds: [] });
@@ -201,6 +209,7 @@ describe("SecretEditCommand", () => {
       smOrgId,
       expect.objectContaining({ projects: [] }),
       undefined,
+      false,
       false,
     );
   });
@@ -330,7 +339,7 @@ describe("SecretEditCommand", () => {
 
       expect(response.success).toBe(false);
       expect(response.message).toBe(
-        "`decryptError` is not a secret property. Remove this property from the request. Properties that can be edited on a secret: `key`, `value`, `note`, `projectIds`, `projects`.",
+        "`decryptError` is not a secret property. Remove this property from the request. Properties that can be edited on a secret: `key`, `value`, `note`, `projectIds`, `projects`, `expiresAt`.",
       );
       expect(secretService.getBySecretId).not.toHaveBeenCalled();
       expect(secretService.update).not.toHaveBeenCalled();
@@ -342,7 +351,7 @@ describe("SecretEditCommand", () => {
 
     expect(response.success).toBe(false);
     expect(response.message).toBe(
-      "`name`, `notes` are not secret properties. Remove these properties from the request. Properties that can be edited on a secret: `key`, `value`, `note`, `projectIds`, `projects`.",
+      "`name`, `notes` are not secret properties. Remove these properties from the request. Properties that can be edited on a secret: `key`, `value`, `note`, `projectIds`, `projects`, `expiresAt`.",
     );
     expect(secretService.update).not.toHaveBeenCalled();
   });
@@ -377,5 +386,125 @@ describe("SecretEditCommand", () => {
     expect(response.success).toBe(false);
     expect(response.message).toBe(Response.noEditPermission().message);
     expect(secretService.update).not.toHaveBeenCalled();
+  });
+  describe("expiration", () => {
+    const expiresAt = "2027-01-31T00:00:00Z";
+
+    it("sets an expiration date, sent as UTC", async () => {
+      secretService.getBySecretId.mockResolvedValue(makeSecret());
+
+      const response = await command.run(
+        smOrg,
+        secretId,
+        encodeSmRequest({ expiresAt: "2027-01-31T17:00:00+02:00" }),
+      );
+
+      expect(response.success).toBe(true);
+      expect(secretService.update).toHaveBeenCalledWith(
+        smOrgId,
+        expect.objectContaining({ expiresAt: "2027-01-31T15:00:00.000Z", value: "hunter2" }),
+        undefined,
+        false,
+        true,
+      );
+    });
+
+    it("removes the expiration date when it is null", async () => {
+      secretService.getBySecretId.mockResolvedValue(makeSecret({ expiresAt }));
+
+      await command.run(smOrg, secretId, encodeSmRequest({ expiresAt: null }));
+
+      expect(secretService.update).toHaveBeenCalledWith(
+        smOrgId,
+        expect.objectContaining({ expiresAt: null }),
+        undefined,
+        false,
+        true,
+      );
+    });
+
+    it("leaves the expiration date alone when the request does not mention it", async () => {
+      secretService.getBySecretId.mockResolvedValue(makeSecret({ expiresAt }));
+
+      await command.run(smOrg, secretId, encodeSmRequest({ note: "rotated" }));
+
+      expect(secretService.update).toHaveBeenCalledWith(
+        smOrgId,
+        expect.objectContaining({ expiresAt }),
+        undefined,
+        false,
+        false,
+      );
+    });
+
+    it("does not resend an unchanged date, so an expired secret can be edited", async () => {
+      const past = "2020-01-01T00:00:00";
+      secretService.getBySecretId.mockResolvedValue(
+        makeSecret({ expiresAt: past, expirationStatus: SecretExpirationStatus.Expired }),
+      );
+
+      const response = await command.run(
+        smOrg,
+        secretId,
+        encodeSmRequest({
+          value: "new value",
+          expiresAt: "2020-01-01T00:00:00.000Z",
+          expirationStatus: "expired",
+        }),
+      );
+
+      expect(response.success).toBe(true);
+      expect(secretService.update).toHaveBeenCalledWith(
+        smOrgId,
+        expect.objectContaining({ expiresAt: past }),
+        undefined,
+        true,
+        false,
+      );
+    });
+
+    it("rejects an expiration date that is not a date", async () => {
+      secretService.getBySecretId.mockResolvedValue(makeSecret());
+
+      const response = await command.run(smOrg, secretId, encodeSmRequest({ expiresAt: 30 }));
+
+      expect(response.success).toBe(false);
+      expect(response.message).toContain("`expiresAt` must be an ISO 8601 date");
+      expect(secretService.update).not.toHaveBeenCalled();
+    });
+
+    it("rejects a change to the expiration status", async () => {
+      secretService.getBySecretId.mockResolvedValue(
+        makeSecret({ expiresAt, expirationStatus: SecretExpirationStatus.Active }),
+      );
+
+      const response = await command.run(
+        smOrg,
+        secretId,
+        encodeSmRequest({ expirationStatus: "expired" }),
+      );
+
+      expect(response.success).toBe(false);
+      expect(response.message).toBe(
+        "`expirationStatus` cannot be edited on a secret. Remove this property from the request.",
+      );
+      expect(secretService.update).not.toHaveBeenCalled();
+    });
+
+    it("reports the server's error for a date in the past", async () => {
+      secretService.getBySecretId.mockResolvedValue(makeSecret());
+      secretService.update.mockRejectedValue(
+        new ErrorResponse({ Message: "Expiration date must be in the future." }, 400),
+      );
+
+      const response = await command.run(
+        smOrg,
+        secretId,
+        encodeSmRequest({ expiresAt: "2020-01-01" }),
+      );
+
+      expect(response.success).toBe(false);
+      expect(response.message).toBe("Expiration date must be in the future.");
+    });
   });
 });

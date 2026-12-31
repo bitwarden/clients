@@ -12,6 +12,7 @@ const SmTemplates = {
     value: "secret value",
     note: "",
     projectIds: ["00000000-0000-0000-0000-000000000000"],
+    expiresAt: null as string | null,
   }),
   "sm-machine-account": () => ({
     organizationId: null as string | null,

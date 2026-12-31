@@ -16,12 +16,13 @@ import {
   smNotFoundResponse,
 } from "../sm-command.utils";
 
+import { isSameSmExpiration } from "./sm-secret-expiration";
 import { fillSmSecretProjectNames } from "./sm-secret-project-names";
 import { readSmSecretRequest } from "./sm-secret-request";
 
 /**
  * Edits a secret. Properties missing from the request keep their current values, and the
- * secret's access policies are left unchanged.
+ * secret's access policies are left unchanged. A null `expiresAt` removes the expiration date.
  */
 export class SecretEditCommand {
   constructor(
@@ -93,12 +94,18 @@ export class SecretEditCommand {
         fields.fields.projectIds != null
           ? fields.fields.projectIds.map((id) => Object.assign(new SecretProjectView(), { id }))
           : (existing.projects ?? []);
+      // An unchanged date is not sent, so an already expired secret can still be edited.
+      const expiresAtChanged =
+        fields.fields.expiresAt !== undefined &&
+        !isSameSmExpiration(fields.fields.expiresAt, existing.expiresAt);
+      view.expiresAt = expiresAtChanged ? fields.fields.expiresAt : existing.expiresAt;
 
       const updated = await this.secretService.update(
         org.organizationId,
         view,
         undefined,
         view.value !== existing.value,
+        expiresAtChanged,
       );
       await fillSmSecretProjectNames(this.projectService, org, updated, view.projects);
       return Response.success(new SmSecretResponse(updated));

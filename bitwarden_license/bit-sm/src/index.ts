@@ -1,4 +1,5 @@
 export * from "./models/bulk-operation-status";
+export * from "./models/secret-expiration-status";
 export * from "./models/view/access-policies/access-policy.view";
 export * from "./models/view/access-policies/potential-grantee.view";
 export * from "./models/view/access-policies/project-people-access-policies.view";
