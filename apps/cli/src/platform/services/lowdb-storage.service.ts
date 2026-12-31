@@ -163,6 +163,10 @@ export class LowdbStorageService implements AbstractStorageService {
   }
 
   async save(key: string, obj: any): Promise<void> {
+    if (obj == null) {
+      return this.remove(key);
+    }
+
     await this.waitForReady();
     return this.lockDbFile(() => {
       this.readForNoCache();
@@ -186,10 +190,13 @@ export class LowdbStorageService implements AbstractStorageService {
     await this.waitForReady();
     return this.lockDbFile(() => {
       this.readForNoCache();
-      // FIXME: Verify that this floating promise is intentional. If it is, add an explanatory comment and ensure there is proper error handling.
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      this.db.unset(key).write();
-      this.fileVersion = this.currentFileVersion();
+      // Skip rewriting the file when there is nothing to remove, like save does.
+      if (this.db.has(key).value()) {
+        // FIXME: Verify that this floating promise is intentional. If it is, add an explanatory comment and ensure there is proper error handling.
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
+        this.db.unset(key).write();
+        this.fileVersion = this.currentFileVersion();
+      }
       this.updatesSubject.next({ key, updateType: "remove" });
       this.logService.debug(`Successfully removed ${key} from db`);
       return;

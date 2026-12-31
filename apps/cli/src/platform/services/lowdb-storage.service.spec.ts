@@ -225,6 +225,19 @@ describe("LowdbStorageService unchanged writes", () => {
     await expect(service.get("key")).resolves.toEqual({ value: 1 });
   });
 
+  it.each([null, undefined])(
+    "does not rewrite data.json when saving %s to an absent key",
+    async (value) => {
+      const write = jest.spyOn((service as any).db, "write");
+      const unset = jest.spyOn((service as any).db, "unset");
+
+      await service.save("absent", value);
+
+      expect(unset).not.toHaveBeenCalled();
+      expect(write).not.toHaveBeenCalled();
+    },
+  );
+
   it("still reports an unchanged save as an update", async () => {
     await service.save("key", { value: 1 });
     const update = firstValueFrom(service.updates$);
