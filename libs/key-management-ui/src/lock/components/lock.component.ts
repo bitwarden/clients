@@ -217,7 +217,13 @@ export class LockComponent implements OnInit, OnDestroy {
       .pipe(
         mergeMap(async () => {
           // Only perform polling after the component has loaded. This prevents multiple sources setting the default active unlock option on initialization.
-          if (this.loading === false && this.activeAccount?.id != null) {
+          // Skip polling while the window is not focused: fetching unlock options
+          // queries the native biometrics/keyring layer (e.g. the OS keyring via
+          // the Secret portal on Linux, LocalAuthentication on macOS), so polling
+          // an idle, unfocused lock screen once a second floods the system log
+          // and wastes resources. Polling resumes on the next tick after the
+          // window regains focus.
+          if (this.loading === false && this.activeAccount?.id != null && document.hasFocus()) {
             const prevBiometricsEnabled = this.unlockOptions?.biometrics.enabled;
 
             this.unlockOptions = await firstValueFrom(
