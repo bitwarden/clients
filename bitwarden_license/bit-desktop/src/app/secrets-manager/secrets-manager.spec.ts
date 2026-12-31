@@ -7,7 +7,7 @@ import { mock } from "jest-mock-extended";
 import { BehaviorSubject, Observable, of, Subject } from "rxjs";
 
 import { authGuard } from "@bitwarden/angular/auth/guards";
-import { SecretService } from "@bitwarden/bit-sm";
+import { ProjectService, SecretService } from "@bitwarden/bit-sm";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -33,6 +33,7 @@ import { GlobalStateProvider } from "@bitwarden/state";
 
 import { routes } from "../app-routing.module";
 
+import { ProjectListService } from "./project-list.service";
 import { SecretDetailService } from "./secret-detail.service";
 import { SecretListService } from "./secret-list.service";
 import { SecretsManagerLayoutComponent } from "./secrets-manager-layout.component";
@@ -101,6 +102,7 @@ describe("licensed desktop Secrets Manager", () => {
       providers: [
         { provide: SecretListService, useValue: secretList },
         { provide: SecretDetailService, useValue: mock<SecretDetailService>() },
+        { provide: ProjectListService, useValue: mock<ProjectListService>() },
       ],
     };
 
@@ -134,7 +136,13 @@ describe("licensed desktop Secrets Manager", () => {
       (provider) => (provider as { provide: unknown }).provide ?? provider,
     );
     expect(provided).toEqual(
-      expect.arrayContaining([SecretService, SecretListService, SecretDetailService]),
+      expect.arrayContaining([
+        SecretService,
+        ProjectService,
+        SecretListService,
+        SecretDetailService,
+        ProjectListService,
+      ]),
     );
   });
 
@@ -171,6 +179,7 @@ describe("licensed desktop Secrets Manager", () => {
     harness.detectChanges();
     expect(switcher?.textContent).toContain("Alpha");
     expect(nav.textContent).toContain("secrets");
+    expect(nav.textContent).toContain("projects");
   });
 
   it("redirects an ineligible organization to the first eligible one", async () => {

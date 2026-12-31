@@ -1,0 +1,24 @@
+<bit-table-v2 [tableDef]="table" [filter]="filter">
+  <div slot="empty" class="tw-p-10 tw-text-center tw-text-fg-body-subtle">
+    {{ "projectsNoItemsTitle" | i18n }}
+  </div>
+  <bit-column sortable defaultSort="asc" width="minmax(240px, 2fr)">
+    <bit-header-cell>{{ "name" | i18n }}</bit-header-cell>
+    <bit-cell *bitCellDef="table.columns.name; let row">
+      <bit-icon slot="start" name="bwi-collection" class="tw-text-fg-body-subtle" />
+      @if (row.decryptionError) {
+        <span class="tw-text-fg-warning" [title]="'cannotDecryptProjectName' | i18n">
+          {{ row.name }}
+        </span>
+      } @else {
+        <a bitLink [routerLink]="[row.id]">{{ row.name }}</a>
+      }
+    </bit-cell>
+  </bit-column>
+  <bit-column sortable width="232px">
+    <bit-header-cell>{{ "lastEdited" | i18n }}</bit-header-cell>
+    <bit-cell *bitCellDef="table.columns.revisionDate; let row" class="tw-text-fg-body-subtle">
+      {{ row.revisionDate | date: "medium" }}
+    </bit-cell>
+  </bit-column>
+</bit-table-v2>

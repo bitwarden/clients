@@ -20,7 +20,16 @@ export class SecretListService {
   private readonly logService = inject(LogService);
 
   list$(organizationId: OrganizationId): Observable<SecretListState> {
-    return defer(() => this.secretService.getSecrets(organizationId)).pipe(
+    return this.load(() => this.secretService.getSecrets(organizationId));
+  }
+
+  /** The secrets in one project of the organization. */
+  listByProject$(organizationId: OrganizationId, projectId: string): Observable<SecretListState> {
+    return this.load(() => this.secretService.getSecretsByProject(organizationId, projectId));
+  }
+
+  private load(request: () => Promise<SecretListView[]>): Observable<SecretListState> {
+    return defer(request).pipe(
       map((secrets): SecretListState => ({ status: "loaded", secrets })),
       catchError(() => {
         // Deliberately omit the error: it may echo server or decrypted content.

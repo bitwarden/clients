@@ -11,4 +11,5 @@ export {
   SECRETS_MANAGER_ROUTE,
   secretsManagerProduct,
 } from "./secrets-manager.product";
+export { ProjectsComponent } from "./projects.component";
 export { SecretsComponent } from "./secrets.component";

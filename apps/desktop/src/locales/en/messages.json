@@ -45,6 +45,14 @@
     "message": "Cannot decrypt project name",
     "description": "Tooltip text for project badges when the project name cannot be decrypted."
   },
+  "searchProjects": {
+    "message": "Search projects",
+    "description": "Label for the search bar used to search projects."
+  },
+  "projectsNoItemsTitle": {
+    "message": "No projects to display",
+    "description": "Empty state to be displayed when there are no projects to display in the list."
+  },
   "viewSecret": {
     "message": "View secret"
   },

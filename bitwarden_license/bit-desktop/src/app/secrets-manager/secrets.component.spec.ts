@@ -6,12 +6,13 @@ import { RouterTestingHarness } from "@angular/router/testing";
 import { mock } from "jest-mock-extended";
 import { of } from "rxjs";
 
-import { SecretListView, SecretProjectView } from "@bitwarden/bit-sm";
+import { ProjectView, SecretListView, SecretProjectView } from "@bitwarden/bit-sm";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { DialogService, ToastService } from "@bitwarden/components";
 
+import { ProjectListService } from "./project-list.service";
 import { SecretDetailService } from "./secret-detail.service";
 import { SecretListService, SecretListState } from "./secret-list.service";
 import { SecretViewDialogComponent } from "./secret-view-dialog.component";
@@ -33,6 +34,7 @@ describe("SecretsComponent", () => {
   let component: SecretsComponent;
   const secretList = mock<SecretListService>();
   const secretDetail = mock<SecretDetailService>();
+  const projectList = mock<ProjectListService>();
   const dialogService = mock<DialogService>();
   const platformUtils = mock<PlatformUtilsService>();
   const toastService = mock<ToastService>();
@@ -41,8 +43,8 @@ describe("SecretsComponent", () => {
   const text = () => harness.routeNativeElement?.textContent ?? "";
   const search = () => component["searchControl"] as FormControl<string>;
 
-  async function open(organizationId: string) {
-    component = await harness.navigateByUrl(`/${organizationId}/secrets`, SecretsComponent);
+  async function open(organizationId: string, path = "secrets") {
+    component = await harness.navigateByUrl(`/${organizationId}/${path}`, SecretsComponent);
     harness.detectChanges();
   }
 
@@ -65,11 +67,18 @@ describe("SecretsComponent", () => {
       providers: [
         // `:organizationId` sits on the parent route, as in the real Secrets Manager layout.
         provideRouter([
-          { path: ":organizationId", children: [{ path: "secrets", component: SecretsComponent }] },
+          {
+            path: ":organizationId",
+            children: [
+              { path: "secrets", component: SecretsComponent },
+              { path: "projects/:projectId", component: SecretsComponent },
+            ],
+          },
         ]),
         provideNoopAnimations(),
         { provide: SecretListService, useValue: secretList },
         { provide: SecretDetailService, useValue: secretDetail },
+        { provide: ProjectListService, useValue: projectList },
         { provide: DialogService, useValue: dialogService },
         { provide: PlatformUtilsService, useValue: platformUtils },
         { provide: ToastService, useValue: toastService },
@@ -180,5 +189,24 @@ describe("SecretsComponent", () => {
       variant: "error",
       message: "errorOccurred",
     });
+  });
+
+  it("lists one project's secrets under its name", async () => {
+    secretList.listByProject$.mockReturnValue(
+      of({ status: "loaded", secrets: [secret("delta-key", ["Payments"])] }),
+    );
+    projectList.project$.mockReturnValue(
+      of(Object.assign(new ProjectView(), { id: "p-Payments", name: "Payments" })),
+    );
+
+    await open("org-a", "projects/p-Payments");
+
+    expect(secretList.listByProject$).toHaveBeenCalledWith("org-a", "p-Payments");
+    expect(projectList.project$).toHaveBeenCalledWith("p-Payments");
+    expect(harness.routeNativeElement?.querySelector("h1")?.textContent).toContain("Payments");
+    expect(text()).toContain("delta-key");
+    expect(harness.routeNativeElement?.querySelector("a[bitLink]")?.getAttribute("href")).toBe(
+      "/org-a/projects",
+    );
   });
 });

@@ -51,4 +51,16 @@ describe("SecretListService", () => {
     expect(logService.error).toHaveBeenCalledTimes(1);
     expect(JSON.stringify(logService.error.mock.calls)).not.toContain("synthetic-sensitive-detail");
   });
+
+  it("lists the secrets of one project", async () => {
+    const secrets = [Object.assign(new SecretListView(), { id: "secret-1", name: "Synthetic" })];
+    secretService.getSecretsByProject.mockResolvedValue(secrets);
+
+    const states = await lastValueFrom(
+      service.listByProject$(organizationId, "project-1").pipe(toArray()),
+    );
+
+    expect(secretService.getSecretsByProject).toHaveBeenCalledWith(organizationId, "project-1");
+    expect(states).toEqual([{ status: "loading" }, { status: "loaded", secrets }]);
+  });
 });

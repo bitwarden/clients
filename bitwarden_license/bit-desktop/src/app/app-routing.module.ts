@@ -9,6 +9,7 @@ import {
   firstOrganizationRedirectGuard,
   organizationGuard,
   productsFactory,
+  ProjectsComponent,
   provideSecretsManager,
   SECRETS_MANAGER_ROUTE,
   SecretsComponent,
@@ -19,7 +20,7 @@ import {
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface RouteDataProperties {}
 
-// Mirrors the web vault's `/sm/:organizationId/secrets`.
+// Mirrors the web vault's `/sm/:organizationId/secrets` and `/sm/:organizationId/projects`.
 export const routes: Routes = [
   {
     path: SECRETS_MANAGER_ROUTE,
@@ -39,6 +40,8 @@ export const routes: Routes = [
         children: [
           { path: "", pathMatch: "full", redirectTo: "secrets" },
           { path: "secrets", component: SecretsComponent },
+          { path: "projects", component: ProjectsComponent },
+          { path: "projects/:projectId", component: SecretsComponent },
         ],
       },
     ],
