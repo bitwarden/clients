@@ -17,4 +17,4 @@
 - [x] 2.1 Verify that both flags off still give the same answers and fills
 - [x] 2.2 Run ESLint and Prettier on the changed files, `pnpm run test:types` and the autofill tests
 - [x] 2.3 In a browser, run the built content script on a card form with a nickname, a list of guests, a split code, a read-only field in a login and a plain login, with the menu flag on and off
-- [ ] 2.4 Check the same pages in the installed extension with an account, including the fill
+- [x] 2.4 Check the same pages in the installed extension with an account, including the fill. Done by Cesar on 2026-12-31. A code field on a site without a saved login listed identities; that came from the menu's sign-up fallback, not from this change, and is fixed separately in `overlay.background.ts`
