@@ -1331,6 +1331,6 @@ export class VaultItemsTableComponent<C extends CipherViewLike> {
       label: node.node.name,
       options: node.children.map(toNode),
     });
-    return getNestedFolderTree([...folders]).map(toNode);
+    return getNestedFolderTree([...folders], this.i18nService).map(toNode);
   }
 }
