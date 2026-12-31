@@ -11,6 +11,9 @@ const RETRY_DELAY_MS = 5000;
  *   each write resets a short delay timer ({@link DEBOUNCE_DELAY_MS}), and a separate
  *   max-wait timer ({@link MAX_WAIT_MS}) ensures continuous writes can't defer the
  *   flush indefinitely.
+ * - A flush whose serialized store is identical to the last persisted one is skipped, so
+ *   re-saving unchanged state (e.g. a periodic save of the same value) does not rewrite
+ *   the whole storage file.
  * - A failed write keeps the pending changes and retries after {@link RETRY_DELAY_MS}.
  *   `onFlushError` is called once per streak of failures. Flushes run from timers, so a
  *   throw would surface as an uncaught exception in the Electron main process.
@@ -23,12 +26,15 @@ export class CachedBackend implements StorageBackend {
   private maxWaitTimer: ReturnType<typeof setTimeout> | null = null;
   private dirty = false;
   private flushFailing = false;
+  /** Serialized form of the store as last persisted by the inner backend. */
+  private lastPersisted: string | null;
 
   constructor(
     private inner: StorageBackend,
     private onFlushError: (error: unknown) => void,
   ) {
     this.cache = inner.read();
+    this.lastPersisted = serialize(this.cache);
   }
 
   read(): Record<string, unknown> {
@@ -45,8 +51,17 @@ export class CachedBackend implements StorageBackend {
     this.clearTimers();
     if (this.dirty) {
       const snapshot = { ...this.cache };
+      const serialized = serialize(snapshot);
+      if (serialized != null && serialized === this.lastPersisted) {
+        // Nothing changed since the last write; rewriting the file would
+        // only wear the disk (see #25573).
+        this.dirty = false;
+        this.flushFailing = false;
+        return;
+      }
       try {
         this.inner.update(() => snapshot);
+        this.lastPersisted = serialized;
         this.dirty = false;
         this.flushFailing = false;
       } catch (error) {
@@ -82,5 +97,18 @@ export class CachedBackend implements StorageBackend {
       clearTimeout(this.maxWaitTimer);
       this.maxWaitTimer = null;
     }
+  }
+}
+
+/**
+ * Serializes the store for change detection, or returns `null` when it cannot
+ * be serialized. A `null` result never matches, so the write goes ahead and
+ * the inner backend surfaces its own error for unserializable state.
+ */
+function serialize(store: Record<string, unknown>): string | null {
+  try {
+    return JSON.stringify(store);
+  } catch {
+    return null;
   }
 }
