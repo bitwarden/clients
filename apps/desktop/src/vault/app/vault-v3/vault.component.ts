@@ -840,12 +840,20 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
     await this.openDialog("form", formConfig);
 
     if (type === CipherType.SshKey) {
-      this.toastService.showToast({
-        variant: "success",
-        title: "",
-        message: this.i18nService.t("sshKeyGenerated"),
-      });
+      await this.showLegacySshKeyGeneratedToast();
     }
+  }
+
+  /** The SSH key generator shows its own confirmation, so only the legacy form needs this toast. */
+  private async showLegacySshKeyGeneratedToast() {
+    if (await this.configService.getFeatureFlag(FeatureFlag.PM48745SshKeyGenerator)) {
+      return;
+    }
+    this.toastService.showToast({
+      variant: "success",
+      title: "",
+      message: this.i18nService.t("sshKeyGeneratedToast"),
+    });
   }
 
   restore = async (c: CipherViewLike) => {

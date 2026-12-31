@@ -12,7 +12,7 @@ import { DialogService, ToastService } from "@bitwarden/components";
 import { SshKeyPasswordPromptComponent } from "@bitwarden/importer-ui";
 import { import_ssh_key, SshKeyImportError, SshKeyView } from "@bitwarden/sdk-internal";
 
-import { SshImportPromptService } from "./ssh-import-prompt.service";
+import { SshImportFailureHandler, SshImportPromptService } from "./ssh-import-prompt.service";
 
 /**
  * Used to import ssh keys and prompt for their password.
@@ -24,6 +24,8 @@ export class DefaultSshImportPromptService implements SshImportPromptService {
     "ecdsa-sha2-nistp384",
     "ecdsa-sha2-nistp521",
   ];
+
+  private static readonly LEGACY_PEM_HEADER = /^-----BEGIN (?:ENCRYPTED |RSA )?PRIVATE KEY-----/;
 
   private static readonly POST_QUANTUM_KEY_TYPES = ["ssh-mldsa44-ed25519", "ssh-mldsa87-p384"];
 
@@ -39,6 +41,55 @@ export class DefaultSshImportPromptService implements SshImportPromptService {
   async importSshKeyFromClipboard(): Promise<SshKeyData | null> {
     const key = await this.platformUtilsService.readFromClipboard();
 
+    const parsedKey = await this.parseAndValidateKey(key, undefined, true);
+    if (parsedKey == null) {
+      return null;
+    }
+
+    this.toastService.showToast({
+      variant: "success",
+      title: "",
+      message: this.i18nService.t("sshKeyImported"),
+    });
+
+    return this.toSshKeyData(parsedKey);
+  }
+
+  async importSshKey(key: string, onFailure?: SshImportFailureHandler): Promise<SshKeyData | null> {
+    if (key == null || key.trim() === "") {
+      this.reportImportFailure(onFailure, "Parsing", "input is empty", "sshKeyEmptyFile");
+      return null;
+    }
+
+    const parsedKey = await this.parseAndValidateKey(key, onFailure, false);
+    if (parsedKey == null) {
+      return null;
+    }
+
+    if (DefaultSshImportPromptService.LEGACY_PEM_HEADER.test(key.trimStart())) {
+      this.toastService.showToast({
+        variant: "warning",
+        title: "",
+        message: this.i18nService.t("sshKeyOutdatedFormatWarning"),
+      });
+    }
+
+    return this.toSshKeyData(parsedKey);
+  }
+
+  /**
+   * Parses the key, prompts for its password when needed and checks the feature flags for its type.
+   * Failures are reported and `null` is returned.
+   *
+   * @param legacy Keeps the behavior of the clipboard import button used while the
+   * SSH key generator flag is off: it asks for the password again after a wrong one and
+   * uses the original invalid key message.
+   */
+  private async parseAndValidateKey(
+    key: string,
+    onFailure: SshImportFailureHandler | undefined,
+    legacy: boolean,
+  ): Promise<SshKeyView | null> {
     let isPasswordProtectedSshKey = false;
 
     let parsedKey: SshKeyView | null = null;
@@ -50,7 +101,7 @@ export class DefaultSshImportPromptService implements SshImportPromptService {
       if (error.variant === "PasswordRequired" || error.variant === "WrongPassword") {
         isPasswordProtectedSshKey = true;
       } else {
-        this.reportImportFailure(error.variant);
+        this.reportParseFailure(onFailure, error.variant, legacy);
         return null;
       }
     }
@@ -67,13 +118,16 @@ export class DefaultSshImportPromptService implements SshImportPromptService {
           break;
         } catch (e) {
           const error = e as SshKeyImportError;
-          if (error.variant !== "WrongPassword") {
-            this.reportImportFailure(error.variant);
+          if (!legacy || error.variant !== "WrongPassword") {
+            this.reportParseFailure(onFailure, error.variant, legacy);
             return null;
           }
         }
       }
     }
+
+    // Only the new import flow has a dedicated message for keys that are gated by a feature flag.
+    const gatedKeyI18nKey = legacy ? undefined : "sshKeyTypeNotAvailable";
 
     const isEcdsaKey = DefaultSshImportPromptService.ECDSA_KEY_TYPES.some((type) =>
       parsedKey!.publicKey.startsWith(type),
@@ -82,8 +136,10 @@ export class DefaultSshImportPromptService implements SshImportPromptService {
       const ecdsaEnabled = await this.configService.getFeatureFlag(FeatureFlag.SSHecdsa);
       if (!ecdsaEnabled) {
         this.reportImportFailure(
+          onFailure,
           "UnsupportedKeyType",
           "ECDSA key type is disabled by the SSHecdsa feature flag",
+          gatedKeyI18nKey,
         );
 
         return null;
@@ -99,48 +155,64 @@ export class DefaultSshImportPromptService implements SshImportPromptService {
       );
       if (!postQuantumEnabled) {
         this.reportImportFailure(
+          onFailure,
           "UnsupportedKeyType",
           "Post-quantum key type is disabled by the PostQuantumSshKeys feature flag",
+          gatedKeyI18nKey,
         );
 
         return null;
       }
     }
 
-    this.toastService.showToast({
-      variant: "success",
-      title: "",
-      message: this.i18nService.t("sshKeyImported"),
-    });
+    return parsedKey;
+  }
 
+  private reportParseFailure(
+    onFailure: SshImportFailureHandler | undefined,
+    variant: string,
+    legacy: boolean,
+  ) {
+    const i18nKey = legacy && variant === "Parsing" ? "invalidSshKey" : undefined;
+    this.reportImportFailure(onFailure, variant, undefined, i18nKey);
+  }
+
+  private toSshKeyData(parsedKey: SshKeyView): SshKeyData {
     return new SshKeyData(
       new SshKeyApi({
-        privateKey: parsedKey!.privateKey,
-        publicKey: parsedKey!.publicKey,
-        keyFingerprint: parsedKey!.fingerprint,
+        privateKey: parsedKey.privateKey,
+        publicKey: parsedKey.publicKey,
+        keyFingerprint: parsedKey.fingerprint,
       }),
     );
   }
 
   /**
-   * Logs the failure to the app log and shows the matching localized toast.
+   * Logs the failure to the app log and hands the matching localized message to the caller.
+   * Without a caller to show it, the message is shown as a toast instead.
    *
    * Only the variant and an optional non-sensitive reason are logged — never the key itself.
    */
-  private reportImportFailure(variant: string, reason?: string) {
+  private reportImportFailure(
+    onFailure: SshImportFailureHandler | undefined,
+    variant: string,
+    reason?: string,
+    i18nKey?: string,
+  ) {
     this.logService.error(`SSH key import failed: ${reason ?? variant}`);
 
-    this.toastService.showToast({
-      variant: "error",
-      title: "",
-      message: this.i18nService.t(this.sshImportErrorVariantToI18nKey(variant)),
-    });
+    const message = this.i18nService.t(i18nKey ?? this.sshImportErrorVariantToI18nKey(variant));
+    if (onFailure == null) {
+      this.toastService.showToast({ variant: "error", title: "", message });
+      return;
+    }
+    onFailure(message);
   }
 
   private sshImportErrorVariantToI18nKey(variant: string): string {
     switch (variant) {
       case "Parsing":
-        return "invalidSshKey";
+        return "sshKeyInvalid";
       case "UnsupportedKeyType":
         return "sshKeyTypeUnsupported";
       case "PasswordRequired":

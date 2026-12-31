@@ -28,7 +28,16 @@
     }
 
     @if (config.cipherType === CipherType.SshKey) {
-      <vault-sshkey-section [originalCipherView]="originalCipherView"></vault-sshkey-section>
+      @switch (sshKeyGeneratorEnabled()) {
+        @case (true) {
+          <vault-sshkey-section [originalCipherView]="originalCipherView"></vault-sshkey-section>
+        }
+        @case (false) {
+          <vault-sshkey-section-legacy
+            [originalCipherView]="originalCipherView"
+          ></vault-sshkey-section-legacy>
+        }
+      }
     }
 
     @if (config.cipherType === CipherType.BankAccount) {

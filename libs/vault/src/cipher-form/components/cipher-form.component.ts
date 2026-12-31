@@ -14,7 +14,7 @@ import {
   Output,
   ViewChild,
 } from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { FormBuilder, FormGroup, ReactiveFormsModule } from "@angular/forms";
 import {
   BehaviorSubject,
@@ -28,6 +28,8 @@ import {
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { isDesktopAppUri } from "@bitwarden/common/desktop-native/models/desktop-autotype-pairing-uri";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { CipherArchiveService } from "@bitwarden/common/vault/abstractions/cipher-archive.service";
 import { RestrictedCipherWriteError } from "@bitwarden/common/vault/abstractions/cipher.service";
@@ -58,6 +60,7 @@ import { ItemDetailsSectionComponent } from "./item-details/item-details-section
 import { LoginDetailsSectionComponent } from "./login-details-section/login-details-section.component";
 import { NewItemNudgeComponent } from "./new-item-nudge/new-item-nudge.component";
 import { PassportSectionComponent } from "./passport-section/passport-section.component";
+import { LegacySshKeySectionComponent } from "./sshkey-section/legacy-sshkey-section.component";
 import { SshKeySectionComponent } from "./sshkey-section/sshkey-section.component";
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
@@ -85,6 +88,7 @@ import { SshKeySectionComponent } from "./sshkey-section/sshkey-section.componen
     CardDetailsSectionComponent,
     IdentitySectionComponent,
     SshKeySectionComponent,
+    LegacySshKeySectionComponent,
     BankAccountSectionComponent,
     DriversLicenseSectionComponent,
     PassportSectionComponent,
@@ -99,6 +103,12 @@ export class CipherFormComponent implements AfterViewInit, OnInit, OnChanges, Ci
   @ViewChild(BitSubmitDirective)
   private bitSubmit: BitSubmitDirective;
   private destroyRef = inject(DestroyRef);
+  private configService = inject(ConfigService);
+
+  /** Undefined until the flag resolves, so the SSH key section renders once and never swaps. */
+  protected readonly sshKeyGeneratorEnabled = toSignal(
+    this.configService.getFeatureFlag$(FeatureFlag.PM48745SshKeyGenerator),
+  );
   private _firstInitialized = false;
 
   /**
