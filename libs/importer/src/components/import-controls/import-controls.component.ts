@@ -62,13 +62,14 @@ import {
   SdkImportCredentials,
   UpgradeImportType,
 } from "../../models";
-import { isEmptySdkSummary } from "../../sdk";
+import { isEmptySdkSummary, OnePasswordSignInDomain } from "../../sdk";
 import {
   countCipherTypes,
   FileStepReturn,
   ImportDestinationServiceAbstraction,
   ImporterProfile,
   ImportStagingServiceAbstraction,
+  OnePasswordStepReturn,
   ImportUpgradeMetadataServiceAbstraction,
   ImportUpgradeServiceAbstraction,
   readImportFileContents,
@@ -84,6 +85,11 @@ import {
   pickerDisplayNameFor,
   pickerFormatsFor,
 } from "../import-source-select/picker-vendor-data";
+import {
+  requiredWithMessage,
+  subdomainWithMessage,
+  trimmedEmailWithMessage,
+} from "../onepassword/onepassword-validators";
 
 import {
   keeperEmailFormatValidator,
@@ -97,6 +103,9 @@ import {
 } from "./direct/lastpass/lastpass-email-validators";
 import { LastPassInlineAuthUi } from "./direct/lastpass/lastpass-inline-auth-ui";
 import { LastPassDirectImportRunner } from "./direct/lastpass-direct-import-runner";
+import { OnePasswordInlineAuthUi } from "./direct/onepassword/onepassword-inline-auth-ui";
+import { OnePasswordDirectImportRunner } from "./direct/onepassword-direct-import-runner";
+import { OnePasswordSubmitter } from "./direct/onepassword-submitter";
 import { ImportControlsChromiumComponent } from "./import-controls-chromium.component";
 import { DirectStep, ImportControlsDirectComponent } from "./import-controls-direct.component";
 import { ImportControlsManualComponent } from "./import-controls-manual.component";
@@ -158,8 +167,11 @@ function isBitwardenEncryptedJson(contents: string): boolean {
   providers: [
     KeeperDirectImportRunner,
     LastPassDirectImportRunner,
+    OnePasswordDirectImportRunner,
+    OnePasswordSubmitter,
     KeeperInlineAuthUi,
     LastPassInlineAuthUi,
+    OnePasswordInlineAuthUi,
   ],
 })
 export class ImportControlsComponent {
@@ -184,6 +196,7 @@ export class ImportControlsComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly keeperUi = inject(KeeperInlineAuthUi);
   private readonly lastPassUi = inject(LastPassInlineAuthUi);
+  private readonly onePasswordUi = inject(OnePasswordInlineAuthUi);
 
   /** The vendor chosen in step 1. */
   readonly importType = input.required<UpgradeImportType>();
@@ -369,13 +382,19 @@ export class ImportControlsComponent {
   /** The running LastPass login and import, started by submit() without awaiting it. */
   private readonly lastPassLogin = signal<Promise<void>>(Promise.resolve());
 
+  /** The running 1Password login and import, started by submit() without awaiting it. */
+  private readonly onePasswordLogin = signal<Promise<void>>(Promise.resolve());
+
   /** A direct importer is writing the vault, so there is nothing left to cancel. */
   protected readonly directImporting = computed(
-    () => this.keeperUi.importing() || this.lastPassUi.importing(),
+    () =>
+      this.keeperUi.importing() || this.lastPassUi.importing() || this.onePasswordUi.importing(),
   );
 
   /** Continue shows its spinner while a direct-import request is in flight. */
-  protected readonly directBusy = computed(() => this.keeperUi.busy() || this.lastPassUi.busy());
+  protected readonly directBusy = computed(
+    () => this.keeperUi.busy() || this.lastPassUi.busy() || this.onePasswordUi.busy(),
+  );
 
   // No initialValue: Continue stays blocked until this resolves. "error" (null account or failed
   // lookup) fails closed without blaming the org policy.
@@ -437,11 +456,13 @@ export class ImportControlsComponent {
       this.filePasswordCheckPending() ||
       this.keeperUi.waiting() ||
       this.lastPassUi.waiting() ||
+      this.onePasswordUi.waiting() ||
       this.fileTypeUnsupported(),
   );
 
   protected readonly isKeeper = computed(() => this.importType() === "keeper");
   protected readonly isLastPass = computed(() => this.importType() === "lastpasscsv");
+  protected readonly isOnePassword = computed(() => this.importType() === "1password");
 
   /** Replaces the generic required message. */
   private readonly masterPasswordRequiredValidator: ValidatorFn = (control) =>
@@ -567,6 +588,24 @@ export class ImportControlsComponent {
       ],
     ],
     includeSharedFolders: [false],
+    // Custom validators first so their messages win; Validators.required kept so the asterisk renders.
+    onePasswordEmail: [
+      { value: "", disabled: true },
+      [
+        requiredWithMessage(this.i18nService.t("emailIsRequired")),
+        Validators.required,
+        trimmedEmailWithMessage(this.i18nService.t("enterValidEmailAddress")),
+      ],
+    ],
+    onePasswordSignInAddress: [
+      { value: "", disabled: true },
+      [
+        requiredWithMessage(this.i18nService.t("signInAddressIsRequired")),
+        Validators.required,
+        subdomainWithMessage(this.i18nService.t("enterValidSignInAddress")),
+      ],
+    ],
+    onePasswordDomain: this.formBuilder.nonNullable.control<OnePasswordSignInDomain>("Global"),
     // Custom validator first so its message wins.
     kdbxPassword: [
       { value: "", disabled: true },
@@ -805,6 +844,7 @@ export class ImportControlsComponent {
       this.directStep() === "intro" &&
       !this.keeperUi.loginActive() &&
       !this.lastPassUi.loginActive() &&
+      !this.onePasswordUi.loginActive() &&
       !this.needsFilePassword(),
   );
 
@@ -820,6 +860,7 @@ export class ImportControlsComponent {
       this.keeperUi.leave();
       this.lastPassUi.registerStartOver(undefined);
       this.lastPassUi.leave();
+      this.onePasswordUi.leave();
     });
 
     let previousMethod = this.formGroup.controls.method.value;
@@ -911,10 +952,14 @@ export class ImportControlsComponent {
         this.primaryMode() === "direct" && this.directStep() === "credentials";
       const keeperActive = onCredentialsStep && this.isKeeper();
       const lastPassActive = onCredentialsStep && this.isLastPass();
+      const onePasswordActive = onCredentialsStep && this.isOnePassword();
       setEnabled(this.formGroup.controls.keeperEmail, keeperActive);
       setEnabled(this.formGroup.controls.keeperRegion, keeperActive);
       setEnabled(this.formGroup.controls.lastPassEmail, lastPassActive);
       setEnabled(this.formGroup.controls.includeSharedFolders, lastPassActive);
+      setEnabled(this.formGroup.controls.onePasswordEmail, onePasswordActive);
+      setEnabled(this.formGroup.controls.onePasswordSignInAddress, onePasswordActive);
+      setEnabled(this.formGroup.controls.onePasswordDomain, onePasswordActive);
     });
 
     effect(() => {
@@ -1045,6 +1090,16 @@ export class ImportControlsComponent {
       returned = undefined;
       untracked(() => (offered ? this.restoreFileStep(state) : this.zeroFileStepReturn(state)));
     });
+
+    let onePasswordReturn = this.stagingService.takeOnePasswordStepReturn();
+    effect(() => {
+      if (onePasswordReturn == null || !this.isOnePassword() || this.primaryMode() !== "direct") {
+        return;
+      }
+      const state = onePasswordReturn;
+      onePasswordReturn = undefined;
+      untracked(() => this.restoreOnePasswordStep(state));
+    });
   }
 
   // The copy only gives File the type it takes; File copies it again, so it is zeroed straight away.
@@ -1098,6 +1153,7 @@ export class ImportControlsComponent {
     this.afterLeaveConfirmed(() => {
       this.keeperUi.leave();
       this.lastPassUi.leave();
+      this.onePasswordUi.leave();
       this.primaryModeOverride.set("manual");
       this.directStep.set("intro");
       // touched survives disable/enable; clear it to avoid a stale error.
@@ -1125,6 +1181,7 @@ export class ImportControlsComponent {
   private startOver(): void {
     this.keeperUi.leave();
     this.lastPassUi.leave();
+    this.onePasswordUi.leave();
     this.primaryModeOverride.set(undefined);
     this.directStep.set("intro");
     this.showKeyFile.set(false);
@@ -1133,6 +1190,9 @@ export class ImportControlsComponent {
       keeperRegion: KeeperRegion.Us,
       lastPassEmail: "",
       includeSharedFolders: false,
+      onePasswordEmail: "",
+      onePasswordSignInAddress: "",
+      onePasswordDomain: "Global",
       profile: "",
       method: "file",
       file: null,
@@ -1155,6 +1215,8 @@ export class ImportControlsComponent {
     // touched survives disable/enable; clear it to avoid a stale error.
     this.formGroup.controls.keeperEmail.markAsUntouched();
     this.formGroup.controls.lastPassEmail.markAsUntouched();
+    this.formGroup.controls.onePasswordEmail.markAsUntouched();
+    this.formGroup.controls.onePasswordSignInAddress.markAsUntouched();
     this.continueAttempted.set(false);
     this.directStep.set("credentials");
   }
@@ -1322,6 +1384,17 @@ export class ImportControlsComponent {
             this.formGroup.controls.includeSharedFolders,
             (csv) => this.runGenericImport("lastpasscsv", csv),
           );
+      }
+      if (this.isOnePassword()) {
+        const controls = this.formGroup.controls;
+        return this.injector.get(OnePasswordDirectImportRunner).run(
+          {
+            email: controls.onePasswordEmail,
+            subdomain: controls.onePasswordSignInAddress,
+            domain: controls.onePasswordDomain,
+          },
+          { stagesImport: this.stagesImport(), stage: (staged) => this.stage(staged) },
+        );
       }
       // Direct vendor with no handler wired up.
       throw new Error(`No direct-import handler is wired up for vendor: ${this.importType()}`);
@@ -1640,10 +1713,16 @@ export class ImportControlsComponent {
       this.lastPassUi.answer();
       return;
     }
+    if (this.onePasswordUi.loginActive()) {
+      this.onePasswordUi.answer();
+      return;
+    }
 
     // Clears a stale login-failure error while still re-running the real validators.
     this.formGroup.controls.keeperEmail.updateValueAndValidity();
     this.formGroup.controls.lastPassEmail.updateValueAndValidity();
+    this.formGroup.controls.onePasswordEmail.updateValueAndValidity();
+    this.formGroup.controls.onePasswordSignInAddress.updateValueAndValidity();
 
     this.continueAttempted.set(true);
     if (this.formGroup.invalid) {
@@ -1663,6 +1742,11 @@ export class ImportControlsComponent {
     if (this.primaryMode() === "direct" && this.isLastPass()) {
       // Not awaited, for the same reason as Keeper's.
       this.lastPassLogin.set(this.runLastPassLogin());
+      return;
+    }
+    if (this.primaryMode() === "direct" && this.isOnePassword()) {
+      // Not awaited, for the same reason as Keeper's.
+      this.onePasswordLogin.set(this.runOnePasswordLogin());
       return;
     }
     await this.onContinue();
@@ -1690,5 +1774,29 @@ export class ImportControlsComponent {
     } finally {
       this.lastPassUi.end(session);
     }
+  }
+
+  /** Keeps the card busy from Continue until the import ends, however it ends. */
+  private async runOnePasswordLogin(): Promise<void> {
+    const session = this.onePasswordUi.begin();
+    try {
+      await this.onContinue();
+    } catch (error) {
+      this.logService.error("1Password import failed:", errorName(error));
+    } finally {
+      this.onePasswordUi.end(session);
+    }
+  }
+
+  // Enabled first: enabling a control re-runs its validators, which would wipe the error.
+  private restoreOnePasswordStep(returned: OnePasswordStepReturn): void {
+    const controls = this.formGroup.controls;
+    this.directStep.set("credentials");
+    setEnabled(controls.onePasswordEmail, true);
+    setEnabled(controls.onePasswordSignInAddress, true);
+    setEnabled(controls.onePasswordDomain, true);
+    controls.onePasswordEmail.setValue(returned.account.email);
+    controls.onePasswordSignInAddress.setValue(returned.account.subdomain);
+    controls.onePasswordDomain.setValue(returned.account.domain);
   }
 }

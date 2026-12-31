@@ -1,0 +1,9 @@
+<div class="tw-grid tw-grid-cols-1 tw-gap-4 md:tw-grid-cols-3" aria-hidden="true">
+  @for (tile of tiles; track tile) {
+    <bit-card class="tw-flex tw-flex-col tw-gap-3" data-testid="coverage-tile-skeleton">
+      <bit-skeleton-text class="tw-w-32"></bit-skeleton-text>
+      <bit-skeleton class="tw-h-8 tw-w-16"></bit-skeleton>
+      <bit-skeleton-text class="tw-w-40"></bit-skeleton-text>
+    </bit-card>
+  }
+</div>

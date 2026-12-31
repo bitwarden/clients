@@ -9631,6 +9631,12 @@
   "month": {
     "message": "month"
   },
+  "onePasswordLoginSecretKeyAndPasswordDesc": {
+    "message": "Please enter your 1Password secret key and password."
+  },
+  "onePasswordLoginCodeDesc": {
+    "message": "Please enter the verification code below."
+  },
   "excludedFromList": {
     "message": "Excluded from list",
     "description": "Section header for items excluded from vault health reports"
@@ -9682,5 +9688,14 @@
   "archiveFeatureName": {
     "message": "archive",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "any": {
+    "message": "Any"
+  },
+  "hasPasskey": {
+    "message": "Has passkey"
+  },
+  "noPasskey": {
+    "message": "No passkey"
   }
 }
