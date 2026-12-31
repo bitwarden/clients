@@ -43,6 +43,41 @@ const MaxSelectionCount = 500;
 
 type ItemPermission = CollectionPermission | "NoAccess";
 
+/** A collection id, as either kind of cipher view refers to it. */
+type CipherCollectionId = CipherViewLike["collectionIds"][number];
+
+/** Sort weight of a permission: the more access it grants, the higher it is. */
+const PermissionPriority: Record<ItemPermission, number> = {
+  [CollectionPermission.Manage]: 5,
+  [CollectionPermission.Edit]: 4,
+  [CollectionPermission.EditExceptPass]: 3,
+  [CollectionPermission.View]: 2,
+  [CollectionPermission.ViewExceptPass]: 1,
+  NoAccess: 0,
+};
+
+/** The user's permission in each of the `collections` they are assigned to, by collection id. */
+function getAssignedPermissions(
+  collections: CollectionView[] | undefined,
+): Map<CipherCollectionId, CollectionPermission> {
+  const permissions = new Map<CipherCollectionId, CollectionPermission>();
+
+  for (const collection of collections ?? []) {
+    if (!collection.assigned) {
+      continue;
+    }
+
+    const permission = convertToPermission(collection);
+    const known = permissions.get(collection.id);
+    // Should a collection be listed twice, its highest permission counts
+    if (known == null || PermissionPriority[permission] > PermissionPriority[known]) {
+      permissions.set(collection.id, permission);
+    }
+  }
+
+  return permissions;
+}
+
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
 @Component({
@@ -75,9 +110,23 @@ export class VaultItemsComponent<C extends CipherViewLike> {
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-signals
   @Input() allOrganizations: Organization[] = [];
+
+  private _allCollections: CollectionView[] = [];
+  /**
+   * The user's permission in each collection they are assigned to, by collection id. Sorting by
+   * permission looks every cipher up here, instead of going through `allCollections` for each
+   * comparison.
+   */
+  private assignedPermissions = new Map<CipherCollectionId, CollectionPermission>();
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-signals
-  @Input() allCollections: CollectionView[] = [];
+  @Input() get allCollections(): CollectionView[] {
+    return this._allCollections;
+  }
+  set allCollections(value: CollectionView[]) {
+    this._allCollections = value;
+    this.assignedPermissions = getAssignedPermissions(value);
+  }
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-signals
   @Input() allGroups: GroupView[] = [];
@@ -190,6 +239,17 @@ export class VaultItemsComponent<C extends CipherViewLike> {
   }
 
   get isAllSelected() {
+    // This is read on every change detection while any row is selected, so it sorts only when the
+    // answer depends on the order.
+    if (this.editableItems.length <= MaxSelectionCount) {
+      return this.editableItems.every((item) => this.selection.isSelected(item));
+    }
+
+    // Rows are distinct, so fewer selected rows than toggleAll() selects cannot be all of them
+    if (this.selection.selected.length < MaxSelectionCount) {
+      return false;
+    }
+
     // Check selection against sorted items to match toggleAll() behavior
     const sortedItems = this.getSortedEditableItems();
     return sortedItems.slice(0, MaxSelectionCount).every((item) => this.selection.isSelected(item));
@@ -441,16 +501,7 @@ export class VaultItemsComponent<C extends CipherViewLike> {
         ? this.getCollectionPermission(item.collection)
         : this.getCipherPermission(item.cipher);
 
-      const priorityMap = {
-        [CollectionPermission.Manage]: 5,
-        [CollectionPermission.Edit]: 4,
-        [CollectionPermission.EditExceptPass]: 3,
-        [CollectionPermission.View]: 2,
-        [CollectionPermission.ViewExceptPass]: 1,
-        NoAccess: 0,
-      };
-
-      return priorityMap[permission] ?? -1;
+      return PermissionPriority[permission] ?? -1;
     };
 
     // Collections before ciphers (direction-independent)
@@ -530,34 +581,15 @@ export class VaultItemsComponent<C extends CipherViewLike> {
       return CollectionPermission.Manage;
     }
 
-    const filteredCollections = this.allCollections?.filter((collection) => {
-      if (collection.assigned) {
-        return cipher.collectionIds.find((id) => {
-          if (collection.id === id) {
-            return collection;
-          }
-        });
+    // The highest permission among the cipher's collections the user is assigned to
+    let highest: ItemPermission = "NoAccess";
+    for (const id of cipher.collectionIds) {
+      const permission = this.assignedPermissions.get(id);
+      if (permission != null && PermissionPriority[permission] > PermissionPriority[highest]) {
+        highest = permission;
       }
-    });
-
-    if (filteredCollections?.length === 1) {
-      return convertToPermission(filteredCollections[0]);
     }
 
-    if (filteredCollections?.length > 0) {
-      const permissions = filteredCollections.map((collection) => convertToPermission(collection));
-
-      const orderedPermissions = [
-        CollectionPermission.Manage,
-        CollectionPermission.Edit,
-        CollectionPermission.EditExceptPass,
-        CollectionPermission.View,
-        CollectionPermission.ViewExceptPass,
-      ];
-
-      return orderedPermissions.find((perm) => permissions.includes(perm));
-    }
-
-    return "NoAccess";
+    return highest;
   }
 }
