@@ -144,6 +144,18 @@
         <bit-form-control *ngIf="enableInlineMenu" class="tw-ml-5">
           <input
             bitCheckbox
+            id="show-inline-menu-when-locked"
+            type="checkbox"
+            (change)="updateShowInlineMenuWhenLocked()"
+            [(ngModel)]="showInlineMenuWhenLocked"
+          />
+          <bit-label for="show-inline-menu-when-locked">
+            {{ "showInlineMenuWhenLockedLabel" | i18n }}
+          </bit-label>
+        </bit-form-control>
+        <bit-form-control *ngIf="enableInlineMenu" class="tw-ml-5">
+          <input
+            bitCheckbox
             id="show-inline-menu-identities"
             type="checkbox"
             (change)="updateShowInlineMenuIdentities()"

@@ -24,6 +24,7 @@ import {
 } from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 import { ThemeType } from "@bitwarden/common/platform/enums";
 import {
   IntraprocessMessageSender,
@@ -48,6 +49,8 @@ import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { Fido2CredentialView } from "@bitwarden/common/vault/models/view/fido2-credential.view";
 import { CredentialGeneratorService } from "@bitwarden/generator-core";
 import { GeneratedCredential, GeneratorHistoryService } from "@bitwarden/generator-history";
+import { BiometricsService, BiometricsStatus } from "@bitwarden/key-management";
+import { UnlockService } from "@bitwarden/unlock";
 
 import { BrowserApi } from "../../platform/browser/browser-api";
 import { BrowserPlatformUtilsService } from "../../platform/services/platform-utils/browser-platform-utils.service";
@@ -65,6 +68,10 @@ import { AutofillService } from "../services/abstractions/autofill.service";
 import { CipherUse } from "../services/abstractions/fill-cipher-policy";
 import { DefaultFillCipherPolicy } from "../services/default-fill-cipher-policy";
 import { InlineMenuFieldQualificationService } from "../services/inline-menu-field-qualification.service";
+import {
+  LOCKED_INLINE_MENU_TOTP_PLACEHOLDER,
+  LockedInlineMenuLoginsService,
+} from "../services/locked-inline-menu-logins.service";
 import {
   createAutofillFieldMock,
   createAutofillPageDetailsMock,
@@ -114,6 +121,10 @@ describe("OverlayBackground", () => {
   let logService: MockProxy<LogService>;
   let cipherService: MockProxy<CipherService>;
   let fillCipherPolicy: DefaultFillCipherPolicy;
+  let lockedInlineMenuLoginsService: MockProxy<LockedInlineMenuLoginsService>;
+  let unlockService: MockProxy<UnlockService>;
+  let messagingService: MockProxy<MessagingService>;
+  let biometricsService: MockProxy<BiometricsService>;
   let autofillService: MockProxy<AutofillService>;
   let configService: MockProxy<ConfigService>;
   let activeAccountStatusMock$: BehaviorSubject<AuthenticationStatus>;
@@ -267,6 +278,12 @@ describe("OverlayBackground", () => {
     autofillOrchestrator.fillCipher.mockResolvedValue({ outcome: AutofillOutcome.Filled });
     fillCipherPolicy = new DefaultFillCipherPolicy(cipherService);
     jest.spyOn(fillCipherPolicy, "ciphersForUrl");
+    lockedInlineMenuLoginsService = mock<LockedInlineMenuLoginsService>();
+    lockedInlineMenuLoginsService.isEnabled.mockResolvedValue(false);
+    lockedInlineMenuLoginsService.getCipherViews.mockResolvedValue([]);
+    unlockService = mock<UnlockService>();
+    messagingService = mock<MessagingService>();
+    biometricsService = mock<BiometricsService>();
     overlayBackground = new OverlayBackground(
       logService,
       cipherService,
@@ -291,6 +308,10 @@ describe("OverlayBackground", () => {
       // Wired as `MainBackground` wires it, so ingest tagging is exercised rather than faked.
       new MessageListener(intraprocessMessageSender.messages$({ external$: externalMessages })),
       fillCipherPolicy,
+      lockedInlineMenuLoginsService,
+      unlockService,
+      biometricsService,
+      messagingService,
     );
     portKeyForTabSpy = overlayBackground["portKeyForTab"];
     pageDetailsForTabSpy = overlayBackground["pageDetailsForTab"];
@@ -465,6 +486,154 @@ describe("OverlayBackground", () => {
   });
 
   describe("inline menu list port init message", () => {
+    describe("when the vault is locked", () => {
+      const storedLogin = new CipherView();
+
+      beforeEach(() => {
+        activeAccountStatusMock$.next(AuthenticationStatus.Locked);
+        storedLogin.id = "stored-login-id";
+        storedLogin.name = "Stored login";
+        storedLogin.type = CipherType.Login;
+        storedLogin.login.username = "user@example.com";
+        overlayBackground["focusedFieldData"] = createFocusedFieldDataMock();
+        lockedInlineMenuLoginsService.getCipherViews.mockResolvedValue([storedLogin]);
+        cipherService.filterCiphersForUrl.mockImplementation(async (ciphers) => ciphers);
+        cipherService.sortCiphersByLastUsedThenName.mockReturnValue(0);
+      });
+
+      it("shows the unlock prompt when showing logins while locked is turned off", async () => {
+        await initOverlayElementPorts({ initList: true, initButton: false });
+
+        expect(lockedInlineMenuLoginsService.getCipherViews).not.toHaveBeenCalled();
+        expect(listPortSpy.postMessage).toHaveBeenCalledWith(
+          expect.objectContaining({
+            command: "initAutofillInlineMenuList",
+            authStatus: AuthenticationStatus.Locked,
+          }),
+        );
+      });
+
+      it("lists the stored logins that match the page when showing logins while locked is on", async () => {
+        lockedInlineMenuLoginsService.isEnabled.mockResolvedValue(true);
+
+        await initOverlayElementPorts({ initList: true, initButton: false });
+
+        expect(cipherService.filterCiphersForUrl).toHaveBeenCalledWith(
+          [storedLogin],
+          "https://jest-testing-website.com",
+        );
+        expect(listPortSpy.postMessage).toHaveBeenCalledWith(
+          expect.objectContaining({
+            command: "initAutofillInlineMenuList",
+            authStatus: AuthenticationStatus.Unlocked,
+            ciphers: [
+              expect.objectContaining({
+                id: "inline-menu-cipher-0",
+                name: "Stored login",
+                login: expect.objectContaining({ username: "user@example.com" }),
+              }),
+            ],
+          }),
+        );
+        expect(overlayBackground["inlineMenuCiphersFromLockedVault"]).toBe(true);
+      });
+
+      it("shows the unlock prompt when no stored login matches the page", async () => {
+        lockedInlineMenuLoginsService.isEnabled.mockResolvedValue(true);
+        cipherService.filterCiphersForUrl.mockResolvedValue([]);
+
+        await initOverlayElementPorts({ initList: true, initButton: false });
+
+        expect(listPortSpy.postMessage).toHaveBeenCalledWith(
+          expect.objectContaining({
+            command: "initAutofillInlineMenuList",
+            authStatus: AuthenticationStatus.Locked,
+          }),
+        );
+        expect(overlayBackground["inlineMenuCiphersFromLockedVault"]).toBe(false);
+      });
+
+      it("lists only stored logins with a TOTP secret on verification code fields, with the code masked", async () => {
+        lockedInlineMenuLoginsService.isEnabled.mockResolvedValue(true);
+        const storedTotpLogin = new CipherView();
+        storedTotpLogin.id = "stored-totp-login-id";
+        storedTotpLogin.name = "Stored TOTP login";
+        storedTotpLogin.type = CipherType.Login;
+        storedTotpLogin.login.username = "user@example.com";
+        storedTotpLogin.login.totp = LOCKED_INLINE_MENU_TOTP_PLACEHOLDER;
+        lockedInlineMenuLoginsService.getCipherViews.mockResolvedValue([
+          storedLogin,
+          storedTotpLogin,
+        ]);
+        overlayBackground["focusedFieldData"] = createFocusedFieldDataMock({
+          accountCreationFieldType: InlineMenuAccountCreationFieldType.Totp,
+        });
+        jest.spyOn(overlayBackground as any, "isTotpFieldForCurrentField").mockReturnValue(true);
+
+        await initOverlayElementPorts({ initList: true, initButton: false });
+
+        expect(totpService.getCode$).not.toHaveBeenCalled();
+        expect(listPortSpy.postMessage).toHaveBeenCalledWith(
+          expect.objectContaining({
+            command: "initAutofillInlineMenuList",
+            authStatus: AuthenticationStatus.Unlocked,
+            ciphers: [
+              expect.objectContaining({
+                name: "Stored TOTP login",
+                reprompt: CipherRepromptType.Password,
+                login: expect.objectContaining({
+                  totp: LOCKED_INLINE_MENU_TOTP_PLACEHOLDER,
+                  totpField: true,
+                }),
+              }),
+            ],
+          }),
+        );
+      });
+
+      it("shows the unlock prompt on verification code fields whose fill type does not list logins", async () => {
+        lockedInlineMenuLoginsService.isEnabled.mockResolvedValue(true);
+        overlayBackground["focusedFieldData"] = createFocusedFieldDataMock({
+          inlineMenuFillType: CipherType.Identity,
+          accountCreationFieldType: InlineMenuAccountCreationFieldType.Totp,
+        });
+
+        await initOverlayElementPorts({ initList: true, initButton: false });
+
+        expect(lockedInlineMenuLoginsService.getCipherViews).not.toHaveBeenCalled();
+        expect(listPortSpy.postMessage).toHaveBeenCalledWith(
+          expect.objectContaining({ authStatus: AuthenticationStatus.Locked }),
+        );
+      });
+
+      it("shows the unlock prompt on verification code fields when no stored login has a TOTP secret", async () => {
+        lockedInlineMenuLoginsService.isEnabled.mockResolvedValue(true);
+        overlayBackground["focusedFieldData"] = createFocusedFieldDataMock({
+          accountCreationFieldType: InlineMenuAccountCreationFieldType.Totp,
+        });
+
+        await initOverlayElementPorts({ initList: true, initButton: false });
+
+        expect(listPortSpy.postMessage).toHaveBeenCalledWith(
+          expect.objectContaining({ authStatus: AuthenticationStatus.Locked }),
+        );
+      });
+
+      it("shows the unlock prompt for fields that are not login fields", async () => {
+        lockedInlineMenuLoginsService.isEnabled.mockResolvedValue(true);
+        overlayBackground["focusedFieldData"] = createFocusedFieldDataMock({
+          inlineMenuFillType: CipherType.Card,
+        });
+
+        await initOverlayElementPorts({ initList: true, initButton: false });
+
+        expect(lockedInlineMenuLoginsService.getCipherViews).not.toHaveBeenCalled();
+        expect(listPortSpy.postMessage).toHaveBeenCalledWith(
+          expect.objectContaining({ authStatus: AuthenticationStatus.Locked }),
+        );
+      });
+    });
+
     it.each([true, false])(
       "includes useLitComponents as %s when LitInlineMenuComponents is %s",
       async (enabled) => {
@@ -3821,6 +3990,43 @@ describe("OverlayBackground", () => {
         ]);
       });
 
+      it("opens the inline menu instead of the unlock popout when stored logins match the locked vault's page", async () => {
+        activeAccountStatusMock$.next(AuthenticationStatus.Locked);
+        const storedLogin = new CipherView();
+        storedLogin.id = "stored-login-id";
+        lockedInlineMenuLoginsService.isEnabled.mockResolvedValue(true);
+        lockedInlineMenuLoginsService.getCipherViews.mockResolvedValue([storedLogin]);
+        cipherService.filterCiphersForUrl.mockImplementation(async (ciphers) => ciphers);
+        const tab = buttonMessageConnectorSpy.sender.tab;
+        sendMockExtensionMessage(
+          {
+            command: "updateFocusedFieldData",
+            focusedFieldData: createFocusedFieldDataMock({ tabId: tab.id, frameId: 0 }),
+          },
+          mock<chrome.runtime.MessageSender>({ tab, frameId: 0 }),
+        );
+        jest
+          .spyOn(overlayBackground as any, "getInlineMenuButtonPosition")
+          .mockReturnValueOnce({ x: 0, y: 0 });
+
+        sendPortMessage(buttonMessageConnectorSpy, {
+          command: "autofillInlineMenuButtonClicked",
+          portKey,
+        });
+        await flushPromises();
+
+        expect(lockedInlineMenuLoginsService.getCipherViews).toHaveBeenCalled();
+        expect(openUnlockPopoutSpy).not.toHaveBeenCalled();
+        expect(tabsSendMessageSpy).toHaveBeenCalledWith(
+          tab,
+          {
+            command: "appendAutofillInlineMenuToDom",
+            overlayElement: AutofillOverlayElement.List,
+          },
+          { frameId: 0 },
+        );
+      });
+
       it("opens the inline menu if the user auth status is unlocked", async () => {
         getTabFromCurrentWindowIdSpy.mockResolvedValueOnce(sender.tab);
         sendMockExtensionMessage(
@@ -4131,6 +4337,128 @@ describe("OverlayBackground", () => {
         await flushPromises();
 
         expect(openUnlockPopoutSpy).toHaveBeenCalled();
+      });
+    });
+
+    describe("fillAutofillInlineMenuCipher message handler for a locked vault", () => {
+      const pageDetails = createAutofillPageDetailsMock({
+        login: { username: "username1", password: "password1" },
+      });
+      let storedLogin: CipherView;
+      let decryptedLogin: CipherView;
+
+      beforeEach(() => {
+        activeAccountStatusMock$.next(AuthenticationStatus.Locked);
+        storedLogin = mock<CipherView>({ id: "stored-login-id", type: CipherType.Login });
+        decryptedLogin = mock<CipherView>({ id: "stored-login-id", type: CipherType.Login });
+        overlayBackground["inlineMenuCiphers"] = new Map([["inline-menu-cipher-0", storedLogin]]);
+        overlayBackground["inlineMenuCiphersFromLockedVault"] = true;
+        overlayBackground["pageDetailsForTab"][sender.tab.id] = new Map([
+          [sender.frameId, { frameId: sender.frameId, tab: sender.tab, details: pageDetails }],
+        ]);
+        biometricsService.getBiometricsStatusForUser.mockResolvedValue(BiometricsStatus.Available);
+        unlockService.unlockWithBiometrics.mockImplementation(async () => {
+          activeAccountStatusMock$.next(AuthenticationStatus.Unlocked);
+        });
+        (fillCipherPolicy.ciphersForUrl as jest.Mock).mockResolvedValue([decryptedLogin]);
+        autofillService.isPasswordRepromptRequired.mockResolvedValue(false);
+      });
+
+      function fillStoredLogin() {
+        sendPortMessage(listMessageConnectorSpy, {
+          command: "fillAutofillInlineMenuCipher",
+          inlineMenuCipherId: "inline-menu-cipher-0",
+          portKey,
+        });
+      }
+
+      it("unlocks with biometrics, announces the unlock and fills the decrypted login", async () => {
+        const updateOverlayCiphersSpy = jest.spyOn(overlayBackground, "updateOverlayCiphers");
+
+        fillStoredLogin();
+        await flushPromises();
+
+        expect(unlockService.unlockWithBiometrics).toHaveBeenCalledWith(mockUserId);
+        expect(messagingService.send).toHaveBeenCalledWith("unlocked", { userId: mockUserId });
+        expect(fillCipherPolicy.ciphersForUrl).toHaveBeenCalledWith(
+          sender.tab.url,
+          mockUserId,
+          CipherUse.UserFill,
+        );
+        expect(autofillOrchestrator.fillCipher).toHaveBeenCalledWith(
+          expect.objectContaining({ tab: sender.tab, cipher: decryptedLogin }),
+        );
+        // The vault stays unlocked; the stored logins are swapped for the vault's own.
+        expect(updateOverlayCiphersSpy).toHaveBeenCalled();
+        expect(overlayBackground["inlineMenuCiphersFromLockedVault"]).toBe(false);
+      });
+
+      it("opens the unlock popout when biometric unlock is not available", async () => {
+        biometricsService.getBiometricsStatusForUser.mockResolvedValue(
+          BiometricsStatus.NotEnabledLocally,
+        );
+
+        fillStoredLogin();
+        await flushPromises();
+
+        expect(openUnlockPopoutSpy).toHaveBeenCalledWith(sender.tab, expect.any(Function));
+        expect(unlockService.unlockWithBiometrics).not.toHaveBeenCalled();
+        expect(autofillOrchestrator.fillCipher).not.toHaveBeenCalled();
+      });
+
+      it("does not fill when the biometric unlock is cancelled", async () => {
+        unlockService.unlockWithBiometrics.mockRejectedValue(new Error("cancelled"));
+
+        fillStoredLogin();
+        await flushPromises();
+
+        expect(messagingService.send).not.toHaveBeenCalledWith("unlocked", expect.anything());
+        expect(autofillOrchestrator.fillCipher).not.toHaveBeenCalled();
+      });
+
+      it("does not fill when the login no longer matches the page", async () => {
+        (fillCipherPolicy.ciphersForUrl as jest.Mock).mockResolvedValue([]);
+
+        fillStoredLogin();
+        await flushPromises();
+
+        expect(autofillOrchestrator.fillCipher).not.toHaveBeenCalled();
+      });
+
+      it("fills without unlocking when the vault was unlocked by the time the login was chosen", async () => {
+        activeAccountStatusMock$.next(AuthenticationStatus.Unlocked);
+
+        fillStoredLogin();
+        await flushPromises();
+
+        expect(unlockService.unlockWithBiometrics).not.toHaveBeenCalled();
+        expect(messagingService.send).not.toHaveBeenCalledWith("unlocked", expect.anything());
+        expect(autofillOrchestrator.fillCipher).toHaveBeenCalledWith(
+          expect.objectContaining({ cipher: decryptedLogin }),
+        );
+      });
+
+      it("ignores a second choice while the first is still being unlocked", async () => {
+        let finishUnlock: () => void = () => {};
+        unlockService.unlockWithBiometrics.mockImplementation(
+          () =>
+            new Promise<void>((resolve) => {
+              finishUnlock = () => {
+                activeAccountStatusMock$.next(AuthenticationStatus.Unlocked);
+                resolve();
+              };
+            }),
+        );
+
+        fillStoredLogin();
+        await flushPromises();
+        fillStoredLogin();
+        await flushPromises();
+        finishUnlock();
+        await flushPromises();
+
+        expect(unlockService.unlockWithBiometrics).toHaveBeenCalledTimes(1);
+        expect(autofillOrchestrator.fillCipher).toHaveBeenCalledTimes(1);
       });
     });
 

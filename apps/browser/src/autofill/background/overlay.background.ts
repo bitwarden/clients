@@ -41,6 +41,7 @@ import {
 } from "@bitwarden/common/platform/abstractions/fido2/fido2-active-request-manager.abstraction";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import {
   IntraprocessMessageSender,
@@ -54,6 +55,7 @@ import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.servi
 import { TotpService } from "@bitwarden/common/vault/abstractions/totp.service";
 import { VaultSettingsService } from "@bitwarden/common/vault/abstractions/vault-settings/vault-settings.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
+import { CipherRepromptType } from "@bitwarden/common/vault/enums/cipher-reprompt-type";
 import { buildCipherIcon } from "@bitwarden/common/vault/icon/build-cipher-icon";
 import { CardView } from "@bitwarden/common/vault/models/view/card.view";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
@@ -64,6 +66,8 @@ import { LoginView } from "@bitwarden/common/vault/models/view/login.view";
 import { SshKeyView } from "@bitwarden/common/vault/models/view/ssh-key.view";
 import { CredentialGeneratorService, GenerateRequest, Type } from "@bitwarden/generator-core";
 import { GeneratorHistoryService } from "@bitwarden/generator-history";
+import { BiometricsService, BiometricsStatus } from "@bitwarden/key-management";
+import { UnlockService } from "@bitwarden/unlock";
 
 // FIXME (PM-22628): Popup imports are forbidden in background
 // eslint-disable-next-line no-restricted-imports
@@ -90,6 +94,10 @@ import { AutofillOrchestrator, didFillOccur, shouldAutoCopyTotp } from "../orche
 import { AutofillService, PageDetail } from "../services/abstractions/autofill.service";
 import { CipherUse, FillCipherPolicy } from "../services/abstractions/fill-cipher-policy";
 import { InlineMenuFieldQualificationService } from "../services/abstractions/inline-menu-field-qualifications.service";
+import {
+  LOCKED_INLINE_MENU_TOTP_PLACEHOLDER,
+  LockedInlineMenuLoginsService,
+} from "../services/locked-inline-menu-logins.service";
 import {
   areKeyValuesNull,
   generateDomainMatchPatterns,
@@ -171,6 +179,13 @@ export class OverlayBackground implements OverlayBackgroundInterface {
   private inlineMenuListPort: chrome.runtime.Port | null = null;
   private inlineMenuListMessageConnectorPort: chrome.runtime.Port | null = null;
   private inlineMenuCiphers: Map<string, CipherView> = new Map();
+  /**
+   * True while {@link inlineMenuCiphers} holds the stored logins shown when the vault is locked.
+   * Those carry no secrets, so filling one must unlock the vault first.
+   */
+  private inlineMenuCiphersFromLockedVault: boolean = false;
+  /** Set while a login chosen from the locked list is being unlocked and filled. */
+  private lockedInlineMenuFillInProgress: boolean = false;
   private inlineMenuFido2Credentials: Set<string> = new Set();
   private inlineMenuPageTranslations: Record<string, string> | null = null;
   private inlineMenuPosition: InlineMenuPosition = {};
@@ -293,6 +308,10 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     private intraprocessMessageSender: IntraprocessMessageSender,
     private messageListener: MessageListener,
     private fillCipherPolicy: FillCipherPolicy,
+    private lockedInlineMenuLoginsService: LockedInlineMenuLoginsService,
+    private unlockService: UnlockService,
+    private biometricsService: BiometricsService,
+    private messagingService: MessagingService,
   ) {
     this.initOverlayEventObservables();
   }
@@ -351,7 +370,10 @@ export class OverlayBackground implements OverlayBackgroundInterface {
       .pipe(
         throttleTime(100, undefined, { leading: true, trailing: true }),
         switchMap((updateOverlayCiphersParams) =>
-          this.handleOverlayCiphersUpdate(updateOverlayCiphersParams),
+          // A failed update, e.g. one cut short by the vault locking, must not end the pipeline.
+          this.handleOverlayCiphersUpdate(updateOverlayCiphersParams).catch((error) =>
+            this.logService.error(error),
+          ),
         ),
       )
       .subscribe();
@@ -485,6 +507,7 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     const authStatus = await firstValueFrom(this.authService.activeAccountStatus$);
     if (authStatus === AuthenticationStatus.Unlocked) {
       this.inlineMenuCiphers = new Map();
+      this.inlineMenuCiphersFromLockedVault = false;
       this.updateOverlayCiphers$.next({ updateAllCipherTypes, refocusField });
     }
   }
@@ -1006,17 +1029,25 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     };
 
     if (cipher.type === CipherType.Login) {
-      const totpResponse = cipher.login?.totp
-        ? await firstValueFrom(this.totpService.getCode$(cipher.login.totp))
-        : undefined;
+      // A stored login from a locked vault has no TOTP secret, only a placeholder. Its code is
+      // shown masked, the way the list masks codes for items that need a master password re-prompt.
+      const lockedTotp = cipher.login?.totp === LOCKED_INLINE_MENU_TOTP_PLACEHOLDER;
+      const totpResponse =
+        cipher.login?.totp && !lockedTotp
+          ? await firstValueFrom(this.totpService.getCode$(cipher.login.totp))
+          : undefined;
+      const totpField = this.isTotpFieldForCurrentField();
+      if (lockedTotp && totpField) {
+        inlineMenuData.reprompt = CipherRepromptType.Password;
+      }
 
       const fido2Cred = cipher.login.fido2Credentials?.[0];
       const rpName = typeof fido2Cred?.rpName === "string" ? fido2Cred.rpName : undefined;
       const userName = typeof fido2Cred?.userName === "string" ? fido2Cred.userName : undefined;
       inlineMenuData.login = {
         username: cipher.login.username,
-        totp: totpResponse?.code,
-        totpField: this.isTotpFieldForCurrentField(),
+        totp: lockedTotp ? LOCKED_INLINE_MENU_TOTP_PLACEHOLDER : totpResponse?.code,
+        totpField,
         totpCodeTimeInterval: totpResponse?.period,
         passkey:
           hasPasskey && rpName !== undefined && userName !== undefined
@@ -1561,9 +1592,14 @@ export class OverlayBackground implements OverlayBackgroundInterface {
    */
   private async fillInlineMenuCipher(
     { inlineMenuCipherId, usePasskey }: OverlayPortMessage,
-    { sender }: chrome.runtime.Port,
+    port: chrome.runtime.Port,
   ) {
+    const sender = port.sender;
     if (!sender || !this.senderHasValidTab(sender)) {
+      return;
+    }
+    if (this.inlineMenuCiphersFromLockedVault) {
+      await this.fillLockedInlineMenuCipher(inlineMenuCipherId, port);
       return;
     }
     const tab = sender.tab;
@@ -1603,7 +1639,27 @@ export class OverlayBackground implements OverlayBackgroundInterface {
       return;
     }
 
-    let pageDetails: PageDetail[] = Array.from(pageDetailsForTab.values());
+    // Last-used records a credential the user actually placed, so an attempt that filled nothing
+    // leaves the ordering alone.
+    if (await this.fillCipherWithPageDetails(tab, cipher, Array.from(pageDetailsForTab.values()))) {
+      this.updateLastUsedInlineMenuCipher(inlineMenuCipherId, cipher);
+    }
+  }
+
+  /**
+   * Fills a decrypted cipher into the focused form, copying its TOTP code when that applies.
+   *
+   * @param tab - The tab to fill
+   * @param cipher - The decrypted cipher to fill
+   * @param collectedPageDetails - The page details collected from the tab's frames
+   * @returns Whether the cipher was filled
+   */
+  private async fillCipherWithPageDetails(
+    tab: chrome.tabs.Tab,
+    cipher: CipherView,
+    collectedPageDetails: PageDetail[],
+  ): Promise<boolean> {
+    let pageDetails = collectedPageDetails;
     if (this.focusedFieldMatchesFillType(InlineMenuFillTypes.CurrentPasswordUpdate)) {
       pageDetails = this.getFilteredPageDetails(
         pageDetails,
@@ -1624,20 +1680,164 @@ export class OverlayBackground implements OverlayBackgroundInterface {
 
     // A denial terminates the request.
     if (!didFillOccur(result)) {
-      return;
+      return false;
     }
 
     if (shouldAutoCopyTotp(result)) {
       this.platformUtilsService.copyToClipboard(result.totp);
     }
 
-    // Last-used records a credential the user actually placed, so an attempt that filled nothing
-    // leaves the ordering alone.
-    if (result.outcome !== AutofillOutcome.Filled) {
+    return result.outcome === AutofillOutcome.Filled;
+  }
+
+  /**
+   * Fills a login chosen from the stored list shown while the vault is locked. Unlocks with
+   * biometrics, decrypts the chosen login from the vault and fills it. The vault then stays
+   * unlocked, as after any other unlock, until the vault timeout locks it. The login is looked up
+   * again among the vault's matches for the tab, so a stored entry can only fill a login that still
+   * matches the page. Without biometrics, opens the unlock popout instead. A choice made while an
+   * earlier one is still being unlocked and filled is ignored.
+   *
+   * @param inlineMenuCipherId - Cipher ID corresponding to the inlineMenuCiphers map
+   * @param port - The inline menu list port the login was chosen from
+   */
+  private async fillLockedInlineMenuCipher(
+    inlineMenuCipherId: string | undefined,
+    port: chrome.runtime.Port,
+  ) {
+    if (this.lockedInlineMenuFillInProgress) {
       return;
     }
 
-    this.updateLastUsedInlineMenuCipher(inlineMenuCipherId, cipher);
+    this.lockedInlineMenuFillInProgress = true;
+    try {
+      await this.unlockAndFillLockedInlineMenuCipher(inlineMenuCipherId, port);
+    } finally {
+      this.lockedInlineMenuFillInProgress = false;
+    }
+  }
+
+  private async unlockAndFillLockedInlineMenuCipher(
+    inlineMenuCipherId: string | undefined,
+    port: chrome.runtime.Port,
+  ) {
+    const sender = port.sender;
+    const storedLogin = inlineMenuCipherId
+      ? this.inlineMenuCiphers.get(inlineMenuCipherId)
+      : undefined;
+    if (!sender || !this.senderHasValidTab(sender) || !storedLogin) {
+      return;
+    }
+
+    const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getOptionalUserId));
+    if (!userId) {
+      return;
+    }
+
+    const unlockedHere = (await this.getAuthStatus()) === AuthenticationStatus.Locked;
+    if (unlockedHere) {
+      const biometricsStatus = await this.biometricsService.getBiometricsStatusForUser(userId);
+      if (biometricsStatus !== BiometricsStatus.Available) {
+        await this.unlockVault(port);
+        return;
+      }
+
+      try {
+        await this.unlockService.unlockWithBiometrics(userId);
+      } catch (error) {
+        // Cancelling the biometric prompt lands here too.
+        this.logService.info(`Biometric unlock from the inline menu did not complete: ${error}`);
+        return;
+      }
+
+      // Announced as the lock screen announces its unlocks, so the context menu, autofill
+      // policies and pending retries catch up with the unlocked vault.
+      this.messagingService.send("unlocked", { userId });
+    }
+
+    try {
+      const tab = sender.tab;
+      const cipher = (
+        await this.fillCipherPolicy.ciphersForUrl(tab.url || "", userId, CipherUse.UserFill)
+      ).find((matchingCipher) => matchingCipher.id === storedLogin.id);
+      if (!cipher || (await this.autofillService.isPasswordRepromptRequired(cipher, tab))) {
+        return;
+      }
+
+      await this.autofillOrchestrator.collectPageDetails(tab, this.focusedFieldData?.frameId);
+      const pageDetailsForTab = this.pageDetailsForTab[tab.id];
+      if (!pageDetailsForTab?.size) {
+        return;
+      }
+
+      await this.fillCipherWithPageDetails(tab, cipher, Array.from(pageDetailsForTab.values()));
+    } finally {
+      if (unlockedHere) {
+        // Swap the stored logins for the vault's own, now that it is unlocked.
+        await this.updateOverlayCiphers();
+      }
+    }
+  }
+
+  /**
+   * When the vault is locked and the user has turned on the inline menu for a locked vault, loads
+   * the stored logins that match the tab into {@link inlineMenuCiphers}. Applies to login fields,
+   * and to verification code fields, where only logins with a TOTP secret are offered. Account
+   * creation, card and identity fields keep the unlock prompt.
+   *
+   * @param tab - The tab the inline menu is shown in
+   * @returns Whether any stored login matches, so the list can be shown instead of the unlock prompt
+   */
+  private async loadLockedInlineMenuCiphers(tab: chrome.tabs.Tab | undefined): Promise<boolean> {
+    if (this.inlineMenuCiphersFromLockedVault) {
+      this.inlineMenuCiphers = new Map();
+      this.inlineMenuCiphersFromLockedVault = false;
+    }
+
+    const fillType = this.focusedFieldData?.inlineMenuFillType;
+    const isLoginField = fillType === CipherType.Login;
+    // Verification code fields can sit in account creation forms, whose inline menu still lists
+    // logins. Other fill types filter logins out of the list, which would leave it empty.
+    const fillTypeListsLogins =
+      isLoginField || fillType === InlineMenuFillTypes.AccountCreationUsername;
+    const isTotpField =
+      fillTypeListsLogins &&
+      this.focusedFieldMatchesAccountCreationType(InlineMenuAccountCreationFieldType.Totp);
+
+    if (!tab?.url?.startsWith("http")) {
+      return false;
+    }
+
+    if (!isTotpField && !isLoginField) {
+      return false;
+    }
+
+    if ((await this.getAuthStatus()) !== AuthenticationStatus.Locked) {
+      return false;
+    }
+
+    const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getOptionalUserId));
+    if (!userId || !(await this.lockedInlineMenuLoginsService.isEnabled(userId))) {
+      return false;
+    }
+
+    const matchingLogins = (
+      await this.cipherService.filterCiphersForUrl(
+        await this.lockedInlineMenuLoginsService.getCipherViews(userId),
+        tab.url,
+      )
+    )
+      .filter((login) => !isTotpField || !!login.login.totp)
+      .sort((a, b) => this.cipherService.sortCiphersByLastUsedThenName(a, b));
+    if (!matchingLogins.length) {
+      return false;
+    }
+
+    this.inlineMenuCiphers = new Map(
+      matchingLogins.map((login, index) => [`inline-menu-cipher-${index}`, login]),
+    );
+    this.inlineMenuCiphersFromLockedVault = true;
+    return true;
   }
 
   /**
@@ -2703,6 +2903,11 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     this.cancelInlineMenuFadeInAndPositionUpdate();
 
     if ((await this.getAuthStatus()) !== AuthenticationStatus.Unlocked) {
+      if (port.sender && (await this.loadLockedInlineMenuCiphers(port.sender.tab))) {
+        await this.openInlineMenu(port.sender, true);
+        return;
+      }
+
       await this.unlockVault(port);
       return;
     }
@@ -3665,6 +3870,12 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     port.onDisconnect.addListener(this.handlePortOnDisconnect);
 
     const authStatus = await this.getAuthStatus();
+    // Loaded before the account creation check below, which reads an empty cipher list as a
+    // sign-up form.
+    const lockedVaultLoginsLoaded =
+      isInlineMenuListPort &&
+      authStatus === AuthenticationStatus.Locked &&
+      (await this.loadLockedInlineMenuCiphers(port.sender.tab));
     const showInlineMenuAccountCreation = this.shouldShowInlineMenuAccountCreation();
     const showInlineMenuPasswordGenerator = await this.shouldInitInlineMenuPasswordGenerator(
       authStatus,
@@ -3675,6 +3886,10 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     const showSaveLoginMenu =
       (await this.checkFocusedFieldHasValue(port.sender.tab)) &&
       (await this.shouldShowSaveLoginInlineMenuList(port.sender.tab));
+
+    // With stored logins to offer, the locked list renders them as it would for an unlocked vault.
+    // Choosing one unlocks first, in `fillLockedInlineMenuCipher`.
+    const showLockedVaultLogins = lockedVaultLoginsLoaded && !showSaveLoginMenu;
 
     const iframeUrl = BrowserApi.getRuntimeURL(
       `overlay/menu-${isInlineMenuListPort ? "list" : "button"}.html`,
@@ -3705,7 +3920,7 @@ export class OverlayBackground implements OverlayBackgroundInterface {
       generatedPassword: showInlineMenuPasswordGenerator ? this.credential$.value : null,
       showSaveLoginMenu,
       showInlineMenuAccountCreation,
-      authStatus,
+      authStatus: showLockedVaultLogins ? AuthenticationStatus.Unlocked : authStatus,
       extensionOrigin,
       useLitComponents: isInlineMenuListPort
         ? await firstValueFrom(this.useLitInlineMenuComponents$)

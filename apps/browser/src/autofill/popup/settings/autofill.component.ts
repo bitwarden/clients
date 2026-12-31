@@ -64,6 +64,7 @@ import {
 import { AdvancedUriOptionDialogComponent } from "@bitwarden/vault";
 
 import { AutofillBrowserSettingsService } from "../../../autofill/services/autofill-browser-settings.service";
+import { LockedInlineMenuSettingsService } from "../../../autofill/services/locked-inline-menu-settings.service";
 import { BrowserApi } from "../../../platform/browser/browser-api";
 import { devFlagEnabled } from "../../../platform/flags";
 import { PopOutComponent } from "../../../platform/popup/components/pop-out.component";
@@ -163,6 +164,7 @@ export class AutofillComponent implements OnInit {
   showInlineMenuIdentities: boolean = true;
   showInlineMenuCards: boolean = true;
   showInlineMenuSshKeys: boolean = true;
+  showInlineMenuWhenLocked: boolean = false;
   /** `undefined` when the feature is unavailable. */
   protected readonly filterInlineMenuByFieldValue = toSignal(
     this.autofillSettingsService.filterInlineMenuByFieldValue$,
@@ -188,6 +190,7 @@ export class AutofillComponent implements OnInit {
     private domainSettingsService: DomainSettingsService,
     private dialogService: DialogService,
     private autofillSettingsService: AutofillSettingsServiceAbstraction,
+    private lockedInlineMenuSettingsService: LockedInlineMenuSettingsService,
     private messagingService: MessagingService,
     private vaultSettingsService: VaultSettingsService,
     private destroyRef: DestroyRef,
@@ -305,6 +308,10 @@ export class AutofillComponent implements OnInit {
     this.enableInlineMenu =
       this.inlineMenuVisibility === AutofillOverlayVisibility.OnFieldFocus ||
       this.enableInlineMenuOnIconSelect;
+
+    this.showInlineMenuWhenLocked = await firstValueFrom(
+      this.lockedInlineMenuSettingsService.activeUserEnabled$,
+    );
 
     this.autofillSettingsService.activateAutofillOnPageLoadFromPolicy$
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -731,6 +738,30 @@ export class AutofillComponent implements OnInit {
 
   async updateFilterInlineMenuByFieldValue(newValue: boolean) {
     await this.autofillSettingsService.setFilterInlineMenuByFieldValue(newValue);
+  }
+
+  /**
+   * Turning this on stores logins' names, usernames and website URIs unencrypted, so the user
+   * confirms the trade-off first.
+   */
+  async updateShowInlineMenuWhenLocked() {
+    if (this.showInlineMenuWhenLocked) {
+      const confirmed = await this.dialogService.openSimpleDialog({
+        title: { key: "showInlineMenuWhenLockedConfirmTitle" },
+        content: { key: "showInlineMenuWhenLockedConfirmDesc" },
+        acceptButtonText: { key: "turnOn" },
+        cancelButtonText: { key: "cancel" },
+        type: "warning",
+      });
+
+      if (!confirmed) {
+        this.showInlineMenuWhenLocked = false;
+        return;
+      }
+    }
+
+    const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
+    await this.lockedInlineMenuSettingsService.setEnabled(userId, this.showInlineMenuWhenLocked);
   }
 
   getMatchHints() {
