@@ -1,6 +1,6 @@
 {
   "name": "@bitwarden/desktop",
-  "description": "A secure and free password manager for all of your devices.",
+  "description": "Securely store, share, and autofill passwords and passkeys anywhere.",
   "version": "2026.12.0",
   "keywords": [
     "bitwarden",
