@@ -75,9 +75,10 @@ describe("SecretsManagerSubscribeStandaloneComponent", () => {
   });
 
   it("disables its form and submit when disabled is true", () => {
-    render(true);
-    // Force the submit button into view; a blocked admin cannot tick the checkbox to reveal it.
-    component.formGroup.controls.enabled.setValue(true, { emitEvent: false });
+    render();
+    // Reveal the submit button before disabling, since a disabled checkbox cannot be ticked.
+    enabledCheckbox().click();
+    fixture.componentRef.setInput("disabled", true);
     fixture.detectChanges();
 
     expect(component.formGroup.disabled).toBe(true);

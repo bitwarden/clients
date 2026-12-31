@@ -7,14 +7,14 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { ToastService } from "@bitwarden/components";
 
-import { AdjustSubscription } from "./adjust-subscription.component";
+import { AdjustSubscriptionComponent } from "./adjust-subscription.component";
 
-describe("AdjustSubscription", () => {
-  let fixture: ComponentFixture<AdjustSubscription>;
-  let component: AdjustSubscription;
+describe("AdjustSubscriptionComponent", () => {
+  let fixture: ComponentFixture<AdjustSubscriptionComponent>;
+  let component: AdjustSubscriptionComponent;
 
   const render = (options: { disabled?: boolean; maxAutoscaleSeats?: number } = {}) => {
-    fixture = TestBed.createComponent(AdjustSubscription);
+    fixture = TestBed.createComponent(AdjustSubscriptionComponent);
     component = fixture.componentInstance;
     fixture.componentRef.setInput("organizationId", "org-123");
     fixture.componentRef.setInput("currentSeatCount", 10);
@@ -34,7 +34,7 @@ describe("AdjustSubscription", () => {
     i18nService.t.mockImplementation((key: string) => key);
 
     await TestBed.configureTestingModule({
-      imports: [AdjustSubscription],
+      imports: [AdjustSubscriptionComponent],
       providers: [
         { provide: I18nService, useValue: i18nService },
         {
@@ -73,5 +73,22 @@ describe("AdjustSubscription", () => {
 
     expect(component.adjustSubscriptionForm.enabled).toBe(true);
     expect(saveButton().getAttribute("aria-disabled")).not.toBe("true");
+  });
+
+  describe("additionalSeatCount", () => {
+    it.each([
+      ["cleared", null, 0],
+      ["zero", 0, 0],
+      ["increased", 15, 5],
+      ["decreased", 4, -6],
+    ])(
+      "returns the change in seats when the seat field is %s",
+      (_label, newSeatCount, expected) => {
+        render();
+        component.adjustSubscriptionForm.patchValue({ newSeatCount });
+
+        expect(component.additionalSeatCount).toBe(expected);
+      },
+    );
   });
 });

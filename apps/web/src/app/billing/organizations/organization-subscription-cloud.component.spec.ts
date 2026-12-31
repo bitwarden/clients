@@ -28,7 +28,7 @@ import {
   OffboardingSurveyDialogResultType,
 } from "../shared/offboarding-survey.component";
 
-import { AdjustSubscription } from "./adjust-subscription.component";
+import { AdjustSubscriptionComponent } from "./adjust-subscription.component";
 import {
   ChurnMitigationOfferDialogComponent,
   ChurnMitigationOfferDialogResultType,
@@ -310,7 +310,7 @@ describe("OrganizationSubscriptionCloudComponent", () => {
       remove: {
         imports: [
           HeaderModule,
-          AdjustSubscription,
+          AdjustSubscriptionComponent,
           SecretsManagerSubscribeStandaloneComponent,
           SecretsManagerAdjustSubscriptionComponent,
           PrivilegedControlsAdjustSubscriptionComponent,

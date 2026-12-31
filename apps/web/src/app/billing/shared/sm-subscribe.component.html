@@ -38,7 +38,8 @@
       <div class="tw-mb-5 tw-text-fg-body">
         @if (product != productTypes.Free) {
           <span>
-            {{ "pricePerMember" | i18n: (monthlyCostPerUser | currency: "$") }} / {{ "month" | i18n }}
+            {{ "pricePerMember" | i18n: (monthlyCostPerUser | currency: "$") }} /
+            {{ "month" | i18n }}
           </span>
         } @else {
           <span>{{ "freeForever" | i18n }}</span>
