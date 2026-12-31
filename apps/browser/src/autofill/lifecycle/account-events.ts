@@ -25,6 +25,10 @@ export function reduceAccounts(
     }
     if (was === LoggedOut) {
       logins.push({ kind: AccountEventKind.Login, userId });
+      // a login does not say whether the account is locked, so a locked one is also reported as a lock
+      if (is === Locked) {
+        changes.push({ kind: AccountEventKind.Lock, userId });
+      }
     } else if (is === LoggedOut) {
       changes.push({ kind: AccountEventKind.Logout, userId });
     } else {

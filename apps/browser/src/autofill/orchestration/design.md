@@ -88,9 +88,8 @@ guessing risks the wrong page.
 
 A user-initiated fill acts on the tab the user just used, so its window is far narrower — but not
 zero: the tab can navigate between the command and the fill. The commit guards _every_ fill against
-this by proceeding only if the live tab at time-of-fill shows the URL the fill targeted. A
-user-initiated fill is not raised by a reporting document, so there is no document to re-validate;
-the URL is what the user acted on.
+this by proceeding only if the tab's top frame still holds the document it held when the fill was
+requested. The target's URL selects the cipher. It does not verify the page.
 
 ### Each opportunity reaches one conclusion, on its own merits
 

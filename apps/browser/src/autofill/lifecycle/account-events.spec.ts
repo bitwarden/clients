@@ -11,13 +11,14 @@ const bob = "bob" as UserId;
 
 describe("reduceAccounts", () => {
   describe("the first observation", () => {
-    it("reports a login for each signed-in account, a switch to the active one, then bootstrapped", () => {
+    it("reports logins, a switch to the active account, a lock for each locked one, then bootstrapped", () => {
       const { events } = reduceAccounts(undefined, alice, { [alice]: Unlocked, [bob]: Locked });
 
       expect(events).toEqual([
         { kind: AccountEventKind.Login, userId: alice },
         { kind: AccountEventKind.Login, userId: bob },
         { kind: AccountEventKind.Switch, from: null, to: alice },
+        { kind: AccountEventKind.Lock, userId: bob },
         { kind: AccountEventKind.Bootstrapped },
       ]);
     });
@@ -66,9 +67,18 @@ describe("reduceAccounts", () => {
     });
 
     it("reports a login for an account that signs in", () => {
-      const { events } = reduceAccounts(before, alice, { [alice]: Unlocked, [bob]: Locked });
+      const { events } = reduceAccounts(before, alice, { [alice]: Unlocked, [bob]: Unlocked });
 
       expect(events).toEqual([{ kind: AccountEventKind.Login, userId: bob }]);
+    });
+
+    it("reports a login, then a lock, for an account that is locked when it signs in", () => {
+      const { events } = reduceAccounts(before, alice, { [alice]: Unlocked, [bob]: Locked });
+
+      expect(events).toEqual([
+        { kind: AccountEventKind.Login, userId: bob },
+        { kind: AccountEventKind.Lock, userId: bob },
+      ]);
     });
 
     it("reports a switch to another signed-in account", () => {

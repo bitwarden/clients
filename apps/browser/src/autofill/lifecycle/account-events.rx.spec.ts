@@ -39,15 +39,15 @@ describe("accountEvents$", () => {
   });
 
   it.each([
-    ["unlocked", Unlocked],
-    ["locked", Locked],
+    ["unlocked", Unlocked, "(isb)"],
+    ["locked", Locked, "(islb)"],
   ])(
-    "starts from an active %s account as a login, a switch, then bootstrapped",
-    (_name, status) => {
+    "starts from an active %s account as a login, a switch, any lock, then bootstrapped",
+    (_name, status, expected) => {
       scheduler.run(({ cold, expectObservable }) => {
         const event$ = accountEvents$(cold("a", accounts), cold("s", { s: { [A]: status } }));
 
-        expectObservable(event$).toBe("(isb)", events);
+        expectObservable(event$).toBe(expected, events);
       });
     },
   );
@@ -67,7 +67,7 @@ describe("accountEvents$", () => {
         cold("s", { s: { [A]: Unlocked, [B]: Locked } }),
       );
 
-      expectObservable(event$).toBe("(ijsb)", events);
+      expectObservable(event$).toBe("(ijsmb)", events);
     });
   });
 
@@ -107,7 +107,7 @@ describe("accountEvents$", () => {
         cold("x", { x: { [A]: Unlocked, [B]: Locked } }),
       );
 
-      expectObservable(event$).toBe("(ijsb) 4ms t", events);
+      expectObservable(event$).toBe("(ijsmb) 3ms t", events);
     });
   });
 

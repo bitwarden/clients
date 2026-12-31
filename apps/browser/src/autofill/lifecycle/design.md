@@ -47,7 +47,7 @@ Autofill does not act on these raw facts directly. It maintains a state machine 
 
 - **Cold** — a logged-in tab the user is not working in. Fill targeting is not live, and the tab holds none of its sensor-scoped state. Once a tab has reached cold by a transition, navigation may be live. A page transition reported on a cold tab is buffered (see [Buffering transitions](#buffering-transitions)).
 - **Warm-up** — a just-activated tab, settling. It has become its window's active tab but has not yet been active long enough to settle, so fill targeting is not live. Activity is live, watching for the user's input, which in the focused window settles the tab to hot at once.
-- **Warm** — the active tab of an **unfocused** window. Fill targeting is live — the user may return to that window — but it never fills, because the user is not looking at it.
+- **Warm** — the active tab of an **unfocused** window. Fill targeting is live — the user may return to that window — but it never fills, because the user is not looking at it. The user may be in another window or another application. A page transition reported on a warm tab is buffered (see [Buffering transitions](#buffering-transitions)).
 - **Hot** — the active tab of the **focused** window. Fill targeting is live, and it is the only state that fills, so a fill lands where the user is actually looking.
 - **Cool-down** — a tab that was hot and the user has just left. Fill targeting stays live briefly, so a quick return finds it already in flight, but the tab is no longer hot, so nothing fills there.
 
@@ -134,20 +134,21 @@ The background bridges that sequencing gap with a buffer that carries each repor
 
 Reconciliation interprets the reporting tab's transitions (see [The tab lifecycle](#the-tab-lifecycle)). A reported transition is:
 
-- **buffered** while its tab is cold, warming up, or cooling down. A transition reported on such a tab is effectively "paused", and may resume when the user next selects the tab. A buffered transition can outlive fill targeting.
+- **buffered** while its tab is cold, warming up, warm, or cooling down. A transition reported on such a tab is effectively "paused", and may resume when the user next selects the tab, or, for a warm tab, returns to its window. A buffered transition can outlive fill targeting.
 - **resolved** when its tab reaches hot. Resolved transitions leave the buffer as an opportunity for autofill to act on (see [`autofill.design.md`](../autofill.design.md)). A transition reported while its tab is already hot resolves at once.
-- **dropped** when its tab is warm, when its frame is lost, when it outlives its age bound, or when the buffer is cleared (below). Warm is deliberately a drop, not a buffer: a background window's active tab is out of scope for a page-load fill.
+- **dropped** when its tab is frozen, when its tab changes into warm, when its tab changes from warm into any state but hot, when its frame is lost, when it outlives its age bound, or when the buffer is cleared (below).
 
 A transition stays actionable for a bounded time from its report, a tuned value. One that outlives the bound is dropped wherever it is held: buffered, or restored after a restart. A resolved transition past its bound is refused by whatever acts on it. A page loaded long ago therefore never fills when its tab is finally viewed.
 
 The buffer follows the active account, and the scripts that report to it:
 
-- **When the active account logs out,** the buffer is cleared and admission ends; reports that arrive afterwards are not kept. Clearing at logout keeps one session from leaking into another. Admission resumes once the active account is a signed-in account again, whether by a login or by a switch.
-- **When the active account locks, or the active account changes,** the buffer is cleared and admission continues. The user's session with the vault has ended, so nothing buffered before it carries forward. A transition reported afterwards is still a fact about the page, so it is kept, and whether it fills is autofill's decision when the opportunity resolves (see [`autofill.design.md`](../autofill.design.md#autofill-on-page-load)).
+- **When the active account locks or logs out,** the buffer is cleared and admission ends; transitions reported afterwards are dropped. This keeps one session from leaking into another, and an unlock never resolves a transition reported while the account was locked. Admission resumes once the active account is an unlocked account again, whether by a login, an unlock, or a switch.
+- **When the active account changes to another unlocked account,** the buffer is cleared and admission continues. The session the transitions belonged to has ended.
+- **When the active account changes to a locked account,** the buffer is cleared and admission ends.
 - **When the autofill scripts are reloaded,** the buffer is cleared and admission continues. The scripts that reported are replaced, and the scripts that replace them report afresh.
 
 > [!NOTE]
-> **Buffering tracks the path to hot**, independent of fill targeting. Cold and warm states track the difference: cold has fill targeting inert but buffers (a _page loaded in the background_ waits for its first focus), while warm has fill targeting live but drops (_unfocused windows_ never fill).
+> **Buffering tracks the path to hot**, independent of fill targeting. Cold has fill targeting inert and warm has it live, and both buffer: a page loaded in a background tab waits for the user to select the tab, and a page loaded while its tab is warm waits for the user to return to the window. A transition waits on a warm tab only for a change into hot, in case the user has switched to another application. A change into warm drops the waiting transitions, as does a change from warm into any other state.
 
 A **command** — a user-initiated fill targeting the tab (see [Event transitions](#event-transitions)) — _consumes_ a buffered transition instead of resolving it. The command carries its own fill, so a page-load opportunity for the same tab would trigger a redundant second fill. The command drives the tab to hot early, which drops the pending transition rather than surfacing it.
 
@@ -212,7 +213,7 @@ A frame's enabled set follows its tab's transitions. Each state a tab enters nam
 | A tab's state changes, and its enabled set with it | Every known `(tab, frame)` on it | `monitor` with the new enabled set                                                                        |
 | Autofill on page load is enabled or disabled       | Every known `(tab, frame)`       | `monitor` with each tab's new enabled set                                                                 |
 
-The extension logging out is the frozen edge above: every tab's enabled set becomes empty. Among the protocol's triggers, the unlocked boundary does not participate: crossing it (a lock or an unlock) sends no command, because the enabled set rides tab state and the setting, and a lock changes neither. A lock still clears the buffer and completes every lifecycle (see [Buffering transitions](#buffering-transitions) and [Completing a lifecycle](#completing-a-lifecycle)).
+The extension logging out is the frozen edge above: every tab's enabled set becomes empty. Among the protocol's triggers, the unlocked boundary does not participate: crossing it (a lock or an unlock) sends no command, because the enabled set rides tab state and the setting, and a lock changes neither. A lock still clears the buffer, ends its admission, and completes every lifecycle (see [Buffering transitions](#buffering-transitions) and [Completing a lifecycle](#completing-a-lifecycle)).
 
 ## Disposal
 

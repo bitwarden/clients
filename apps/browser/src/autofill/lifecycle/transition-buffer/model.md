@@ -55,8 +55,7 @@ fill happens.
    conclusion a change of state implies. A tab's states are virtual, and consumers interpret changes,
    not states.
 3. **An unseen tab buffers.** A tab whose lifecycle has reported no change is in its initial state,
-   which buffers. The buffer fails open for tabs. It fails closed through admission, which is off
-   whenever no signed-in account is active.
+   which buffers. The buffer fails open for tabs. It fails closed through admission.
 4. **Attention gates resolution.** Only a hot tab resolves, because only there is the user attending
    to the page.
 5. **A transition belongs to one document and one account.** The account is the one active when the
@@ -93,13 +92,13 @@ happens:
 
 | The tab's lifecycle last reported a change into | Disposition     |
 | ----------------------------------------------- | --------------- |
-| cold, warming up, or cooling down               | buffer          |
+| cold, warming up, warm, or cooling down         | buffer          |
 | hot                                             | resolve at once |
-| warm or frozen                                  | drop            |
+| frozen                                          | drop            |
 | no change has been reported                     | buffer          |
 
-A transition that resolves at once passes by the buffer. A warm tab is deliberately a drop and not a
-buffer: the active tab of a background window is out of scope for a page-load fill.
+A transition that resolves at once bypasses the buffer. A warm tab buffers as a cold one does: the
+user may be in another window or another application. Leaving the warm state drops the buffer unless the lifecycle is transitioning to hot. The warm-hot transition waits for their return in case the user has switched to another application.
 
 A tab that was removed stays removed. A transition that arrives for it afterwards is dropped.
 
@@ -129,14 +128,11 @@ A tab that was removed stays removed. A transition that arrives for it afterward
 
 ### The account changes
 
-The buffer follows the active account. Whether an account is locked or unlocked does not change
-what it holds, only what autofill may do with it.
+The buffer follows the active account, and holds transitions only while that account is unlocked.
 
-- Logout of the active account ends admission and clears the buffer.
-- A lock of the active account, or a change of the active account, clears the buffer and leaves
-  admission on. The session the transitions belonged to has ended. A transition reported afterwards
-  is still a fact about a page and is kept.
-- Admission resumes when the active account is a signed-in account again.
+- A lock or logout of the active account ends admission and clears the buffer, as does a change of the active account to a locked account.
+- A change of the active account to one that is unlocked clears the buffer and leaves admission on. The session the transitions belonged to has ended.
+- Admission resumes when the active account is an unlocked account again.
 - Before the accounts are first observed, no judgment is possible. Transitions that arrive wait,
   and are judged when the observation arrives. A waiting transition keeps the moment it arrived, so
   waiting does not lengthen its life. It is dropped, as the buffer is, when the session or the scripts

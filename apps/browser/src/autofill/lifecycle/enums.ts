@@ -39,13 +39,14 @@ export type TabEdgeCause = (typeof TabEdgeCause)[keyof typeof TabEdgeCause];
 /** What an {@link AccountEvent} reports. */
 export const AccountEventKind = Object.freeze({
   /**
-   * The account signed in, whether locked or unlocked. Each account already signed in at the first
-   * observation is reported immediately.
+   * The account signed in. An account that is locked when it signs in is also reported as a
+   * {@link AccountEventKind.Lock} in the same observation. Each account already signed in at the
+   * first observation is reported immediately.
    */
   Login: "login",
   /** A signed-in account changed from locked to unlocked. */
   Unlock: "unlock",
-  /** A signed-in account changed from unlocked to locked. */
+  /** A signed-in account changed from unlocked to locked, or was locked when it signed in. */
   Lock: "lock",
   /** The account signed out. */
   Logout: "logout",

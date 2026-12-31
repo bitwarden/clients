@@ -8,8 +8,8 @@ import type { AccountEvent, AccountReduction, AccountStatuses } from "./types";
 
 /**
  * The accounts' history as events. The first observation is described as changes from no accounts:
- * a `login` for each signed-in account, a `switch` to the active one if it is signed in, then
- * `bootstrapped`.
+ * a `login` for each signed-in account, a `switch` to the active one if it is signed in, a `lock`
+ * for each account that is locked, then `bootstrapped`.
  *
  * Within one observation, logins come first, then the switch, then the other changes. The two
  * sources update separately, so changes that happen together can arrive in either order: an
