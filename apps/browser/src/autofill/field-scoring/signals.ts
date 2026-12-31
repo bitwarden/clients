@@ -209,21 +209,32 @@ function createFinder<Name extends string>(vocabulary: Record<Name, RoleVocabula
 function findRoles({ type }: AutofillField, texts: readonly unknown[]): Matches<FieldRole> {
   return findInVocabulary(texts, (found, words) => {
     const kept = readInContext(found, words, type === "password");
-    return asksToSearch(words) ? kept.filter(({ name }) => rolesOfSearchText.has(name)) : kept;
+    const verb = searchVerbOf(words);
+    return verb
+      ? [
+          ...kept.filter(({ name }) => rolesOfSearchText.has(name)),
+          { name: "searchTerm", phrase: verb.join(""), first: 0, last: verb.length - 1 },
+        ]
+      : kept;
   });
 }
 
 /**
  * Finds the roles that a field's names and ids name. They are not sentences: "search_address1" is as
- * likely an address as a search.
+ * likely an address as a search, unless `asksToSearch` says that the field's label or placeholder
+ * asks for one.
  */
 function findRolesInAttributes(
   { type }: AutofillField,
   texts: readonly unknown[],
+  asksToSearch: boolean,
 ): Matches<FieldRole> {
-  return findInVocabulary(texts, (found, words) =>
-    readInContext(found, words, type === "password"),
-  );
+  return findInVocabulary(texts, (found, words) => {
+    const kept = readInContext(found, words, type === "password");
+    return asksToSearch && kept.some(({ name }) => name === "searchTerm")
+      ? kept.filter(({ name }) => rolesOfSearchText.has(name))
+      : kept;
+  });
 }
 
 /** Chooses the phrases of a text that say what the field holds. */
@@ -292,9 +303,16 @@ function namesOtherCode(text: unknown): boolean {
   );
 }
 
-/** "Search by name or email" names what to search for, not what the field holds. */
-function asksToSearch([firstWord]: readonly string[]): boolean {
-  return searchVerbs.has(firstWord);
+/**
+ * The words for searching that a text starts with. "Search by name or email" names what to search
+ * for, not what the field holds.
+ */
+function searchVerbOf(words: readonly string[]): readonly string[] | undefined {
+  return searchVerbs.find((verb) => verb.every((word, i) => word === words[i]));
+}
+
+function asksToSearch(text: unknown): boolean {
+  return typeof text === "string" && searchVerbOf(toWords(text)) != null;
 }
 
 const wordsBesideCode: ReadonlySet<string> = new Set(WordsBesideCode.flatMap(toWords));
@@ -304,7 +322,7 @@ const day = "dd";
 const pin = "pin";
 const codeOnly: ReadonlySet<string> = new Set(["code"]);
 const weakCodePhrases: ReadonlySet<string> = new Set([...codeOnly, pin]);
-const searchVerbs: ReadonlySet<string> = new Set(SearchVerbs.flatMap(toWords));
+const searchVerbs: readonly string[][] = SearchVerbs.map(toWords);
 const rolesOfSearchText: ReadonlySet<FieldRole> = new Set<FieldRole>(["searchTerm", "none"]);
 
 const findInVocabulary = createFinder(Vocabulary);
@@ -344,11 +362,11 @@ function readField(field: AutofillField): FieldEvidence {
     : [field["label-left"], field["label-top"]];
   const label = findRoles(field, labels);
   const placeholderOrTitle = findRoles(field, [field.placeholder, field.title]);
-  const nameOrId = findRolesInAttributes(field, [
-    field.htmlName,
-    field.htmlID,
-    field["data-stripe"],
-  ]);
+  const nameOrId = findRolesInAttributes(
+    field,
+    [field.htmlName, field.htmlID, field["data-stripe"]],
+    [...labels, field.placeholder].some(asksToSearch),
+  );
   const isOtherCode =
     nameOrId.get("oneTimeCode") === "code" &&
     !label.has("oneTimeCode") &&

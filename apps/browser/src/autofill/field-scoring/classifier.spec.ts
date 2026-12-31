@@ -375,6 +375,17 @@ describe("classifyFields", () => {
       expect(fillTypesOf(pageWith([text("Search address or ID")]))).toEqual(["none"]);
     });
 
+    it("offers nothing on a box in a checkout that only looks up an address", () => {
+      const lookup = text("Start typing your address or postcode", {
+        htmlName: "address-search-input",
+        autoCompleteType: "off",
+      });
+
+      expect(fillTypesOf(pageWith([text("First name"), text("Last name"), lookup]))[2]).toBe(
+        "none",
+      );
+    });
+
     it("still fills an address lookup in a checkout", () => {
       const lookup = text("Search for your address", {
         htmlName: "address1",

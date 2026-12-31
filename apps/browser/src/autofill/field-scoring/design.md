@@ -61,9 +61,10 @@ A few words are read with care, because they mean something else more often than
   "district" a part of an address, and either makes a login look like a form for personal details.
 - **"Credit card" or "cc"** is no card number on a field that names another card value. In
   `payment[credit_card][cvv]` it says what the form is about.
-- **A label or placeholder that starts with "search" or "find"** speaks for a search box only.
-  "Search by name or email" names what to look for. The field's name and `autocomplete` still count,
-  so an address lookup in a checkout keeps its role.
+- **A label or placeholder that starts with "search", "find" or "start typing"** speaks for a search box
+  only. "Search by name or email" names what to look for. A name or id that says "search" itself, such
+  as "address-search-input", then speaks for nothing else either. Any other name and `autocomplete`
+  still count, so an address lookup in a checkout keeps its role if they say so.
 - **"Code" or "pin" on its own** is a one-time code only if every other word of the text is filler, as
   in "enter your code". A class code or a customer code is something else. In a text of more than
   twelve words only the word before it has to be filler, since the others may be about anything.

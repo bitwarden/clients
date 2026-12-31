@@ -199,18 +199,23 @@ describe("extractSignals", () => {
     it.each<[FieldSignal, Partial<AutofillField>]>([
       ["label", { "label-tag": "Search address or ID" }],
       ["label", { "label-tag": "Find a city" }],
+      ["label", { "label-tag": "Start typing your address or postcode" }],
       ["placeholderOrTitle", { placeholder: "Search by name or email" }],
       ["placeholderOrTitle", { placeholder: "Stadt suchen, Name", title: "Suche nach Stadt" }],
     ])("speaks for a search box (%s, %j)", (signal, field) => {
       expect(rolesOf(signal, field)).toContain("searchTerm");
     });
 
-    it.each(["Search address or ID", "Find a city", "Suche nach Stadt"])(
+    it.each(["Search address or ID", "Find a city", "Suche nach Stadt", "Start typing your city"])(
       "speaks for nothing else in %j",
       (label) => {
         expect(rolesOf("label", { "label-tag": label })).toEqual(["searchTerm"]);
       },
     );
+
+    it.each(["Start address", "City (start typing)"])("is not %j", (label) => {
+      expect(rolesOf("label", { "label-tag": label })).not.toContain("searchTerm");
+    });
 
     it("needs the word to come first", () => {
       const field = { "label-tag": "Email (used to search for you)" };
@@ -218,8 +223,29 @@ describe("extractSignals", () => {
       expect(rolesOf("label", field)).toContain("email");
     });
 
-    it("leaves the name of the field alone", () => {
-      const field = { "label-tag": "Search for your address", htmlName: "search_address1" };
+    it.each<[string, Partial<AutofillField>]>([
+      ["label", { "label-tag": "Search for your address" }],
+      ["placeholder", { placeholder: "Start typing your address" }],
+    ])("takes a name that says search for nothing else beside such a %s", (_, field) => {
+      expect(rolesOf("nameOrId", { ...field, htmlName: "search_address1" })).toEqual([
+        "searchTerm",
+      ]);
+    });
+
+    it("leaves a name that does not say search alone", () => {
+      const field = { "label-tag": "Search for your address", htmlName: "address1" };
+
+      expect(rolesOf("nameOrId", field)).toEqual(["addressLine1"]);
+    });
+
+    it("judges the name and the id apart", () => {
+      const field = { "label-tag": "Find your address", htmlName: "address1", htmlID: "search" };
+
+      expect(rolesOf("nameOrId", field)).toEqual(["addressLine1", "searchTerm"]);
+    });
+
+    it("leaves a name that says search alone beside another label", () => {
+      const field = { "label-tag": "Address", htmlName: "search_address1" };
 
       expect(rolesOf("nameOrId", field)).toContain("addressLine1");
     });

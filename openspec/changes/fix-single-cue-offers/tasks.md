@@ -23,7 +23,7 @@ For each: write the scenarios as tests in `signals.spec.ts` or `classifier.spec.
 - [x] 2.3 No email in a dropdown; verify the scenario of "Email in a dropdown" and score it
 - [x] 2.4 No expiry date with a day; verify the scenarios of "Dates with a day" and score it
 - [x] 2.5 Code of something else with a plain name; verify the scenarios of "Codes in context" and score it
-- [ ] 2.6 Address lookups; verify the scenarios of "Labels that ask to search" and score it
+- [x] 2.6 Address lookups; verify the scenarios of "Labels that ask to search" and score it
 
 ## 3. Checks
 

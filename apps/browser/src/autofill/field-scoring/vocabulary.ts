@@ -78,7 +78,7 @@ export const WordsBesideCode: readonly string[] = [
 ];
 
 /** A label or placeholder that starts with one of these asks what to search for. */
-export const SearchVerbs: readonly string[] = ["search", "find", "suche", "suchen"];
+export const SearchVerbs: readonly string[] = ["search", "find", "start typing", "suche", "suchen"];
 
 /** The words that name each role: those of the existing heuristics, plus additions. */
 export const Vocabulary: Record<FieldRole, RoleVocabulary> = {
