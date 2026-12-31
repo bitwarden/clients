@@ -326,12 +326,6 @@ describe("MainBiometricsService", function () {
       expect(osBiometricsService.authenticateBiometric).toHaveBeenCalled();
     });
 
-    it("calls the platform specific authenticateBiometric method", async () => {
-      await sut.authenticateBiometric();
-
-      expect(osBiometricsService.authenticateBiometric).toHaveBeenCalled();
-    });
-
     it("calls the platform specific setupBiometrics method", async () => {
       await sut.setupBiometrics();
 

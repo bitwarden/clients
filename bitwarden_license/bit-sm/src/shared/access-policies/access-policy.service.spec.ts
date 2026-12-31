@@ -167,9 +167,6 @@ describe("AccessPolicyService", () => {
       apiService.send.mockResolvedValue(toServiceAccountGrantedPoliciesResponseRaw(view));
       const emissions = trackEmissions(sut.accessPolicy$);
       const expectedRequest = toServiceAccountGrantedPoliciesRequest(view);
-      const mockRandomBytes = new Uint8Array(64) as CsprngArray;
-      const mockOrgKey = new SymmetricCryptoKey(mockRandomBytes) as OrgKey;
-      keyService.getOrgKey.mockResolvedValue(mockOrgKey);
       encryptService.decryptString.mockImplementation((c) => Promise.resolve(c.encryptedString));
       const organizationId = Utils.newGuid();
       const serviceAccountId = Utils.newGuid();
@@ -204,9 +201,6 @@ describe("AccessPolicyService", () => {
       apiService.send.mockResolvedValue(toProjectServiceAccountsAccessPoliciesResponseRaw(view));
       const emissions = trackEmissions(sut.accessPolicy$);
       const expectedRequest = toProjectServiceAccountsAccessPoliciesRequest(view);
-      const mockRandomBytes = new Uint8Array(64) as CsprngArray;
-      const mockOrgKey = new SymmetricCryptoKey(mockRandomBytes) as OrgKey;
-      keyService.getOrgKey.mockResolvedValue(mockOrgKey);
       encryptService.decryptString.mockImplementation((c) => Promise.resolve(c.encryptedString));
       const organizationId = Utils.newGuid();
       const projectId = Utils.newGuid();

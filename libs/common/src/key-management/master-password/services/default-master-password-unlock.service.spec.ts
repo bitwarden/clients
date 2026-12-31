@@ -50,64 +50,6 @@ describe("DefaultMasterPasswordUnlockService", () => {
     jest.resetAllMocks();
   });
 
-  describe("unlockWithMasterPassword", () => {
-    test.each([null as unknown as string, undefined as unknown as string, ""])(
-      "throws when the provided master password is %s",
-      async (masterPassword) => {
-        await expect(sut.unlockWithMasterPassword(masterPassword, mockUserId)).rejects.toThrow(
-          "Master password is required",
-        );
-        expect(masterPasswordService.masterPasswordUnlockData$).not.toHaveBeenCalled();
-        expect(
-          masterPasswordService.unwrapUserKeyFromMasterPasswordUnlockData,
-        ).not.toHaveBeenCalled();
-      },
-    );
-
-    test.each([null as unknown as UserId, undefined as unknown as UserId])(
-      "throws when the provided userID is %s",
-      async (userId) => {
-        await expect(sut.unlockWithMasterPassword(mockMasterPassword, userId)).rejects.toThrow(
-          "User ID is required",
-        );
-      },
-    );
-
-    it("throws an error when the user doesn't have masterPasswordUnlockData", async () => {
-      masterPasswordService.masterPasswordUnlockData$.mockReturnValue(of(null));
-
-      await expect(sut.unlockWithMasterPassword(mockMasterPassword, mockUserId)).rejects.toThrow(
-        "Master password unlock data was not found for the user " + mockUserId,
-      );
-      expect(masterPasswordService.masterPasswordUnlockData$).toHaveBeenCalledWith(mockUserId);
-      expect(
-        masterPasswordService.unwrapUserKeyFromMasterPasswordUnlockData,
-      ).not.toHaveBeenCalled();
-    });
-
-    it("returns userKey successfully", async () => {
-      const result = await sut.unlockWithMasterPassword(mockMasterPassword, mockUserId);
-
-      expect(result).toEqual(mockUserKey);
-      expect(masterPasswordService.masterPasswordUnlockData$).toHaveBeenCalledWith(mockUserId);
-      expect(masterPasswordService.unwrapUserKeyFromMasterPasswordUnlockData).toHaveBeenCalledWith(
-        mockMasterPassword,
-        mockMasterPasswordUnlockData,
-      );
-    });
-
-    it("unwraps the user key from the persisted unlock data", async () => {
-      const result = await sut.unlockWithMasterPassword(mockMasterPassword, mockUserId);
-
-      expect(result).toEqual(mockUserKey);
-      expect(masterPasswordService.masterPasswordUnlockData$).toHaveBeenCalledWith(mockUserId);
-      expect(masterPasswordService.unwrapUserKeyFromMasterPasswordUnlockData).toHaveBeenCalledWith(
-        mockMasterPassword,
-        mockMasterPasswordUnlockData,
-      );
-    });
-  });
-
   describe("proofOfDecryption", () => {
     test.each([null as unknown as string, undefined as unknown as string, ""])(
       "throws when the provided master password is %s",

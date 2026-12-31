@@ -3,7 +3,6 @@ import { Observable } from "rxjs";
 import { SendAccessToken } from "../models/send-access-token";
 import { GetSendAccessTokenError } from "../types/get-send-access-token-error.type";
 import { SendAccessDomainCredentials } from "../types/send-access-domain-credentials.type";
-import { SendHashedPasswordB64 } from "../types/send-hashed-password-b64.type";
 import { TryGetSendAccessTokenError } from "../types/try-get-send-access-token-error.type";
 
 /**
@@ -37,18 +36,6 @@ export abstract class SendTokenService {
     sendId: string,
     sendAccessCredentials: SendAccessDomainCredentials,
   ) => Observable<SendAccessToken | GetSendAccessTokenError>;
-
-  /**
-   * Hashes a password for send access which is required to create a {@link SendAccessTokenRequest}
-   * (more specifically, to create a {@link SendAccessDomainCredentials} for sends that require a password)
-   * @param password The raw password string to hash.
-   * @param keyMaterialUrlB64 The base64 URL encoded key material string.
-   * @returns A promise that resolves to the hashed password as a SendHashedPasswordB64.
-   */
-  abstract hashSendPassword: (
-    password: string,
-    keyMaterialUrlB64: string,
-  ) => Promise<SendHashedPasswordB64>;
 
   /**
    * Clears a send access token from storage.

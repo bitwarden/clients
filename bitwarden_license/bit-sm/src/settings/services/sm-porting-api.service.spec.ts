@@ -65,10 +65,6 @@ describe("SecretsManagerPortingApiService", () => {
 
     encryptService.encryptString.mockResolvedValue(mockEncryptedString);
     encryptService.decryptString.mockResolvedValue(mockUnencryptedString);
-
-    const mockRandomBytes = new Uint8Array(64) as CsprngArray;
-    const mockOrgKey = new SymmetricCryptoKey(mockRandomBytes) as OrgKey;
-    keyService.getOrgKey.mockResolvedValue(mockOrgKey);
   });
 
   it("instantiates", () => {
