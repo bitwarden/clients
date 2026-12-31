@@ -55,8 +55,8 @@ of its own, such as those of security questions or of a company's customer servi
 
 A few words are read with care, because they mean something else more often than not:
 
-- **"Forgot your password?" beside a field** is never its label. It is a link, or says what the form is
-  for.
+- **"Forgot your password?" beside a field** is not its label, unless the text also names what the field
+  holds, as in "Email Forgot password?". On its own it is a link, or says what the form is for.
 - **"Find" in a heading or in a form's attributes** stands for a search, but not in a text about an
   account. "Find your account" speaks for a recovery, and "Create your account to find care" for a new
   account.

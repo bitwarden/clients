@@ -126,4 +126,4 @@ Unwanted offers are T0 / T1 / T2 / T3. New accounts are right offers on T1 / T2 
 
 These pages shaped the rules, most of which rest on one to three forms each. The figures say that the known mistakes are gone, not how often others occur. That is for the fresh check (Decision 8).
 
-**"Forgot your password?" is never a field's label.** This came up with the last rule: an email without a label of its own, or a telling name, was ignored because of the word "forgot".
+**"Forgot your password?" is not a field's label, unless the text also names what the field holds.** This came up with the last rule: an email without a label of its own, or a telling name, was ignored because of the word "forgot".
