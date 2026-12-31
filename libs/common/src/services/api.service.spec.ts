@@ -513,6 +513,54 @@ describe("ApiService", () => {
       expect(response).toEqual({ data: "success" });
     });
 
+    it("logs the request path without its query string when retrying after a 401", async () => {
+      // The Families sponsorship endpoints send the sponsorship token as a query parameter,
+      // so the retry warning must never include the query string.
+      environmentService.getEnvironment$.calledWith(testActiveUser).mockReturnValue(
+        of({
+          getApiUrl: () => "https://example.com",
+          getIdentityUrl: () => "https://identity.example.com",
+        } satisfies Partial<Environment> as Environment),
+      );
+
+      tokenService.getAccessToken.calledWith(testActiveUser).mockResolvedValue("access_token");
+      tokenService.tokenNeedsRefresh.calledWith(testActiveUser).mockResolvedValue(false);
+
+      const nativeFetch = jest.fn<Promise<Response>, [request: Request]>();
+      nativeFetch
+        .mockResolvedValueOnce({
+          ok: false,
+          status: 401,
+          json: () => Promise.resolve({ message: "Unauthorized" }),
+          headers: new Headers({ "content-type": "application/json" }),
+        } satisfies Partial<Response> as Response)
+        .mockResolvedValueOnce({
+          ok: true,
+          status: 200,
+          json: () => Promise.resolve({ data: "success" }),
+          headers: new Headers({ "content-type": "application/json" }),
+        } satisfies Partial<Response> as Response);
+
+      sut.nativeFetch = nativeFetch;
+
+      await sut.send(
+        "GET",
+        "/organization/sponsorship/validate-token?sponsorshipToken=secret-token",
+        null,
+        true,
+        true,
+        null,
+        null,
+      );
+
+      expect(nativeFetch).toHaveBeenCalledTimes(2);
+      expect(logService.warning).toHaveBeenCalledTimes(1);
+      const [warning] = logService.warning.mock.calls[0];
+      expect(warning).toContain("/organization/sponsorship/validate-token");
+      expect(warning).not.toContain("sponsorshipToken");
+      expect(warning).not.toContain("secret-token");
+    });
+
     it("does not retry when request has no access token and returns 401", async () => {
       environmentService.environment$ = of({
         getApiUrl: () => "https://example.com",
