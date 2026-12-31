@@ -133,6 +133,7 @@ import { DefaultSharedUnlockPeerService } from "@bitwarden/common/key-management
 import { V2UpgradeTokenStateService } from "@bitwarden/common/key-management/upgrade-token/abstractions/v2-upgrade-token-state.service.abstraction";
 import { DefaultV2UpgradeTokenStateService } from "@bitwarden/common/key-management/upgrade-token/services/default-v2-upgrade-token-state.service";
 import {
+  DefaultVaultTimeoutService,
   DefaultVaultTimeoutSettingsService,
   VaultTimeoutSettingsService,
   VaultTimeoutStringType,
@@ -394,7 +395,6 @@ import { BrowserProcessReloadService } from "../key-management/browser-process-r
 import { ExtensionLockService } from "../key-management/lock/services/extension-lock.service";
 import { BrowserSessionTimeoutTypeService } from "../key-management/session-timeout/services/browser-session-timeout-type.service";
 import { BackgroundUnlockService } from "../key-management/unlock/background-unlock.service";
-import VaultTimeoutService from "../key-management/vault-timeout/vault-timeout.service";
 import { BrowserActionsService } from "../platform/actions/browser-actions.service";
 import { DefaultBadgeBrowserApi } from "../platform/badge/badge-browser-api";
 import { BadgeService } from "../platform/badge/badge.service";
@@ -469,7 +469,7 @@ export default class MainBackground {
   userDecryptionOptionsService: InternalUserDecryptionOptionsServiceAbstraction;
   collectionService: CollectionService;
   lockService: LockService;
-  vaultTimeoutService?: VaultTimeoutService;
+  vaultTimeoutService?: DefaultVaultTimeoutService;
   vaultTimeoutSettingsService: VaultTimeoutSettingsService;
   passwordGenerationService: PasswordGenerationServiceAbstraction;
   credentialGeneratorService: CredentialGeneratorService;
@@ -1646,7 +1646,7 @@ export default class MainBackground {
       this,
     );
 
-    this.vaultTimeoutService = new VaultTimeoutService(
+    this.vaultTimeoutService = new DefaultVaultTimeoutService(
       this.accountService,
       this.platformUtilsService,
       this.authService,
