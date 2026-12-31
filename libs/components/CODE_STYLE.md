@@ -16,11 +16,13 @@ How we write components in this library. For what belongs in the library and PR 
 - Typically, only inputs and outputs are public. Template-only members are `protected`; everything else is `private`.
 - Helper components are marked `@internal` and not exported from `index.ts`.
 - Build reusable behavior into the CL primitive (or a host directive) instead of having each consumer re-implement it.
+- Don't enforce one consumer's design guidance in code (e.g. "the first column can't be removed"). Put it in the docs; enforcing it means a breaking change later.
 - Wrap third-party dependencies behind a facade. Never expose them or their config in the public API, and don't break our API because a dependency changed.
 
 ## Angular Style
 
 - Use `input()`/`output()`/`model()`, `inject()`, `host: {}` (not `@HostBinding`/`@HostListener`), `@if`/`@for`, and `OnPush`. Drop `standalone: true` and empty constructors.
+- An OnPush component skips change detection for components it creates dynamically (`<router-outlet>`, `ViewContainerRef.createComponent`). Keep layout shells and other hosts of consumer components on Default until every hosted component uses signals or `markForCheck()`.
 - Mark all class properties `readonly`.
 - Derive state with `computed()` instead of getters, setters, or method calls in templates. Don't wrap non-reactive values in `computed()`. Keep input transforms pure.
 - Prefer declarative reactivity: computed signals or piped observables over manual subscribe-and-assign. No side effects inside `pipe`. Use plain signals when no stream operators are needed; use `firstValueFrom` for single-emission observables.
@@ -29,7 +31,7 @@ How we write components in this library. For what belongs in the library and PR 
 - Prefer Angular/CDK built-ins (`FormRecord`, `LiveAnnouncer`, CDK focus restoration) over hand-rolled equivalents.
 - Inline single-use helpers, types, and wrapper components. Remove unnecessary wrapper DOM nodes.
 - Bind dynamic values with `[x]="y()"` and static values with attribute syntax. Never use `{{ }}` interpolation in attributes.
-- Comments explain a non-obvious _why_, especially bug workarounds. No narration, explanations of how Angular works, or history of what used to exist.
+- Comments explain a non-obvious _why_, especially bug workarounds. No narration, explanations of how Angular works, or history of what used to exist. Describe the component's contract, not one consumer's use of it.
 
 ## Styling
 
@@ -49,6 +51,7 @@ How we write components in this library. For what belongs in the library and PR 
 - Prefer native elements and semantics over ARIA. Add ARIA only to fill gaps native HTML can't.
 - Every interactive state must be reachable by keyboard, with defined screen reader behavior (accessible names, roles, state announcements).
 - Manage focus for overlays and dynamic content: move focus in on open, trap it where the pattern requires, and restore it on close.
+- Respect `prefers-reduced-motion` in transitions and animations.
 
 ## Docs, Stories & Tests
 
