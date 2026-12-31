@@ -1,0 +1,8 @@
+{
+  "codeConnect": {
+    "parser": "html",
+    "label": "Angular",
+    "language": "html",
+    "include": ["libs/components/src/**/*.figma.ts"]
+  }
+}

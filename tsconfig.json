@@ -22,6 +22,7 @@
     "apps/desktop/src/**/*.spec.ts",
     "apps/web/src/**/*.spec.ts",
     "libs/*/src/**/*.spec.ts",
-    "**/*.spec-util.ts"
+    "**/*.spec-util.ts",
+    "**/*.figma.ts"
   ]
 }
