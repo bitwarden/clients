@@ -98,11 +98,13 @@ import {
   matchesFavorite,
   matchesFolder,
   matchesMyItems,
+  matchesPasskey,
   matchesSharedFolder,
   matchesType,
   matchesVault,
   MY_VAULT,
   NO_FOLDER,
+  PASSKEY_FILTER,
   sharedFolderValues,
 } from "../../utils/vault-filter-predicates";
 import { CoachmarkComponent } from "../coachmark/coachmark.component";
@@ -527,6 +529,7 @@ export class VaultItemsTableComponent<C extends CipherViewLike> {
 
   protected readonly CipherViewLikeUtils = CipherViewLikeUtils;
   protected readonly MY_VAULT = MY_VAULT;
+  protected readonly PASSKEY_FILTER = PASSKEY_FILTER;
 
   protected readonly cipherTypeLabel = (type: CipherType) => CIPHER_TYPE_LABELS.get(type) ?? "";
 
@@ -660,8 +663,8 @@ export class VaultItemsTableComponent<C extends CipherViewLike> {
   });
 
   /**
-   * Under data ownership the nav drops My vault, so on an org page the Vault chip is the only way
-   * back to its items.
+   * Under data ownership an org page's rows leave out My vault items, so the Vault chip offers them
+   * from there too.
    */
   private readonly myVaultOutsideScope = computed(
     () =>
@@ -1120,6 +1123,7 @@ export class VaultItemsTableComponent<C extends CipherViewLike> {
     return (cipher: C, values: VaultItemsTableFilters): boolean =>
       this.matchesSearch(cipher, searchMatches) &&
       matchesType(cipher, values.type) &&
+      matchesPasskey(cipher, values.passkey) &&
       matchesFavorite(cipher, values.favorites) &&
       matchesVault(cipher, values.vault) &&
       matchesMyItems(cipher, values.myItems, myItemsCollectionId) &&

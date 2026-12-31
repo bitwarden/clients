@@ -16,7 +16,7 @@ import { OrgKey } from "@bitwarden/common/types/key";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService } from "@bitwarden/legacy-crypto";
-import { EncString } from "@bitwarden/sdk-internal";
+import { EncString, UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 
 import { Response } from "../../models/response";
 
@@ -78,7 +78,11 @@ export class ConfirmCommand {
 
       const publicKeyResponse = await this.apiService.getUserPublicKey(orgUser.userId);
       const publicKey = Utils.fromB64ToArray(publicKeyResponse.publicKey);
-      const key = await this.encryptService.encapsulateKeyUnsigned(orgKey, publicKey);
+      const key = await this.encryptService.encapsulateKeyUnsigned(
+        orgKey,
+        publicKey,
+        UnsignedSharedKeyNamespace.OrganizationKey,
+      );
       const req = new OrganizationUserConfirmRequest();
       req.key = key.encryptedString;
       req.defaultUserCollectionName = await this.getEncryptedDefaultUserCollectionName(orgKey);

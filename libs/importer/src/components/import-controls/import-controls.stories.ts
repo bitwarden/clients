@@ -103,9 +103,16 @@ const options: Record<string, ImportOption> = {
     pasteFormats: ["json"],
     instructionKey: "importDashlaneJsonInstructions",
   }),
+  gnomejson: buildOption({
+    id: "gnomejson",
+    name: "GNOME/Seahorse (json)",
+    acceptedFileTypes: ["json"],
+    pasteFormats: ["json"],
+  }),
   "1password": buildOption({
     id: "1password",
     name: "1Password",
+    hasDirectImporter: true,
     acceptedFileTypes: ["1pux", "json", "1pif", "csv"],
     pasteFormats: ["json", "1pif", "csv"],
     sourceName: "1Password",
@@ -361,6 +368,15 @@ function decoratorsFor(
               lastPassLoginEmailRequired: "Email is required.",
               lastPassLoginEmailInvalid: "Enter a valid email address.",
               lastPassEmail: "Email",
+              signInAddress: "Sign-in address",
+              domain: "Domain",
+              onePasswordEmailHintPasswordLoginOnly:
+                "Enter the email you use to log in to 1Password. Only login with password is supported.",
+              onePasswordSignInAddressHint: "Find this in your 1Password Emergency Kit.",
+              emailIsRequired: "Email is required.",
+              enterValidEmailAddress: "Enter a valid email address.",
+              signInAddressIsRequired: "Sign-in address is required.",
+              enterValidSignInAddress: "Enter a valid sign-in address.",
               includeSharedFolders: "Include shared folders",
               importManuallyInstead: "Import manually instead",
               directlyImportInstead: "Directly import instead",
@@ -390,6 +406,14 @@ function decoratorsFor(
                 'Log in to Dashlane, click on "My Account" → "Settings" → "Export file" and select "Export as a CSV file". This will download a zip archive containing various CSV files. Unzip the archive and import each CSV file individually.',
               importDashlaneJsonInstructions:
                 "Dashlane no longer supports the JSON format. Only use this if you have an existing JSON for import. Use the CSV importer when creating new exports.",
+              importGnomeInstructionsIntro:
+                "Make sure you have python-keyring and python-gnomekeyring installed. Save the",
+              importGnomeInstructionsLinkText: "GNOME Keyring Import/Export",
+              importGnomeInstructionsScriptLabel: "python script to your desktop as",
+              importGnomeInstructionsRunTerminal: ". Open terminal and run",
+              importGnomeInstructionsAndThen: "and then",
+              importGnomeInstructionsUploadResult: ". Then upload the resulting",
+              importGnomeInstructionsFileHere: "file here to Bitwarden.",
               importAcceptedFormats: (formats?: string) => `Accepted: ${formats}`,
               importVendorFileType: (vendor?: string) => `${vendor} file type`,
               fastest: "Fastest",
@@ -416,6 +440,16 @@ export const VendorDirect: Story = {
   render: (args) => ({
     props: args,
     template: `<importer-controls importType="keeper"></importer-controls>`,
+  }),
+};
+
+/** 1Password on Desktop/Browser: the intro (Figma 5531:78776), then, after Continue, the account
+ *  details (Figma 5531:78750). */
+export const OnePasswordDirect: Story = {
+  decorators: decoratorsFor(ClientType.Desktop),
+  render: (args) => ({
+    props: args,
+    template: `<importer-controls importType="1password"></importer-controls>`,
   }),
 };
 
@@ -453,6 +487,15 @@ export const FileOnly: Story = {
   render: (args) => ({
     props: args,
     template: `<importer-controls importType="dashlane"></importer-controls>`,
+  }),
+};
+
+/** GNOME — the export steps interleave a link and code snippets in the callout. */
+export const GnomeInstructions: Story = {
+  decorators: decoratorsFor(ClientType.Web),
+  render: (args) => ({
+    props: args,
+    template: `<importer-controls importType="gnomejson"></importer-controls>`,
   }),
 };
 

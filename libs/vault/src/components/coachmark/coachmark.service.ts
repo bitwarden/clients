@@ -11,8 +11,6 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { SideNavService } from "@bitwarden/components";
 
-import { Vfo1TerminologyService } from "../../services/vfo1-terminology.service";
-
 import { CoachmarkStep, CoachmarkStepId } from "./coachmark-step";
 import { CoachmarkTour } from "./coachmark-tour";
 
@@ -49,7 +47,6 @@ export class CoachmarkService {
   private readonly organizationService = inject(OrganizationService);
   private readonly i18nService = inject(I18nService);
   private readonly router = inject(Router);
-  private readonly vfo1TerminologyService = inject(Vfo1TerminologyService);
   private readonly collectionService = inject(CollectionService);
 
   constructor() {
@@ -80,11 +77,7 @@ export class CoachmarkService {
     if (!step) {
       return "";
     }
-    const key =
-      this.vfo1TerminologyService.enabled() && step.titleKeyVfo1
-        ? step.titleKeyVfo1
-        : step.titleKey;
-    return this.i18nService.t(key);
+    return this.i18nService.t(step.titleKey);
   }
 
   /**
@@ -95,11 +88,7 @@ export class CoachmarkService {
     if (!step) {
       return "";
     }
-    const key =
-      this.vfo1TerminologyService.enabled() && step.descriptionKeyVfo1
-        ? step.descriptionKeyVfo1
-        : step.descriptionKey;
-    return this.i18nService.t(key);
+    return this.i18nService.t(step.descriptionKey);
   }
 
   /**
@@ -171,11 +160,8 @@ export class CoachmarkService {
       this.sideNavService.open.set(true);
     }
 
-    const route =
-      this.vfo1TerminologyService.enabled() && step.routeVfo1 ? step.routeVfo1 : step.route;
-
-    if (route) {
-      await this.router.navigate([route]);
+    if (step.route) {
+      await this.router.navigate([step.route]);
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
 

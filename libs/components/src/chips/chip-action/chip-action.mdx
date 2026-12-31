@@ -80,3 +80,17 @@ Action chips can be inactive to prevent interaction.
 ```
 
 <Canvas of={stories.Inactive} />
+
+## With Berry
+
+Place a `<bit-berry>` inside the chip to center it on the top-end corner. It's hidden while the chip
+is disabled. A status berry has no text, so add its meaning to the chip's accessible name if it
+matters.
+
+```html
+<button bit-chip-action startIcon="bwi-premium" label="30 days">
+  <bit-berry type="status" variant="premium"></bit-berry>
+</button>
+```
+
+<Canvas of={stories.WithBerry} />

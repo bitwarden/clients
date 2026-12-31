@@ -294,4 +294,81 @@ describe("AccountRecoveryEnrollmentService", () => {
       expect(syncService.fullSync).not.toHaveBeenCalled();
     });
   });
+  describe("withdraw", () => {
+    it("posts the legacy request when the flag is off", async () => {
+      configService.getFeatureFlag.mockResolvedValue(false);
+
+      await service.withdraw(organization);
+
+      expect(
+        organizationUserApiService.putOrganizationUserResetPasswordEnrollment,
+      ).toHaveBeenCalledWith(
+        organizationId,
+        organization.userId,
+        expect.objectContaining({ resetPasswordKey: "" }),
+      );
+      expect(memberActionsService.withdrawFromAccountRecovery).not.toHaveBeenCalled();
+    });
+
+    it("goes through the SDK when the flag is on", async () => {
+      configService.getFeatureFlag.mockResolvedValue(true);
+      memberActionsService.withdrawFromAccountRecovery.mockResolvedValue({ success: true });
+
+      await service.withdraw(organization);
+
+      expect(configService.getFeatureFlag).toHaveBeenCalledWith(FeatureFlag.AccountRecoverySdk);
+      expect(memberActionsService.withdrawFromAccountRecovery).toHaveBeenCalledWith(organizationId);
+      expect(
+        organizationUserApiService.putOrganizationUserResetPasswordEnrollment,
+      ).not.toHaveBeenCalled();
+    });
+
+    it("does not verify the member or prompt for a fingerprint", async () => {
+      configService.getFeatureFlag.mockResolvedValue(true);
+      memberActionsService.withdrawFromAccountRecovery.mockResolvedValue({ success: true });
+
+      await service.withdraw(organization);
+
+      expect(UserVerificationDialogComponent.open).not.toHaveBeenCalled();
+      expect(AccountRecoveryTrustComponent.open).not.toHaveBeenCalled();
+    });
+
+    it.each([false, true])("reports success and syncs when the flag is %s", async (flag) => {
+      configService.getFeatureFlag.mockResolvedValue(flag);
+      memberActionsService.withdrawFromAccountRecovery.mockResolvedValue({ success: true });
+      i18nService.t.mockReturnValue("Withdrawn.");
+
+      await service.withdraw(organization);
+
+      expect(toastService.showToast).toHaveBeenCalledWith(
+        expect.objectContaining({ variant: "success", message: "Withdrawn." }),
+      );
+      expect(syncService.fullSync).toHaveBeenCalledWith(true);
+    });
+
+    it("throws the SDK error and skips the success path", async () => {
+      configService.getFeatureFlag.mockResolvedValue(true);
+      memberActionsService.withdrawFromAccountRecovery.mockResolvedValue({
+        success: false,
+        error: "Organization not found.",
+      });
+
+      await expect(service.withdraw(organization)).rejects.toThrow("Organization not found.");
+
+      expect(toastService.showToast).not.toHaveBeenCalled();
+      expect(syncService.fullSync).not.toHaveBeenCalled();
+    });
+
+    it("propagates an api failure and skips the success path", async () => {
+      configService.getFeatureFlag.mockResolvedValue(false);
+      organizationUserApiService.putOrganizationUserResetPasswordEnrollment.mockRejectedValue(
+        new Error("nope"),
+      );
+
+      await expect(service.withdraw(organization)).rejects.toThrow("nope");
+
+      expect(toastService.showToast).not.toHaveBeenCalled();
+      expect(syncService.fullSync).not.toHaveBeenCalled();
+    });
+  });
 });

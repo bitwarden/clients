@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Име на папката"
   },
-  "folderHintText": {
-    "message": "Можете да вложите една папка в друга като въведете името на горната папка, а след това „/“. Пример: Социални/Форуми"
-  },
   "nestFolderUnder": {
     "message": "Влагане на папката под"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "Няма добавени папки"
-  },
-  "createFoldersToOrganize": {
-    "message": "Създавайте папки, за да организирате елементите в трезора си"
   },
   "deleteFolderPermanently": {
     "message": "Наистина ли искате да изтриете тази папка окончателно?"
@@ -727,6 +718,12 @@
   "archiveVerb": {
     "message": "Архивиране",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "Внесете ред в трезора си с Архивирането"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Скрийте елементите, които не искате да виждате при търсене или в предложения за автоматично попълване, без да ги губите завинаги."
   },
   "unArchive": {
     "message": "Изваждане от архива"
@@ -1378,12 +1375,12 @@
   },
   "notificationViewAria": {
     "message": "Преглед на $ITEMNAME$, отваря се в нов прозорец",
+    "description": "Aria label for the view button in notification bar confirmation message",
     "placeholders": {
       "itemName": {
         "content": "$1"
       }
-    },
-    "description": "Aria label for the view button in notification bar confirmation message"
+    }
   },
   "notificationNewItemAria": {
     "message": "Нов елемент, отваря се в нов прозорец",
@@ -1456,15 +1453,16 @@
   },
   "loginUpdateTaskSuccess": {
     "message": "Чудесна работа! Направихте правилните стъпки за Вашата защита и тази на $ORGANIZATION$.",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "loginUpdateTaskSuccessAdditional": {
     "message": "Благодарим Ви, че подобрихте защитата на $ORGANIZATION$. Имате още $TASK_COUNT$ пароли за обновяване.",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
@@ -1472,8 +1470,7 @@
       "task_count": {
         "content": "$2"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "nextSecurityTaskAction": {
     "message": "Промяна на следващата парола",
@@ -1534,6 +1531,15 @@
   },
   "aboutFillAssistLabelV2": {
     "message": "Относно асистираното попълване"
+  },
+  "fillAssistDefaultOnDialogTitle": {
+    "message": "Автоматичното попълване вече работи в повече уеб сайтове"
+  },
+  "fillAssistDefaultOnDialogBody": {
+    "message": "Асистираното попълване вече е включено. То използва правила създадени за страниците за вписване на популярни уеб сайтове, така че автоматичното попълване на Битуорден да работи по-стабилно. Можете да го изключите по всяко време в Настройките."
+  },
+  "goToSettings": {
+    "message": "Към настройките"
   },
   "honorDataBitwardenIgnoreAttributeLabel": {
     "message": "Разрешаване на уеб сайтовете да изключват полета от автоматичното попълване"
@@ -1704,6 +1710,9 @@
   "importSharedFolderRequired": {
     "message": "Необходима е споделена папка."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "Файлът съдържа неназначени елементи. За да продължите, преместете файла си в споделена папка."
+  },
   "importIntoOrganization": {
     "message": "Елементите ще бъдат внесени в $ORGANIZATION$.",
     "placeholders": {
@@ -1715,15 +1724,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Преместване на всички елементи в споделена папка"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Елементите не могат да бъдат внесени в $ORGANIZATION$ без споделена папка, а Вие не управлявате никакви подобни в организацията. Изберете друго местоположение.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Внасяне на $COUNT$ елемента",
@@ -1831,6 +1831,10 @@
     "message": "ВНИМАНИЕ",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "Информация",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "warningCapitalized": {
     "message": "Внимание",
     "description": "Warning (should maintain locale-relevant capitalization)"
@@ -1871,9 +1875,6 @@
   "bitwardenForBusinessPageDesc": {
     "message": "Битуорден за бизнеса позволява да споделяте части от трезора си чрез използването на организация. Научете повече в уеб сайта bitwarden.com."
   },
-  "moveToOrganization": {
-    "message": "Преместване в организация"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ се премести в $ORGNAME$",
     "placeholders": {
@@ -1898,6 +1899,15 @@
   },
   "updateEncryptionSettingsTitle": {
     "message": "Обновете настройките си за шифроване"
+  },
+  "dataRecoveryRequiredDesc": {
+    "message": "Трябва да обърнете внимание на трезора си, преди настройките за шифроване да могат да бъдат обновени. Стартирайте диагностиката, за да определите и отстраните проблема."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Част от данните Ви са в състояние, което не позволява обновяване в момента."
+  },
+  "openWebApp": {
+    "message": "Отваряне на приложението по уеб"
   },
   "updateEncryptionSettingsDesc": {
     "message": "Новите препоръчани настройки за шифроване ще подобрят сигурността на акаунта Ви. Въведете главната си парола, за да ги обновите сега."
@@ -2956,6 +2966,18 @@
   "selectRow": {
     "message": "Избиране на реда"
   },
+  "deselectAll": {
+    "message": "Отмяна на избора"
+  },
+  "selectionOptions": {
+    "message": "Опции за избор"
+  },
+  "selectCurrentPage": {
+    "message": "Избиране на текущата страница"
+  },
+  "selectAll": {
+    "message": "Избиране на всичко"
+  },
   "showingItemRange": {
     "message": "Показани: $START$ – $END$ от $TOTAL$",
     "placeholders": {
@@ -3051,23 +3073,23 @@
   },
   "filterResults": {
     "message": "$COUNT$ резултата",
+    "description": "Shown above a filter menu's option list when a search matches more than one option.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "5"
       }
-    },
-    "description": "Shown above a filter menu's option list when a search matches more than one option."
+    }
   },
   "noFiltersMatchTerm": {
     "message": "Няма филтри, които да отговарят на „$SEARCH$“",
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes.",
     "placeholders": {
       "search": {
         "content": "$1",
         "example": "eng"
       }
-    },
-    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
+    }
   },
   "clearSearch": {
     "message": "Изчистване на търсенето"
@@ -3078,6 +3100,9 @@
   "selectedLowercase": {
     "message": "избрани",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "Няма налични действия"
   },
   "bulkActionsBar": {
     "message": "Групови действия"
@@ -3719,23 +3744,23 @@
   },
   "atRiskChangePrompt": {
     "message": "Вашата парола за този уеб сайт е в риск. $ORGANIZATION$ изисква от Вас да я смените.",
+    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known."
+    }
   },
   "atRiskNavigatePromptV2": {
     "message": "Паролата Ви за този уеб сайт е в риск. $ORGANIZATION$ изисква да отворите настройките на акаунта си и да я промените.",
+    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided."
+    }
   },
   "reviewAndChangeAtRiskPassword": {
     "message": "Преглед и промяна на една парола в риск"
@@ -3866,6 +3891,14 @@
   },
   "sendTypeFile": {
     "message": "Файл"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Изпращайте файлове без риск",
+    "description": "Title of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated."
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Изпращайте файлове като данъчни облекчения, договори и документи за самоличност — без да рискувате прикачайки ги към е-писмо.",
+    "description": "Body of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated. 'IDs' means identity documents."
   },
   "item": {
     "message": "Елемент"
@@ -6897,9 +6930,6 @@
   "autofillSuggestionsTip": {
     "message": "Запазване на елемент за вписване за този уеб сайт, за авт. попълване"
   },
-  "yourVaultIsEmpty": {
-    "message": "Трезорът е празен"
-  },
   "noItemsMatchSearch": {
     "message": "Няма елементи, отговарящи на търсенето"
   },
@@ -7151,39 +7181,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Колекция $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Моята папка $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Папка $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Собственик $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7293,21 +7296,6 @@
   "filters": {
     "message": "Филтри"
   },
-  "filterVault": {
-    "message": "Филтриране на трезора"
-  },
-  "filterApplied": {
-    "message": "Приложен е един филтър"
-  },
-  "filterAppliedPlural": {
-    "message": "Приложени са $COUNT$ филтри",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
   "personalDetails": {
     "message": "Лични данни"
   },
@@ -7335,6 +7323,30 @@
   },
   "authenticatorKey": {
     "message": "Ключ за удостоверяване"
+  },
+  "authenticatorKeyDescription": {
+    "message": "Битуорден съхранява удостоверителните ключове, така че те са на сигурно място дори ако загубите устройството си или то бъде откраднато. С платената версия получавате и вградено генериране на еднократни ключове."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Изтриване на удостоверителния ключ"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "Удостоверителният ключ ще бъде изтрит завинаги от записа за вписване. След като бъде изтрит, вече няма да може да генерирате еднократни кодове."
+  },
+  "totpCode": {
+    "message": "Еднократен код"
+  },
+  "totpCodeInactive": {
+    "message": "Еднократният код е неактивен, докато не добавите удостоверителен ключ."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Надградете, за да отключите вградените еднократни кодове."
+  },
+  "totpUpgradeTitle": {
+    "message": "Вписвайте се по-бързо чрез вградените кодове"
+  },
+  "totpUpgradeDescription": {
+    "message": "Платената версия добавя еднократни кодове към елементите за вписване в трезора. Не е необходимо отделно удостоверително приложение."
   },
   "autofillOptions": {
     "message": "Настройки за автоматичното попълване"
@@ -7369,6 +7381,10 @@
   "invalidAppPairing": {
     "message": "Неправилно сдвояване на приложението",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Неподдържано сдвояване с приложение",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "Уеб сайтът е добавен"
@@ -7465,14 +7481,8 @@
   "assign": {
     "message": "Свързване"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Само членовете на организацията, които имат достъп до тези колекции, ще могат да виждат елемента."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Само членовете на трезора, които имат достъп до тези споделени папки, ще могат да виждат елемента."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Само членовете на организацията, които имат достъп до тези колекции, ще могат да виждат елементите."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Само членовете на трезора, които имат достъп до тези споделени папки, ще могат да виждат елементите."
@@ -7575,23 +7585,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Изберете колекции за свързване"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 елемент ще бъде преместен завинаги в избраната организация. Вече няма да притежавате този елемент."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 елемент ще бъде преместен завинаги в избрания трезор. Вече няма да притежавате този елемент."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ елемента ще бъдат преместени завинаги в избраната организация. Вече няма да притежавате тези елементи.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ елемента ще бъдат преместени завинаги в избрания трезор. Вече няма да притежавате тези елементи.",
@@ -7630,26 +7625,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Споделените папки са добавени успешно"
   },
-  "itemMovedToCollection": {
-    "message": "Елементът е преместен в колекция"
-  },
   "itemAddedToSharedFolder": {
     "message": "Елементът е добавен към споделена папка"
-  },
-  "itemMovedToCollections": {
-    "message": "Елементът е преместен в колекции"
   },
   "itemAddedToSharedFolders": {
     "message": "Елементът е добавен към споделени папки"
   },
-  "itemsMovedToCollection": {
-    "message": "Елементите са преместени в колекция"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Елементите са добавени към споделена папка"
-  },
-  "itemsMovedToCollections": {
-    "message": "Елементите са преместени в колекции"
   },
   "itemsAddedToSharedFolders": {
     "message": "Елементите са добавени към споделени папки"
@@ -7784,9 +7767,6 @@
   },
   "noItemsInTrash": {
     "message": "Няма елементи в кошчето"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Елементите, които изтривате, ще бъдат премествани тук и изтривани окончателно след 30 дни"
   },
   "noItemsInTrashDescription": {
     "message": "Елементите, които изтривате, ще бъдат премествани тук и изтривани окончателно след 30 дни."
@@ -8061,9 +8041,6 @@
   "settingsVaultOptions": {
     "message": "Настройки на трезора"
   },
-  "emptyVaultDescription": {
-    "message": "Трезорът може да пази не само паролите Ви. Съхранявайте защитени данни за вход, идентификационни данни, карти и бележки."
-  },
   "emptyVaultsDescription": {
     "message": "За да започнете, добавете данни за вписване, идентичности, карти и други елементи."
   },
@@ -8179,18 +8156,15 @@
   },
   "newLoginNudgeBodyOne": {
     "message": "Добавете",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyBold": {
     "message": "уеб сайт",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyTwo": {
     "message": ", за да може тези данни за вписване да се появяват като предложение за автоматично попълване.",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newCardNudgeTitle": {
     "message": "Безпроблемни плащания"
@@ -8215,26 +8189,22 @@
   },
   "newSshNudgeBodyOne": {
     "message": "Съхранявайте ключове и използвайте връзка чрез SSH агента, за бързо и шифровано удостоверяване.",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "newSshNudgeBodyTwo": {
     "message": "Научете повече относно SSH-агента",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "generatorNudgeTitle": {
     "message": "Създавайте пароли бързо"
   },
   "generatorNudgeBodyOne": {
     "message": "Създавайте лесно сложни и уникални пароли като щракнете върху",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyTwo": {
     "message": "за да защитите данните си за вписване.",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyAria": {
     "message": "Създавайте лесно сложни и уникални пароли като щракнете върху бутона за генериране на парола, за да защитите данните си за вписване.",
@@ -8305,6 +8275,21 @@
   },
   "andMoreFeatures": {
     "message": "И още!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Вградени кодове за потвърждаване"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Доклади за да рисковани пароли"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Сигурно съхранение и споделяне на файлове"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Доверени извънредни контакти"
+  },
+  "prioritySupport247": {
+    "message": "24-часова приоритетна поддръжка"
   },
   "advancedOnlineSecurity": {
     "message": "Разширена сигурност в Интернет"
@@ -9601,6 +9586,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Заявен е достъп"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Споделеният елемент е изтрит",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "Елементът в това Изпращане е бил изтрит, така че връзката за споделяне вече не работи. Това Изпращане ще бъде премахнато автоматично след няколко минути.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Можете да се откажете по всяко време",
     "description": "Reassurance under the Premium upgrade button"
@@ -9615,5 +9608,57 @@
   },
   "month": {
     "message": "месец"
+  },
+  "excludedFromList": {
+    "message": "Изключено от списъка",
+    "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Елементът е възстановен в списъка",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Възникна грешка. Опитайте възстановяването отново.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
+  },
+  "attachmentsUpgradeTitle": {
+    "message": "Запазвайте важните си документи сигурно"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Споделяйте пароли, документи, цифрови фискални бонове и още от трезора си, чрез шифроване."
+  },
+  "confirmingYourUpgrade": {
+    "message": "Потвърждаване на надграждането Ви",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "Вашето плащане се потвърждава. Ако е преминало успешно, скоро ще имате достъп до разширени функционалности, като $FEATURE$.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Надградено до Платения план",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "Еднократни кодове за потвърждаване",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendFeatureName": {
+    "message": "файлови изпращания",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "прикачени файлове",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "архивиране",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

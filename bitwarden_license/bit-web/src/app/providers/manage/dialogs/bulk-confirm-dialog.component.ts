@@ -33,6 +33,7 @@ import {
 } from "@bitwarden/components";
 // eslint-disable-next-line no-restricted-imports
 import { SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
+import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 import { I18nPipe } from "@bitwarden/ui-common";
 import { BaseBulkConfirmComponent } from "@bitwarden/web-vault/app/admin-console/organizations/members/components/bulk/base-bulk-confirm.component";
 import { BulkUserDetails } from "@bitwarden/web-vault/app/admin-console/organizations/members/components/bulk/bulk-status.component";
@@ -86,6 +87,8 @@ export class BulkConfirmDialogComponent extends BaseBulkConfirmComponent {
       }),
     );
   }
+
+  protected readonly keyNamespace = UnsignedSharedKeyNamespace.ProviderKey;
 
   protected readonly getCryptoKey = async (): Promise<SymmetricCryptoKey> =>
     await firstValueFrom(this.providerKey$);

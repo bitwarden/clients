@@ -147,6 +147,7 @@ async function createComponent(
     orgOverrides?: Partial<Organization>;
     pamEnabled?: boolean;
     rotationEnabled?: boolean;
+    membersV2Enabled?: boolean;
     collections?: CollectionAdminView[];
     groups?: GroupView[];
   } = {},
@@ -203,11 +204,16 @@ async function createComponent(
     .mockReturnValue(of({ organizationOccupiedSeats: 0 } as OrganizationBillingMetadataResponse));
   billingConstraint.seatLimitReached.mockResolvedValue(false);
   // Read once at construction, so the values have to be in place before createComponent returns.
-  configService.getFeatureFlag.mockImplementation(async (flag) =>
-    flag === FeatureFlag.PamAccessConnector
-      ? (overrides.rotationEnabled ?? false)
-      : (overrides.pamEnabled ?? false),
-  );
+  configService.getFeatureFlag.mockImplementation(async (flag) => {
+    switch (flag) {
+      case FeatureFlag.PamAccessConnector:
+        return overrides.rotationEnabled ?? false;
+      case FeatureFlag.MembersTableV2:
+        return overrides.membersV2Enabled ?? false;
+      default:
+        return overrides.pamEnabled ?? false;
+    }
+  });
 
   await TestBed.configureTestingModule({
     imports: [EditMemberDialogComponent],
@@ -514,6 +520,32 @@ describe("EditMemberDialogComponent", () => {
       await component.submit();
 
       expect(mocks.dialogRef.close).toHaveBeenCalledWith(MemberDialogResult.Saved);
+    });
+  });
+
+  describe("success toast copy", () => {
+    it("uses the Members v2 copy when the flag is on", async () => {
+      const { fixture, component, mocks } = await createComponent(defaultParams(), {
+        membersV2Enabled: true,
+      });
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      await component.submit();
+
+      expect(mocks.i18nService.t).toHaveBeenCalledWith("memberEdited");
+      expect(mocks.i18nService.t).not.toHaveBeenCalledWith("editedUserId", expect.anything());
+    });
+
+    it("keeps the v1 copy naming the member when the flag is off", async () => {
+      const { fixture, component, mocks } = await createComponent(defaultParams());
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      await component.submit();
+
+      expect(mocks.i18nService.t).toHaveBeenCalledWith("editedUserId", expect.anything());
+      expect(mocks.i18nService.t).not.toHaveBeenCalledWith("memberEdited");
     });
   });
 

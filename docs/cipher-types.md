@@ -116,16 +116,15 @@ Each cipher type has a dedicated view section component in:
 
 ### 4c. Shared Touchpoints
 
-| Concern             | File(s)                                                                             |
-| ------------------- | ----------------------------------------------------------------------------------- |
-| Icon builder        | `libs/common/src/vault/icon/build-cipher-icon.ts` (switch on `CipherType`)          |
-| Vault filter model  | `libs/vault/src/models/vault-filter.model.ts`                                       |
-| Filter function     | `libs/vault/src/models/filter-function.ts`                                          |
-| Web type filter     | `apps/web/src/app/vault/individual-vault/vault-filter/`                             |
-| Desktop type filter | `apps/desktop/src/vault/app/vault/vault-filter/filters/type-filter.component.ts`    |
-| Desktop v3 filter   | `apps/desktop/src/vault/app/vault-v3/vault-filter/filters/type-filter.component.ts` |
-| Angular lib filter  | `libs/angular/src/vault/vault-filter/components/type-filter.component.ts`           |
-| New item nudge      | `libs/vault/src/cipher-form/components/new-item-nudge/new-item-nudge.component.ts`  |
+| Concern                   | File(s)                                                                            |
+| ------------------------- | ---------------------------------------------------------------------------------- |
+| Icon builder              | `libs/common/src/vault/icon/build-cipher-icon.ts` (switch on `CipherType`)         |
+| Vault filter model        | `libs/vault/src/models/vault-filter.model.ts`                                      |
+| Filter function           | `libs/vault/src/models/filter-function.ts`                                         |
+| Web/desktop type chip     | `libs/vault/src/components/vault-items-table/vault-items-table.component.ts`       |
+| Admin console type filter | `apps/web/src/app/admin-console/organizations/collections/vault-filter/`           |
+| Browser type chip         | `apps/browser/src/vault/popup/services/vault-popup-list-table-filters.service.ts`  |
+| New item nudge            | `libs/vault/src/cipher-form/components/new-item-nudge/new-item-nudge.component.ts` |
 
 ---
 
@@ -290,10 +289,7 @@ The server is migrating toward a single `Data` JSON string property on request/r
 
 The `RestrictedItemTypesService` (`libs/common/src/vault/services/restricted-item-types.service.ts`) dynamically determines which cipher types an organization restricts via policy. **No client code change is typically needed** when adding a new type - the service reads the policy configuration from the server.
 
-However, if the new type should appear in the policy configuration UI:
-
-- `apps/web/src/app/admin-console/organizations/policies/policy-edit-definitions/restricted-item-types.component.ts`
-- `apps/web/src/app/admin-console/organizations/policies/policy-edit-definitions/restricted-item-types.component.html`
+The policy itself (`apps/web/src/app/admin-console/organizations/policies/policy-edit-definitions/restricted-item-types.component.ts`) is a simple toggle with no per-type list, so there is no policy UI to update for a new type.
 
 CLI restricted types service:
 

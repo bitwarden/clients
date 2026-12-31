@@ -2,7 +2,6 @@ import { inject, Injectable } from "@angular/core";
 import { firstValueFrom } from "rxjs";
 
 import { NudgesService, NudgeType } from "@bitwarden/angular/vault";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { UserId } from "@bitwarden/common/types/guid";
 import { DialogService } from "@bitwarden/components";
@@ -41,13 +40,6 @@ export class NewExperienceDialogService {
     userId: UserId,
     params: Omit<NewExperienceDialogParams, "userId">,
   ): Promise<NewExperienceDialogResult | undefined | null> {
-    const vfo1Enabled = await firstValueFrom(
-      this.configService.getFeatureFlag$(FeatureFlag.VFO1Foundation),
-    );
-    if (!vfo1Enabled) {
-      return null;
-    }
-
     // This dialog opens without a click, so a server that suppresses onboarding suppresses it.
     const serverSettings = await firstValueFrom(this.configService.serverSettings$);
     if (serverSettings?.suppressOnboardingInterstitials) {

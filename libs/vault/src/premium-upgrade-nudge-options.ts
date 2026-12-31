@@ -6,6 +6,17 @@ export const ARCHIVE_NUDGE_OPTIONS: PremiumUpgradeNudgeOptions = {
   checkoutFeatureNameKey: "archiveFeatureName",
 };
 
+export const ATTACHMENTS_NUDGE_OPTIONS: PremiumUpgradeNudgeOptions = {
+  titleKey: "attachmentsUpgradeTitle",
+  descriptionKey: "attachmentsUpgradeDescription",
+  unlockedFeatureKeys: [
+    "attachmentsUnlockIds",
+    "attachmentsUnlockReceipts",
+    "attachmentsUnlockTaxForms",
+  ],
+  checkoutFeatureNameKey: "attachmentsFeatureName",
+};
+
 export const TOTP_NUDGE_OPTIONS: PremiumUpgradeNudgeOptions = {
   titleKey: "totpUpgradeTitle",
   descriptionKey: "totpUpgradeDescription",

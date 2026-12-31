@@ -233,7 +233,26 @@ const premiumReports: ContentSet = {
     reportsNudgeDescription: "Health reports scan every item in your vault and flag what to fix.",
     reportsNudgeWeakPasswords: "Weak, reused, and exposed passwords",
     reportsNudgeUnsecureWebsites: "Unsecure websites",
-    reportsNudgeInactiveTwoStep: "Inactive 2-step login",
+    reportsNudgeInactiveTwoStep: "Inactive two-step login",
+  },
+};
+
+const autotype: ContentSet = {
+  options: {
+    titleKey: "autotypeUpgradeTitle",
+    descriptionKey: "autotypeUpgradeDescription",
+    unlockedFeatureKeys: [
+      "autotypeUnlockConnectApps",
+      "autotypeUnlockFillInstantly",
+      "autotypeUnlockSaveTime",
+    ],
+  },
+  messages: {
+    autotypeUpgradeTitle: "Log in to desktop apps instantly",
+    autotypeUpgradeDescription: "With Premium, you can log in to desktop apps using autofill.",
+    autotypeUnlockConnectApps: "Connect your desktop apps to Bitwarden",
+    autotypeUnlockFillInstantly: "Fill usernames and passwords instantly from your encrypted vault",
+    autotypeUnlockSaveTime: "Save time on every login, across every app",
   },
 };
 
@@ -360,6 +379,21 @@ export const ArchiveWebSelfHosted = nudgeStory({
 export const ArchiveDesktop = nudgeStory({ content: archive, client: ClientType.Desktop });
 export const ArchiveDesktopSelfHosted = nudgeStory({
   content: archive,
+  client: ClientType.Desktop,
+  selfHosted: true,
+});
+
+export const AutotypeDesktop: Story = {
+  ...nudgeStory({ content: autotype, client: ClientType.Desktop }),
+  parameters: {
+    design: {
+      type: "figma",
+      url: "https://www.figma.com/design/l0zlI2VvIU7gPe4MD0mMSH/?node-id=7658-136210",
+    },
+  },
+};
+export const AutotypeDesktopSelfHosted = nudgeStory({
+  content: autotype,
   client: ClientType.Desktop,
   selfHosted: true,
 });

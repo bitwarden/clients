@@ -3510,7 +3510,7 @@ describe("TargetSystemEditComponent: returning to a managed credential", () => {
     TestBed.resetTestingModule();
     rotationSdk = mock<RotationSdkService>();
     rotationSdk.listTargetSystems.mockResolvedValue([makeSystem({ id: SYSTEM_ID })]);
-    rotationSdk.listConnectors.mockResolvedValue([]);
+    rotationSdk.listConnectors.mockResolvedValue([accessConnector({ name: "East datacenter" })]);
     rotationSdk.listConfigs.mockResolvedValue([]);
     rotationSdk.updateTargetSystem.mockResolvedValue(undefined);
     if (!renderTemplate) {

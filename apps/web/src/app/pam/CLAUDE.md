@@ -2,8 +2,9 @@
 
 This directory holds the OSS-side integration seams for the commercial Privileged Access
 Management (PAM) feature: the organization admin-console nav slot (`org-nav-slot/`, behind
-`FeatureFlag.Pam`, with Access rules on `canManageAccessRules`, Audit log on `usePam` +
-`canAccessEventLogs`, and Rotation on `FeatureFlag.PamAccessConnector` + `canManageRotation`; the
+`FeatureFlag.Pam`, with Coverage ("Overview") first, on `FeatureFlag.PamGovernanceCoverage` +
+`canAccessCoverage`, Access rules on `canManageAccessRules`, Audit log on `usePam` +
+`canAccessEventLogs` for a non-provider, and Rotation on `FeatureFlag.PamAccessConnector` + `canManageRotation`; the
 group shows when any item does) and the individual user nav slot (`user-nav-slot/`, gated on
 `FeatureFlag.Pam` plus membership in a PAM-enabled organization (`usePam`), linking to the
 user-scoped Access requests page). The feature itself, including its domain contracts, lives in

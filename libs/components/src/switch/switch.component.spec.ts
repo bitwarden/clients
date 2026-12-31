@@ -86,6 +86,33 @@ describe("SwitchComponent", () => {
     expect(inputEl.checked).toBe(false);
   });
 
+  it("should uncheck the input when the form control reverts a click before rendering", () => {
+    const control = fixture.componentInstance.formObj.controls.switch;
+    control.valueChanges.subscribe(() => control.setValue(false, { emitEvent: false }));
+
+    inputEl.click();
+    fixture.detectChanges();
+
+    expect(control.value).toBe(false);
+    expect(inputEl.checked).toBe(false);
+  });
+
+  it("should uncheck the input when the form control reverts a click in a microtask", async () => {
+    const control = fixture.componentInstance.formObj.controls.switch;
+    control.valueChanges.subscribe(() => {
+      void Promise.reject(new Error("save failed")).catch(() =>
+        control.setValue(false, { emitEvent: false }),
+      );
+    });
+
+    inputEl.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(control.value).toBe(false);
+    expect(inputEl.checked).toBe(false);
+  });
+
   it("should update checked when selected input changes outside of a form", async () => {
     @Component({
       changeDetection: ChangeDetectionStrategy.OnPush,

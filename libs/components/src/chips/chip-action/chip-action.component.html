@@ -1,3 +1,9 @@
 <bit-chip-content [startIcon]="startIcon()" [size]="baseChip.size()">
   {{ label() }}
 </bit-chip-content>
+<span
+  class="tw-absolute tw-top-0 tw-end-0 tw-flex tw-pointer-events-none tw-translate-x-1/2 -tw-translate-y-1/2 rtl:-tw-translate-x-1/2"
+  [class.tw-hidden]="baseChip.disabled()"
+>
+  <ng-content select="bit-berry"></ng-content>
+</span>

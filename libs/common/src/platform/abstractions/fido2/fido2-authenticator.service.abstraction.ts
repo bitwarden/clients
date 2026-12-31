@@ -49,6 +49,10 @@ export abstract class Fido2AuthenticatorService<ParentWindowReference> {
 export enum Fido2AlgorithmIdentifier {
   ES256 = -7,
   ES384 = -35,
+  ES512 = -36,
+  MLDSA44 = -48,
+  MLDSA65 = -49,
+  MLDSA87 = -50,
   RS256 = -257,
 }
 

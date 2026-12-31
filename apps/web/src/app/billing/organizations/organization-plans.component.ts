@@ -49,7 +49,6 @@ import { IconComponent, ToastService } from "@bitwarden/components";
 // eslint-disable-next-line no-restricted-imports
 import { EncString, SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
 import { Cart, CartSummaryComponent, Discount, DiscountTypes } from "@bitwarden/pricing";
-import { Vfo1I18nPipe, Vfo1TerminologyService } from "@bitwarden/vault";
 import { SubscriberBillingClient } from "@bitwarden/web-vault/app/billing/clients";
 import { DEFAULT_TRIAL_LENGTH_DAYS } from "@bitwarden/web-vault/app/billing/constants";
 import {
@@ -101,7 +100,6 @@ type PreviewParams =
     EnterBillingAddressComponent,
     IconComponent,
     CartSummaryComponent,
-    Vfo1I18nPipe,
   ],
 })
 export class OrganizationPlansComponent implements OnInit, OnDestroy {
@@ -147,15 +145,11 @@ export class OrganizationPlansComponent implements OnInit, OnDestroy {
   );
 
   // Computed signals
-  private readonly vfo1Enabled = inject(Vfo1TerminologyService).enabled;
-
   /**
    * Tightens the spacing between sections to 24px, replacing the default `bit-section` margin.
-   * Only applies when the component is hosted in the sponsorship flow with VFO1 on.
+   * Only applies when the component is hosted in the sponsorship flow.
    */
-  protected readonly sponsoredPlanLayout = computed(
-    () => this.acceptingSponsorship() && this.vfo1Enabled(),
-  );
+  protected readonly sponsoredPlanLayout = computed(() => this.acceptingSponsorship());
 
   /**
    * Determines whether the user can upgrade from Premium to an organization plan.
@@ -664,9 +658,7 @@ export class OrganizationPlansComponent implements OnInit, OnDestroy {
   }
   get paymentDesc() {
     if (this.acceptingSponsorship()) {
-      return this.i18nService.t(
-        this.vfo1Enabled() ? "paymentSponsoredFamilyVault" : "paymentSponsored",
-      );
+      return this.i18nService.t("paymentSponsoredFamilyVault");
     } else if (this.freeTrial() && !this.canUpgradeFromPremium()) {
       return this.i18nService.t(
         "paymentChargedWithTrialSpecificLength",

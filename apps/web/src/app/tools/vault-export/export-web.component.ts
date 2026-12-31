@@ -1,9 +1,6 @@
-import { Component, inject } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
+import { Component } from "@angular/core";
 import { Router } from "@angular/router";
 
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { BreadcrumbsModule } from "@bitwarden/components";
 import { ExportComponent } from "@bitwarden/vault-export-ui";
 
@@ -17,11 +14,6 @@ import { SharedModule } from "../../shared";
   imports: [BreadcrumbsModule, SharedModule, ExportComponent, HeaderModule],
 })
 export class ExportWebComponent {
-  protected readonly showBreadcrumbs = toSignal(
-    inject(ConfigService).getFeatureFlag$(FeatureFlag.VFO1Foundation),
-    { initialValue: false },
-  );
-
   protected loading = false;
   protected disabled = false;
 

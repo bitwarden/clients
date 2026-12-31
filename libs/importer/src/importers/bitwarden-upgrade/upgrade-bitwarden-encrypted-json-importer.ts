@@ -9,10 +9,12 @@ import {
   CollectionWithIdExport,
   FolderWithIdExport,
 } from "@bitwarden/common/models/export";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { OrgKey, UserKey } from "@bitwarden/common/types/key";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import { CipherType } from "@bitwarden/common/vault/enums";
 import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
@@ -45,9 +47,10 @@ export class UpgradeBitwardenEncryptedJsonImporter
     protected i18nService: I18nService,
     private cipherService: CipherService,
     private accountService: AccountService,
+    configService: ConfigService,
     logService: LogService,
   ) {
-    super(logService);
+    super(configService, logService);
   }
 
   async parse(data: string): Promise<ImportResult> {
@@ -122,6 +125,11 @@ export class UpgradeBitwardenEncryptedJsonImporter
         cipher.passwordHistory = cipher.passwordHistory.slice(0, 5);
       }
 
+      const view = await this.cipherService.decrypt(cipher, account.id);
+      if (view.type === CipherType.SshKey && !(await this.reencodeSshKey(view, c.id, result))) {
+        continue;
+      }
+
       if (!this.organization && c.folderId != null && groupingsMap.has(c.folderId)) {
         result.folderRelationships.push([result.ciphers.length, groupingsMap.get(c.folderId)]);
       } else if (this.organization && c.collectionIds != null) {
@@ -132,7 +140,6 @@ export class UpgradeBitwardenEncryptedJsonImporter
         });
       }
 
-      const view = await this.cipherService.decrypt(cipher, account.id);
       this.cleanupCipher(view);
       result.ciphers.push(view);
     }
