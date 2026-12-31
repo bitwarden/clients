@@ -456,6 +456,172 @@ describe("OverlayBackground", () => {
         );
       });
 
+      it("waits for delayed inlineMenuVisibility$ initialization and uses cached value on subsequent messages", async () => {
+        const delayedVisibility$ = new Subject<InlineMenuVisibilitySetting>();
+        autofillSettingsService.inlineMenuVisibility$ = delayedVisibility$;
+        const delayedOverlay = new OverlayBackground(
+          logService,
+          cipherService,
+          autofillService,
+          authService,
+          environmentService,
+          domainSettingsService,
+          autofillSettingsService,
+          i18nService,
+          platformUtilsService,
+          vaultSettingsServiceMock,
+          fido2ActiveRequestManager,
+          inlineMenuFieldQualificationService,
+          themeStateService,
+          totpService,
+          accountService,
+          generatorHistoryService,
+          generatorService,
+          autofillOrchestrator,
+          configService,
+          intraprocessMessageSender,
+          new MessageListener(intraprocessMessageSender.messages$({ external$: externalMessages })),
+          fillCipherPolicy,
+        );
+        const getVisibilitySpy = jest.spyOn(delayedOverlay as any, "getInlineMenuVisibility");
+        const tab = createChromeTabMock({ id: tabId });
+
+        delayedOverlay["handleExtensionMessage"](
+          { command: "collectPageDetailsResponse", details: createAutofillPageDetailsMock() },
+          mock<chrome.runtime.MessageSender>({ tab, frameId: 1 }),
+          jest.fn(),
+        );
+        await flushPromises();
+        expect(getFrameDetailsSpy).not.toHaveBeenCalled();
+        expect(getVisibilitySpy).toHaveBeenCalledTimes(1);
+
+        delayedVisibility$.next(AutofillOverlayVisibility.OnFieldFocus);
+        await flushPromises();
+
+        expect(getFrameDetailsSpy).toHaveBeenCalled();
+        expect(tabsSendMessageSpy).toHaveBeenCalledWith(tab, {
+          command: "setupRebuildSubFrameOffsetsListeners",
+        });
+
+        getFrameDetailsSpy.mockClear();
+        getVisibilitySpy.mockClear();
+        getFrameCounter = 3;
+
+        delayedOverlay["handleExtensionMessage"](
+          { command: "collectPageDetailsResponse", details: createAutofillPageDetailsMock() },
+          mock<chrome.runtime.MessageSender>({ tab, frameId: 2 }),
+          jest.fn(),
+        );
+        await flushPromises();
+
+        expect(getFrameDetailsSpy).toHaveBeenCalled();
+        expect(getVisibilitySpy).not.toHaveBeenCalled();
+      });
+
+      it("waits for delayed inlineMenuVisibility$ initialization and skips when setting resolves to Off", async () => {
+        const delayedVisibility$ = new Subject<InlineMenuVisibilitySetting>();
+        autofillSettingsService.inlineMenuVisibility$ = delayedVisibility$;
+        const delayedOverlay = new OverlayBackground(
+          logService,
+          cipherService,
+          autofillService,
+          authService,
+          environmentService,
+          domainSettingsService,
+          autofillSettingsService,
+          i18nService,
+          platformUtilsService,
+          vaultSettingsServiceMock,
+          fido2ActiveRequestManager,
+          inlineMenuFieldQualificationService,
+          themeStateService,
+          totpService,
+          accountService,
+          generatorHistoryService,
+          generatorService,
+          autofillOrchestrator,
+          configService,
+          intraprocessMessageSender,
+          new MessageListener(intraprocessMessageSender.messages$({ external$: externalMessages })),
+          fillCipherPolicy,
+        );
+        const tab = createChromeTabMock({ id: tabId });
+
+        delayedOverlay["handleExtensionMessage"](
+          { command: "collectPageDetailsResponse", details: createAutofillPageDetailsMock() },
+          mock<chrome.runtime.MessageSender>({ tab, frameId: 1 }),
+          jest.fn(),
+        );
+        await flushPromises();
+
+        delayedVisibility$.next(AutofillOverlayVisibility.Off);
+        await flushPromises();
+
+        expect(getFrameDetailsSpy).not.toHaveBeenCalled();
+        expect(tabsSendMessageSpy).not.toHaveBeenCalledWith(
+          tab,
+          expect.objectContaining({ command: "setupRebuildSubFrameOffsetsListeners" }),
+        );
+      });
+
+      it("reacts to Off -> On and On -> Off inlineMenuVisibility$ transitions across overlay handlers", async () => {
+        const tab = createChromeTabMock({ id: tabId });
+        const frameId = 1;
+
+        inlineMenuVisibilityMock$.next(AutofillOverlayVisibility.Off);
+        sendMockExtensionMessage(
+          { command: "collectPageDetailsResponse", details: createAutofillPageDetailsMock() },
+          mock<chrome.runtime.MessageSender>({ tab, frameId }),
+        );
+        await flushPromises();
+        expect(getFrameDetailsSpy).not.toHaveBeenCalled();
+
+        inlineMenuVisibilityMock$.next(AutofillOverlayVisibility.OnFieldFocus);
+        sendMockExtensionMessage(
+          { command: "collectPageDetailsResponse", details: createAutofillPageDetailsMock() },
+          mock<chrome.runtime.MessageSender>({ tab, frameId }),
+        );
+        await flushPromises();
+        expect(getFrameDetailsSpy).toHaveBeenCalled();
+
+        const triggerRebuildSpy = jest.spyOn(
+          overlayBackground as any,
+          "triggerSubFrameFocusInRebuild",
+        );
+        const triggerRepositionSpy = jest.spyOn(
+          overlayBackground as any,
+          "triggerOverlayReposition",
+        );
+        const updateSubFrameDataSpy = jest.spyOn(overlayBackground as any, "updateSubFrameData");
+        const sentinelOffsets = mock<SubFrameOffsetData>({
+          frameId,
+          left: 99,
+          top: 99,
+          url: "https://sentinel.example/",
+        });
+        subFrameOffsetsSpy[tabId] = new Map([[frameId, null]]);
+
+        inlineMenuVisibilityMock$.next(AutofillOverlayVisibility.Off);
+        sendMockExtensionMessage(
+          { command: "triggerSubFrameFocusInRebuild" },
+          mock<chrome.runtime.MessageSender>({ tab, frameId }),
+        );
+        sendMockExtensionMessage(
+          { command: "triggerAutofillOverlayReposition" },
+          mock<chrome.runtime.MessageSender>({ tab, frameId }),
+        );
+        sendMockExtensionMessage(
+          { command: "updateSubFrameData", subFrameData: sentinelOffsets },
+          mock<chrome.runtime.MessageSender>({ tab, frameId }),
+        );
+        await flushPromises();
+
+        expect(triggerRebuildSpy).not.toHaveBeenCalled();
+        expect(triggerRepositionSpy).not.toHaveBeenCalled();
+        expect(updateSubFrameDataSpy).not.toHaveBeenCalled();
+        expect(subFrameOffsetsSpy[tabId].get(frameId)).toBeNull();
+      });
+
       it("updates sub frame data that has been calculated using window messages", async () => {
         const tab = createChromeTabMock({ id: tabId });
         const frameId = 1;

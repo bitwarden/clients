@@ -2665,6 +2665,43 @@ describe("AutofillOverlayContentService", () => {
 
       it("calculates the sub frame's offsets if a single frame with the referenced url exists", async () => {
         const iframe = document.querySelector("iframe") as HTMLIFrameElement;
+        Object.defineProperty(iframe, "contentWindow", {
+          value: { location: { href: iframeSource } },
+          configurable: true,
+        });
+        jest
+          .spyOn(iframe, "getBoundingClientRect")
+          .mockReturnValue(mockRect({ left: 0, top: 0, width: 1, height: 1 }));
+        sendMockExtensionMessage(
+          {
+            command: "getSubFrameOffsets",
+            subFrameUrl: iframeSource,
+          },
+          mock<chrome.runtime.MessageSender>(),
+          sendResponseSpy,
+        );
+        await flushPromises();
+
+        expect(sendResponseSpy).toHaveBeenCalledWith({
+          frameId: undefined,
+          left: 2,
+          top: 2,
+          url: iframeSource,
+        });
+      });
+
+      it("falls back to iframe src attribute when reading contentWindow location throws for a cross-origin iframe", async () => {
+        const iframe = document.querySelector("iframe") as HTMLIFrameElement;
+        Object.defineProperty(iframe, "contentWindow", {
+          value: {
+            location: {
+              get href(): string {
+                throw new DOMException("Blocked a frame with origin", "SecurityError");
+              },
+            },
+          },
+          configurable: true,
+        });
         jest
           .spyOn(iframe, "getBoundingClientRect")
           .mockReturnValue(mockRect({ left: 0, top: 0, width: 1, height: 1 }));
@@ -2734,6 +2771,46 @@ describe("AutofillOverlayContentService", () => {
         expect(sendResponseSpy).toHaveBeenCalledWith(null);
       });
 
+      it("returns null when contentWindow location href is about:blank even if src matches", async () => {
+        document.body.innerHTML = `<iframe id="subframe" src="${iframeSource}"></iframe>`;
+        const iframe = document.querySelector("iframe") as HTMLIFrameElement;
+        Object.defineProperty(iframe, "contentWindow", {
+          value: { location: { href: "about:blank" } },
+          configurable: true,
+        });
+        sendMockExtensionMessage(
+          {
+            command: "getSubFrameOffsets",
+            subFrameUrl: iframeSource,
+          },
+          mock<chrome.runtime.MessageSender>(),
+          sendResponseSpy,
+        );
+        await flushPromises();
+
+        expect(sendResponseSpy).toHaveBeenCalledWith(null);
+      });
+
+      it("returns null when iframe contentWindow is null", async () => {
+        document.body.innerHTML = `<iframe id="subframe" src="${iframeSource}"></iframe>`;
+        const iframe = document.querySelector("iframe") as HTMLIFrameElement;
+        Object.defineProperty(iframe, "contentWindow", {
+          value: null,
+          configurable: true,
+        });
+        sendMockExtensionMessage(
+          {
+            command: "getSubFrameOffsets",
+            subFrameUrl: iframeSource,
+          },
+          mock<chrome.runtime.MessageSender>(),
+          sendResponseSpy,
+        );
+        await flushPromises();
+
+        expect(sendResponseSpy).toHaveBeenCalledWith(null);
+      });
+
       it("returns null if a matching iframe is not found", async () => {
         document.body.innerHTML = "<iframe src='https://some-other-source.com/'></iframe>";
         sendMockExtensionMessage(
@@ -2754,6 +2831,12 @@ describe("AutofillOverlayContentService", () => {
         <iframe src="${iframeSource}"></iframe>
         <iframe src="${iframeSource}"></iframe>
         `;
+        document.querySelectorAll("iframe").forEach((iframe) => {
+          Object.defineProperty(iframe, "contentWindow", {
+            value: { location: { href: iframeSource } },
+            configurable: true,
+          });
+        });
 
         sendMockExtensionMessage(
           {

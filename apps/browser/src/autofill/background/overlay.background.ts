@@ -160,9 +160,9 @@ export class OverlayBackground implements OverlayBackgroundInterface {
   private readonly addNewVaultItem$ = new Subject<CurrentAddNewItemData>();
   private readonly requestGeneratedPassword$ = new Subject<GenerateRequest>();
   private readonly clearGeneratedPassword$ = new Subject<void>();
-  private readonly inlineMenuVisibility$ = new BehaviorSubject<InlineMenuVisibilitySetting>(
-    AutofillOverlayVisibility.Off,
-  );
+  private readonly inlineMenuVisibility$ = new BehaviorSubject<
+    InlineMenuVisibilitySetting | undefined
+  >(undefined);
   private credential$ = new BehaviorSubject<string>("");
   private credentialPipelineSubscription: Subscription | undefined;
   private pageDetailsForTab: PageDetailsForTab = {};
@@ -202,9 +202,9 @@ export class OverlayBackground implements OverlayBackgroundInterface {
       this.overlayElementClosed(message, sender),
     autofillOverlayAddNewVaultItem: ({ message, sender }) => this.addNewVaultItem(message, sender),
     triggerAutofillOverlayReposition: ({ sender }) => {
-      if (this.isInlineMenuEnabled()) {
-        void this.withSenderTab(sender, () => this.triggerOverlayReposition(sender));
-      }
+      this.runIfInlineMenuEnabled(() =>
+        this.withSenderTab(sender, () => this.triggerOverlayReposition(sender)),
+      );
     },
     checkIsInlineMenuCiphersPopulated: ({ sender }) =>
       this.checkIsInlineMenuCiphersPopulated(sender),
@@ -238,14 +238,12 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     checkIsAutofillInlineMenuListVisible: () => this.checkIsInlineMenuListVisible(),
     getCurrentTabFrameId: ({ sender }) => this.getSenderFrameId(sender),
     updateSubFrameData: ({ message, sender }) => {
-      if (this.isInlineMenuEnabled()) {
-        this.updateSubFrameData(message, sender);
-      }
+      this.runIfInlineMenuEnabled(() => this.updateSubFrameData(message, sender));
     },
     triggerSubFrameFocusInRebuild: ({ sender }) => {
-      if (this.isInlineMenuEnabled()) {
-        void this.withSenderTab(sender, () => this.triggerSubFrameFocusInRebuild(sender));
-      }
+      this.runIfInlineMenuEnabled(() =>
+        this.withSenderTab(sender, () => this.triggerSubFrameFocusInRebuild(sender)),
+      );
     },
     destroyAutofillInlineMenuListeners: ({ message, sender }) =>
       void this.withSenderTab(sender, (tab) =>
@@ -1243,22 +1241,25 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     sender: chrome.runtime.MessageSender,
   ) {
     if (
-      this.isInlineMenuEnabled() &&
       sender.frameId !== null &&
       sender.frameId !== undefined &&
       sender.frameId !== 0 &&
       message.details?.fields?.length &&
       sender.tab
     ) {
+      const tab = sender.tab;
+      const frameId = sender.frameId;
       const url = message.details.url;
-      if (typeof url === "string") {
-        this.buildSubFrameOffsets(sender.tab, sender.frameId, url).catch((error) =>
-          this.logService.error(error),
-        );
-      }
-      BrowserApi.tabSendMessage(sender.tab, {
-        command: "setupRebuildSubFrameOffsetsListeners",
-      }).catch((error) => this.logService.error(error));
+      this.runIfInlineMenuEnabled(() => {
+        if (typeof url === "string") {
+          this.buildSubFrameOffsets(tab, frameId, url).catch((error) =>
+            this.logService.error(error),
+          );
+        }
+        BrowserApi.tabSendMessage(tab, {
+          command: "setupRebuildSubFrameOffsetsListeners",
+        }).catch((error) => this.logService.error(error));
+      });
     }
 
     if (
@@ -2661,8 +2662,29 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     await this.updateInlineMenuPosition(sender, AutofillOverlayElement.Button);
   }
 
-  private isInlineMenuEnabled(): boolean {
-    return this.inlineMenuVisibility$.value !== AutofillOverlayVisibility.Off;
+  /**
+   * Runs `action` only when the inline menu is enabled. Reads synchronously from the
+   * cached `BehaviorSubject` once initialized, and falls back to awaiting the setting
+   * if a message arrives before the initial storage emission (e.g. on service worker cold start).
+   */
+  private runIfInlineMenuEnabled(action: () => void | Promise<unknown>): void {
+    const visibility = this.inlineMenuVisibility$.value;
+    if (visibility === AutofillOverlayVisibility.Off) {
+      return;
+    }
+
+    if (visibility !== undefined) {
+      void Promise.resolve(action()).catch((error) => this.logService.error(error));
+      return;
+    }
+
+    void this.getInlineMenuVisibility()
+      .then((resolvedVisibility) => {
+        if (resolvedVisibility !== AutofillOverlayVisibility.Off) {
+          return action();
+        }
+      })
+      .catch((error) => this.logService.error(error));
   }
 
   /**
