@@ -4,6 +4,7 @@ import { DeviceType } from "@bitwarden/common/enums";
 import { ThemeType, LogLevelType } from "@bitwarden/common/platform/enums";
 import { ForwardedIpcMessage, IpcMessage } from "@bitwarden/common/platform/ipc";
 import { Message as PlatformMessage } from "@bitwarden/common/platform/messaging";
+import type { StorageUpdate } from "@bitwarden/storage-core";
 
 import {
   allowBrowserintegrationOverride,
@@ -23,6 +24,7 @@ import {
 } from "../models/native-messaging";
 import { isDev } from "../utils";
 
+import { STORAGE_UPDATE_CHANNEL } from "./storage-update-channel";
 import { ClipboardWriteMessage } from "./types/clipboard";
 import { PickedFile, PickFilesOptions } from "./types/file-picker";
 
@@ -37,6 +39,10 @@ const storage = {
     ipcRenderer.invoke("storageService", { action: "save", key, obj }),
   remove: (key: string): Promise<void> =>
     ipcRenderer.invoke("storageService", { action: "remove", key }),
+  /** Calls `callback` for each write the main process makes itself. */
+  onMainUpdate: (callback: (update: StorageUpdate) => void) => {
+    ipcRenderer.on(STORAGE_UPDATE_CHANNEL, (_event, update: StorageUpdate) => callback(update));
+  },
 };
 
 const passwords = {

@@ -24,6 +24,9 @@ type Options = BaseOptions<"get"> | BaseOptions<"has"> | SaveOptions | BaseOptio
 export class ElectronStorageService implements AbstractStorageService {
   private updatesSubject = new Subject<StorageUpdate>();
   updates$;
+  private mainUpdatesSubject = new Subject<StorageUpdate>();
+  /** The part of `updates$` the main process wrote itself. A renderer emits its own writes. */
+  mainUpdates$ = this.mainUpdatesSubject.asObservable();
 
   constructor(private backend: StorageBackend) {
     this.updates$ = this.updatesSubject.asObservable();
@@ -35,9 +38,11 @@ export class ElectronStorageService implements AbstractStorageService {
         case "has":
           return this.has(options.key);
         case "save":
-          return this.save(options.key, options.obj);
+          this.write(options.key, options.obj);
+          return;
         case "remove":
-          return this.remove(options.key);
+          this.delete(options.key);
+          return;
       }
     });
   }
@@ -61,8 +66,18 @@ export class ElectronStorageService implements AbstractStorageService {
   }
 
   save(key: string, obj: unknown): Promise<void> {
-    if (obj === undefined) {
-      return this.remove(key);
+    this.mainUpdatesSubject.next(this.write(key, obj));
+    return Promise.resolve();
+  }
+
+  remove(key: string): Promise<void> {
+    this.mainUpdatesSubject.next(this.delete(key));
+    return Promise.resolve();
+  }
+
+  private write(key: string, obj: unknown): StorageUpdate {
+    if (obj == null) {
+      return this.delete(key);
     }
 
     if (obj instanceof Set) {
@@ -70,17 +85,20 @@ export class ElectronStorageService implements AbstractStorageService {
     }
 
     this.backend.update((store) => ({ ...store, [key]: obj }));
-    this.updatesSubject.next({ key, updateType: "save" });
-    return Promise.resolve();
+    return this.emit({ key, updateType: "save" });
   }
 
-  remove(key: string): Promise<void> {
+  private delete(key: string): StorageUpdate {
     this.backend.update((store) => {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { [key]: _, ...rest } = store;
       return rest;
     });
-    this.updatesSubject.next({ key, updateType: "remove" });
-    return Promise.resolve();
+    return this.emit({ key, updateType: "remove" });
+  }
+
+  private emit(update: StorageUpdate): StorageUpdate {
+    this.updatesSubject.next(update);
+    return update;
   }
 }

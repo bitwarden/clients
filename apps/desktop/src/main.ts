@@ -74,6 +74,7 @@ import { ClipboardMain } from "./platform/main/clipboard.main";
 import { DesktopCredentialStorageListener } from "./platform/main/desktop-credential-storage-listener";
 import { ElectronStorageService } from "./platform/main/electron-storage.service";
 import { FilePickerMain } from "./platform/main/file-picker.main";
+import { forwardStorageUpdates } from "./platform/main/forward-storage-updates";
 import { MainSdkService } from "./platform/main/main-sdk.service";
 import { SafeShell } from "./platform/main/safe-shell.main";
 import { CachedBackend } from "./platform/main/storage/cached-backend";
@@ -298,6 +299,7 @@ export class Main {
       (win) => this.trayMain.setupWindowListeners(win),
       () => this.trayMain.restoreFromTray(),
     );
+    forwardStorageUpdates(this.storageService, this.windowMain);
 
     this.biometricsService = new MainBiometricsService(
       this.i18nService,
