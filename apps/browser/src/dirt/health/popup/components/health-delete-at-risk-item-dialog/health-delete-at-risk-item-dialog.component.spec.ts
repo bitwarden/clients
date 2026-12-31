@@ -107,6 +107,12 @@ describe("HealthDeleteAtRiskItemDialogComponent", () => {
       expect(text()).toContain("delete");
       expect(text()).toContain("cancel");
     });
+
+    it("shows the warning circle icon from the design", async () => {
+      await initComponent();
+
+      expect(host().querySelector('bit-icon[name="bwi-warning"]')).not.toBeNull();
+    });
   });
 
   describe("additional risks", () => {
