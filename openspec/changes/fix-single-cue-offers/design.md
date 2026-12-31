@@ -102,5 +102,8 @@ Unwanted offers are T0 / T1 / T2 / T3. Right offers and values filled are T2 / T
 | Name of a thing (left out) | 0 / 0 / 6 / 1   | 775 / 516    | 526 / 342 | 1    |
 | Shared `autocomplete`      | 0 / 0 / 6 / 2   | 775 / 516    | 526 / 342 | 0    |
 | Email in a dropdown        | 0 / 0 / 5 / 2   | 776 / 516    | 526 / 342 | 0    |
+| Dates with a day           | 0 / 0 / 5 / 2   | 776 / 516    | 526 / 342 | 0    |
 
 **Name of a thing was left out.** It removed 3 unwanted offers and lost 1 right one: a first name whose label is misspelled on its page. No value was lost, as that field had been filled with a wrong one. Decision 1 allows no loss, so Cesar decided against an exception, and against a further rule that would fit this page only.
+
+**Dates with a day** turned the card offer on the start date of a policy into an identity offer, because the field has `type="tel"` and nothing else speaks against a phone. The rule stays: it loses nothing, and the field is no card. That `tel` also serves to bring up digits is not part of this change.

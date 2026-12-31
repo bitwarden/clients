@@ -79,6 +79,7 @@ A few words are read with care, because they mean something else more often than
 - **One `autocomplete` value on several dropdowns** of a form counts only on those whose own words name
   its role, if any do. Pages copy the value of "State" to unrelated questions.
 - **Words for an email on a dropdown** do not count. There they name the form, as in "emailsignup".
+- **A date format with a day**, as in "MM-DD-YYYY", is no expiry date of a card.
 - **"Number" on its own** is a card number only if another field of the form names a card. Elsewhere
   it is part of an order number or a number of guests.
 - **A card number nearby** strengthens the card roles that a field's own words or `autocomplete`

@@ -225,6 +225,30 @@ describe("extractSignals", () => {
     });
   });
 
+  describe("a date format", () => {
+    it.each(["MM / YY", "MM/YYYY", "Valid until (YYYY-MM)", "MMYY", "MM/YY MM/YY"])(
+      "is an expiry date in %j",
+      (label) => {
+        expect(rolesOf("label", { "label-tag": label })).toEqual(["cardExpirationDate"]);
+      },
+    );
+
+    it.each([
+      "DD/MM/YYYY",
+      "YYYY-MM-DD",
+      "Policy start date (MM-DD-YYYY)MM-DD-YYYY",
+      "Start date DD.MM.YY",
+    ])("is none with a day in %j", (label) => {
+      expect(rolesOf("label", { "label-tag": label })).toEqual([]);
+    });
+
+    it("leaves the other words for an expiry date alone", () => {
+      const field = { "label-tag": "Expiration date (DD/MM/YYYY)" };
+
+      expect(rolesOf("label", field)).toEqual(["cardExpirationDate"]);
+    });
+  });
+
   describe("longest match", () => {
     it.each<[string, FieldRole[]]>([
       ["Company name", ["organization"]],

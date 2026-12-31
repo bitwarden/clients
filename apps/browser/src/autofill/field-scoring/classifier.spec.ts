@@ -384,6 +384,20 @@ describe("classifyFields", () => {
       expect(rolesOn(pageWith([text("First name"), lookup, text("City")]))[1]).toBe("addressLine1");
     });
 
+    it("does not take the start date of a policy for the expiry date of a card", () => {
+      const start = text("Policy start date (MM-DD-YYYY)MM-DD-YYYY", { type: "tel" });
+      const page = pageWith([text("First name"), text("Last name"), start]);
+
+      expect(answers(page)[2].role).not.toMatch(/^card/);
+      expect(fillTypesOf(page)[2]).not.toBe("Card");
+    });
+
+    it("takes a month and a year for the expiry date of a card", () => {
+      const page = pageWith([text("Card number"), { placeholder: "MM / YY" }, text("CVV")]);
+
+      expect(rolesOn(page)[1]).toBe("cardExpirationDate");
+    });
+
     it("offers nothing on a text field that uses new-password to keep suggestions away", () => {
       const language = text("Language", { autoCompleteType: "new-password" });
 

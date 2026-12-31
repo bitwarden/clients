@@ -232,7 +232,10 @@ function readInContext(
   words: readonly string[],
   isPasswordInput: boolean,
 ): Found<FieldRole>[] {
-  const kept = outsideLongerPhrases(found);
+  const kept = outsideLongerPhrases(found).filter(
+    ({ phrase, first, last }) =>
+      !monthAndYear.test(phrase) || (words[first - 1] !== day && words[last + 1] !== day),
+  );
   const without = (phrases: ReadonlySet<string>) =>
     kept.filter(({ name, phrase }) => name !== "oneTimeCode" || !phrases.has(phrase));
 
@@ -277,6 +280,9 @@ function asksToSearch([firstWord]: readonly string[]): boolean {
 }
 
 const wordsBesideCode: ReadonlySet<string> = new Set(WordsBesideCode.flatMap(toWords));
+/** The formats of an expiry date, written without spaces. With a day beside it, it is another date. */
+const monthAndYear = /^(mmyy(yy)?|(yy)?yymm)$/;
+const day = "dd";
 const pin = "pin";
 const codeOnly: ReadonlySet<string> = new Set(["code"]);
 const weakCodePhrases: ReadonlySet<string> = new Set([...codeOnly, pin]);
