@@ -107,6 +107,13 @@ export interface CreateCredentialParams {
   /** Forwarded to user interface */
   fallbackSupported: boolean;
   /**
+   * The mediation requirement requested by the caller. `conditional` requests
+   * credential creation without prominent modal UI (e.g. passkey auto-upgrade
+   * after sign-in); Bitwarden cannot create a credential without user consent,
+   * so such requests are rejected instead of opening the save-passkey window.
+   */
+  mediation?: "silent" | "optional" | "required" | "conditional";
+  /**
    * This member specifies a time, in milliseconds, that the caller is willing to wait for the call to complete.
    * This is treated as a hint, and MAY be overridden by the client.
    **/

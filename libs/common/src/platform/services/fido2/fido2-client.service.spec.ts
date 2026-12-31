@@ -128,6 +128,30 @@ describe("FidoAuthenticatorService", () => {
         await rejects.toBeInstanceOf(DOMException);
       });
 
+      // Conditional mediation must not show prominent modal UI, and creating
+      // a vault credential requires consent, so the request is rejected
+      // promptly instead of opening the save-passkey window.
+      it("should reject conditional-mediation creation with NotAllowedError without invoking the authenticator", async () => {
+        const params = createParams({ mediation: "conditional" });
+
+        const result = async () => await client.createCredential(params, windowReference);
+
+        const rejects = expect(result).rejects;
+        await rejects.toMatchObject({ name: "NotAllowedError" });
+        await rejects.toBeInstanceOf(DOMException);
+        expect(authenticator.makeCredential).not.toHaveBeenCalled();
+      });
+
+      it("should still create a credential for optional mediation", async () => {
+        const params = createParams({ mediation: "optional" });
+        authenticator.makeCredential.mockResolvedValue(createAuthenticatorMakeResult());
+
+        const result = await client.createCredential(params, windowReference);
+
+        expect(result.credentialId).toBeTruthy();
+        expect(authenticator.makeCredential).toHaveBeenCalledTimes(1);
+      });
+
       // Spec: If the length of options.user.id is not between 1 and 64 bytes (inclusive) then return a TypeError.
       it("should throw error if user.id is too small", async () => {
         const params = createParams({ user: { id: "", displayName: "displayName", name: "name" } });
@@ -420,6 +444,7 @@ describe("FidoAuthenticatorService", () => {
           name: "name",
         },
         fallbackSupported: params.fallbackSupported ?? false,
+        mediation: params.mediation,
         timeout: params.timeout,
       };
     }
