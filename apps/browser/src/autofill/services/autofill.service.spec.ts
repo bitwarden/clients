@@ -589,6 +589,26 @@ describe("AutofillService", () => {
       });
     });
 
+    it("does nothing when the message sender has no associated tab", async () => {
+      // chrome.runtime.MessageSender.tab is optional: messages from extension
+      // pages (or other non-tab contexts) arrive without a tab, and injection
+      // must be skipped instead of throwing on `tab.id`.
+      await expect(
+        autofillService.injectAutofillScripts(undefined, sender.frameId, true),
+      ).resolves.toBeUndefined();
+
+      expect(BrowserApi.executeScriptInTab).not.toHaveBeenCalled();
+      expect(autofillLifecycleService.startMonitoringFrame).not.toHaveBeenCalled();
+    });
+
+    it("does nothing when the tab has no id", async () => {
+      await expect(
+        autofillService.injectAutofillScripts({} as chrome.tabs.Tab, sender.frameId, true),
+      ).resolves.toBeUndefined();
+
+      expect(BrowserApi.executeScriptInTab).not.toHaveBeenCalled();
+    });
+
     it("hands the injected frame to the lifecycle service to begin monitoring", async () => {
       await autofillService.injectAutofillScripts(sender.tab, sender.frameId, true);
 

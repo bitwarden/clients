@@ -248,16 +248,18 @@ export default class AutofillService implements AutofillServiceInterface {
    * found within the tab. Temporarily, will conditionally inject
    * the refactor of the core autofill script if the feature flag
    * is enabled.
-   * @param {chrome.tabs.Tab} tab
+   * @param {chrome.tabs.Tab | undefined} tab - may be undefined when the
+   *   requesting message sender is not associated with a tab (e.g. an
+   *   extension page), since `chrome.runtime.MessageSender.tab` is optional
    * @param {number} frameId
    * @param {boolean} triggeringOnPageLoad
    */
   async injectAutofillScripts(
-    tab: chrome.tabs.Tab,
+    tab: chrome.tabs.Tab | undefined,
     frameId = 0,
     triggeringOnPageLoad = true,
   ): Promise<void> {
-    const tabId = tab.id;
+    const tabId = tab?.id;
     if (tabId === undefined) {
       return;
     }

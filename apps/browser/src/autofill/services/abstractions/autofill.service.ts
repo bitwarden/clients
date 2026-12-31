@@ -90,7 +90,7 @@ export abstract class AutofillService {
   reloadAutofillScripts!: () => Promise<void>;
   /** Non-null asserted. */
   injectAutofillScripts!: (
-    tab: chrome.tabs.Tab,
+    tab: chrome.tabs.Tab | undefined,
     frameId?: number,
     triggeringOnPageLoad?: boolean,
   ) => Promise<void>;
