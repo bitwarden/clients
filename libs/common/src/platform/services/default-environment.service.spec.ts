@@ -195,6 +195,17 @@ describe("EnvironmentService", () => {
         const env = await firstValueFrom(sut.environment$);
         expect(env.getRegion()).toBe(Region.EU);
       });
+
+      it("falls back to global when a new context reads the cleared user environment state", async () => {
+        // The fake state skips the deserializer, but reading a cleared value from storage does not.
+        const storedState = USER_ENVIRONMENT_KEY.deserializer(null);
+        setGlobalData(Region.EU, new EnvironmentUrls());
+        stateProvider.singleUser.getFake(testUser, USER_ENVIRONMENT_KEY).nextState(storedState);
+        await switchUser(testUser);
+
+        const env = await firstValueFrom(sut.environment$);
+        expect(env.getRegion()).toBe(Region.EU);
+      });
     });
 
     it("returns user data", async () => {
