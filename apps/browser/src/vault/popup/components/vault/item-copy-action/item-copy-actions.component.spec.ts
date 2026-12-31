@@ -1,9 +1,11 @@
 import { CommonModule } from "@angular/common";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
-import { BehaviorSubject } from "rxjs";
+import { BehaviorSubject, of } from "rxjs";
 
+import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { RevealedCipherService } from "@bitwarden/common/vault/abstractions/revealed-cipher.service";
 import { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import { VaultCopyButtonsService, VaultItemCopyActionsComponent } from "@bitwarden/vault";
 
@@ -26,6 +28,8 @@ describe("ItemCopyActionsComponent", () => {
             t: (key: string) => key,
           } satisfies Partial<I18nService>,
         },
+        { provide: AccountService, useValue: { activeAccount$: of({ id: "user-1" }) } },
+        { provide: RevealedCipherService, useValue: { revealed$: () => of(new Map()) } },
         {
           provide: VaultCopyButtonsService,
           useValue: {
