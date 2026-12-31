@@ -7,7 +7,10 @@ import { UserId } from "@bitwarden/user-core";
 import { OrganizationService } from "../../../admin-console/abstractions/organization/organization.service.abstraction";
 import { Organization } from "../../../admin-console/models/domain/organization";
 import { AccountService } from "../../../auth/abstractions/account.service";
-import { BillingAccountProfileStateService } from "../../../billing/abstractions";
+import {
+  BillingAccountProfileStateService,
+  PremiumTrialStatus,
+} from "../../../billing/abstractions";
 import { ProductTierType } from "../../../billing/enums";
 import { FeatureFlag } from "../../../enums/feature-flag.enum";
 import { ConfigService } from "../../../platform/abstractions/config/config.service";
@@ -101,9 +104,16 @@ export class PhishingDetectionSettingsService implements PhishingDetectionSettin
         }
         return combineLatest([
           this.billingService.hasPremiumPersonally$(account.id).pipe(catchError(() => of(false))),
+          this.billingService.premiumTrial$(account.id).pipe(
+            map((trial) => trial?.status === PremiumTrialStatus.Active),
+            catchError(() => of(false)),
+          ),
           this.organizationService.organizations$(account.id).pipe(catchError(() => of([]))),
         ]).pipe(
-          map(([hasPremium, organizations]) => hasPremium || this.orgGrantsAccess(organizations)),
+          map(
+            ([hasPremium, isInPremiumTrial, organizations]) =>
+              hasPremium || isInPremiumTrial || this.orgGrantsAccess(organizations),
+          ),
           catchError(() => of(false)),
         );
       }),
