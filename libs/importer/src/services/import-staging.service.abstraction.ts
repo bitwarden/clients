@@ -4,7 +4,8 @@ import { ImportType } from "../models/import-options";
 import { ImportResult } from "../models/import-result";
 import { UpgradeImportType } from "../models/import-upgrade-options";
 import { ImportedFile } from "../models/imported-file";
-import { SdkImportCredentials } from "../sdk";
+import { OnePasswordAccountDetails } from "../models/onepassword-account";
+import { OpenedOnePasswordAccount, SdkImportCredentials } from "../sdk";
 
 import { ItemTypeCounts } from "./item-type-counts";
 
@@ -30,7 +31,9 @@ export type StagedImport =
       file: Uint8Array;
       credentials: SdkImportCredentials;
       importedFile?: ImportedFile;
-    };
+    }
+  /** Signed in and downloaded by the SDK, so the account waits for location to be submitted */
+  | { kind: "onepassword"; account: OnePasswordAccountDetails; opened: OpenedOnePasswordAccount };
 
 /** A KeePass import the SDK rejected on the location step, handed back to the step that chose the
  *  file so the user can fix it. In memory only: it holds the file, key file and password. */
@@ -41,6 +44,12 @@ export interface FileStepReturn {
   keyFile: { name: string; bytes: Uint8Array } | null;
   /** Which field shows the error, and the key and arguments of its message. */
   error: { field: "file" | "kdbxPassword"; messageKey: string; args?: string[] };
+}
+
+/** A 1Password import that failed on the location step, handed back to the account step to sign in
+ *  again: the SDK consumed the downloaded account. */
+export interface OnePasswordStepReturn {
+  account: OnePasswordAccountDetails;
 }
 
 export abstract class ImportStagingServiceAbstraction {
@@ -55,4 +64,9 @@ export abstract class ImportStagingServiceAbstraction {
   abstract takeFileStepReturn(): FileStepReturn | undefined;
   /** Zeroes and drops a returned import nobody took. */
   abstract discardFileStepReturn(): void;
+  /** Kept apart from the staged import, like the KeePass return. */
+  abstract returnToOnePasswordStep(state: OnePasswordStepReturn): void;
+  /** Hands the returned account over once. */
+  abstract takeOnePasswordStepReturn(): OnePasswordStepReturn | undefined;
+  abstract discardOnePasswordStepReturn(): void;
 }

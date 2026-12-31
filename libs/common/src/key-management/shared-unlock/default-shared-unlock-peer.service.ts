@@ -12,6 +12,7 @@ import { SharedUnlockClient, SharedUnlockPeer } from "@bitwarden/sdk-internal";
 import { LockService, LockSource, UnlockMethod, UnlockService } from "@bitwarden/unlock";
 
 import { AccountService } from "../../auth/abstractions/account.service";
+import { AuthService } from "../../auth/abstractions/auth.service";
 import { ClientType } from "../../enums";
 import { FeatureFlag } from "../../enums/feature-flag.enum";
 import { ConfigService } from "../../platform/abstractions/config/config.service";
@@ -51,6 +52,7 @@ export class DefaultSharedUnlockPeerService implements SharedUnlockPeerService {
     private unlockService: UnlockService,
     private configService: ConfigService,
     private stateProvider: StateProvider,
+    private authService: AuthService,
   ) {}
 
   async start(): Promise<void> {
@@ -62,6 +64,7 @@ export class DefaultSharedUnlockPeerService implements SharedUnlockPeerService {
       this.vaultTimeoutSettingsService,
       this.environmentService,
       this.stateProvider,
+      this.authService,
     );
 
     const peer = new SharedUnlockPeer(this.ipcService.client, sharedUnlockDriver);

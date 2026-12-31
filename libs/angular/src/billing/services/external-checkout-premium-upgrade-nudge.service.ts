@@ -21,6 +21,7 @@ import { EnvironmentService } from "@bitwarden/common/platform/abstractions/envi
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { SyncService } from "@bitwarden/common/platform/sync";
 import { UserId } from "@bitwarden/common/types/guid";
 import { DialogService, ToastService } from "@bitwarden/components";
 
@@ -39,6 +40,7 @@ export class ExternalCheckoutPremiumUpgradeNudgeService implements PremiumUpgrad
   private readonly toastService = inject(ToastService);
   private readonly i18nService = inject(I18nService);
   private readonly logService = inject(LogService);
+  private readonly syncService = inject(SyncService);
 
   async hasPremiumOrShowUpgradeNudge(
     options: PremiumUpgradeNudgeOptions,
@@ -47,13 +49,17 @@ export class ExternalCheckoutPremiumUpgradeNudgeService implements PremiumUpgrad
     const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
     // Read before Premium: a checkout return syncs Premium before it clears this record.
     const pending = await this.premiumCheckoutPendingService.getCheckoutPending(userId);
+    if (pending?.acknowledged) {
+      // The user may have paid and missed the Premium push, so check before offering an upgrade.
+      await this.syncService.fullSync(false);
+    }
     const hasPremium = await firstValueFrom(
       this.billingAccountProfileStateService.hasPremiumFromAnySource$(userId),
     );
     if (hasPremium) {
       return true;
     }
-    if (pending?.featureNameKey != null) {
+    if (pending?.featureNameKey != null && !pending.acknowledged) {
       return false;
     }
 
@@ -67,7 +73,9 @@ export class ExternalCheckoutPremiumUpgradeNudgeService implements PremiumUpgrad
           });
         },
       },
-      disableClose: this.platformUtilsService.getClientType() === ClientType.Browser,
+      disableClose:
+        this.platformUtilsService.getClientType() === ClientType.Browser &&
+        !options.closeOnBackdropClick,
     });
     if (onDismissed != null) {
       void firstValueFrom(dialogRef.closed).then(() => {
@@ -77,6 +85,11 @@ export class ExternalCheckoutPremiumUpgradeNudgeService implements PremiumUpgrad
       });
     }
     return false;
+  }
+
+  async openPremiumCheckout(checkoutFeatureNameKey?: string): Promise<void> {
+    const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
+    await this.launchCheckout(userId, { featureNameKey: checkoutFeatureNameKey });
   }
 
   private async launchCheckout(userId: UserId, context: PremiumCheckoutPending): Promise<boolean> {
