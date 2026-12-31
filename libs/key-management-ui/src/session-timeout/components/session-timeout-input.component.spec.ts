@@ -712,6 +712,34 @@ describe("SessionTimeoutInputComponent", () => {
         expect(component.form.controls.vaultTimeout.value).toBe(timeout);
       }),
     );
+
+    it.each([NINETY_MINUTES, FIFTEEN_MINUTES, VaultTimeoutStringType.Never])(
+      "should not call onChange when value %s is written",
+      fakeAsync((timeout: VaultTimeout) => {
+        const onChange = jest.fn();
+        component.registerOnChange(onChange);
+
+        component.writeValue(timeout);
+        flush();
+
+        expect(onChange).not.toHaveBeenCalled();
+      }),
+    );
+
+    it("should initialize custom fields when numeric value matches preset option", fakeAsync(() => {
+      component.writeValue(FOUR_HOURS);
+      flush();
+
+      expect(component.form.controls.custom.value).toEqual({ hours: 4, minutes: 0 });
+      expect(component.form.controls.custom.touched).toBe(true);
+    }));
+
+    it("should initialize custom fields to 8 hours when string value matches preset option", fakeAsync(() => {
+      component.writeValue(VaultTimeoutStringType.Never);
+      flush();
+
+      expect(component.form.controls.custom.value).toEqual({ hours: 8, minutes: 0 });
+    }));
   });
 
   describe("validate", () => {

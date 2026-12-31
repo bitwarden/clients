@@ -505,6 +505,70 @@ describe("SessionTimeoutSettingsComponent", () => {
       expect(setValueSpy).not.toHaveBeenCalled();
     }));
 
+    describe("while timeout changes are being saved", () => {
+      const NINE_HOURS = 540;
+      const NINETY_TWO_HOURS = 5520;
+
+      let timeout$: BehaviorSubject<VaultTimeout>;
+      let resolveSaves: (() => void)[];
+
+      beforeEach(fakeAsync(() => {
+        timeout$ = new BehaviorSubject<VaultTimeout>(mockInitialTimeout);
+        mockVaultTimeoutSettingsService.getVaultTimeoutByUserId$.mockReturnValue(timeout$);
+
+        resolveSaves = [];
+        mockVaultTimeoutSettingsService.setVaultTimeoutOptions.mockImplementation(
+          () => new Promise<void>((resolve) => resolveSaves.push(resolve)),
+        );
+
+        fixture.detectChanges();
+        flush();
+
+        // e.g. typing "9" and then "2" in the custom hours field
+        component.formGroup.controls.timeout.setValue(NINE_HOURS);
+        component.formGroup.controls.timeout.setValue(NINETY_TWO_HOURS);
+        flush();
+      }));
+
+      it("should not overwrite the form with previously saved timeouts", fakeAsync(() => {
+        timeout$.next(NINE_HOURS);
+        resolveSaves.shift()!();
+        flush();
+
+        expect(component.formGroup.controls.timeout.value).toBe(NINETY_TWO_HOURS);
+
+        timeout$.next(NINETY_TWO_HOURS);
+        resolveSaves.shift()!();
+        flush();
+
+        expect(component.formGroup.controls.timeout.value).toBe(NINETY_TWO_HOURS);
+        expect(mockVaultTimeoutSettingsService.setVaultTimeoutOptions).toHaveBeenCalledTimes(2);
+        expect(mockVaultTimeoutSettingsService.setVaultTimeoutOptions).toHaveBeenLastCalledWith(
+          mockUserId,
+          NINETY_TWO_HOURS,
+          mockInitialTimeoutAction,
+        );
+        expect(resolveSaves).toHaveLength(0);
+      }));
+
+      it("should sync form timeout with the stored timeout once all saves completed", fakeAsync(() => {
+        const policyAdjustedTimeout = 4320;
+
+        resolveSaves.shift()!();
+        flush();
+        timeout$.next(policyAdjustedTimeout);
+        flush();
+
+        expect(component.formGroup.controls.timeout.value).toBe(NINETY_TWO_HOURS);
+
+        resolveSaves.shift()!();
+        flush();
+
+        expect(component.formGroup.controls.timeout.value).toBe(policyAdjustedTimeout);
+        expect(mockVaultTimeoutSettingsService.setVaultTimeoutOptions).toHaveBeenCalledTimes(2);
+      }));
+    });
+
     it("should update availableTimeoutActions signal when service emits new actions", fakeAsync(() => {
       const actions$ = new BehaviorSubject<VaultTimeoutAction[]>([VaultTimeoutAction.Lock]);
       mockVaultTimeoutSettingsService.availableVaultTimeoutActions$.mockReturnValue(actions$);
