@@ -177,7 +177,11 @@ export class BitServeConfigurator extends OssServeConfigurator {
     router.get(
       "/sm/:organizationId/secrets",
       this.smOrgRoute(
-        async (ctx, org) => await SecretListCommand.create(sc).run(org, smQuery(ctx, "projectid")),
+        async (ctx, org) =>
+          await SecretListCommand.create(sc).run(org, smQuery(ctx, "projectid"), {
+            expiringWithin: smQuery(ctx, "expiringwithin"),
+            expired: smQuery(ctx, "expired"),
+          }),
       ),
     );
     router.get(

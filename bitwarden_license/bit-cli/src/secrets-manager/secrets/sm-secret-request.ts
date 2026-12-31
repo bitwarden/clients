@@ -3,11 +3,15 @@ import { Utils } from "@bitwarden/common/platform/misc/utils";
 
 import { parseSmId, readSmString } from "../sm-command.utils";
 
+import { readSmSecretExpiresAt } from "./sm-secret-expiration";
+
 export type SmSecretRequestFields = {
   key?: string;
   value?: string;
   note?: string;
   projectIds?: string[];
+  /** A UTC ISO date, or null to remove the expiration date. */
+  expiresAt?: string | null;
 };
 
 /**
@@ -34,6 +38,12 @@ export function readSmSecretRequest(
     return { error: projects.error };
   }
   fields.projectIds = projects.projectIds;
+
+  const expiration = readSmSecretExpiresAt(request);
+  if (expiration.error) {
+    return { error: expiration.error };
+  }
+  fields.expiresAt = expiration.expiresAt;
 
   return { fields };
 }

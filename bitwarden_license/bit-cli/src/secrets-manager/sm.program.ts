@@ -57,6 +57,12 @@ type OrgOptions = {
   organizationid: string;
 };
 
+type SecretListOptions = OrgOptions & {
+  projectid?: string;
+  expiringWithin?: string;
+  expired?: boolean;
+};
+
 type TrashOptions = OrgOptions & {
   all?: boolean;
 };
@@ -243,10 +249,17 @@ export class SmProgram extends BaseProgram {
           .description("List the secrets you can access in an organization or project.")
           .requiredOption(ORGANIZATION_ID_OPTION, ORGANIZATION_ID_DESCRIPTION)
           .option("--projectid <projectid>", "Only list secrets in this project")
+          .option("--expiring-within <days>", "Only list secrets that expire within this many days")
+          .option("--expired", "Only list secrets that have expired")
           .on("--help", () => {
             writeLn("\n  Notes:");
             writeLn("");
             writeLn("    Secret values are not included. Use `bw sm secret get` to read a value.");
+            writeLn("    `--expiring-within` does not include secrets that have already expired.");
+            writeLn(
+              "    With both `--expiring-within` and `--expired`, secrets matching either are",
+            );
+            writeLn("    listed. Secrets with no expiration date are left out by both.");
             writeLn("");
             writeLn("  Examples:");
             writeLn("");
@@ -254,14 +267,20 @@ export class SmProgram extends BaseProgram {
             writeLn(
               "    bw sm secret list --organizationid <organizationid> --projectid <projectid>",
             );
+            writeLn("    bw sm secret list --organizationid <organizationid> --expiring-within 30");
+            writeLn("    bw sm secret list --organizationid <organizationid> --expired");
             writeLn("", true);
           })
-          .action(async (options: OrgOptions & { projectid?: string }) => {
+          .action(async (options: SecretListOptions) => {
             await this.exitIfLocked();
             const response = await withSmOrganization(
               this.serviceContainer,
               options.organizationid,
-              (org) => SecretListCommand.create(this.serviceContainer).run(org, options.projectid),
+              (org) =>
+                SecretListCommand.create(this.serviceContainer).run(org, options.projectid, {
+                  expiringWithin: options.expiringWithin,
+                  expired: options.expired,
+                }),
             );
             this.processResponse(response);
           }),
@@ -299,6 +318,9 @@ export class SmProgram extends BaseProgram {
             writeLn("    `projects` (a list of objects with an `id`, as secret responses return)");
             writeLn("    is accepted instead of `projectIds`; do not send both.");
             writeLn("    Only organization admins can create a secret without a project.");
+            writeLn(
+              "    `expiresAt` is an optional ISO 8601 date, read as UTC when it has no offset.",
+            );
             writeLn("");
             writeLn("  Examples:");
             writeLn("");
@@ -327,12 +349,13 @@ export class SmProgram extends BaseProgram {
             writeLn("\n  Notes:");
             writeLn("");
             writeLn(
-              "    Only the `key`, `value`, `note`, and project (`projectIds`, or `projects`",
+              "    Only the `key`, `value`, `note`, `expiresAt`, and project (`projectIds`, or",
             );
             writeLn(
-              "    with an `id` per project; not both) properties in the request are changed;",
+              "    `projects` with an `id` per project; not both) properties in the request are",
             );
-            writeLn("    missing properties keep their current values.");
+            writeLn("    changed; missing properties keep their current values.");
+            writeLn("    Send `expiresAt` as null to remove the expiration date.");
             writeLn(
               "    Other properties printed by `get` are accepted only when unchanged; any other",
             );

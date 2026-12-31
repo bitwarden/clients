@@ -137,6 +137,7 @@ export const SM_READ_ONLY_PROPERTIES = [
   "id",
   "creationDate",
   "revisionDate",
+  "expirationStatus",
   "read",
   "write",
   "decryptionError",
@@ -150,7 +151,7 @@ export const SM_READ_ONLY_PROPERTIES = [
 export const SM_EDITABLE_PROPERTIES = {
   project: ["name"],
   "machine account": ["name"],
-  secret: ["key", "value", "note", "projectIds", "projects"],
+  secret: ["key", "value", "note", "projectIds", "projects", "expiresAt"],
 } as const;
 
 export type SmEditableEntity = keyof typeof SM_EDITABLE_PROPERTIES;

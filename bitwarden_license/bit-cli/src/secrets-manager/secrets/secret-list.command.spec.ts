@@ -1,6 +1,13 @@
 import { mock } from "jest-mock-extended";
 
-import { ProjectService, ProjectView, SecretListView, SecretService } from "@bitwarden/bit-sm";
+import {
+  ProjectService,
+  ProjectView,
+  SecretExpirationStatus,
+  SecretListView,
+  SecretService,
+} from "@bitwarden/bit-sm";
+import { Response } from "@bitwarden/cli/models/response";
 import { ListResponse } from "@bitwarden/cli/models/response/list.response";
 
 import { SmSecretResponse } from "../models/sm-secret.response";
@@ -82,5 +89,75 @@ describe("SecretListCommand", () => {
 
     expect(response.success).toBe(false);
     expect(response.message).toBe("The project was not found, or you do not have access to it.");
+  });
+  describe("expiration", () => {
+    const day = 24 * 60 * 60 * 1000;
+    const withExpiration = (id: string, offsetDays: number | null, status?: number) =>
+      Object.assign(new SecretListView(), {
+        id,
+        organizationId: smOrgId,
+        name: id,
+        projects: [],
+        expiresAt:
+          offsetDays == null ? null : new Date(Date.now() + offsetDays * day).toISOString(),
+        expirationStatus: status ?? null,
+      });
+    const never = withExpiration("never", null);
+    const expired = withExpiration("expired", -1, SecretExpirationStatus.Expired);
+    const soon = withExpiration("soon", 5, SecretExpirationStatus.ExpiringSoon);
+    const later = withExpiration("later", 60, SecretExpirationStatus.Active);
+    const keys = (response: Response) =>
+      ((response.data as ListResponse).data as SmSecretResponse[]).map((s) => s.key);
+
+    beforeEach(() => {
+      secretService.getSecrets.mockResolvedValue([never, expired, soon, later]);
+      secretService.getSecretsByProject.mockResolvedValue([expired, later]);
+    });
+
+    it("includes the expiration date and status", async () => {
+      const response = await command.run(smOrg);
+
+      const data = (response.data as ListResponse).data as SmSecretResponse[];
+      expect(data[0]).toMatchObject({ expiresAt: null, expirationStatus: null });
+      expect(data[1]).toMatchObject({ expiresAt: expired.expiresAt, expirationStatus: "expired" });
+      expect(data[2].expirationStatus).toBe("expiringSoon");
+      expect(data[3].expirationStatus).toBe("active");
+    });
+
+    it("lists only expired secrets with expired", async () => {
+      const response = await command.run(smOrg, undefined, { expired: true });
+
+      expect(keys(response)).toEqual(["expired"]);
+    });
+
+    it("lists only secrets expiring within the given days", async () => {
+      const response = await command.run(smOrg, undefined, { expiringWithin: "30" });
+
+      expect(keys(response)).toEqual(["soon"]);
+    });
+
+    it("lists secrets matching either filter when both are given", async () => {
+      const response = await command.run(smOrg, undefined, {
+        expiringWithin: "90",
+        expired: true,
+      });
+
+      expect(keys(response)).toEqual(["expired", "soon", "later"]);
+    });
+
+    it("combines the filters with a project", async () => {
+      const response = await command.run(smOrg, projectId, { expired: true });
+
+      expect(secretService.getSecretsByProject).toHaveBeenCalledWith(smOrgId, projectId);
+      expect(keys(response)).toEqual(["expired"]);
+    });
+
+    it("rejects an invalid number of days before calling the server", async () => {
+      const response = await command.run(smOrg, undefined, { expiringWithin: "soon" });
+
+      expect(response.success).toBe(false);
+      expect(response.message).toBe("`expiring-within` must be a whole number of days, 1 or more.");
+      expect(secretService.getSecrets).not.toHaveBeenCalled();
+    });
   });
 });

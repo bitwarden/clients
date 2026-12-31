@@ -47,6 +47,7 @@ export class SecretCreateCommand {
     view.projects = (secret.fields.projectIds ?? []).map((id) =>
       Object.assign(new SecretProjectView(), { id }),
     );
+    view.expiresAt = secret.fields.expiresAt ?? null;
 
     try {
       const created = await this.secretService.create(org.organizationId, view, undefined);

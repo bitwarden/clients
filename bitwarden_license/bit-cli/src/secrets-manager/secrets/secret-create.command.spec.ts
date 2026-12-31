@@ -1,6 +1,7 @@
 import { mock } from "jest-mock-extended";
 
 import { ProjectService, ProjectView, SecretService, SecretView } from "@bitwarden/bit-sm";
+import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 
 import {
   encodeSmRequest,
@@ -242,5 +243,54 @@ describe("SecretCreateCommand", () => {
 
     expect(response.success).toBe(false);
     expect(response.message).toBe("The project was not found, or you do not have access to it.");
+  });
+  it("creates the secret with an expiration date sent as UTC", async () => {
+    const response = await command.run(
+      smOrg,
+      encodeSmRequest({ key: "DB_PASSWORD", expiresAt: "2027-01-31T17:00:00+02:00" }),
+    );
+
+    expect(response.success).toBe(true);
+    expect(secretService.create).toHaveBeenCalledWith(
+      smOrgId,
+      expect.objectContaining({ expiresAt: "2027-01-31T15:00:00.000Z" }),
+      undefined,
+    );
+    expect(response.data).toMatchObject({ expiresAt: "2027-01-31T15:00:00.000Z" });
+  });
+
+  it("creates the secret without an expiration date when none is given", async () => {
+    await command.run(smOrg, encodeSmRequest({ key: "DB_PASSWORD", expiresAt: null }));
+
+    expect(secretService.create).toHaveBeenCalledWith(
+      smOrgId,
+      expect.objectContaining({ expiresAt: null }),
+      undefined,
+    );
+  });
+
+  it("rejects an expiration date that is not a date", async () => {
+    const response = await command.run(
+      smOrg,
+      encodeSmRequest({ key: "DB_PASSWORD", expiresAt: "next week" }),
+    );
+
+    expect(response.success).toBe(false);
+    expect(response.message).toContain("`expiresAt` must be an ISO 8601 date");
+    expect(secretService.create).not.toHaveBeenCalled();
+  });
+
+  it("reports the server's error for a date in the past", async () => {
+    secretService.create.mockRejectedValue(
+      new ErrorResponse({ Message: "Expiration date must be in the future." }, 400),
+    );
+
+    const response = await command.run(
+      smOrg,
+      encodeSmRequest({ key: "DB_PASSWORD", expiresAt: "2020-01-01" }),
+    );
+
+    expect(response.success).toBe(false);
+    expect(response.message).toBe("Expiration date must be in the future.");
   });
 });

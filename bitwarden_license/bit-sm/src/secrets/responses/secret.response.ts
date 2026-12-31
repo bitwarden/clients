@@ -1,5 +1,7 @@
 import { BaseResponse } from "@bitwarden/common/models/response/base.response";
 
+import { SecretExpirationStatus } from "../../models/secret-expiration-status";
+
 import { SecretProjectResponse } from "./secret-project.response";
 
 export class SecretResponse extends BaseResponse {
@@ -10,6 +12,8 @@ export class SecretResponse extends BaseResponse {
   note: string;
   creationDate: string;
   revisionDate: string;
+  expiresAt?: string | null;
+  expirationStatus?: SecretExpirationStatus | null;
 
   read: boolean;
   write: boolean;
@@ -25,6 +29,8 @@ export class SecretResponse extends BaseResponse {
     this.note = this.getResponseProperty("Note");
     this.creationDate = this.getResponseProperty("CreationDate");
     this.revisionDate = this.getResponseProperty("RevisionDate");
+    this.expiresAt = this.getResponseProperty("ExpiresAt");
+    this.expirationStatus = this.getResponseProperty("ExpirationStatus");
 
     this.read = this.getResponseProperty("Read");
     this.write = this.getResponseProperty("Write");

@@ -1,6 +1,11 @@
 import { SecretListView, SecretProjectView, SecretView } from "@bitwarden/bit-sm";
 import { BaseResponse } from "@bitwarden/cli/models/response/base.response";
 
+import {
+  SmSecretExpirationStatus,
+  smSecretExpirationStatus,
+} from "../secrets/sm-secret-expiration";
+
 export class SmSecretProjectResponse {
   id: string;
   name: string;
@@ -13,7 +18,8 @@ export class SmSecretProjectResponse {
 
 /**
  * A Secrets Manager secret. `value` and `note` are only present when a single secret is
- * fetched; list endpoints return names only.
+ * fetched; list endpoints return names only. `expiresAt` and `expirationStatus` are null when
+ * the secret has no expiration date.
  */
 export class SmSecretResponse implements BaseResponse {
   object = "sm-secret";
@@ -26,6 +32,8 @@ export class SmSecretResponse implements BaseResponse {
   projects: SmSecretProjectResponse[];
   creationDate: string;
   revisionDate: string;
+  expiresAt: string | null;
+  expirationStatus: SmSecretExpirationStatus | null;
   read: boolean;
   write: boolean;
 
@@ -40,6 +48,8 @@ export class SmSecretResponse implements BaseResponse {
     this.projects = (secret.projects ?? []).map((p) => new SmSecretProjectResponse(p));
     this.creationDate = secret.creationDate;
     this.revisionDate = secret.revisionDate;
+    this.expiresAt = secret.expiresAt ?? null;
+    this.expirationStatus = smSecretExpirationStatus(secret.expirationStatus);
     this.read = secret.read;
     this.write = secret.write;
   }
