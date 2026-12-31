@@ -28,3 +28,8 @@ libs/.github
 
 # Forked library files
 libs/common/src/types/deep-jsonify.ts
+
+# .NET e2e suite: NuGet-generated lock files and build output
+e2e/dotnet/**/packages.lock.json
+e2e/dotnet/**/bin/
+e2e/dotnet/**/obj/
