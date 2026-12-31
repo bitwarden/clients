@@ -11,8 +11,8 @@ A line marked `-` is a loss. The rule stays only if there is none, see Decision 
 
 ## 1. Before starting
 
-- [ ] 1.1 Score `heuristics` and `scoring` on top of `fix-single-cue-offers`; verify the figures in design.md or update them
-- [ ] 1.2 Look at the reasons for the 4 misses on T1 with `explainFields`; verify that design.md names the cause of each and says whether a rule here covers it
+- [x] 1.1 Score `heuristics` and `scoring` on top of `fix-single-cue-offers`; verify the figures in design.md or update them
+- [x] 1.2 Look at the reasons for the 4 misses on T1 with `explainFields`; verify that design.md names the cause of each and says whether a rule here covers it
 
 ## 2. Rules, one commit each
 

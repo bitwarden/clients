@@ -4,7 +4,7 @@
 
 See proposal.md for motivation. Scores are from form-corpus, a checkout beside this one, on `train` and `dev` sites; `test` was not used. T0 is synthetic patterns, T1 known hard pages, T2 ordinary and hand-picked sites, T3 pages that users reported. No site is named here, because reported sites must not appear in git.
 
-Right offers before this change and before `fix-single-cue-offers`:
+Right offers before this change, the same as before `fix-single-cue-offers`:
 
 |                                   | Heuristics | Scoring  |
 | --------------------------------- | ---------- | -------- |
@@ -29,7 +29,13 @@ And the 2 recovery misses:
 - The heading "Let's find your account" was read as a search, because "find" is a search word. "Recovery email address" as a label tells nothing about the form.
 - "Forgot your password?" stood before the email, not in a heading, and nothing else named recovery. A lone email then speaks for a newsletter.
 
-The 4 misses on T1 were not looked into. Two emails there have ids that name a new customer, on a page that also has a login.
+And the 4 misses on T1:
+
+| Cause                                                                                          | Fields | Covered here                                |
+| ---------------------------------------------------------------------------------------------- | ------ | ------------------------------------------- |
+| Email for new customers inside the form of the login, so both are judged as one                | 2      | No: it would take a category for each field |
+| Email with a phone number under "Create your account", outvoted by "login" in the path         | 1      | Decision 5                                  |
+| Lone email on a home page, with no word for an account in its form, its heading or its address | 1      | No: nothing tells it from a newsletter      |
 
 ## Goals / Non-Goals
 
@@ -97,4 +103,10 @@ If scoring makes more unwanted offers than the heuristics on this batch, it is n
 
 ## Results
 
-To be filled in while the rules are added, one column for each.
+All figures at the start are those under Context: `fix-single-cue-offers` changed none of them.
+
+Unwanted offers are T0 / T1 / T2 / T3. New accounts are right offers on T1 / T2 / T3, of 14 / 27 / 33. Recovery is of 24. Right offers and values filled are T2 / T3. "Lost" counts right offers and right values.
+
+| After | Unwanted offers | New accounts | Recovery | Right offers | Values    | Lost |
+| ----- | --------------- | ------------ | -------- | ------------ | --------- | ---- |
+| Start | 0 / 0 / 4 / 1   | 10 / 20 / 25 | 22       | 777 / 517    | 526 / 342 |      |
