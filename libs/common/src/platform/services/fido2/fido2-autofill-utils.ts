@@ -21,7 +21,11 @@ export async function getCredentialsForAutofill(
 
       // Credentials are stored as a GUID or b64 string with `b64.` prepended,
       // but we need to return them as a URL-safe base64 string
-      const credId = Utils.fromArrayToUrlB64(parseCredentialId(credential.credentialId));
+      const parsedId = parseCredentialId(credential.credentialId);
+      if (parsedId == null) {
+        return null;
+      }
+      const credId = Utils.fromArrayToUrlB64(parsedId);
 
       return {
         cipherId: cipher.id,
@@ -34,5 +38,6 @@ export async function getCredentialsForAutofill(
           cipher.login.username ||
           cipher.name!,
       } satisfies Fido2CredentialAutofillView;
-    });
+    })
+    .filter((v) => v != null);
 }

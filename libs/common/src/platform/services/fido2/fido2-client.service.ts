@@ -36,10 +36,10 @@ import { Utils } from "../../misc/utils";
 import { ScheduledTaskNames } from "../../scheduling/scheduled-task-name.enum";
 import { TaskSchedulerService } from "../../scheduling/task-scheduler.service";
 
+import { parseCredentialId } from "./credential-id-utils";
 import { isValidRpId } from "./domain-utils";
 import { algorithmById } from "./fido2-algorithms";
 import { Fido2Utils } from "./fido2-utils";
-import { guidToRawFormat } from "./guid-utils";
 
 const NoSupportedAlgorithms = "No supported key algorithms were found";
 
@@ -435,7 +435,7 @@ export class Fido2ClientService<
       }
 
       params.allowedCredentials = [
-        { id: Fido2Utils.arrayToString(guidToRawFormat(requestResult.credentialId)) },
+        { id: Fido2Utils.arrayToString(parseCredentialId(requestResult.credentialId)) },
       ];
       assumeUserPresence = true;
 
