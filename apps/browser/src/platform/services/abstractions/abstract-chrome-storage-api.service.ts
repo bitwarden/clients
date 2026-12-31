@@ -1,18 +1,25 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { filter, mergeMap } from "rxjs";
+import { filter, merge, mergeMap, Subject } from "rxjs";
 
 import {
   AbstractStorageService,
   ObservableStorageService,
+  StorageUpdate,
   StorageUpdateType,
 } from "@bitwarden/common/platform/abstractions/storage.service";
+import { newGuid } from "@bitwarden/guid";
 
 import { fromChromeEvent } from "../../browser/from-chrome-event";
 
 export const serializationIndicator = "__json__";
 
-export type SerializedValue = { [serializationIndicator]: true; value: string };
+export type SerializedValue = {
+  [serializationIndicator]: true;
+  value: string;
+  /** Differs on every save, see {@link AbstractChromeStorageService.save}. */
+  writeId?: string;
+};
 
 /**
  * Serializes the given object and decorates it to indicate it is serialized.
@@ -42,9 +49,11 @@ export default abstract class AbstractChromeStorageService
   implements AbstractStorageService, ObservableStorageService
 {
   updates$;
+  /** Removes of absent keys, for which browsers fire no `onChanged`. */
+  private absentRemoves = new Subject<StorageUpdate>();
 
   constructor(protected chromeStorageApi: chrome.storage.StorageArea) {
-    this.updates$ = fromChromeEvent(this.chromeStorageApi.onChanged).pipe(
+    const changes$ = fromChromeEvent(this.chromeStorageApi.onChanged).pipe(
       filter(([changes]) => {
         // Our storage services support changing only one key at a time. If more are changed, it's due to
         // reseeding storage and we should ignore the changes.
@@ -69,6 +78,8 @@ export default abstract class AbstractChromeStorageService
         });
       }),
     );
+
+    this.updates$ = merge(changes$, this.absentRemoves);
   }
 
   get valuesRequireDeserialization(): boolean {
@@ -95,6 +106,12 @@ export default abstract class AbstractChromeStorageService
     return (await this.get(key)) != null;
   }
 
+  /**
+   * Stores `obj` and emits on `updates$` in every context of the extension.
+   *
+   * Chromium fires no `onChanged` when the stored value stays the same. A new `writeId` makes each
+   * save a change.
+   */
   async save(key: string, obj: any): Promise<void> {
     obj = objToStore(obj);
 
@@ -103,7 +120,7 @@ export default abstract class AbstractChromeStorageService
       return this.remove(key);
     }
 
-    const keyedObj = { [key]: obj };
+    const keyedObj = { [key]: { ...obj, writeId: newGuid() } };
     return new Promise<void>((resolve, reject) => {
       this.chromeStorageApi.set(keyedObj, () => {
         if (chrome.runtime.lastError) {
@@ -115,14 +132,36 @@ export default abstract class AbstractChromeStorageService
     });
   }
 
+  /** Removes `key`. If it is absent, only this instance emits on `updates$`. */
   async remove(key: string): Promise<void> {
-    return new Promise<void>((resolve, reject) => {
+    // Both calls are made before awaiting, so a save made after this one cannot be overtaken.
+    const absent = this.isAbsent(key);
+    const removed = new Promise<void>((resolve, reject) => {
       this.chromeStorageApi.remove(key, () => {
         if (chrome.runtime.lastError) {
           return reject(chrome.runtime.lastError);
         }
 
         resolve();
+      });
+    });
+
+    await removed;
+
+    if (await absent) {
+      this.absentRemoves.next({ key, updateType: "remove" });
+    }
+  }
+
+  private isAbsent(key: string): Promise<boolean> {
+    return new Promise((resolve) => {
+      this.chromeStorageApi.get(key, (store) => {
+        // Without an answer, leave the update to `onChanged`.
+        if (chrome.runtime.lastError || store == null) {
+          return resolve(false);
+        }
+
+        resolve(!(key in store));
       });
     });
   }

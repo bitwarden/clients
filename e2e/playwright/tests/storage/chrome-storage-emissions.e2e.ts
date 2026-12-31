@@ -3,7 +3,8 @@
  * `chrome.storage.onChanged`, so the browser decides:
  *
  *   save ──▶ chrome.storage.set ──▶ browser ──▶ onChanged ──▶ updates$
- *                                      └─ Chromium stops here if the value is unchanged
+ *                                      └─ Chromium stops here if the value is unchanged,
+ *                                         so save stores a new writeId each time
  *
  * A probe extension records the emissions in the browser, see
  * apps/browser/src/platform/storage/storage-emission-probe.spec-util.ts.
@@ -138,17 +139,14 @@ const probeChromium = () => (chromiumReport ??= runProbe(CHROMIUM_MANIFEST, laun
 testEmissionContract(playwrightRunner, {
   name: "BrowserLocalStorageService on Chromium",
   record: async () => (await probeChromium()).local,
-  knownFailures: ["identicalSave", "absentRemove"],
 });
 
 testEmissionContract(playwrightRunner, {
   name: "BrowserMemoryStorageService on Chromium",
   record: async () => (await probeChromium()).session,
-  knownFailures: ["identicalSave", "absentRemove"],
 });
 
 testEmissionContract(playwrightRunner, {
   name: "BrowserLocalStorageService on Firefox",
   record: async () => (await runProbe(FIREFOX_MANIFEST, launchFirefox)).local,
-  knownFailures: ["absentRemove"],
 });
