@@ -48,23 +48,30 @@ export function applyMainWindowStyles(window: BrowserWindow, existingWindowState
 
   // need to guard against null/undefined values
 
-  if (existingWindowState?.width && existingWindowState?.height) {
-    window.setSize(Math.floor(existingWindowState.width), Math.floor(existingWindowState.height));
-  }
+  if (existingWindowState?.isMaximized) {
+    // The stored width/height/x/y are the pre-maximize bounds: updateWindowState
+    // never overwrites them while the window is maximized. Applying them here
+    // would shrink a maximized window back to its old size. That is what
+    // happened every time the app regained focus on macOS: `activate` triggers
+    // a tray restore, which calls WindowMain.show(), which reapplies these
+    // styles. Restore the maximized state instead.
+    // Note: a fullscreen window is stored as maximized (see updateWindowState),
+    // so it is restored as maximized, matching createWindow.
+    if (!window.isMaximized()) {
+      window.maximize();
+    }
+  } else {
+    if (existingWindowState?.width && existingWindowState?.height) {
+      window.setSize(Math.floor(existingWindowState.width), Math.floor(existingWindowState.height));
+    }
 
-  if (existingWindowState?.x && existingWindowState?.y) {
-    window.setPosition(Math.floor(existingWindowState.x), Math.floor(existingWindowState.y));
+    if (existingWindowState?.x && existingWindowState?.y) {
+      window.setPosition(Math.floor(existingWindowState.x), Math.floor(existingWindowState.y));
+    }
   }
 
   window.setWindowButtonVisibility?.(true);
   window.setMenuBarVisibility?.(true);
   window.setResizable(true);
   window.setAlwaysOnTop(false);
-
-  // We're currently not recovering the maximized state, mostly due to conflicts with hiding the window.
-  // window.setFullScreen(existingWindowState.isMaximized);
-
-  // if (existingWindowState.isMaximized) {
-  //   window.maximize();
-  // }
 }
