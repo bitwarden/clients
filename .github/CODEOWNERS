@@ -282,6 +282,8 @@ e2e/playwright/src/seeder/scenes/organization-access-rule.scene.ts  @bitwarden/t
 e2e/playwright/src/web/pam                                          @bitwarden/team-pam-dev @bitwarden/dept-qa @bitwarden/team-qa-coe-sdet
 e2e/playwright/tests/web/pam                                        @bitwarden/team-pam-dev @bitwarden/dept-qa @bitwarden/team-qa-coe-sdet
 libs/pam                                                 @bitwarden/team-pam-dev
+bitwarden_license/bit-cli/src/pam                                       @bitwarden/team-pam-dev
+bitwarden_license/bit-common/src/pam                                    @bitwarden/team-pam-dev
 
 # Passkey Team Files
 e2e/playwright/src/browser/passkey-popout.ts  @bitwarden/team-passkeys-dev @bitwarden/team-skunkworks @bitwarden/team-key-management-dev @bitwarden/dept-qa @bitwarden/team-qa-coe-sdet

@@ -13,6 +13,14 @@ import {
   DenyCommand,
   ListCommand,
 } from "./admin-console/device-approval";
+import { registerServeRoutes as registerApprovalsServeRoutes } from "./pam/approvals/serve";
+import { registerServeRoutes as registerConnectorsServeRoutes } from "./pam/connectors/serve";
+import { registerServeRoutes as registerLeasesServeRoutes } from "./pam/leases/serve";
+import { registerServeRoutes as registerRequestsServeRoutes } from "./pam/requests/serve";
+import { registerServeRoutes as registerRotationServeRoutes } from "./pam/rotation/serve";
+import { registerServeRoutes as registerRulesServeRoutes } from "./pam/rules/serve";
+import { registerServeRoutes as registerStatusServeRoutes } from "./pam/status/serve";
+import { registerServeRoutes as registerTargetsServeRoutes } from "./pam/targets/serve";
 import { AccessGetCommand } from "./secrets-manager/access/access-get.command";
 import { AccessGrantCommand } from "./secrets-manager/access/access-grant.command";
 import { AccessRevokeCommand } from "./secrets-manager/access/access-revoke.command";
@@ -64,7 +72,23 @@ export class BitServeConfigurator extends OssServeConfigurator {
 
     // Register bit endpoints
     this.serveDeviceApprovals(router);
+    this.servePam(router);
     this.serveSecretsManager(router);
+  }
+
+  /**
+   * Registers the `/pam` routes of every group, under the policy in `pam/README.md`. Each group
+   * fills in only its own `serve.ts`, so this list is the one shared edit a new group needs.
+   */
+  private servePam(router: Router) {
+    registerRequestsServeRoutes(router, this.serviceContainer);
+    registerLeasesServeRoutes(router, this.serviceContainer);
+    registerApprovalsServeRoutes(router, this.serviceContainer);
+    registerRulesServeRoutes(router, this.serviceContainer);
+    registerConnectorsServeRoutes(router, this.serviceContainer);
+    registerTargetsServeRoutes(router, this.serviceContainer);
+    registerRotationServeRoutes(router, this.serviceContainer);
+    registerStatusServeRoutes(router, this.serviceContainer);
   }
 
   private serveDeviceApprovals(router: Router) {
