@@ -185,16 +185,6 @@ export class DefaultLegacyCompatKeyService implements LegacyCompatKeyServiceAbst
   }
 
   @measured(PERF_TRACK_GROUP, PERF_TRACK)
-  async getFingerprint(fingerprintMaterial: string, publicKey: Uint8Array): Promise<string[]> {
-    if (publicKey == null) {
-      throw new Error("Public key is required to generate a fingerprint.");
-    }
-
-    await SdkLoadService.Ready;
-    return PureCrypto.calculate_fingerprint(fingerprintMaterial, publicKey).split("-");
-  }
-
-  @measured(PERF_TRACK_GROUP, PERF_TRACK)
   async makeKeyPair(key: SymmetricCryptoKey): Promise<[string, EncString]> {
     if (key == null) {
       throw new Error("'key' is a required parameter and must be non-null.");
