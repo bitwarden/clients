@@ -15,11 +15,13 @@ import { OrganizationResponse } from "@bitwarden/common/admin-console/models/res
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { DialogService, ItemModule, ToastService } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { Fingerprint, PureCrypto } from "@bitwarden/sdk-internal";
 
 import { DangerZoneComponent } from "../../../auth/settings/account/danger-zone.component";
 import { PreloadedEnglishI18nModule } from "../../../core/tests";
@@ -87,12 +89,28 @@ const mockKeyService = {
   orgKeys$: () => of({}),
 };
 
-// `AccountComponent` uses `makeKeyPair`; the nested `AccountFingerprintComponent` uses
-// `getFingerprint`. Both moved off `KeyService` onto `LegacyCompatKeyService`.
+// `AccountComponent` uses `makeKeyPair`, which moved off `KeyService` onto `LegacyCompatKeyService`.
 const mockLegacyCompatKeyService = {
   makeKeyPair: () => Promise.resolve(["publicKey", { encryptedString: "encryptedPrivateKey" }]),
-  getFingerprint: () => Promise.resolve(["acme", "fingerprint", "words", "here"]),
 };
+
+/** Returns a `beforeEach` that makes the SDK report `acme-fingerprint-words-here` as every fingerprint. Storybook does not load the SDK. */
+function stubFingerprint() {
+  return () => {
+    const ready = Object.getOwnPropertyDescriptor(SdkLoadService, "Ready")!;
+    const calculate = PureCrypto.calculate_fingerprint;
+    Object.defineProperty(SdkLoadService, "Ready", {
+      value: Promise.resolve(),
+      configurable: true,
+    });
+    PureCrypto.calculate_fingerprint = () => "acme-fingerprint-words-here" as Fingerprint;
+
+    return () => {
+      Object.defineProperty(SdkLoadService, "Ready", ready);
+      PureCrypto.calculate_fingerprint = calculate;
+    };
+  };
+}
 
 const mockRouter = { navigate: () => Promise.resolve(true) };
 
@@ -120,6 +138,7 @@ const mockOrganizationApiService = {
 export default {
   title: "Admin Console/Organizations/Settings/Account",
   component: AccountComponent,
+  beforeEach: stubFingerprint(),
   decorators: [
     moduleMetadata({
       declarations: [AccountComponent],

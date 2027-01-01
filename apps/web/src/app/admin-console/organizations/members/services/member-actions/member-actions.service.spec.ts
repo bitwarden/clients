@@ -23,6 +23,7 @@ import { OrganizationMetadataServiceAbstraction } from "@bitwarden/common/billin
 import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
 import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { OrganizationId } from "@bitwarden/common/types/guid";
@@ -31,10 +32,12 @@ import { DialogService } from "@bitwarden/components";
 import { newGuid } from "@bitwarden/guid";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
-import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { EncryptService } from "@bitwarden/legacy-crypto";
 import {
+  Fingerprint,
   OrganizationUserBulkResponse,
   OrganizationUserId,
+  PureCrypto,
   UnsignedSharedKeyNamespace,
 } from "@bitwarden/sdk-internal";
 
@@ -53,7 +56,6 @@ describe("MemberActionsService", () => {
   let sdkService: MockProxy<SdkService>;
   let i18nService: MockProxy<I18nService>;
   let keyService: MockProxy<KeyService>;
-  let legacyCompatKeyService: MockProxy<LegacyCompatKeyService>;
   let encryptService: MockProxy<EncryptService>;
   let membersClient: {
     send_staged_invites: jest.Mock;
@@ -84,7 +86,6 @@ describe("MemberActionsService", () => {
     i18nService = mock<I18nService>();
     i18nService.t.mockImplementation((key) => key);
     keyService = mock<KeyService>();
-    legacyCompatKeyService = mock<LegacyCompatKeyService>();
     encryptService = mock<EncryptService>();
 
     membersClient = {
@@ -138,7 +139,6 @@ describe("MemberActionsService", () => {
         { provide: ApiService, useValue: mock<ApiService>() },
         { provide: DialogService, useValue: mock<DialogService>() },
         { provide: KeyService, useValue: keyService },
-        { provide: LegacyCompatKeyService, useValue: legacyCompatKeyService },
         { provide: EncryptService, useValue: encryptService },
         { provide: LogService, useValue: mock<LogService>() },
         {
@@ -995,11 +995,15 @@ describe("MemberActionsService", () => {
     const badKeyMember = orgUser(newGuid(), newGuid());
 
     beforeEach(() => {
-      legacyCompatKeyService.getFingerprint.mockImplementation(async (userId) => {
+      Object.defineProperty(SdkLoadService, "Ready", {
+        value: Promise.resolve(),
+        configurable: true,
+      });
+      jest.spyOn(PureCrypto, "calculate_fingerprint").mockImplementation((userId) => {
         if (userId === badKeyMember.userId) {
           throw new Error("Can't parse key");
         }
-        return ["alpha", "bravo", userId];
+        return `alpha-bravo-${userId}` as Fingerprint;
       });
     });
 
@@ -1027,7 +1031,7 @@ describe("MemberActionsService", () => {
           fingerprint: `alpha-bravo-${withKeyMember.userId}`,
         },
       ]);
-      expect(legacyCompatKeyService.getFingerprint).toHaveBeenCalledWith(
+      expect(PureCrypto.calculate_fingerprint).toHaveBeenCalledWith(
         withKeyMember.userId,
         result.withKey[0].publicKey,
       );

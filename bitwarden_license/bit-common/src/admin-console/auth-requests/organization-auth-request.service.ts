@@ -9,8 +9,6 @@ import {
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { asUuid, SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
-// eslint-disable-next-line no-restricted-imports
-import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import {
   EncString as SdkEncString,
   OrganizationId as SdkOrganizationId,
@@ -25,7 +23,6 @@ import { PendingAuthRequestView } from "./pending-auth-request.view";
 export class OrganizationAuthRequestService {
   constructor(
     private organizationAuthRequestApiService: OrganizationAuthRequestApiService,
-    private legacyCompatKeyService: LegacyCompatKeyService,
     private organizationUserApiService: OrganizationUserApiService,
     private accountService: AccountService,
     private sdkService: SdkService,
@@ -40,8 +37,7 @@ export class OrganizationAuthRequestService {
   ): Promise<PendingAuthRequestWithFingerprintView[]> {
     return Promise.all(
       ((await this.listPendingRequests(organizationId)) ?? []).map(
-        async (r) =>
-          await PendingAuthRequestWithFingerprintView.fromView(r, this.legacyCompatKeyService),
+        async (r) => await PendingAuthRequestWithFingerprintView.fromView(r),
       ),
     );
   }

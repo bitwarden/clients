@@ -10,11 +10,13 @@ import { OrganizationUserStatusType } from "@bitwarden/common/admin-console/enum
 import { PermissionsApi } from "@bitwarden/common/admin-console/models/api/permissions.api";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { DIALOG_DATA } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
-import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { EncryptService } from "@bitwarden/legacy-crypto";
+import { Fingerprint, PureCrypto } from "@bitwarden/sdk-internal";
 
 import { PreloadedEnglishI18nModule } from "../../../../../core/tests";
 
@@ -60,9 +62,23 @@ const mockKeyService = {
   orgKeys$: () => of({ "org-1": {} }),
 };
 
-const mockLegacyCompatKeyService = {
-  getFingerprint: () => Promise.resolve(["apple", "mango", "orange", "lemon", "grape"]),
-};
+/** Returns a `beforeEach` that makes the SDK report `apple-mango-orange-lemon-grape` as every fingerprint. Storybook does not load the SDK. */
+function stubFingerprint() {
+  return () => {
+    const ready = Object.getOwnPropertyDescriptor(SdkLoadService, "Ready")!;
+    const calculate = PureCrypto.calculate_fingerprint;
+    Object.defineProperty(SdkLoadService, "Ready", {
+      value: Promise.resolve(),
+      configurable: true,
+    });
+    PureCrypto.calculate_fingerprint = () => "apple-mango-orange-lemon-grape" as Fingerprint;
+
+    return () => {
+      Object.defineProperty(SdkLoadService, "Ready", ready);
+      PureCrypto.calculate_fingerprint = calculate;
+    };
+  };
+}
 
 const mockEncryptService = {
   encapsulateKeyUnsigned: () => Promise.resolve({ encryptedString: "2.encrypted-key-data==" }),
@@ -91,13 +107,13 @@ const mockOrganizationUserService = {
 export default {
   title: "Admin Console/Organizations/Members/Bulk Actions/Bulk Confirm Dialog",
   component: BulkConfirmDialogComponent,
+  beforeEach: stubFingerprint(),
   decorators: [
     moduleMetadata({
       imports: [BulkConfirmDialogComponent],
       providers: [
         { provide: AccountService, useValue: mockAccountService },
         { provide: KeyService, useValue: mockKeyService },
-        { provide: LegacyCompatKeyService, useValue: mockLegacyCompatKeyService },
         { provide: EncryptService, useValue: mockEncryptService },
         { provide: OrganizationUserApiService, useValue: mockOrganizationUserApiService },
         { provide: OrganizationUserService, useValue: mockOrganizationUserService },

@@ -23,8 +23,6 @@ import {
   ToastService,
   IconModule,
 } from "@bitwarden/components";
-// eslint-disable-next-line no-restricted-imports
-import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import { HeaderModule } from "@bitwarden/web-vault/app/layouts/header/header.module";
 import { SharedModule } from "@bitwarden/web-vault/app/shared/shared.module";
 
@@ -42,7 +40,6 @@ import { SharedModule } from "@bitwarden/web-vault/app/shared/shared.module";
       provide: OrganizationAuthRequestService,
       deps: [
         OrganizationAuthRequestApiService,
-        LegacyCompatKeyService,
         OrganizationUserApiService,
         AccountService,
         SdkService,
