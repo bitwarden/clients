@@ -102,7 +102,7 @@ export class DefaultUserKeyRotationService implements UserKeyRotationService {
         ] as const;
       },
     );
-    this.logService.info("result", { emergencyAccessV1Memberships, organizationV1Memberships });
+    this.logService.debug("result", { emergencyAccessV1Memberships, organizationV1Memberships });
 
     return this.userCryptoDialogService.verifyTrust(
       organizationV1Memberships,

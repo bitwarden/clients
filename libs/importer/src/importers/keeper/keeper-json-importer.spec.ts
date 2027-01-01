@@ -652,6 +652,16 @@ describe("Keeper Json Importer", () => {
     });
   });
 
+  it("keeps the title of an item with an invalid ssh key out of the log", async () => {
+    const logService = mock<LogService>();
+    await new KeeperJsonImporter(configService, logService).parse(JSON.stringify(CliTestData));
+
+    const { uid } = CliTestData.records.find((record) => record.title === "Invalid SSH key")!;
+    const logged = JSON.stringify(logService.warning.mock.calls);
+    expect(logged).toContain(uid);
+    expect(logged).not.toContain("Invalid SSH key");
+  });
+
   it("should parse an invalid ssh key as secure note", async () => {
     [cliResult, webResult].forEach((result) => {
       // Cipher

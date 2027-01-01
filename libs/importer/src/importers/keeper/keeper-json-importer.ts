@@ -254,9 +254,7 @@ export class KeeperJsonImporter extends KeeperImporter implements Importer {
     try {
       cipher.sshKey = this.sshKeyImporter.import(privateKey, cipher.login.password);
     } catch {
-      this.logService.warning(
-        `Unable to import SSH key (id: ${record.uid}, title: ${record.title})`,
-      );
+      this.logService.warning(`Unable to import SSH key (id: ${record.uid})`);
       return false;
     }
 

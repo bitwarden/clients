@@ -98,6 +98,19 @@ describe("DefaultUserKeyRotationService", () => {
       );
     });
 
+    it("keeps the names of emergency contacts and organizations out of the log", async () => {
+      mockUserCryptoManagement.get_untrusted_memberships.mockResolvedValue({
+        emergency_access_memberships: [mockEmergencyAccessMembership],
+        organization_memberships: [mockOrganizationMembership],
+      });
+
+      await service.verifyTrust(mockUserId, "CreateIfNeeded");
+
+      const logged = JSON.stringify(mockLogService.info.mock.calls);
+      expect(logged).not.toContain(mockEmergencyAccessMembership.name);
+      expect(logged).not.toContain(mockOrganizationMembership.name);
+    });
+
     it("propagates a denied TrustVerificationResult from the dialog service", async () => {
       mockUserCryptoManagement.get_untrusted_memberships.mockResolvedValue({
         emergency_access_memberships: [mockEmergencyAccessMembership],
