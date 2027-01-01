@@ -198,7 +198,10 @@ export class Fido2Component implements OnInit, OnDestroy {
             );
             this.ciphers = (
               await this.fillCipherPolicy.ciphers(activeUserId, CipherUse.PasskeyRegistration)
-            ).filter((cipher) => cipher.type === CipherType.Login && !cipher.isDeleted);
+            ).filter(
+              (cipher) =>
+                cipher.type === CipherType.Login && !cipher.isDeleted && !cipher.isArchived,
+            );
 
             this.displayedCiphers = this.ciphers.filter(
               (cipher) =>
