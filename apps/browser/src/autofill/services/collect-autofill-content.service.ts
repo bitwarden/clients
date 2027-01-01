@@ -1677,11 +1677,9 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
     const unownedTopLayerItems = this.autofillOverlayContentService?.getUnownedTopLayerItems(true);
 
     if (unownedTopLayerItems?.length) {
-      for (const unownedElement of unownedTopLayerItems) {
-        if (this.shouldListenToTopLayerCandidate(unownedElement)) {
-          this.setupTopLayerCandidateListener(unownedElement);
-        }
-      }
+      this.setupTopLayerCandidateListeners(
+        unownedTopLayerItems.filter(this.shouldListenToTopLayerCandidate),
+      );
     }
   };
 
@@ -1824,9 +1822,7 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
 
     requestIdleCallbackPolyfill(
       () => {
-        for (const element of drainingTopLayer) {
-          this.setupTopLayerCandidateListener(element);
-        }
+        this.setupTopLayerCandidateListeners(drainingTopLayer);
         if (childListNeeded) {
           // Full rebuild re-reads every attribute, so the per-attribute path is redundant here.
           this.requirePageDetailsUpdate();
@@ -1937,25 +1933,41 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
     return false;
   }
 
-  private setupTopLayerCandidateListener = (element: Element) => {
+  /**
+   * Listens for the given top-layer candidates being opened, then refreshes the inline menu
+   * position once for the whole batch. Refreshing per candidate would count each closed popover
+   * or dialog on the page as an attempt by the page to take over the top layer.
+   */
+  private setupTopLayerCandidateListeners = (elements: Iterable<Element>) => {
     const overlayService = this.autofillOverlayContentService;
-    if (overlayService !== undefined) {
-      if (!overlayService.isElementInlineMenu(element)) {
-        if (!this.topLayerListenedElements.has(element)) {
-          this.topLayerListenedElements.add(element);
-          const toggleListener = (event: Event) => {
-            if ((event as ToggleEvent).newState === "open") {
-              // Add a slight delay (but faster than a user's reaction), to ensure the layer
-              // positioning happens after any triggered toggle has completed.
-              setTimeout(() => {
-                overlayService.refreshMenuLayerPosition();
-              }, 100);
-            }
-          };
-          element.addEventListener("toggle", toggleListener);
-        }
-        overlayService.refreshMenuLayerPosition();
+    if (overlayService === undefined) {
+      return;
+    }
+
+    let hasCandidate = false;
+    for (const element of elements) {
+      if (overlayService.isElementInlineMenu(element)) {
+        continue;
       }
+
+      hasCandidate = true;
+      if (!this.topLayerListenedElements.has(element)) {
+        this.topLayerListenedElements.add(element);
+        const toggleListener = (event: Event) => {
+          if ((event as ToggleEvent).newState === "open") {
+            // Add a slight delay (but faster than a user's reaction), to ensure the layer
+            // positioning happens after any triggered toggle has completed.
+            setTimeout(() => {
+              overlayService.refreshMenuLayerPosition();
+            }, 100);
+          }
+        };
+        element.addEventListener("toggle", toggleListener);
+      }
+    }
+
+    if (hasCandidate) {
+      overlayService.refreshMenuLayerPosition();
     }
   };
 

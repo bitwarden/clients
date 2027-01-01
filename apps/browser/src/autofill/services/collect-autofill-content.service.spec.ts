@@ -4451,7 +4451,7 @@ describe("CollectAutofillContentService", () => {
         .spyOn(autofillOverlayContentService, "refreshMenuLayerPosition")
         .mockImplementation();
 
-      collectAutofillContentService["setupTopLayerCandidateListener"](pagePopoverElement);
+      collectAutofillContentService["setupTopLayerCandidateListeners"]([pagePopoverElement]);
       expect(refreshMenuLayerPositionSpy).toHaveBeenCalledTimes(1);
 
       const toggleEvent = new Event("toggle");
@@ -4467,12 +4467,62 @@ describe("CollectAutofillContentService", () => {
         .spyOn(autofillOverlayContentService, "refreshMenuLayerPosition")
         .mockImplementation();
 
-      collectAutofillContentService["setupTopLayerCandidateListener"](inlineMenuElement);
+      collectAutofillContentService["setupTopLayerCandidateListeners"]([inlineMenuElement]);
 
       expect(refreshMenuLayerPositionSpy).not.toHaveBeenCalled();
       expect(collectAutofillContentService["topLayerListenedElements"].has(inlineMenuElement)).toBe(
         false,
       );
+    });
+
+    describe("with several closed candidates on the page", () => {
+      let candidates: HTMLElement[];
+      let refreshMenuLayerPositionSpy: jest.SpyInstance;
+
+      beforeEach(() => {
+        jest.useFakeTimers();
+        candidates = [
+          ...Array.from({ length: 4 }, () => {
+            const popover = document.createElement("div");
+            popover.setAttribute("popover", "");
+            return popover;
+          }),
+          ...Array.from({ length: 4 }, () => document.createElement("dialog")),
+        ];
+        document.body.append(...candidates);
+        refreshMenuLayerPositionSpy = jest
+          .spyOn(autofillOverlayContentService, "refreshMenuLayerPosition")
+          .mockImplementation();
+      });
+
+      const expectListenersOnAllCandidates = () => {
+        for (const candidate of candidates) {
+          expect(collectAutofillContentService["topLayerListenedElements"].has(candidate)).toBe(
+            true,
+          );
+        }
+      };
+
+      it("refreshes the inline menu layer position once when setting up the initial listeners", () => {
+        jest
+          .spyOn(autofillOverlayContentService, "getUnownedTopLayerItems")
+          .mockReturnValue(candidates);
+
+        collectAutofillContentService["setupInitialTopLayerListeners"]();
+
+        expectListenersOnAllCandidates();
+        expect(refreshMenuLayerPositionSpy).toHaveBeenCalledTimes(1);
+      });
+
+      it("refreshes the inline menu layer position once when they are added together", () => {
+        collectAutofillContentService["pendingTopLayerTargets"] = new Set(candidates);
+
+        collectAutofillContentService["processMutations"]();
+        jest.runAllTimers();
+
+        expectListenersOnAllCandidates();
+        expect(refreshMenuLayerPositionSpy).toHaveBeenCalledTimes(1);
+      });
     });
   });
 
