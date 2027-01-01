@@ -106,5 +106,14 @@ describe("BrowserInitialInstallService", () => {
         expect(createNewTabSpy).not.toHaveBeenCalled();
       },
     );
+
+    it("does not open the welcome page when the suppressOnboarding flag is on", async () => {
+      getInstallTypeSpy.mockResolvedValue(ExtensionInstallType.Development);
+      flagEnabledMock.mockImplementation((flag) => flag === "suppressOnboarding");
+
+      await service.displayWelcomePage();
+
+      expect(createNewTabSpy).not.toHaveBeenCalled();
+    });
   });
 });

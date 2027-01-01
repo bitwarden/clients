@@ -4,6 +4,8 @@
 export type SharedFlags = {
   sdk?: boolean;
   prereleaseBuild?: boolean;
+  /** Hides onboarding prompts, whatever the server's settings. Set in builds for e2e tests. */
+  suppressOnboarding?: boolean;
 };
 
 // required to avoid linting errors when there are no flags

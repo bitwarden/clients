@@ -28,6 +28,7 @@
     "build": "npm run build:oss",
     "build:beta": "cross-env CHANNEL=beta npm run build",
     "build:dev": "npm run build:oss:dev",
+    "build:e2e": "cross-env CHANNEL=e2e npm run build:dev",
     "build:preload": "npm run build:oss:preload",
     "build:preload:dev": "npm run build:oss:preload:dev",
     "build:preload:watch": "npm run build:oss:preload:watch",
