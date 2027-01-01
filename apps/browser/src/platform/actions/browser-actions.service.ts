@@ -32,9 +32,17 @@ export class BrowserActionsService implements ActionsService {
           }
           break;
         }
-        case DeviceType.SafariExtension:
+        case DeviceType.SafariExtension: {
+          const browserAction = BrowserApi.getBrowserAction();
+
+          if ("openPopup" in browserAction && typeof browserAction.openPopup === "function") {
+            await browserAction.openPopup();
+            return;
+          }
+
           await SafariApp.sendMessageToApp("showPopover", null, true);
           return;
+        }
         default:
           this.logService.warning(
             `Tried to open the popup from an unsupported device type: ${DeviceType[deviceType]}`,
