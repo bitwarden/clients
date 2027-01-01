@@ -188,6 +188,19 @@ export class OverlayBackground implements OverlayBackgroundInterface {
   private isInlineMenuListVisible: boolean = false;
   private showPasskeysLabelsWithinInlineMenu: boolean = false;
   private passkeyAuthTabId: number | null = null;
+  private readonly iconDataUrlCache = new Map<string, Promise<string | null>>();
+  private static readonly maxIconCacheSize = 200;
+  private static readonly maxIconBytes = 256 * 1024;
+  private static readonly iconFetchTimeoutMs = 3000;
+  private static readonly allowedIconContentTypes = new Set([
+    "image/png",
+    "image/x-icon",
+    "image/vnd.microsoft.icon",
+    "image/jpeg",
+    "image/gif",
+    "image/webp",
+    "image/avif",
+  ]);
   private readonly validPortConnections: Set<string> = new Set([
     AutofillOverlayPort.Button,
     AutofillOverlayPort.ButtonMessageConnector,
@@ -675,7 +688,122 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     this.currentInlineMenuCiphersCount = this.inlineMenuFilterIsActive
       ? unfilteredInlineMenuCiphersArray.length
       : inlineMenuCipherData.length;
+
+    if (this.platformUtilsService.isFirefox()) {
+      await this.resolveInlineMenuIcons(inlineMenuCipherData);
+    }
+
     return inlineMenuCipherData;
+  }
+
+  /**
+   * Fetches inline menu icons in the background context on Firefox and replaces URLs with data URLs.
+   *
+   * Fetching inside the visited page's iframe partitions mTLS client certificate decisions by site,
+   * causing Firefox to re-prompt on every new origin. On failure, `image` is cleared so the menu
+   * falls back to the globe icon without issuing a partitioned request.
+   */
+  private async resolveInlineMenuIcons(ciphers: InlineMenuCipherData[]): Promise<void> {
+    const uniqueUrls = new Set<string>();
+    for (const cipher of ciphers) {
+      if (cipher.icon?.image) {
+        uniqueUrls.add(cipher.icon.image);
+      }
+    }
+    if (uniqueUrls.size === 0) {
+      return;
+    }
+
+    const resolved = new Map<string, string | null>();
+    await Promise.all(
+      Array.from(uniqueUrls, async (url) => {
+        resolved.set(url, await this.getIconDataUrl(url));
+      }),
+    );
+
+    for (const cipher of ciphers) {
+      if (cipher.icon?.image) {
+        cipher.icon.image = resolved.get(cipher.icon.image) ?? null;
+      }
+    }
+  }
+
+  /**
+   * Fetches an icon URL from the background context and caches successful raster data URLs.
+   * Failed, oversized, timed-out, or non-allowlisted responses are evicted so transient errors
+   * are retried on later opens.
+   */
+  private getIconDataUrl(url: string): Promise<string | null> {
+    let parsedUrl: URL;
+    try {
+      parsedUrl = new URL(url);
+    } catch {
+      return Promise.resolve(null);
+    }
+    if (parsedUrl.protocol !== "https:" && parsedUrl.protocol !== "http:") {
+      return Promise.resolve(null);
+    }
+
+    const cached = this.iconDataUrlCache.get(url);
+    if (cached !== undefined) {
+      // Refresh insertion order for LRU eviction.
+      this.iconDataUrlCache.delete(url);
+      this.iconDataUrlCache.set(url, cached);
+      return cached;
+    }
+
+    if (this.iconDataUrlCache.size >= OverlayBackground.maxIconCacheSize) {
+      const oldestKey = this.iconDataUrlCache.keys().next().value;
+      if (oldestKey !== undefined) {
+        this.iconDataUrlCache.delete(oldestKey);
+      }
+    }
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), OverlayBackground.iconFetchTimeoutMs);
+
+    const request = fetch(parsedUrl.href, {
+      credentials: "omit",
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        if (!response.ok) {
+          return null;
+        }
+        const contentType = response.headers
+          .get("Content-Type")
+          ?.split(";")[0]
+          .trim()
+          .toLowerCase();
+        if (!contentType || !OverlayBackground.allowedIconContentTypes.has(contentType)) {
+          return null;
+        }
+        const contentLengthHeader = response.headers.get("Content-Length");
+        if (
+          contentLengthHeader !== null &&
+          Number(contentLengthHeader) > OverlayBackground.maxIconBytes
+        ) {
+          return null;
+        }
+        const buffer = await response.arrayBuffer();
+        if (buffer.byteLength === 0 || buffer.byteLength > OverlayBackground.maxIconBytes) {
+          return null;
+        }
+        return `data:${contentType};base64,${Utils.fromBufferToB64(buffer)}`;
+      })
+      .catch(() => null)
+      .finally(() => {
+        clearTimeout(timeoutId);
+      })
+      .then((dataUrl) => {
+        if (dataUrl === null) {
+          this.iconDataUrlCache.delete(url);
+        }
+        return dataUrl;
+      });
+
+    this.iconDataUrlCache.set(url, request);
+    return request;
   }
 
   /**

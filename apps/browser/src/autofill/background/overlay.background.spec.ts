@@ -5024,4 +5024,214 @@ describe("OverlayBackground", () => {
       expect(overlayBackground["inlineMenuButtonPort"]).toBeNull();
     });
   });
+
+  describe("Firefox inline menu icon resolution", () => {
+    const iconsServerUrl = "https://icons.example.com";
+    const iconUrl = `${iconsServerUrl}/github.com/icon.png`;
+    const originalFetch = global.fetch;
+    let fetchMock: jest.Mock;
+
+    const createImageResponse = (
+      bytes: number[],
+      contentType = "image/png; charset=utf-8",
+      contentLength?: string,
+    ) => ({
+      ok: true,
+      headers: {
+        get: (name: string) => {
+          if (name === "Content-Type") {
+            return contentType;
+          }
+          if (name === "Content-Length" && contentLength !== undefined) {
+            return contentLength;
+          }
+          return null;
+        },
+      },
+      arrayBuffer: async () => new Uint8Array(bytes).buffer,
+    });
+
+    const createCipherData = (image: string | null) => ({
+      id: "cipher-1",
+      name: "GitHub",
+      type: CipherType.Login,
+      reprompt: CipherRepromptType.None,
+      favorite: false,
+      icon: { imageEnabled: true, image, fallbackImage: "", icon: "bwi-globe" },
+    });
+
+    const setupSingleLoginCipher = () => {
+      showFaviconsMock$.next(true);
+      const mockEnv = mock<Environment>();
+      mockEnv.getIconsUrl.mockReturnValue(iconsServerUrl);
+      environmentService.environment$ = new BehaviorSubject(mockEnv);
+      const cipherView = new CipherView();
+      cipherView.id = "cipher-1";
+      cipherView.name = "GitHub";
+      cipherView.type = CipherType.Login;
+      cipherView.login = {
+        uris: [{ uri: "https://github.com" }],
+        username: "u",
+        password: "p",
+      } as any;
+      overlayBackground["inlineMenuCiphers"] = new Map([["inline-1", cipherView]]);
+      overlayBackground["focusedFieldData"] = createFocusedFieldDataMock({
+        inlineMenuFillType: CipherType.Login,
+      });
+    };
+
+    beforeEach(() => {
+      fetchMock = jest.fn();
+      global.fetch = fetchMock;
+      overlayBackground["iconDataUrlCache"].clear();
+    });
+
+    afterEach(() => {
+      global.fetch = originalFetch;
+      jest.useRealTimers();
+    });
+
+    it("fetches icons in background as data URLs on Firefox and caches successful results", async () => {
+      const iconBytes = [137, 80, 78, 71];
+      fetchMock.mockResolvedValueOnce(createImageResponse(iconBytes));
+      platformUtilsService.isFirefox.mockReturnValue(true);
+
+      const first = [createCipherData(iconUrl), createCipherData(iconUrl)];
+      await overlayBackground["resolveInlineMenuIcons"](first);
+
+      const expectedDataUrl = `data:image/png;base64,${Utils.fromBufferToB64(new Uint8Array(iconBytes).buffer)}`;
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(fetchMock).toHaveBeenCalledWith(iconUrl, {
+        credentials: "omit",
+        signal: expect.any(AbortSignal),
+      });
+      expect(first[0].icon.image).toBe(expectedDataUrl);
+      expect(first[1].icon.image).toBe(expectedDataUrl);
+
+      const second = [createCipherData(iconUrl)];
+      await overlayBackground["resolveInlineMenuIcons"](second);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(second[0].icon.image).toBe(expectedDataUrl);
+    });
+
+    it("resolves icons through getInlineMenuCipherData on Firefox", async () => {
+      const iconBytes = [137, 80, 78, 71];
+      fetchMock.mockResolvedValueOnce(createImageResponse(iconBytes));
+      platformUtilsService.isFirefox.mockReturnValue(true);
+      setupSingleLoginCipher();
+
+      const result = await overlayBackground["getInlineMenuCipherData"]();
+
+      const expectedDataUrl = `data:image/png;base64,${Utils.fromBufferToB64(new Uint8Array(iconBytes).buffer)}`;
+      expect(result).toHaveLength(1);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(result[0].icon.image).toBe(expectedDataUrl);
+    });
+
+    it("clears icon.image and evicts cache on network error so later opens retry", async () => {
+      const iconBytes = [1, 2, 3, 4];
+      fetchMock
+        .mockRejectedValueOnce(new Error("network error"))
+        .mockResolvedValueOnce(createImageResponse(iconBytes, "image/x-icon"));
+
+      const first = [createCipherData(iconUrl)];
+      await overlayBackground["resolveInlineMenuIcons"](first);
+      expect(first[0].icon.image).toBeNull();
+      expect(overlayBackground["iconDataUrlCache"].has(iconUrl)).toBe(false);
+
+      const second = [createCipherData(iconUrl)];
+      await overlayBackground["resolveInlineMenuIcons"](second);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(second[0].icon.image).toBe(
+        `data:image/x-icon;base64,${Utils.fromBufferToB64(new Uint8Array(iconBytes).buffer)}`,
+      );
+    });
+
+    it.each([
+      [
+        "non-ok status",
+        {
+          ok: false,
+          headers: { get: () => "image/png" },
+          arrayBuffer: async () => new Uint8Array([1]).buffer,
+        },
+      ],
+      ["HTML content type", createImageResponse([60, 104, 116, 109, 108], "text/html")],
+      ["SVG content type", createImageResponse([60, 115, 118, 103], "image/svg+xml")],
+      ["malformed image subtype", createImageResponse([1, 2], "image/foo)bar")],
+      ["empty body", createImageResponse([], "image/png")],
+      [
+        "oversized Content-Length",
+        createImageResponse([1, 2], "image/png", String(OverlayBackground["maxIconBytes"] + 1)),
+      ],
+      [
+        "oversized body",
+        createImageResponse(new Array(OverlayBackground["maxIconBytes"] + 1).fill(1), "image/png"),
+      ],
+    ])("clears icon.image and evicts cache for %s", async (_label, response) => {
+      fetchMock.mockResolvedValueOnce(response);
+
+      const ciphers = [createCipherData(iconUrl)];
+      await overlayBackground["resolveInlineMenuIcons"](ciphers);
+
+      expect(ciphers[0].icon.image).toBeNull();
+      expect(overlayBackground["iconDataUrlCache"].has(iconUrl)).toBe(false);
+    });
+
+    it("rejects non-http(s) icon URLs without calling fetch", async () => {
+      const result = await overlayBackground["getIconDataUrl"]("javascript:alert(1)");
+
+      expect(result).toBeNull();
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it("aborts slow icon fetches after the timeout and evicts cache", async () => {
+      jest.useFakeTimers();
+      fetchMock.mockImplementationOnce(
+        (_url: string, init: RequestInit) =>
+          new Promise((_resolve, reject) => {
+            init.signal?.addEventListener("abort", () => reject(new Error("aborted")));
+          }),
+      );
+
+      const promise = overlayBackground["getIconDataUrl"](iconUrl);
+      jest.advanceTimersByTime(OverlayBackground["iconFetchTimeoutMs"]);
+      const result = await promise;
+
+      expect(result).toBeNull();
+      expect(overlayBackground["iconDataUrlCache"].has(iconUrl)).toBe(false);
+    });
+
+    it("evicts the least recently used icon when the cache reaches maxIconCacheSize", async () => {
+      const cache = overlayBackground["iconDataUrlCache"];
+      const maxSize = OverlayBackground["maxIconCacheSize"];
+      for (let i = 0; i < maxSize; i++) {
+        cache.set(
+          `https://icons.example.com/site-${i}.com/icon.png`,
+          Promise.resolve("data:image/png;base64,AA=="),
+        );
+      }
+      // Touch site-0 so site-1 becomes the least recently used entry.
+      await overlayBackground["getIconDataUrl"]("https://icons.example.com/site-0.com/icon.png");
+      fetchMock.mockResolvedValueOnce(createImageResponse([1, 2, 3, 4], "image/png"));
+
+      await overlayBackground["getIconDataUrl"](iconUrl);
+
+      expect(cache.size).toBe(maxSize);
+      expect(cache.has("https://icons.example.com/site-0.com/icon.png")).toBe(true);
+      expect(cache.has("https://icons.example.com/site-1.com/icon.png")).toBe(false);
+      expect(cache.has(iconUrl)).toBe(true);
+    });
+
+    it("leaves icon.image as the original URL and skips fetch on non-Firefox browsers", async () => {
+      platformUtilsService.isFirefox.mockReturnValue(false);
+      setupSingleLoginCipher();
+
+      const result = await overlayBackground["getInlineMenuCipherData"]();
+
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(result).toHaveLength(1);
+      expect(result[0].icon.image).toBe(iconUrl);
+    });
+  });
 });
