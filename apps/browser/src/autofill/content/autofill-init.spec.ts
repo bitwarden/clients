@@ -712,6 +712,64 @@ describe("AutofillInit", () => {
             { isFieldCurrentlyFilling: false },
           );
         });
+
+        it("resets isFieldCurrentlyFilling to false even if fillForm rejects", async () => {
+          jest.useFakeTimers();
+          jest
+            .spyOn(autofillInit["insertAutofillContentService"], "fillForm")
+            .mockRejectedValueOnce(new Error("fill failed"));
+
+          await expect(
+            autofillInit["fillForm"]({
+              command: "fillForm",
+              fillScript,
+              pageDetailsUrl: window.location.href,
+            }),
+          ).rejects.toThrow("fill failed");
+          jest.advanceTimersByTime(300);
+
+          expect(sendExtensionMessageSpy).toHaveBeenNthCalledWith(
+            1,
+            "updateIsFieldCurrentlyFilling",
+            { isFieldCurrentlyFilling: true },
+          );
+          expect(sendExtensionMessageSpy).toHaveBeenNthCalledWith(
+            2,
+            "updateIsFieldCurrentlyFilling",
+            { isFieldCurrentlyFilling: false },
+          );
+        });
+
+        it("cancels a pending fill reset timeout when a new fill starts", async () => {
+          jest.useFakeTimers();
+
+          sendMockExtensionMessage({
+            command: "fillForm",
+            fillScript,
+            pageDetailsUrl: window.location.href,
+          });
+          await flushPromises();
+
+          jest.advanceTimersByTime(100);
+          sendMockExtensionMessage({
+            command: "fillForm",
+            fillScript,
+            pageDetailsUrl: window.location.href,
+          });
+          await flushPromises();
+
+          jest.advanceTimersByTime(150);
+          expect(sendExtensionMessageSpy).not.toHaveBeenCalledWith(
+            "updateIsFieldCurrentlyFilling",
+            { isFieldCurrentlyFilling: false },
+          );
+
+          jest.advanceTimersByTime(100);
+          expect(sendExtensionMessageSpy).toHaveBeenLastCalledWith(
+            "updateIsFieldCurrentlyFilling",
+            { isFieldCurrentlyFilling: false },
+          );
+        });
       });
     });
   });

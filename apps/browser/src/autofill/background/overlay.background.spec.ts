@@ -2911,20 +2911,165 @@ describe("OverlayBackground", () => {
     });
 
     describe("checkIsFieldCurrentlyFilling message handler", () => {
-      it("returns true if autofill is currently running", async () => {
-        sendMockExtensionMessage({
-          command: "updateIsFieldCurrentlyFilling",
-          isFieldCurrentlyFilling: true,
+      it("returns true for the tab currently filling and false for other tabs", async () => {
+        const fillingTabSender = mock<chrome.runtime.MessageSender>({
+          tab: createChromeTabMock({ id: 1 }),
+          frameId: 0,
+        });
+        const otherTabSender = mock<chrome.runtime.MessageSender>({
+          tab: createChromeTabMock({ id: 2 }),
+          frameId: 0,
         });
 
         sendMockExtensionMessage(
+          {
+            command: "updateIsFieldCurrentlyFilling",
+            isFieldCurrentlyFilling: true,
+          },
+          fillingTabSender,
+        );
+
+        sendMockExtensionMessage(
           { command: "checkIsFieldCurrentlyFilling" },
-          mock<chrome.runtime.MessageSender>(),
+          fillingTabSender,
+          sendResponse,
+        );
+        await flushPromises();
+        expect(sendResponse).toHaveBeenCalledWith(true);
+
+        sendResponse.mockClear();
+        sendMockExtensionMessage(
+          { command: "checkIsFieldCurrentlyFilling" },
+          otherTabSender,
+          sendResponse,
+        );
+        await flushPromises();
+        expect(sendResponse).toHaveBeenCalledWith(false);
+      });
+
+      it("returns false when the sender does not have a valid tab", async () => {
+        sendMockExtensionMessage(
+          { command: "checkIsFieldCurrentlyFilling" },
+          mock<chrome.runtime.MessageSender>({ tab: undefined }),
           sendResponse,
         );
         await flushPromises();
 
+        expect(sendResponse).toHaveBeenCalledWith(false);
+      });
+
+      it("keeps the tab marked as filling until all filling frames in the tab clear their flag", async () => {
+        const mainFrameSender = mock<chrome.runtime.MessageSender>({
+          tab: createChromeTabMock({ id: 1 }),
+          frameId: 0,
+        });
+        const subFrameSender = mock<chrome.runtime.MessageSender>({
+          tab: createChromeTabMock({ id: 1 }),
+          frameId: 2,
+        });
+
+        sendMockExtensionMessage(
+          { command: "updateIsFieldCurrentlyFilling", isFieldCurrentlyFilling: true },
+          mainFrameSender,
+        );
+        sendMockExtensionMessage(
+          { command: "updateIsFieldCurrentlyFilling", isFieldCurrentlyFilling: true },
+          subFrameSender,
+        );
+
+        sendMockExtensionMessage(
+          { command: "updateIsFieldCurrentlyFilling", isFieldCurrentlyFilling: false },
+          mainFrameSender,
+        );
+
+        sendMockExtensionMessage(
+          { command: "checkIsFieldCurrentlyFilling" },
+          mainFrameSender,
+          sendResponse,
+        );
+        await flushPromises();
         expect(sendResponse).toHaveBeenCalledWith(true);
+
+        sendMockExtensionMessage(
+          { command: "updateIsFieldCurrentlyFilling", isFieldCurrentlyFilling: false },
+          subFrameSender,
+        );
+
+        sendResponse.mockClear();
+        sendMockExtensionMessage(
+          { command: "checkIsFieldCurrentlyFilling" },
+          mainFrameSender,
+          sendResponse,
+        );
+        await flushPromises();
+        expect(sendResponse).toHaveBeenCalledWith(false);
+      });
+
+      it("clears the filling flag when removePageDetails is called for the tab", async () => {
+        const sender = mock<chrome.runtime.MessageSender>({
+          tab: createChromeTabMock({ id: 1 }),
+          frameId: 0,
+        });
+
+        sendMockExtensionMessage(
+          { command: "updateIsFieldCurrentlyFilling", isFieldCurrentlyFilling: true },
+          sender,
+        );
+
+        overlayBackground.removePageDetails(1);
+
+        sendMockExtensionMessage({ command: "checkIsFieldCurrentlyFilling" }, sender, sendResponse);
+        await flushPromises();
+
+        expect(sendResponse).toHaveBeenCalledWith(false);
+      });
+
+      it("clears the filling flag for a subframe when webNavigation.onCommitted fires for it", async () => {
+        const subFrameSender = mock<chrome.runtime.MessageSender>({
+          tab: createChromeTabMock({ id: 1 }),
+          frameId: 3,
+        });
+
+        sendMockExtensionMessage(
+          { command: "updateIsFieldCurrentlyFilling", isFieldCurrentlyFilling: true },
+          subFrameSender,
+        );
+
+        triggerWebNavigationOnCommittedEvent(
+          mock<chrome.webNavigation.WebNavigationFramedCallbackDetails>({
+            tabId: 1,
+            frameId: 3,
+          }),
+        );
+
+        sendMockExtensionMessage(
+          { command: "checkIsFieldCurrentlyFilling" },
+          subFrameSender,
+          sendResponse,
+        );
+        await flushPromises();
+
+        expect(sendResponse).toHaveBeenCalledWith(false);
+      });
+
+      it("expires a stale filling flag if no reset message arrives", async () => {
+        jest.useFakeTimers();
+        const sender = mock<chrome.runtime.MessageSender>({
+          tab: createChromeTabMock({ id: 1 }),
+          frameId: 0,
+        });
+
+        sendMockExtensionMessage(
+          { command: "updateIsFieldCurrentlyFilling", isFieldCurrentlyFilling: true },
+          sender,
+        );
+
+        jest.advanceTimersByTime(5000);
+
+        sendMockExtensionMessage({ command: "checkIsFieldCurrentlyFilling" }, sender, sendResponse);
+        await flushPromises();
+
+        expect(sendResponse).toHaveBeenCalledWith(false);
       });
     });
 
@@ -3139,10 +3284,13 @@ describe("OverlayBackground", () => {
 
       beforeEach(() => {
         sender = mock<chrome.runtime.MessageSender>({ tab: { id: 1 } });
-        sendMockExtensionMessage({
-          command: "updateIsFieldCurrentlyFilling",
-          isFieldCurrentlyFilling: false,
-        });
+        sendMockExtensionMessage(
+          {
+            command: "updateIsFieldCurrentlyFilling",
+            isFieldCurrentlyFilling: false,
+          },
+          sender,
+        );
         sendMockExtensionMessage({
           command: "updateIsFieldCurrentlyFocused",
           isFieldCurrentlyFocused: false,
@@ -3197,10 +3345,13 @@ describe("OverlayBackground", () => {
       });
 
       it("sends a message to close the inline menu list only if the field is currently filling", async () => {
-        sendMockExtensionMessage({
-          command: "updateIsFieldCurrentlyFilling",
-          isFieldCurrentlyFilling: true,
-        });
+        sendMockExtensionMessage(
+          {
+            command: "updateIsFieldCurrentlyFilling",
+            isFieldCurrentlyFilling: true,
+          },
+          sender,
+        );
         await flushPromises();
 
         sendMockExtensionMessage({ command: "closeAutofillInlineMenu" }, sender);
