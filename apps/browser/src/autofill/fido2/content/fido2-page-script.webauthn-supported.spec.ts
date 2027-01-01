@@ -146,6 +146,39 @@ describe("Fido2 page script with native WebAuthn support", () => {
     });
   });
 
+  describe("aborted requests", () => {
+    const abortDuringRequest = (abortController: AbortController) =>
+      jest.fn().mockImplementation(async () => {
+        abortController.abort();
+        throw Object.assign(new Error(), { name: "NotAllowedError", message: "Not allowed" });
+      });
+
+    it("rejects with the abort reason when creating a credential is aborted", async () => {
+      const abortController = new AbortController();
+      messenger.request = abortDuringRequest(abortController);
+
+      await expect(
+        navigator.credentials.create({
+          ...mockCredentialCreationOptions,
+          signal: abortController.signal,
+        }),
+      ).rejects.toBe(abortController.signal.reason);
+    });
+
+    it("rejects with the abort reason when getting a credential is aborted", async () => {
+      const abortController = new AbortController();
+      messenger.request = abortDuringRequest(abortController);
+
+      await expect(
+        navigator.credentials.get({
+          ...mockCredentialRequestOptions,
+          mediation: "optional",
+          signal: abortController.signal,
+        }),
+      ).rejects.toBe(abortController.signal.reason);
+    });
+  });
+
   describe("DOMException rehydration across the messenger boundary", () => {
     // Earlier tests mutate `mockCredentialRequestOptions.mediation`; the conditional
     // mediation path swallows rejections, so reset to a non-conditional value here.

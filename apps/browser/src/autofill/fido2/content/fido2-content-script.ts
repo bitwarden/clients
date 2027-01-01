@@ -58,16 +58,17 @@ import { MessageWithMetadata, Messenger } from "./messaging/messenger";
       sendExtensionMessage("fido2AbortRequest", { abortedRequestId: requestId });
     abortController?.signal.addEventListener("abort", abortHandler);
 
+    // The requests must be awaited here, otherwise the abort listener is removed before they complete.
     try {
       if (message.type === MessageTypes.CredentialCreationRequest) {
-        return handleCredentialCreationRequestMessage(
+        return await handleCredentialCreationRequestMessage(
           requestId,
           message.data as InsecureCreateCredentialParams,
         );
       }
 
       if (message.type === MessageTypes.CredentialGetRequest) {
-        return handleCredentialGetRequestMessage(
+        return await handleCredentialGetRequestMessage(
           requestId,
           message.data as InsecureAssertCredentialParams,
         );
