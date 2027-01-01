@@ -3895,6 +3895,9 @@
   "importUnassignedItemsRequireSharedFolder": {
     "message": "文件包含未分配的项目。要继续，请将文件移动到共享文件夹。"
   },
+  "importUnassignedItemsNoSharedFolder": {
+    "message": "文件包含未分配的项目。要继续，请创建共享文件夹或选择其他密码库。"
+  },
   "importIntoOrganization": {
     "message": "项目将被导入到 $ORGANIZATION$。",
     "placeholders": {
@@ -7868,13 +7871,13 @@
     "message": "更新您的加密设置"
   },
   "dataRecoveryRequiredDesc": {
-    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+    "message": "在更新加密设置之前，您的密码库存在需要处理的问题。请运行诊断以识别并修复该问题。"
   },
   "dataRecoveryRequiredWarning": {
-    "message": "Some of your data is in a state that prevents an upgrade at this time."
+    "message": "您的部分数据当前所处的状态导致暂时无法升级。"
   },
   "runDiagnosticsAction": {
-    "message": "Run diagnostics"
+    "message": "运行诊断"
   },
   "updateEncryptionSettingsDesc": {
     "message": "新推荐的加密设置将提高您的账户安全性。输入您的主密码以立即更新。"
@@ -9347,7 +9350,7 @@
     "message": "添加可信任的联系人作为备份"
   },
   "emergencyContactUpgradeDescription": {
-    "message": "指定受信任的人以在您被锁定的紧急情况下访问您的密码库。"
+    "message": "指定可信任的人以在您被锁定的紧急情况下访问您的密码库。"
   },
   "designatedEmergencyContacts": {
     "message": "被指定为紧急联系人"
@@ -19459,10 +19462,10 @@
     }
   },
   "pamApprovalsEmptyDescription": {
-    "message": "You have no access requests to review and approve at the moment."
+    "message": "目前没有需要您审查和批准的访问请求。"
   },
   "pamApprovalsEmptyTitle": {
-    "message": "No requests need approval"
+    "message": "没有需要批准的请求"
   },
   "pamInboxLoadFailed": {
     "message": "无法加载收件箱"
@@ -19599,6 +19602,15 @@
   },
   "pamAccessRules": {
     "message": "访问规则"
+  },
+  "pamCoverageOverview": {
+    "message": "概览"
+  },
+  "pamCoverageSubtitle": {
+    "message": "查看共享文件夹和项目的访问规则覆盖情况，并及时补齐遗漏。"
+  },
+  "pamCoverageLoading": {
+    "message": "正在加载概览"
   },
   "pamSharedFolderRequiresRequest": {
     "message": "此共享文件夹中的项目需要请求。",
@@ -22067,6 +22079,12 @@
       }
     }
   },
+  "onePasswordLoginSecretKeyAndPasswordDesc": {
+    "message": "请输入您的 1Password 安全密钥和密码。"
+  },
+  "onePasswordLoginCodeDesc": {
+    "message": "请在下面输入验证码。"
+  },
   "removeMemberCountTitle": {
     "message": "移除 1 位成员"
   },
@@ -22502,5 +22520,11 @@
         "example": "12"
       }
     }
+  },
+  "hasPasskey": {
+    "message": "含通行密钥"
+  },
+  "noPasskey": {
+    "message": "无通行密钥"
   }
 }

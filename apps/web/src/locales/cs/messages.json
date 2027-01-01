@@ -3895,6 +3895,9 @@
   "importUnassignedItemsRequireSharedFolder": {
     "message": "Soubor obsahuje nepřiřazené položky. Chcete-li pokračovat, přesuňte soubor do sdílené složky."
   },
+  "importUnassignedItemsNoSharedFolder": {
+    "message": "Soubor obsahuje nepřiřazené položky. Chcete-li pokračovat, vytvořte sdílenou složku nebo vyberte jiný trezor."
+  },
   "importIntoOrganization": {
     "message": "Položky budou importovány do $ORGANIZATION$.",
     "placeholders": {
@@ -17824,7 +17827,7 @@
     "message": "Sbírky a složky mají nové názvy"
   },
   "coachmarkSharedFoldersDescription": {
-    "message": "Stejné funkce, jasnější jména. Sbírky se nyní nazývají sdílené složky. Složky jsou nyní Moje složky."
+    "message": "Stejné funkce, jasnější jména. Sbírky se nyní nazývají Sdílené složky. Složky jsou nyní Moje složky."
   },
   "aiCoachmarkMonitorActivityTitle": {
     "message": "Sledovat bezpečnostní aktivity"
@@ -19599,6 +19602,15 @@
   },
   "pamAccessRules": {
     "message": "Pravidla přístupu"
+  },
+  "pamCoverageOverview": {
+    "message": "Přehled"
+  },
+  "pamCoverageSubtitle": {
+    "message": "Zkontrolujte, zda pravidla přístupu pokrývají všechny sdílené složky a položky, a případné mezery vyřešte."
+  },
+  "pamCoverageLoading": {
+    "message": "Načítání přehledu"
   },
   "pamSharedFolderRequiresRequest": {
     "message": "Položky v této sdílené složce vyžadují žádost.",
@@ -22067,6 +22079,12 @@
       }
     }
   },
+  "onePasswordLoginSecretKeyAndPasswordDesc": {
+    "message": "Zadejte tajný klíč a heslo pro 1Password."
+  },
+  "onePasswordLoginCodeDesc": {
+    "message": "Zadejte ověřovací kód níže."
+  },
   "removeMemberCountTitle": {
     "message": "Odebrat 1 člena"
   },
@@ -22502,5 +22520,11 @@
         "example": "12"
       }
     }
+  },
+  "hasPasskey": {
+    "message": "Má přístupový klíč"
+  },
+  "noPasskey": {
+    "message": "Nemá přístupový klíč"
   }
 }

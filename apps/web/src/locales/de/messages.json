@@ -1913,10 +1913,10 @@
     "message": "Zeile auswählen"
   },
   "selectionOptions": {
-    "message": "Selection options"
+    "message": "Auswahloptionen"
   },
   "selectCurrentPage": {
-    "message": "Select current page"
+    "message": "Aktuelle Seite auswählen"
   },
   "showingItemRange": {
     "message": "Es werden $START$ - $END$ von $TOTAL$ angezeigt",
@@ -1961,7 +1961,7 @@
     "description": "Count of exactly one item, e.g. on a folder card holding a single item."
   },
   "clearAll": {
-    "message": "Alles löschen"
+    "message": "Alles leeren"
   },
   "filtersSelected": {
     "message": "$COUNT$ ausgewählt",
@@ -3893,7 +3893,10 @@
     "message": "Ein geteilter Ordner ist erforderlich."
   },
   "importUnassignedItemsRequireSharedFolder": {
-    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+    "message": "Die Datei enthält nicht zugewiesene Einträge. Um fortzufahren, verschiebe deine Datei in einen geteilten Ordner."
+  },
+  "importUnassignedItemsNoSharedFolder": {
+    "message": "Die Datei enthält nicht zugewiesene Einträge. Um fortzufahren, erstelle einen geteilten Ordner oder wähle einen anderen Tresor aus."
   },
   "importIntoOrganization": {
     "message": "Die Einträge werden in $ORGANIZATION$ importiert.",
@@ -5696,7 +5699,7 @@
     "message": "Support kontaktieren"
   },
   "contactSupportSentenceCase": {
-    "message": "Contact support"
+    "message": "Support kontaktieren"
   },
   "updatedPaymentMethod": {
     "message": "Zahlungsart aktualisiert."
@@ -7868,13 +7871,13 @@
     "message": "Aktualisiere deine Verschlüsselungseinstellungen"
   },
   "dataRecoveryRequiredDesc": {
-    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+    "message": "Dein Tresor muss zunächst überprüft werden, bevor deine Verschlüsselungseinstellungen aktualisiert werden können. Führe eine Diagnose durch, um das Problem zu identifizieren und zu beheben."
   },
   "dataRecoveryRequiredWarning": {
-    "message": "Some of your data is in a state that prevents an upgrade at this time."
+    "message": "Einige deiner Daten befinden sich in einem Zustand, der ein Upgrade derzeit verhindert."
   },
   "runDiagnosticsAction": {
-    "message": "Run diagnostics"
+    "message": "Diagnose ausführen"
   },
   "updateEncryptionSettingsDesc": {
     "message": "Die neuen empfohlenen Verschlüsselungseinstellungen verbessern deine Kontosicherheit. Gib dein Master-Passwort ein, um sie zu aktualisieren."
@@ -12103,7 +12106,7 @@
     }
   },
   "tooManyEmailsForRemainingSeatsWhileBlocked": {
-    "message": "Only $COUNT$ seats left. Remove some email addresses, or contact support to add seats.",
+    "message": "Es sind nur noch $COUNT$ Benutzerplätze verfügbar. Entferne einige E-Mail-Adressen oder wende dich an den Support, um weitere Benutzerplätze hinzuzufügen.",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -16986,22 +16989,22 @@
     "message": "Unbegrenztes Teilen – wähle, wer was sieht"
   },
   "builtInVerificationCodes": {
-    "message": "Built-in verification codes"
+    "message": "Integrierte Verifizierungscodes"
   },
   "reportsOnRiskyPasswords": {
-    "message": "Reports on risky passwords"
+    "message": "Berichte über gefährdete Passwörter"
   },
   "secureFileStorageAndSharing": {
-    "message": "Secure file storage and sharing"
+    "message": "Sicheres Speichern und Teilen von Daten"
   },
   "prioritySupport247": {
-    "message": "24/7 priority support"
+    "message": "24/7 bevorzugter Support"
   },
   "premiumAccountsV2": {
-    "message": "6 Premium accounts"
+    "message": "6 Premium-Konten"
   },
   "familiesUnlimitedSharingWithMembers": {
-    "message": "Unlimited sharing with family members"
+    "message": "Unbegrenztes Teilen mit Familienmitgliedern"
   },
   "familiesUnlimitedCollections": {
     "message": "Unbegrenzte Familiensammlungen"
@@ -17097,7 +17100,7 @@
     "message": "Schalte mehr Sicherheitsfunktionen mit Premium frei oder teile Einträge mit Families"
   },
   "individualUpgradeDescriptionMessageV2": {
-    "message": "Unlock more security features with Premium, or start sharing items with Families."
+    "message": "Schalte mehr Sicherheitsfunktionen mit Premium frei oder teile Einträge mit Families."
   },
   "individualUpgradeTaxInformationMessage": {
     "message": "Die Preise enthalten keine Steuern und werden jährlich in Rechnung gestellt."
@@ -19459,10 +19462,10 @@
     }
   },
   "pamApprovalsEmptyDescription": {
-    "message": "You have no access requests to review and approve at the moment."
+    "message": "Derzeit liegen keine Zugriffsanfragen vor, die du überprüfen und genehmigen musst."
   },
   "pamApprovalsEmptyTitle": {
-    "message": "No requests need approval"
+    "message": "Keine Anfragen müssen genehmigt werden"
   },
   "pamInboxLoadFailed": {
     "message": "Posteingang konnte nicht geladen werden"
@@ -19599,6 +19602,15 @@
   },
   "pamAccessRules": {
     "message": "Zugriffsregeln"
+  },
+  "pamCoverageOverview": {
+    "message": "Übersicht"
+  },
+  "pamCoverageSubtitle": {
+    "message": "Überprüfe die Zugriffsregeln in allen geteilten Ordnern und Einträgen und schließe mögliche Lücken."
+  },
+  "pamCoverageLoading": {
+    "message": "Übersicht wird geladen"
   },
   "pamSharedFolderRequiresRequest": {
     "message": "Einträge in diesem geteilten Ordner erfordern eine Anfrage.",
@@ -21939,7 +21951,7 @@
     "description": "Reassurance under the Premium upgrade button"
   },
   "subscriptionChangesBlocked": {
-    "message": "You cannot manage your subscription because an update has already been scheduled. To make further changes, contact support."
+    "message": "Du kannst dein Abonnement nicht verwalten, da bereits eine Aktualisierung geplant ist. Um weitere Änderungen vorzunehmen, wende dich bitte an den Support."
   },
   "resendInvite": {
     "message": "Einladung erneut versenden",
@@ -22066,6 +22078,12 @@
         "example": "12"
       }
     }
+  },
+  "onePasswordLoginSecretKeyAndPasswordDesc": {
+    "message": "Bitte gib deinen geheimen 1Password-Schlüssel und dein Passwort ein."
+  },
+  "onePasswordLoginCodeDesc": {
+    "message": "Bitte gib den unten stehenden Verifizierungscode ein."
   },
   "removeMemberCountTitle": {
     "message": "1 Mitglied entfernen"
@@ -22502,5 +22520,11 @@
         "example": "12"
       }
     }
+  },
+  "hasPasskey": {
+    "message": "Passkey vorhanden"
+  },
+  "noPasskey": {
+    "message": "Kein Passkey"
   }
 }

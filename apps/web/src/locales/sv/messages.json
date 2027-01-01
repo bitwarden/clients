@@ -634,28 +634,28 @@
     "message": "Autentiseringsnyckel"
   },
   "authenticatorKeyDescription": {
-    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+    "message": "Bitwarden lagrar autentiseringsnycklar så att de är säkra även om enheten försvinner eller blir stulen. Med Premium får du inbyggd generering av TOTP-koder."
   },
   "deleteAuthenticatorKey": {
-    "message": "Delete authenticator key"
+    "message": "Radera autentiseringsnyckel"
   },
   "deleteAuthenticatorKeyConfirmation": {
-    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+    "message": "Autentiseringsnyckeln raderas permanent från inloggningsobjektet. När den har raderats genereras inga fler TOTP-koder."
   },
   "totpCode": {
-    "message": "TOTP code"
+    "message": "TOTP-kod"
   },
   "totpCodeInactive": {
-    "message": "TOTP code is inactive until you add an authenticator key."
+    "message": "TOTP-koden är inaktiv tills du lägger till en autentiseringsnyckel."
   },
   "upgradeToUnlockBuiltInTotpCodes": {
-    "message": "Upgrade to unlock built-in TOTP codes."
+    "message": "Uppgradera för att låsa upp inbyggda TOTP-koder."
   },
   "totpUpgradeTitle": {
-    "message": "Log in faster with built-in codes"
+    "message": "Logga in snabbare med inbyggda koder"
   },
   "totpUpgradeDescription": {
-    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
+    "message": "Premium lägger till TOTP-verifieringskoder för inloggningar i valvet. Ingen separat autentiseringsapp behövs."
   },
   "autofillOptions": {
     "message": "Alternativ för autofyll"
@@ -688,11 +688,11 @@
     }
   },
   "invalidAppPairing": {
-    "message": "Invalid app pairing",
+    "message": "Ogiltig app-parkoppling",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
   },
   "unsupportedAppPairing": {
-    "message": "Unsupported app pairing",
+    "message": "App-parkopplingen stöds inte",
     "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
@@ -974,20 +974,20 @@
     "message": "Mappnamn"
   },
   "nestFolderUnder": {
-    "message": "Nest folder under"
+    "message": "Placera mappen under"
   },
   "nestFolderUnderNone": {
-    "message": "None",
+    "message": "Ingen",
     "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
   },
   "folderNameSlashNotAllowed": {
-    "message": "/ is not allowed in folder names. Remove the /."
+    "message": "/ är inte tillåtet i mappnamn. Ta bort /."
   },
   "folderNestingCalloutDesc": {
-    "message": "To nest a folder, choose its parent from the Nest folder under field. You no longer need to add a slash to the name."
+    "message": "Om du vill lägga en mapp i en annan väljer du överordnad mapp under Placera mappen under. Du behöver inte längre lägga till ett snedstreck i namnet."
   },
   "deletedParentFolder": {
-    "message": "$NAME$ (Deleted)",
+    "message": "$NAME$ (borttagen)",
     "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
     "placeholders": {
       "name": {
@@ -1139,7 +1139,7 @@
     "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
   },
   "keyCommand": {
-    "message": "Command",
+    "message": "Kommando",
     "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
   },
   "clearSearchTooltip": {
@@ -1533,19 +1533,19 @@
     "message": "Bilagor"
   },
   "attachmentsUpgradeTitle": {
-    "message": "Store sensitive documents safely"
+    "message": "Lagra känsliga dokument säkert"
   },
   "attachmentsUpgradeDescription": {
-    "message": "Upload and attach your important documents to items in your vault."
+    "message": "Ladda upp och bifoga viktiga dokument till objekt i valvet."
   },
   "attachmentsUnlockIds": {
-    "message": "Passports and other IDs"
+    "message": "Pass och andra ID-handlingar"
   },
   "attachmentsUnlockReceipts": {
-    "message": "Digital receipts"
+    "message": "Digitala kvitton"
   },
   "attachmentsUnlockTaxForms": {
-    "message": "Tax forms"
+    "message": "Skatteblanketter"
   },
   "select": {
     "message": "Välj"
@@ -1913,10 +1913,10 @@
     "message": "Välj rad"
   },
   "selectionOptions": {
-    "message": "Selection options"
+    "message": "Markeringsalternativ"
   },
   "selectCurrentPage": {
-    "message": "Select current page"
+    "message": "Markera aktuell sida"
   },
   "showingItemRange": {
     "message": "Visar $START$ till $END$ av $TOTAL$",
@@ -1957,7 +1957,7 @@
     }
   },
   "itemSingular": {
-    "message": "1 item",
+    "message": "1 objekt",
     "description": "Count of exactly one item, e.g. on a folder card holding a single item."
   },
   "clearAll": {
@@ -2221,16 +2221,16 @@
     "message": "Objekt skickades till papperskorgen"
   },
   "itemAddedToFolder": {
-    "message": "Item added to folder"
+    "message": "Objekt tillagt i mappen"
   },
   "itemsAddedToFolder": {
-    "message": "Items added to folder"
+    "message": "Objekt tillagda i mappen"
   },
   "itemNowHasNoFolder": {
-    "message": "Item now has no folder"
+    "message": "Objektet saknar nu mapp"
   },
   "itemsNowHaveNoFolder": {
-    "message": "Items now have no folder"
+    "message": "Objekten saknar nu mapp"
   },
   "overwritePasswordConfirmation": {
     "message": "Är du säker på att du vill skriva över det nuvarande lösenordet?"
@@ -2377,7 +2377,7 @@
     "message": "Tvåstegsverifiering stöds inte för inloggningsnycklar. Uppdatera appen för att logga in."
   },
   "loginWithPasskeyInfo": {
-    "message": "Använd en genererad inloggningsnyckel som automatiskt loggar in dig utan lösenord. Din identitet verifieras med biometri, såsom ansiktsigenkänning eller fingeravtryck, eller en annan FIDO2-säkerhetsmetod."
+    "message": "Använd en genererad passnyckel som automatiskt loggar in dig utan lösenord. Din identitet verifieras med biometri, såsom ansiktsigenkänning eller fingeravtryck, eller en annan FIDO2-säkerhetsmetod."
   },
   "newPasskey": {
     "message": "Ny nyckel"
@@ -3052,7 +3052,7 @@
     "message": "Varning"
   },
   "info": {
-    "message": "Info",
+    "message": "Information",
     "description": "Screen reader label for an informational toast notification"
   },
   "confirmVaultExport": {
@@ -3124,16 +3124,16 @@
     "message": "Ange ett giltigt fillösenord."
   },
   "filePasswordInvalidV2": {
-    "message": "Invalid file password."
+    "message": "Ogiltigt fillösenord."
   },
   "importPasteContent": {
-    "message": "Paste content"
+    "message": "Klistra in innehåll"
   },
   "importFileLabel": {
-    "message": "Import file"
+    "message": "Importera fil"
   },
   "importDataManualSubtitleV2": {
-    "message": "Select the export file from $VENDOR$ or copy and paste the file content. We'll parse it and show you a preview before importing.",
+    "message": "Välj exportfilen från $VENDOR$ eller kopiera och klistra in filinnehållet. Vi tolkar det och visar en förhandsgranskning före importen.",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -3142,7 +3142,7 @@
     }
   },
   "importHelpSiteInstructions": {
-    "message": "See detailed $NAME$ instructions on our",
+    "message": "Se detaljerade instruktioner för $NAME$ på vår",
     "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
     "placeholders": {
       "name": {
@@ -3152,13 +3152,13 @@
     }
   },
   "importHelpSiteLinkText": {
-    "message": "help site"
+    "message": "hjälpwebbplats"
   },
   "importPasteContentRequired": {
-    "message": "Add the text you want to import."
+    "message": "Lägg till texten du vill importera."
   },
   "importFileRequired": {
-    "message": "Select a $TYPES$ file to upload.",
+    "message": "Välj en $TYPES$-fil att ladda upp.",
     "placeholders": {
       "types": {
         "content": "$1",
@@ -3167,7 +3167,7 @@
     }
   },
   "fileTypeNotSupportedV2": {
-    "message": "This file type isn't supported. Select a $TYPES$ file.",
+    "message": "Filtypen stöds inte. Välj en $TYPES$-fil.",
     "placeholders": {
       "types": {
         "content": "$1",
@@ -3176,25 +3176,25 @@
     }
   },
   "importDataFormatInvalid": {
-    "message": "Data is formatted incorrectly. Copy and paste the file data."
+    "message": "Data har fel format. Kopiera och klistra in filens data."
   },
   "importFileStructureInvalid": {
-    "message": "File formatted incorrectly. Check your file and try again."
+    "message": "Filen har fel format. Kontrollera filen och försök igen."
   },
   "importFileEmpty": {
-    "message": "Import file is empty"
+    "message": "Importfilen är tom"
   },
   "importEncryptionKeyMismatch": {
-    "message": "Encryption key does not match the key used to export."
+    "message": "Krypteringsnyckeln matchar inte nyckeln som användes vid exporten."
   },
   "unsupportedEncryptedImport": {
-    "message": "Importing encrypted files is currently not supported."
+    "message": "Import av krypterade filer stöds inte för närvarande."
   },
   "importTooMuchData": {
-    "message": "This file has too many items to import at once. Split it into smaller files and try again."
+    "message": "Filen innehåller för många objekt för att importeras samtidigt. Dela upp den i mindre filer och försök igen."
   },
   "noSourcesMatch": {
-    "message": "No sources match “$VALUE$”",
+    "message": "Inga källor matchar ”$VALUE$”",
     "placeholders": {
       "value": {
         "content": "$1",
@@ -3203,22 +3203,22 @@
     }
   },
   "kdbxPasswordInvalidV2": {
-    "message": "Enter a valid password."
+    "message": "Ange ett giltigt lösenord."
   },
   "lastPassLoginPasswordInvalidV2": {
-    "message": "Enter a valid password."
+    "message": "Ange ett giltigt lösenord."
   },
   "multifactorAuthenticationCancelledV2": {
-    "message": "Multifactor authentication cancelled."
+    "message": "Flerfaktorsautentiseringen avbröts."
   },
   "multifactorAuthenticationFailedV2": {
-    "message": "Multifactor authentication failed."
+    "message": "Flerfaktorsautentiseringen misslyckades."
   },
   "noLastPassDataFoundV2": {
-    "message": "No LastPass data found."
+    "message": "Inga LastPass-data hittades."
   },
   "incorrectUsernameOrPasswordV2": {
-    "message": "Incorrect username or password."
+    "message": "Felaktigt användarnamn eller lösenord."
   },
   "filePasswordProtectedSubtitle": {
     "message": "Den uppladdade filen är lösenordsskyddad. Ange lösenordet för att fortsätta."
@@ -3641,10 +3641,10 @@
     }
   },
   "importSuccessful": {
-    "message": "Import successful"
+    "message": "Importen lyckades"
   },
   "importConfirmationBody": {
-    "message": "You’ve successfully imported $AMOUNT$ items into Bitwarden.",
+    "message": "Du har importerat $AMOUNT$ objekt till Bitwarden.",
     "placeholders": {
       "amount": {
         "content": "$1",
@@ -3653,13 +3653,13 @@
     }
   },
   "importConfirmationBodySingular": {
-    "message": "You’ve successfully imported 1 item into Bitwarden."
+    "message": "Du har importerat 1 objekt till Bitwarden."
   },
   "importConfirmationTipLabel": {
-    "message": "Tip:"
+    "message": "Tips:"
   },
   "importDeleteFileTip": {
-    "message": "Don't forget to delete $FILENAME$. It contains sensitive data and may be unencrypted.",
+    "message": "Glöm inte att radera $FILENAME$. Filen innehåller känsliga uppgifter och kan vara okrypterad.",
     "placeholders": {
       "filename": {
         "content": "$1",
@@ -3668,13 +3668,13 @@
     }
   },
   "importDeleteFileTipGeneric": {
-    "message": "Don't forget to delete your import file. It contains sensitive data and may be unencrypted."
+    "message": "Glöm inte att radera importfilen. Den innehåller känsliga uppgifter och kan vara okrypterad."
   },
   "importingTitle": {
-    "message": "Importing"
+    "message": "Importerar"
   },
   "importingDescription": {
-    "message": "This process may take a few minutes."
+    "message": "Det här kan ta några minuter."
   },
   "dataExportSuccess": {
     "message": "Data har exporterats från ditt valv"
@@ -3893,7 +3893,10 @@
     "message": "En delad mapp krävs."
   },
   "importUnassignedItemsRequireSharedFolder": {
-    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+    "message": "Filen innehåller otilldelade objekt. Flytta filen till en delad mapp för att fortsätta."
+  },
+  "importUnassignedItemsNoSharedFolder": {
+    "message": "Filen innehåller otilldelade objekt. Skapa en delad mapp eller välj ett annat valv för att fortsätta."
   },
   "importIntoOrganization": {
     "message": "Posterna importeras till $ORGANIZATION$.",
@@ -4536,10 +4539,10 @@
     "message": "Säkra ditt konto genom att kräva ett ytterligare steg vid inloggning."
   },
   "twoFactorUpgradeTitle": {
-    "message": "Log in with your favorite 2FA provider"
+    "message": "Logga in med din föredragna 2FA-leverantör"
   },
   "twoFactorUpgradeDescription": {
-    "message": "Connect a YubiKey or Duo code to protect your vault. No one gets in without the key."
+    "message": "Anslut en YubiKey eller Duo-kod för att skydda valvet. Ingen kommer in utan nyckeln."
   },
   "twoStepLoginTeamsDesc": {
     "message": "Aktivera tvåstegsverifiering för din organisation."
@@ -4558,7 +4561,7 @@
     "message": "Om du har konfigurerat SSO eller planerar att göra det, kan tvåstegsverifiering redan krävas av din ID-leverantör."
   },
   "twoStepLoginRecoveryWarning": {
-    "message": "Att aktivera tvåstegsverifiering kan låsa ute dig från ditt Bitwarden-konto permanent. En återställningskod låter dig komma åt ditt konto om du inte längre kan använda din vanliga metod för tvåstegsverifiering (t.ex. om du förlorar din enhet). Bitwardens kundservice kommer inte att kunna hjälpa dig om du förlorar åtkomst till ditt konto. Vi rekommenderar att du skriver ner eller skriver ut återställningskoden och förvarar den på ett säkert ställe."
+    "message": "Att aktivera tvåstegsverifiering kan göra att du permanent förlorar åtkomsten till ditt Bitwarden-konto. Med en återställningskod kan du komma åt kontot om du inte längre kan använda din vanliga metod för tvåstegsverifiering (till exempel om du förlorar din enhet). Bitwardens support kan inte hjälpa dig om du förlorar åtkomsten till kontot. Vi rekommenderar att du skriver ner eller skriver ut återställningskoden och förvarar den på ett säkert ställe."
   },
   "restrictedItemTypePolicy": {
     "message": "Ta bort kortets artikeltyp"
@@ -4857,22 +4860,22 @@
     "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
   },
   "reportsUpgradeTitle": {
-    "message": "Find and fix security risks with reports"
+    "message": "Hitta och åtgärda säkerhetsrisker med rapporter"
   },
   "reportsUpgradeDescription": {
-    "message": "Health reports scan every item in your vault and flag what to fix."
+    "message": "Hälsorapporter söker igenom alla objekt i valvet och markerar det som behöver åtgärdas."
   },
   "reportsUnlockWeakReusedExposed": {
-    "message": "Weak, reused, and exposed passwords"
+    "message": "Svaga, återanvända och exponerade lösenord"
   },
   "reportsUnlockUnsecureWebsites": {
-    "message": "Unsecure websites"
+    "message": "Osäkra webbplatser"
   },
   "reportsUnlockInactive2fa": {
-    "message": "Inactive two-step login"
+    "message": "Inaktiv tvåstegsinloggning"
   },
   "reportsRunReport": {
-    "message": "Run report"
+    "message": "Kör rapport"
   },
   "orgsReportsDescV2": {
     "message": "Identifiera och täpp till säkerhetsluckor i organisationens valv genom att klicka på rapporterna nedan.",
@@ -5190,7 +5193,7 @@
     "message": "Du har uppgraderat till Premium."
   },
   "upgradedToPremium": {
-    "message": "Upgraded to Premium"
+    "message": "Uppgraderat till Premium"
   },
   "premiumUpgradeUnlockFeatures": {
     "message": "Uppgradera ditt konto till ett premium-medlemskap och lås upp några riktigt bra extrafunktioner."
@@ -5696,7 +5699,7 @@
     "message": "Kontakta support"
   },
   "contactSupportSentenceCase": {
-    "message": "Contact support"
+    "message": "Kontakta supporten"
   },
   "updatedPaymentMethod": {
     "message": "Betalningsmetod uppdaterades."
@@ -5957,10 +5960,10 @@
     "message": "Din nya organisation är redo!"
   },
   "trialStarted": {
-    "message": "Trial started"
+    "message": "Provperioden började"
   },
   "trialActive": {
-    "message": "Your free trial is now active."
+    "message": "Din kostnadsfria provperiod är nu aktiv."
   },
   "organizationUpgraded": {
     "message": "Din organisation har uppgraderats"
@@ -6020,10 +6023,10 @@
     "message": "Lägg till grupp"
   },
   "addGroupsToUseThisFilter": {
-    "message": "Add groups to use this filter."
+    "message": "Lägg till grupper för att använda filtret."
   },
   "addSharedFoldersToUseThisFilter": {
-    "message": "Add shared folders to use this filter."
+    "message": "Lägg till delade mappar för att använda filtret."
   },
   "editGroup": {
     "message": "Redigera grupp"
@@ -6143,7 +6146,7 @@
     "message": "Redigera medlem"
   },
   "viewMember": {
-    "message": "View member"
+    "message": "Visa medlem"
   },
   "fieldOnTabRequiresAttention": {
     "message": "Ett fält på fliken '$TAB$' kräver din uppmärksamhet.",
@@ -6869,7 +6872,7 @@
     }
   },
   "addedSharedFolderId": {
-    "message": "Shared folder added $ID$.",
+    "message": "Delad mapp tillagd $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7295,7 +7298,7 @@
     }
   },
   "unlinkedOrganizationId": {
-    "message": "Unlinked organization $ID$.",
+    "message": "Kopplade från organisation $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7304,7 +7307,7 @@
     }
   },
   "unlinkedOrganizationIdWithName": {
-    "message": "Unlinked $ORGNAME$ vault $ID$.",
+    "message": "Kopplade från valvet $ID$ för $ORGNAME$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7339,7 +7342,7 @@
     }
   },
   "acceptedInvitationUserId": {
-    "message": "User $ID$ accepted invitation.",
+    "message": "Användare $ID$ accepterade inbjudan.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7348,7 +7351,7 @@
     }
   },
   "editedOrganizationIdName": {
-    "message": "Edited organization $ID$ name.",
+    "message": "Ändrade namnet på organisation $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7357,7 +7360,7 @@
     }
   },
   "editedOrganizationIdNameWithName": {
-    "message": "Edited organization $ORGNAME$ ($ID$) name.",
+    "message": "Ändrade namnet på organisationen $ORGNAME$ ($ID$).",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7370,7 +7373,7 @@
     }
   },
   "changedSeatsForOrganizationId": {
-    "message": "Changed seats for organization $ID$.",
+    "message": "Ändrade antalet platser för organisation $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7379,7 +7382,7 @@
     }
   },
   "changedSeatsForOrganizationIdWithName": {
-    "message": "Changed seats for organization $ORGNAME$ ($ID$).",
+    "message": "Ändrade antalet platser för organisationen $ORGNAME$ ($ID$).",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7868,13 +7871,13 @@
     "message": "Uppdatera dina krypteringsinställningar"
   },
   "dataRecoveryRequiredDesc": {
-    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+    "message": "Ditt valv behöver åtgärdas innan krypteringsinställningarna kan uppdateras. Kör diagnostiken för att identifiera och åtgärda problemet."
   },
   "dataRecoveryRequiredWarning": {
-    "message": "Some of your data is in a state that prevents an upgrade at this time."
+    "message": "Vissa av dina data hindrar för närvarande en uppgradering."
   },
   "runDiagnosticsAction": {
-    "message": "Run diagnostics"
+    "message": "Kör diagnostik"
   },
   "updateEncryptionSettingsDesc": {
     "message": "De nya rekommenderade krypteringsinställningarna kommer att förbättra säkerheten för ditt konto. Ange ditt huvudlösenord för att uppdatera nu."
@@ -8422,7 +8425,7 @@
     "message": "Logga in med huvudlösenordet för att slutföra godkännandet av denna inbjudan."
   },
   "checkYourEmailToFinishJoiningOrg": {
-    "message": "Check your email to finish joining $ORGANIZATION_NAME$.",
+    "message": "Kontrollera din e-post för att slutföra anslutningen till $ORGANIZATION_NAME$.",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -8431,10 +8434,10 @@
     }
   },
   "couldntCompleteLogin": {
-    "message": "Couldn't complete login"
+    "message": "Det gick inte att slutföra inloggningen"
   },
   "ssoOrgInviteRequiredContactAdmin": {
-    "message": "You need to be invited to $ORGANIZATION_NAME$ in order to join and view its Bitwarden vault. Contact your admin for help.",
+    "message": "Du måste bli inbjuden till $ORGANIZATION_NAME$ för att gå med och visa organisationens Bitwarden-valv. Kontakta administratören.",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -8543,7 +8546,7 @@
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
   },
   "noActionsAvailable": {
-    "message": "No actions available"
+    "message": "Inga åtgärder tillgängliga"
   },
   "recommended": {
     "message": "Rekommenderas"
@@ -8563,34 +8566,34 @@
     "description": "ex. A good password. Scale: Very Weak -> Weak -> Good -> Strong"
   },
   "reused": {
-    "message": "Reused",
+    "message": "Återanvänt",
     "description": "ex. A password that is reused across multiple logins."
   },
   "exposed": {
-    "message": "Exposed",
+    "message": "Exponerat",
     "description": "ex. A password that has been exposed in a data breach."
   },
   "changePassword": {
-    "message": "Change password"
+    "message": "Ändra lösenord"
   },
   "passwordExposedInDataBreach": {
-    "message": "Password exposed in data breach.",
+    "message": "Lösenordet har exponerats i ett dataintrång.",
     "description": "Tooltip for the exposed password risk badge on the view login page."
   },
   "passwordTooShortOrSimple": {
-    "message": "Password is too short or simple.",
+    "message": "Lösenordet är för kort eller enkelt.",
     "description": "Tooltip for the weak password risk badge on the view login page."
   },
   "passwordReusedForSeveralLogins": {
-    "message": "Password reused for several logins.",
+    "message": "Lösenordet används för flera inloggningar.",
     "description": "Tooltip for the reused password risk badge on the view login page."
   },
   "passwordAtRisk": {
-    "message": "At risk",
+    "message": "I riskzonen",
     "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
   },
   "passwordFlaggedByOrganization": {
-    "message": "Your organization asked you to change this password.",
+    "message": "Din organisation har bett dig ändra det här lösenordet.",
     "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
   },
   "weak": {
@@ -9171,7 +9174,7 @@
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "deleteSendConfirmation": {
-    "message": "Are you sure you want to delete this Send?",
+    "message": "Vill du verkligen ta bort den här Send-delningen?",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "deletionDate": {
@@ -9344,10 +9347,10 @@
     "message": "Lägg till nödkontakt"
   },
   "emergencyContactUpgradeTitle": {
-    "message": "Add a trusted contact as a backup"
+    "message": "Lägg till en betrodd kontakt som reserv"
   },
   "emergencyContactUpgradeDescription": {
-    "message": "Designate a trusted person to access your vault in an emergency where you are locked out."
+    "message": "Utse en betrodd person som får tillgång till ditt valv i en nödsituation om du blir utelåst."
   },
   "designatedEmergencyContacts": {
     "message": "Utsedd till nödkontakt"
@@ -9751,10 +9754,10 @@
     "message": "Ange Ctrl, Alt eller Win och minst en bokstav."
   },
   "alwaysAskBeforeFilling": {
-    "message": "Always ask before filling"
+    "message": "Fråga alltid före ifyllnad"
   },
   "alwaysAskBeforeFillingDesc": {
-    "message": "Always show members a confirmation prompt when the desktop shortcut is entered."
+    "message": "Visa alltid en bekräftelsefråga för medlemmar när kortkommandot för skrivbordsappen används."
   },
   "invalidShortcut": {
     "message": "Ogiltig tangentbordsgenväg"
@@ -11505,7 +11508,7 @@
     "message": "Huvudlösenord"
   },
   "passkeys": {
-    "message": "Passkeys"
+    "message": "Lösenordsnycklar"
   },
   "security": {
     "message": "Säkerhet"
@@ -12103,7 +12106,7 @@
     }
   },
   "tooManyEmailsForRemainingSeatsWhileBlocked": {
-    "message": "Only $COUNT$ seats left. Remove some email addresses, or contact support to add seats.",
+    "message": "Endast $COUNT$ platser återstår. Ta bort några e-postadresser eller kontakta supporten för fler platser.",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -12960,7 +12963,7 @@
     "message": "Kräver bekräftelse"
   },
   "membersNeedConfirmation": {
-    "message": "$COUNT$ members need confirmation",
+    "message": "$COUNT$ medlemmar behöver bekräftas",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -12969,7 +12972,7 @@
     }
   },
   "memberNeedsConfirmation": {
-    "message": "1 member needs confirmation"
+    "message": "1 medlem behöver bekräftas"
   },
   "memberRole": {
     "message": "Medlemsroll"
@@ -13819,11 +13822,11 @@
     "message": "Återställ konto"
   },
   "recover": {
-    "message": "Recover",
+    "message": "Återställ",
     "description": "Button in a member's row that opens the account recovery dialog."
   },
   "recoverAccountForMember": {
-    "message": "Recover account for $NAME$",
+    "message": "Återställ kontot för $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
@@ -13832,7 +13835,7 @@
     }
   },
   "noActionsForMember": {
-    "message": "No actions for $NAME$",
+    "message": "Inga åtgärder för $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
@@ -13844,7 +13847,7 @@
     "message": "När du återställer lösenordet eller tvåstegsinloggningen för denna medlem meddelas personen om ändringen och loggas ut."
   },
   "recoverAccountRemovesFromOtherOrganizations": {
-    "message": "Recovering this account removes the user from their other organizations, except those they solely own."
+    "message": "När kontot återställs tas användaren bort från sina andra organisationer, utom dem som användaren ensam äger."
   },
   "accountRecoveryPolicyWarningV2": {
     "message": "För befintliga konton med huvudlösenord måste medlemmarna registrera sig själva innan administratörer kan återställa deras konton."
@@ -15143,7 +15146,7 @@
     "message": "Bärartoken"
   },
   "repositoryNameHint": {
-    "message": "Namn på arkivet som ska importeras till"
+    "message": "Namn på kodförrådet som ska importeras till"
   },
   "index": {
     "message": "Index"
@@ -16453,25 +16456,25 @@
     "description": "Verb"
   },
   "archiveUpgradeTitle": {
-    "message": "Declutter your vault with Archive"
+    "message": "Rensa upp i valvet med Arkiv"
   },
   "archiveUpgradeDescription": {
-    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
+    "message": "Lägg undan objekt som du inte vill se i sökresultat eller förslag på automatisk ifyllnad utan att förlora dem för gott."
   },
   "fileSendUpgradeTitle": {
-    "message": "Send sensitive files without the risk"
+    "message": "Skicka känsliga filer utan riskerna"
   },
   "fileSendUpgradeDescription": {
-    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments."
+    "message": "Skicka filer som skattedeklarationer, avtal och ID-handlingar säkert och slipp riskerna med e-postbilagor."
   },
   "fileSendUnlockEncrypted": {
-    "message": "End-to-end encrypted"
+    "message": "End-to-end-krypterat"
   },
   "fileSendUnlockExpiringLinks": {
-    "message": "Auto-expiring links"
+    "message": "Länkar som upphör automatiskt"
   },
   "fileSendUnlockSize": {
-    "message": "Send files up to 500 MB"
+    "message": "Skicka filer på upp till 500 MB"
   },
   "unArchive": {
     "message": "Avarkivera"
@@ -16551,7 +16554,7 @@
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsTitleNoItemsV2": {
-    "message": "You have no Sends",
+    "message": "Du har inga Send-delningar",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsBodyNoItems": {
@@ -16559,7 +16562,7 @@
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsBodyNoItemsV2": {
-    "message": "Share text or files securely with anyone. Your information will be end-to-end encrypted."
+    "message": "Dela text eller filer säkert med vem som helst. Informationen är end-to-end-krypterad."
   },
   "generatorNudgeTitle": {
     "message": "Skapa lösenord snabbt"
@@ -16986,22 +16989,22 @@
     "message": "Obegränsad delning - välj vem som ser vad"
   },
   "builtInVerificationCodes": {
-    "message": "Built-in verification codes"
+    "message": "Inbyggda verifieringskoder"
   },
   "reportsOnRiskyPasswords": {
-    "message": "Reports on risky passwords"
+    "message": "Rapporter om riskfyllda lösenord"
   },
   "secureFileStorageAndSharing": {
-    "message": "Secure file storage and sharing"
+    "message": "Säker lagring och delning av filer"
   },
   "prioritySupport247": {
-    "message": "24/7 priority support"
+    "message": "Prioriterad support dygnet runt"
   },
   "premiumAccountsV2": {
-    "message": "6 Premium accounts"
+    "message": "6 Premium-konton"
   },
   "familiesUnlimitedSharingWithMembers": {
-    "message": "Unlimited sharing with family members"
+    "message": "Obegränsad delning med familjemedlemmar"
   },
   "familiesUnlimitedCollections": {
     "message": "Obegränsade familjesamlingar"
@@ -17097,7 +17100,7 @@
     "message": "Lås upp fler säkerhetsfunktioner med Premium, eller börja dela objekt med Families"
   },
   "individualUpgradeDescriptionMessageV2": {
-    "message": "Unlock more security features with Premium, or start sharing items with Families."
+    "message": "Lås upp fler säkerhetsfunktioner med Premium eller börja dela objekt med Families."
   },
   "individualUpgradeTaxInformationMessage": {
     "message": "Priser exklusive moms och faktureras årligen."
@@ -17384,7 +17387,7 @@
     "message": "Hur hanterar jag mitt valv?"
   },
   "transferYourItemsToOrganizationTitle": {
-    "message": "Transfer your items to $ORGANIZATION$",
+    "message": "Överför dina objekt till $ORGANIZATION$",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -17393,7 +17396,7 @@
     }
   },
   "transferItemsToOrganizationRequiredDescription": {
-    "message": "$ORGANIZATION$ now requires all member items to be owned by the organization. Your personal items will move to a folder called My items that only you can see.",
+    "message": "$ORGANIZATION$ kräver nu att organisationen äger alla medlemmars objekt. Dina personliga objekt flyttas till en mapp som heter Mina objekt som bara du har åtkomst till.",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -17904,7 +17907,7 @@
     "message": "Endast inloggning med lösenord stöds. Försök igen eller använd en annan importmetod."
   },
   "onePasswordUnsupportedSignIn": {
-    "message": "This 1Password account uses a sign-in method that is not supported. Try again or use a different import method."
+    "message": "Det här 1Password-kontot använder en inloggningsmetod som inte stöds. Försök igen eller använd en annan importmetod."
   },
   "enterValidEmailOrUseDifferentImportMethod": {
     "message": "Ange en giltig e-postadress eller använd en annan importmetod."
@@ -17925,7 +17928,7 @@
     "message": "Ange en giltig inloggningsadress."
   },
   "onePasswordSignInAddressHint": {
-    "message": "Find this in your 1Password Emergency Kit."
+    "message": "Du hittar detta i ditt Emergency Kit från 1Password."
   },
   "secretKeyIsRequired": {
     "message": "Hemlig nyckel krävs."
@@ -17949,7 +17952,7 @@
     "message": "Ange e-postadressen du använder för att logga in på 1Password"
   },
   "onePasswordEmailHintPasswordLoginOnly": {
-    "message": "Enter the email you use to log in to 1Password. Only login with password is supported."
+    "message": "Ange e-postadressen du använder för att logga in på 1Password. Endast inloggning med lösenord stöds."
   },
   "secretKey": {
     "message": "Hemlig nyckel"
@@ -17961,28 +17964,28 @@
     "message": "Ditt konto skyddas med en hemlig nyckel och ett lösenord. Du måste ange båda för att fortsätta."
   },
   "onePasswordSsoLogInTitle": {
-    "message": "Log in with SSO"
+    "message": "Logga in med SSO"
   },
   "onePasswordSsoSwitchToSignInPage": {
-    "message": "Switch to the SSO sign-in page to finish importing into Bitwarden."
+    "message": "Gå till inloggningssidan för SSO för att slutföra importen till Bitwarden."
   },
   "onePasswordSsoEncryptionKeyTransfer": {
-    "message": "Encryption key transfer"
+    "message": "Överföring av krypteringsnyckel"
   },
   "onePasswordSsoVerifyInPendingSignIns": {
-    "message": "Log in to 1Password and navigate to Pending Sign-ins to verify this request."
+    "message": "Logga in på 1Password och gå till Pending Sign-ins för att verifiera begäran."
   },
   "onePasswordSsoCodeDidNotWork": {
-    "message": "That code didn't work. Check your other device for a new one."
+    "message": "Koden fungerade inte. Kontrollera din andra enhet för en ny kod."
   },
   "onePasswordSsoSignInClosed": {
-    "message": "The SSO sign-in page was closed before you finished signing in. Try again to continue importing."
+    "message": "Inloggningssidan för SSO stängdes innan du var klar. Försök igen för att fortsätta importen."
   },
   "onePasswordSsoDeviceDenied": {
-    "message": "This device was not approved on your other device. Try again or use a different import method."
+    "message": "Enheten godkändes inte på din andra enhet. Försök igen eller använd en annan importmetod."
   },
   "onePasswordSsoTooManyWrongCodes": {
-    "message": "Too many incorrect verification codes. Try again or use a different import method."
+    "message": "För många felaktiga verifieringskoder. Försök igen eller använd en annan importmetod."
   },
   "keeperEmail": {
     "message": "Keeper-e-postadress"
@@ -18803,7 +18806,7 @@
     "message": "Åtkomsten avslutades av den som begärde den"
   },
   "pamAuditKindAccessRevokedByApprover": {
-    "message": "Access revoked by approver"
+    "message": "Åtkomsten återkallades av godkännaren"
   },
   "pamAuditLoadError": {
     "message": "Det gick inte att läsa in granskningsloggen"
@@ -18918,7 +18921,7 @@
     "message": "Godkännandet löpte ut utan att användas"
   },
   "pamAuditKindRequestSubmissionRejected": {
-    "message": "Request rejected"
+    "message": "Begäran avslogs"
   },
   "pamAuditKindAccessActivated": {
     "message": "Åtkomst aktiverad"
@@ -18939,10 +18942,10 @@
     "message": "Åtkomst till inloggningsuppgift nekades"
   },
   "pamAuditKindCredentialUngated": {
-    "message": "Controlled access bypassed"
+    "message": "Kontrollerad åtkomst förbigicks"
   },
   "pamAuditKindVaultExported": {
-    "message": "Vault exported"
+    "message": "Valvet exporterades"
   },
   "pamAuditKindRuleCreated": {
     "message": "Åtkomstregel skapades"
@@ -19105,17 +19108,17 @@
     "message": "Åtkomstregeln för den här autentiseringsuppgiften tillåter inte begäranden från ditt nuvarande nätverk eller vid den här tidpunkten."
   },
   "pamSlotTakenHeading": {
-    "message": "Someone else is using this credential",
+    "message": "Någon annan använder dessa autentiseringsuppgifter",
     "description": "Heading on a privileged item while another member has access and the access rule allows only one member at a time."
   },
   "pamSlotTakenRequestBody": {
-    "message": "You can request access, but it won't reserve this credential for you."
+    "message": "Du kan begära åtkomst, men det reserverar inte autentiseringsuppgifterna åt dig."
   },
   "pamSlotTakenStartBody": {
-    "message": "You can start access once they're done."
+    "message": "Du kan börja använda uppgifterna när den andra personen är klar."
   },
   "pamSlotTakenRequestLaterBody": {
-    "message": "You can request access once they're done."
+    "message": "Du kan begära åtkomst när den andra personen är klar."
   },
   "pamApprovedRequestBannerHeadingV2": {
     "message": "Klar att använda"
@@ -19201,7 +19204,7 @@
     }
   },
   "pamRequestAccessBannerMaxDurationInstantApproval": {
-    "message": "Access for up to $DURATION$. If you meet the conditions, you’ll get instant approval.",
+    "message": "Åtkomst i upp till $DURATION$. Om du uppfyller villkoren får du omedelbart godkännande.",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -19459,19 +19462,19 @@
     }
   },
   "pamApprovalsEmptyDescription": {
-    "message": "You have no access requests to review and approve at the moment."
+    "message": "Du har inga åtkomstbegäranden att granska och godkänna just nu."
   },
   "pamApprovalsEmptyTitle": {
-    "message": "No requests need approval"
+    "message": "Inga begäranden behöver godkännas"
   },
   "pamInboxLoadFailed": {
     "message": "Det gick inte att läsa in inkorgen"
   },
   "pamHistoryLoadFailed": {
-    "message": "Could not load history"
+    "message": "Det gick inte att läsa in historiken"
   },
   "pamHistoryRequestCount": {
-    "message": "$COUNT$ requests",
+    "message": "$COUNT$ begäranden",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -19480,10 +19483,10 @@
     }
   },
   "pamHistoryRequestCountSingular": {
-    "message": "1 request"
+    "message": "1 begäran"
   },
   "pamHistoryRangeOfTotal": {
-    "message": "$START$–$END$ of $TOTAL$ requests",
+    "message": "$START$–$END$ av $TOTAL$ begäranden",
     "placeholders": {
       "start": {
         "content": "$1",
@@ -19599,6 +19602,15 @@
   },
   "pamAccessRules": {
     "message": "Åtkomstregler"
+  },
+  "pamCoverageOverview": {
+    "message": "Översikt"
+  },
+  "pamCoverageSubtitle": {
+    "message": "Granska täckningen av åtkomstregler för delade mappar och objekt och åtgärda eventuella luckor."
+  },
+  "pamCoverageLoading": {
+    "message": "Läser in översikten"
   },
   "pamSharedFolderRequiresRequest": {
     "message": "Poster i den här delade mappen kräver en begäran.",
@@ -19780,7 +19792,7 @@
     "message": "Något gick fel. Regeln sparades inte, men dina uppgifter finns kvar här."
   },
   "pamAccessRuleUnsupportedConditions": {
-    "message": "This rule has a condition this version of Bitwarden can't edit, so it can't be saved here."
+    "message": "Den här regeln har ett villkor som den här versionen av Bitwarden inte kan redigera, så den kan inte sparas här."
   },
   "pamAccessRuleNameRequired": {
     "message": "Ange ett namn."
@@ -21551,14 +21563,14 @@
     "message": "Åtkomstanslutning"
   },
   "pamAuditRestricted": {
-    "message": "Restricted",
+    "message": "Begränsad åtkomst",
     "description": "Shown in an audit log cell when the event names an item or shared folder that is not in the viewer's vault, so its name cannot be read."
   },
   "pamAuditRestrictedItemTooltip": {
-    "message": "You don't have access to this item."
+    "message": "Du har inte åtkomst till det här objektet."
   },
   "pamAuditRestrictedSharedFolderTooltip": {
-    "message": "You don't have access to this shared folder."
+    "message": "Du har inte åtkomst till den här delade mappen."
   },
   "pamAccessConnectorTargetSystemCountSingular": {
     "message": "$COUNT$ målsystem",
@@ -21690,10 +21702,10 @@
     "message": "Entra kan logga ut aktiva sessioner efter rotation."
   },
   "pamTargetSystemSignsOutSessionsHint": {
-    "message": "Managed credentials can then sign out active sessions after rotation. Only turn this on if the script handles the terminate operation."
+    "message": "Hanterade autentiseringsuppgifter kan sedan logga ut aktiva sessioner efter rotation. Aktivera bara detta om skriptet hanterar utloggningen."
   },
   "pamTargetSystemSignsOutSessionsWithdrawnHint": {
-    "message": "Managed credentials set to sign out active sessions will stop once you save."
+    "message": "Aktiva sessioner för hanterade autentiseringsuppgifter avslutas när du sparar."
   },
   "pamTargetSystemEndingSessionsUnsetHint": {
     "message": "Visas när du väljer en systemtyp."
@@ -21891,7 +21903,7 @@
     }
   },
   "pamEventRejectedAccessRequestSubmission": {
-    "message": "Request for privileged access to item $ITEM$ was rejected by its access rule.",
+    "message": "Begäran om privilegierad åtkomst till objektet $ITEM$ avslogs enligt dess åtkomstregel.",
     "placeholders": {
       "item": {
         "content": "$1",
@@ -21927,29 +21939,29 @@
     }
   },
   "itemSendDeletedItemCalloutTitle": {
-    "message": "Shared item deleted",
+    "message": "Delat objekt raderat",
     "description": "The title of the callout shown when an item-type Send's item has been deleted."
   },
   "itemSendDeletedItemCalloutBody": {
-    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "message": "Objektet i den här Send-delningen har raderats, så delningslänken fungerar inte längre. Delningen tas bort automatiskt om några minuter.",
     "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "cancelAnytime": {
-    "message": "Cancel anytime",
+    "message": "Avsluta när du vill",
     "description": "Reassurance under the Premium upgrade button"
   },
   "subscriptionChangesBlocked": {
-    "message": "You cannot manage your subscription because an update has already been scheduled. To make further changes, contact support."
+    "message": "Du kan inte hantera prenumerationen eftersom en uppdatering redan har schemalagts. Kontakta supporten för fler ändringar."
   },
   "resendInvite": {
-    "message": "Resend invite",
+    "message": "Skicka inbjudan igen",
     "description": "Bulk action that sends a new invite email to every selected invited member"
   },
   "inviteSentToast": {
-    "message": "1 invite sent"
+    "message": "1 inbjudan skickades"
   },
   "invitesSentToast": {
-    "message": "$COUNT$ invites sent",
+    "message": "$COUNT$ inbjudningar skickades",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -21958,10 +21970,10 @@
     }
   },
   "inviteDidNotSendTitle": {
-    "message": "1 invite didn't send"
+    "message": "1 inbjudan kunde inte skickas"
   },
   "invitesDidNotSendTitle": {
-    "message": "$COUNT$ invites didn't send",
+    "message": "$COUNT$ inbjudningar kunde inte skickas",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -21970,10 +21982,10 @@
     }
   },
   "memberRestoredToast": {
-    "message": "1 member restored"
+    "message": "1 medlem återställdes"
   },
   "membersRestoredToast": {
-    "message": "$COUNT$ members restored",
+    "message": "$COUNT$ medlemmar återställdes",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -21982,10 +21994,10 @@
     }
   },
   "memberAccessNotRestoredTitle": {
-    "message": "1 member's access wasn't restored"
+    "message": "Åtkomsten för 1 medlem återställdes inte"
   },
   "membersAccessNotRestoredTitle": {
-    "message": "$COUNT$ members' access wasn't restored",
+    "message": "Åtkomsten för $COUNT$ medlemmar återställdes inte",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -21994,23 +22006,23 @@
     }
   },
   "addToSecretsManager": {
-    "message": "Add to Secrets Manager",
+    "message": "Lägg till i Secrets Manager",
     "description": "Bulk action that gives the selected members access to Secrets Manager"
   },
   "addToPrivilegedControls": {
-    "message": "Add to Privileged Controls",
+    "message": "Lägg till i Privileged Controls",
     "description": "Bulk action that gives the selected members access to Privileged Controls"
   },
   "removeFromOrg": {
-    "message": "Remove from org",
+    "message": "Ta bort från organisationen",
     "description": "Bulk action that removes the selected members from the organization"
   },
   "confirmMemberTitle": {
-    "message": "Confirm 1 member",
+    "message": "Bekräfta 1 medlem",
     "description": "Title of the dialog that lists the fingerprint phrase of the one member being confirmed"
   },
   "confirmMembersTitle": {
-    "message": "Confirm $COUNT$ members",
+    "message": "Bekräfta $COUNT$ medlemmar",
     "description": "Title of the dialog that lists the fingerprint phrase of each member being confirmed",
     "placeholders": {
       "count": {
@@ -22020,22 +22032,22 @@
     }
   },
   "fingerprintEnsureIntegrityVerifyEach": {
-    "message": "To ensure the integrity of your encryption keys, verify each user's unique fingerprint phrase before continuing.",
+    "message": "Verifiera varje användares unika fingeravtrycksfras innan du fortsätter för att säkerställa att krypteringsnycklarna är intakta.",
     "description": "A 'fingerprint phrase' is a unique word phrase (similar to a passphrase) that a user can use to authenticate their public key with another user, for the purposes of sharing."
   },
   "confirmMembers": {
-    "message": "Confirm members",
+    "message": "Bekräfta medlemmar",
     "description": "Button that confirms every member listed in the fingerprint phrase dialog"
   },
   "noPublicKeyAvailable": {
-    "message": "No public key available",
+    "message": "Ingen offentlig nyckel tillgänglig",
     "description": "Why a member couldn't be confirmed: their account hasn't finished setting up its encryption keys"
   },
   "memberConfirmedToast": {
-    "message": "1 member confirmed"
+    "message": "1 medlem bekräftades"
   },
   "membersConfirmedToast": {
-    "message": "$COUNT$ members confirmed",
+    "message": "$COUNT$ medlemmar bekräftades",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22044,10 +22056,10 @@
     }
   },
   "memberNotConfirmedTitle": {
-    "message": "1 member wasn't confirmed"
+    "message": "1 medlem bekräftades inte"
   },
   "membersNotConfirmedTitle": {
-    "message": "$COUNT$ members weren't confirmed",
+    "message": "$COUNT$ medlemmar bekräftades inte",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22056,10 +22068,10 @@
     }
   },
   "revokeAccessForMemberTitle": {
-    "message": "Revoke access for 1 member"
+    "message": "Återkalla åtkomst för 1 medlem"
   },
   "revokeAccessForMembersTitle": {
-    "message": "Revoke access for $COUNT$ members",
+    "message": "Återkalla åtkomst för $COUNT$ medlemmar",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22067,11 +22079,17 @@
       }
     }
   },
+  "onePasswordLoginSecretKeyAndPasswordDesc": {
+    "message": "Ange din hemliga 1Password-nyckel och ditt lösenord."
+  },
+  "onePasswordLoginCodeDesc": {
+    "message": "Ange verifieringskoden nedan."
+  },
   "removeMemberCountTitle": {
-    "message": "Remove 1 member"
+    "message": "Ta bort 1 medlem"
   },
   "removeMembersCountTitle": {
-    "message": "Remove $COUNT$ members",
+    "message": "Ta bort $COUNT$ medlemmar",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22080,10 +22098,10 @@
     }
   },
   "deleteMemberAccountCountTitle": {
-    "message": "Delete 1 member account"
+    "message": "Radera 1 medlemskonto"
   },
   "deleteMemberAccountsCountTitle": {
-    "message": "Delete $COUNT$ member accounts",
+    "message": "Radera $COUNT$ medlemskonton",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22092,7 +22110,7 @@
     }
   },
   "revokeMemberConfirmBody": {
-    "message": "Once you revoke this member, they'll no longer have access to $ORGANIZATION$. You can restore their access anytime.",
+    "message": "När du återkallar åtkomsten för den här medlemmen förlorar personen åtkomsten till $ORGANIZATION$. Du kan återställa åtkomsten när som helst.",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -22101,7 +22119,7 @@
     }
   },
   "revokeMembersConfirmBody": {
-    "message": "Once you revoke these members, they'll no longer have access to $ORGANIZATION$. You can restore their access anytime.",
+    "message": "När du återkallar åtkomsten för dessa medlemmar förlorar de åtkomsten till $ORGANIZATION$. Du kan återställa åtkomsten när som helst.",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -22110,7 +22128,7 @@
     }
   },
   "removeMemberConfirmBody": {
-    "message": "Once you remove this member, their data will not be deleted, but they'll no longer have access to $ORGANIZATION$. To be added back to your organization, they must be invited again.",
+    "message": "När du tar bort den här medlemmen raderas inte personens data, men personen förlorar åtkomsten till $ORGANIZATION$.",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -22119,7 +22137,7 @@
     }
   },
   "removeMembersConfirmBody": {
-    "message": "Once you remove these members, their data will not be deleted, but they'll no longer have access to $ORGANIZATION$. To be added back to your organization, they must be invited again.",
+    "message": "När du tar bort dessa medlemmar raderas inte deras data, men de förlorar åtkomsten till $ORGANIZATION$.",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -22128,10 +22146,10 @@
     }
   },
   "deleteMemberAccountConfirmBody": {
-    "message": "You are deleting this member's Bitwarden account including all items in their personal vault. This cannot be undone."
+    "message": "Du raderar den här medlemmens Bitwarden-konto, inklusive alla objekt i det personliga valvet. Detta kan inte ångras."
   },
   "deleteMemberAccountsConfirmBody": {
-    "message": "You are deleting the Bitwarden accounts of $COUNT$ members including all items in their personal vaults. This cannot be undone.",
+    "message": "Du raderar Bitwarden-kontona för $COUNT$ medlemmar, inklusive alla objekt i deras personliga valv. Detta kan inte ångras.",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22140,10 +22158,10 @@
     }
   },
   "revokeMemberNoMasterPasswordWarning": {
-    "message": "1 member doesn't have a master password. Once revoked, they'll be locked out of their Bitwarden account unless a master password is set first."
+    "message": "1 medlem saknar huvudlösenord. Om åtkomsten återkallas blir personen utelåst från sitt Bitwarden-konto om inte ett huvudlösenord skapas först."
   },
   "revokeMembersNoMasterPasswordWarning": {
-    "message": "$COUNT$ members don't have master passwords. Once revoked, they'll be locked out of their Bitwarden account unless master passwords are set for them first.",
+    "message": "$COUNT$ medlemmar saknar huvudlösenord. Om åtkomsten återkallas blir de utelåsta från sina Bitwarden-konton om de inte skapar huvudlösenord först.",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22152,10 +22170,10 @@
     }
   },
   "removeMemberNoMasterPasswordWarning": {
-    "message": "1 member doesn't have a master password. After removal, they'll be locked out of their Bitwarden account unless a master password is set first."
+    "message": "1 medlem saknar huvudlösenord. Efter borttagningen blir personen utelåst från sitt Bitwarden-konto om inte ett huvudlösenord skapas först."
   },
   "removeMembersNoMasterPasswordWarning": {
-    "message": "$COUNT$ members don't have master passwords. After removal, they'll be locked out of their Bitwarden account unless master passwords are set for them first.",
+    "message": "$COUNT$ medlemmar saknar huvudlösenord. Efter borttagningen blir de utelåsta från sina Bitwarden-konton om de inte skapar huvudlösenord först.",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22164,34 +22182,34 @@
     }
   },
   "revokeThisMembersAccessTitle": {
-    "message": "Revoke this member's access"
+    "message": "Återkalla den här medlemmens åtkomst"
   },
   "revokeThisMemberNoMasterPasswordWarning": {
-    "message": "This member doesn't have a master password. Once revoked, they'll be locked out of their Bitwarden account unless a master password is set first."
+    "message": "Den här medlemmen saknar huvudlösenord. Om åtkomsten återkallas blir personen utelåst från sitt Bitwarden-konto om inte ett huvudlösenord skapas först."
   },
   "removeThisMemberNoMasterPasswordWarning": {
-    "message": "This member doesn't have a master password. After removal, they'll be locked out of their Bitwarden account unless a master password is set first."
+    "message": "Den här medlemmen saknar huvudlösenord. Efter borttagningen blir personen utelåst från sitt Bitwarden-konto om inte ett huvudlösenord skapas först."
   },
   "deleteMemberAccountTitle": {
-    "message": "Delete member account"
+    "message": "Radera medlemskonto"
   },
   "viewEventLogs": {
-    "message": "View event logs"
+    "message": "Visa händelseloggar"
   },
   "excludedCantRevokeSelf": {
-    "message": "You are excluded because you can't revoke yourself."
+    "message": "Du är undantagen eftersom du inte kan återkalla din egen åtkomst."
   },
   "excludedCantRemoveSelf": {
-    "message": "You are excluded because you can't remove yourself."
+    "message": "Du är undantagen eftersom du inte kan ta bort dig själv."
   },
   "excludedCantDeleteSelf": {
-    "message": "You are excluded because you can't delete yourself."
+    "message": "Du är undantagen eftersom du inte kan radera dig själv."
   },
   "memberRevokedToast": {
-    "message": "1 member revoked"
+    "message": "Åtkomsten för 1 medlem återkallades"
   },
   "membersRevokedToast": {
-    "message": "$COUNT$ members revoked",
+    "message": "Åtkomsten för $COUNT$ medlemmar återkallades",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22200,10 +22218,10 @@
     }
   },
   "memberNotRevokedTitle": {
-    "message": "1 member wasn't revoked"
+    "message": "Åtkomsten för 1 medlem återkallades inte"
   },
   "membersNotRevokedTitle": {
-    "message": "$COUNT$ members weren't revoked",
+    "message": "Åtkomsten för $COUNT$ medlemmar återkallades inte",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22212,10 +22230,10 @@
     }
   },
   "memberRemovedFromOrgToast": {
-    "message": "1 member removed from org"
+    "message": "1 medlem togs bort från organisationen"
   },
   "membersRemovedFromOrgToast": {
-    "message": "$COUNT$ members removed from org",
+    "message": "$COUNT$ medlemmar togs bort från organisationen",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22224,10 +22242,10 @@
     }
   },
   "memberNotRemovedTitle": {
-    "message": "1 member wasn't removed"
+    "message": "1 medlem togs inte bort"
   },
   "membersNotRemovedTitle": {
-    "message": "$COUNT$ members weren't removed",
+    "message": "$COUNT$ medlemmar togs inte bort",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22236,10 +22254,10 @@
     }
   },
   "memberAccountDeletedToast": {
-    "message": "1 member account deleted"
+    "message": "1 medlemskonto raderades"
   },
   "memberAccountsDeletedToast": {
-    "message": "$COUNT$ member accounts deleted",
+    "message": "$COUNT$ medlemskonton raderades",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22248,42 +22266,42 @@
     }
   },
   "inviteSent": {
-    "message": "Invite sent",
+    "message": "Inbjudan skickades",
     "description": "Toast after an invite is sent to one member from their row on the Members page"
   },
   "memberConfirmed": {
-    "message": "Member confirmed",
+    "message": "Medlem bekräftades",
     "description": "Toast after one member is confirmed from their row on the Members page"
   },
   "memberRevoked": {
-    "message": "Member revoked",
+    "message": "Medlems åtkomst återkallades",
     "description": "Toast after one member's access is revoked on the Members page"
   },
   "memberRestored": {
-    "message": "Member restored",
+    "message": "Medlem återställdes",
     "description": "Toast after one member's access is restored on the Members page"
   },
   "memberRemovedFromOrg": {
-    "message": "Member removed from org",
+    "message": "Medlem togs bort från organisationen",
     "description": "Toast after one member is removed from the organization on the Members page"
   },
   "memberAccountDeleted": {
-    "message": "Member account deleted",
+    "message": "Medlemskonto raderades",
     "description": "Toast after one member's account is deleted on the Members page"
   },
   "memberEdited": {
-    "message": "Member edited",
+    "message": "Medlem redigerades",
     "description": "Toast after a member's details are saved on the Members page"
   },
   "memberAccountRecovered": {
-    "message": "Member account recovered",
+    "message": "Medlemskonto återställdes",
     "description": "Toast after an admin recovers a member's account on the Members page"
   },
   "memberNotDeletedTitle": {
-    "message": "1 member wasn't deleted"
+    "message": "1 medlem raderades inte"
   },
   "membersNotDeletedTitle": {
-    "message": "$COUNT$ members weren't deleted",
+    "message": "$COUNT$ medlemmar raderades inte",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22292,7 +22310,7 @@
     }
   },
   "addMemberToProductTitle": {
-    "message": "Add 1 member to $PRODUCT$",
+    "message": "Lägg till 1 medlem i $PRODUCT$",
     "description": "Title of the dialog that lists the member being added to a product, such as Secrets Manager",
     "placeholders": {
       "product": {
@@ -22302,7 +22320,7 @@
     }
   },
   "addMembersToProductTitle": {
-    "message": "Add $COUNT$ members to $PRODUCT$",
+    "message": "Lägg till $COUNT$ medlemmar i $PRODUCT$",
     "description": "Title of the dialog that lists the members being added to a product, such as Secrets Manager",
     "placeholders": {
       "count": {
@@ -22316,7 +22334,7 @@
     }
   },
   "addMemberToProductDesc": {
-    "message": "Give 1 member access to $PRODUCT$. The role they have in Password Manager will apply to $PRODUCT$.",
+    "message": "Ge 1 medlem åtkomst till $PRODUCT$. Personens roll i Password Manager gäller även i $PRODUCT$.",
     "description": "'Password Manager' is a product name and should not be translated.",
     "placeholders": {
       "product": {
@@ -22326,7 +22344,7 @@
     }
   },
   "addMembersToProductDesc": {
-    "message": "Give $COUNT$ members access to $PRODUCT$. The role they have in Password Manager will apply to $PRODUCT$.",
+    "message": "Ge $COUNT$ medlemmar åtkomst till $PRODUCT$. Deras roller i Password Manager gäller även i $PRODUCT$.",
     "description": "'Password Manager' is a product name and should not be translated.",
     "placeholders": {
       "count": {
@@ -22340,11 +22358,11 @@
     }
   },
   "addMembers": {
-    "message": "Add members",
+    "message": "Lägg till medlemmar",
     "description": "Button that adds the listed members to a product"
   },
   "memberAddedToProductToast": {
-    "message": "1 member added to $PRODUCT$",
+    "message": "1 medlem lades till i $PRODUCT$",
     "placeholders": {
       "product": {
         "content": "$1",
@@ -22353,7 +22371,7 @@
     }
   },
   "membersAddedToProductToast": {
-    "message": "$COUNT$ members added to $PRODUCT$",
+    "message": "$COUNT$ medlemmar lades till i $PRODUCT$",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22366,7 +22384,7 @@
     }
   },
   "memberNotAddedToProductTitle": {
-    "message": "1 member wasn't added to $PRODUCT$",
+    "message": "1 medlem lades inte till i $PRODUCT$",
     "placeholders": {
       "product": {
         "content": "$1",
@@ -22375,7 +22393,7 @@
     }
   },
   "membersNotAddedToProductTitle": {
-    "message": "$COUNT$ members weren't added to $PRODUCT$",
+    "message": "$COUNT$ medlemmar lades inte till i $PRODUCT$",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22388,15 +22406,15 @@
     }
   },
   "reason": {
-    "message": "Reason",
+    "message": "Orsak",
     "description": "Column header for why a bulk action failed for a member"
   },
   "inviteDidNotSendCount": {
-    "message": "1 invite didn't send",
+    "message": "1 inbjudan kunde inte skickas",
     "description": "Count in the summary of the dialog listing failed bulk actions: invites that failed to send"
   },
   "invitesDidNotSendCount": {
-    "message": "$COUNT$ invites didn't send",
+    "message": "$COUNT$ inbjudningar kunde inte skickas",
     "description": "Count in the summary of the dialog listing failed bulk actions: invites that failed to send",
     "placeholders": {
       "count": {
@@ -22406,11 +22424,11 @@
     }
   },
   "inviteSentCount": {
-    "message": "1 invite sent",
+    "message": "1 inbjudan skickades",
     "description": "Count in the summary of the dialog listing failed bulk actions: invites that sent"
   },
   "invitesSentCount": {
-    "message": "$COUNT$ invites sent",
+    "message": "$COUNT$ inbjudningar skickades",
     "description": "Count in the summary of the dialog listing failed bulk actions: invites that sent",
     "placeholders": {
       "count": {
@@ -22420,11 +22438,11 @@
     }
   },
   "memberNotConfirmedCount": {
-    "message": "1 member wasn't confirmed",
+    "message": "1 medlem bekräftades inte",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be confirmed"
   },
   "membersNotConfirmedCount": {
-    "message": "$COUNT$ members weren't confirmed",
+    "message": "$COUNT$ medlemmar bekräftades inte",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be confirmed",
     "placeholders": {
       "count": {
@@ -22434,11 +22452,11 @@
     }
   },
   "memberConfirmedCount": {
-    "message": "1 member confirmed",
+    "message": "1 medlem bekräftades",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who were confirmed"
   },
   "membersConfirmedCount": {
-    "message": "$COUNT$ members confirmed",
+    "message": "$COUNT$ medlemmar bekräftades",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who were confirmed",
     "placeholders": {
       "count": {
@@ -22448,11 +22466,11 @@
     }
   },
   "memberNotRestoredCount": {
-    "message": "1 member wasn't restored",
+    "message": "1 medlem återställdes inte",
     "description": "Count in the summary of the dialog listing failed bulk actions: members whose access failed to restore"
   },
   "membersNotRestoredCount": {
-    "message": "$COUNT$ members weren't restored",
+    "message": "$COUNT$ medlemmar återställdes inte",
     "description": "Count in the summary of the dialog listing failed bulk actions: members whose access failed to restore",
     "placeholders": {
       "count": {
@@ -22462,11 +22480,11 @@
     }
   },
   "memberRestoredCount": {
-    "message": "1 member restored",
+    "message": "1 medlem återställdes",
     "description": "Count in the summary of the dialog listing failed bulk actions: members whose access was restored"
   },
   "membersRestoredCount": {
-    "message": "$COUNT$ members restored",
+    "message": "$COUNT$ medlemmar återställdes",
     "description": "Count in the summary of the dialog listing failed bulk actions: members whose access was restored",
     "placeholders": {
       "count": {
@@ -22476,11 +22494,11 @@
     }
   },
   "memberNotAddedCount": {
-    "message": "1 member wasn't added",
+    "message": "1 medlem lades inte till",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be added to a product"
   },
   "membersNotAddedCount": {
-    "message": "$COUNT$ members weren't added",
+    "message": "$COUNT$ medlemmar lades inte till",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be added to a product",
     "placeholders": {
       "count": {
@@ -22490,11 +22508,11 @@
     }
   },
   "memberAddedCount": {
-    "message": "1 member added",
+    "message": "1 medlem lades till",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who were added to a product"
   },
   "membersAddedCount": {
-    "message": "$COUNT$ members added",
+    "message": "$COUNT$ medlemmar lades till",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who were added to a product",
     "placeholders": {
       "count": {
@@ -22502,5 +22520,11 @@
         "example": "12"
       }
     }
+  },
+  "hasPasskey": {
+    "message": "Har lösenordsnyckel"
+  },
+  "noPasskey": {
+    "message": "Ingen lösenordsnyckel"
   }
 }
