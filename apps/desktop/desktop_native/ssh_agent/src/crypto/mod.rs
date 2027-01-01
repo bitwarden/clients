@@ -104,7 +104,7 @@ fn sign_rsa(kp: &RsaKeypair, data: &[u8], flag: SignFlags) -> Signature {
                 ssh_key::Algorithm::Rsa {
                     hash: Some(flag.hash_alg()),
                 },
-                rsa_sig.to_vec(),
+                &rsa_sig,
             )
             .expect("RSA-SHA256 signature construction should succeed")
         }
@@ -197,7 +197,7 @@ mod tests {
             EcdsaKeypair, Ed25519Keypair, MlDsa44Ed25519Keypair, MlDsa87P384Keypair, RsaKeypair,
         },
         public::{MlDsa44Ed25519PublicKey, MlDsa87P384PublicKey},
-        EcdsaCurve, LineEnding,
+        EcdsaCurve, Generate, LineEnding,
     };
 
     use super::*;
@@ -206,15 +206,15 @@ mod tests {
     const TEST_DATA: &[u8] = b"test data";
 
     fn mldsa44_ed25519_keypair() -> MlDsa44Ed25519Keypair {
-        MlDsa44Ed25519Keypair::random(&mut rng()).unwrap()
+        MlDsa44Ed25519Keypair::generate_from_rng(&mut rng())
     }
 
     fn mldsa87_p384_keypair() -> MlDsa87P384Keypair {
-        MlDsa87P384Keypair::random(&mut rng())
+        MlDsa87P384Keypair::generate_from_rng(&mut rng())
     }
 
     fn create_valid_ed25519_key_string() -> String {
-        let ed25519_keypair = Ed25519Keypair::random(&mut rng());
+        let ed25519_keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         let ssh_key =
             ssh_key::PrivateKey::new(ssh_key::private::KeypairData::Ed25519(ed25519_keypair), "")
                 .unwrap();
@@ -255,7 +255,7 @@ mod tests {
 
     #[test]
     fn test_signing_key_from_ed25519_always_succeeds() {
-        let keypair = Ed25519Keypair::random(&mut rng());
+        let keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         let private_key = PrivateKey::Ed25519(keypair);
 
         assert!(SignablePrivateKey::try_from((private_key, None)).is_ok());
@@ -295,7 +295,7 @@ mod tests {
 
     #[test]
     fn test_signing_key_sign_ed25519_algorithm() {
-        let keypair = Ed25519Keypair::random(&mut rng());
+        let keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         let signing_key = SignablePrivateKey::Ed25519(keypair);
 
         let sig = signing_key.sign(TEST_DATA);
@@ -335,8 +335,8 @@ mod tests {
 
     #[test]
     fn test_signing_key_sign_ed25519_produces_valid_signature() {
-        let keypair = Ed25519Keypair::random(&mut rng());
-        let public_key = keypair.public;
+        let keypair = Ed25519Keypair::generate_from_rng(&mut rng());
+        let public_key = *keypair.public();
         let signing_key = SignablePrivateKey::Ed25519(keypair);
 
         let sig = signing_key.sign(TEST_DATA);
@@ -488,7 +488,7 @@ mod tests {
 
         let mut bytes = sig.as_bytes().to_vec();
         *bytes.last_mut().unwrap() ^= 0xFF;
-        let tampered = Signature::new(ssh_key::Algorithm::MlDsa44Ed25519, bytes).unwrap();
+        let tampered = Signature::new(ssh_key::Algorithm::MlDsa44Ed25519, &bytes).unwrap();
 
         assert!(public_key.verify(TEST_DATA, &tampered).is_err());
     }
@@ -551,7 +551,7 @@ mod tests {
 
         let mut bytes = sig.as_bytes().to_vec();
         *bytes.last_mut().unwrap() ^= 0xFF;
-        let tampered = Signature::new(ssh_key::Algorithm::MlDsa87P384, bytes).unwrap();
+        let tampered = Signature::new(ssh_key::Algorithm::MlDsa87P384, &bytes).unwrap();
 
         assert!(public_key.verify(TEST_DATA, &tampered).is_err());
     }

@@ -942,7 +942,7 @@ async fn test_sign_request_mldsa44_ed25519_produces_verifiable_signature() {
 
     let signature = ssh_key::Signature::new(
         ssh_key::Algorithm::MlDsa44Ed25519,
-        parse_sign_response_signature(&response),
+        &parse_sign_response_signature(&response),
     )
     .expect("agent signature should be well-formed");
     test_mldsa44_ed25519_public_key()
@@ -1011,7 +1011,7 @@ async fn test_sign_request_mldsa87_p384_produces_verifiable_signature() {
 
     let signature = ssh_key::Signature::new(
         ssh_key::Algorithm::MlDsa87P384,
-        parse_sign_response_signature(&response),
+        &parse_sign_response_signature(&response),
     )
     .expect("agent signature should be well-formed");
     test_mldsa87_p384_public_key()

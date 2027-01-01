@@ -150,8 +150,7 @@ pub fn test_rsa_key_blob() -> Vec<u8> {
 const TEST_MLDSA44_ED25519_SEED: &[u8; 64] = &[0x2a; 64];
 
 fn test_mldsa44_ed25519_private_key() -> ssh_key::PrivateKey {
-    let keypair = ssh_key::private::MlDsa44Ed25519Keypair::from_seed(TEST_MLDSA44_ED25519_SEED)
-        .expect("composite test seed should be valid");
+    let keypair = ssh_key::private::MlDsa44Ed25519Keypair::from_seed(TEST_MLDSA44_ED25519_SEED);
     ssh_key::PrivateKey::from(keypair)
 }
 
@@ -191,10 +190,14 @@ pub fn test_mldsa44_ed25519_public_key() -> ssh_key::public::MlDsa44Ed25519Publi
 /// The composite private key has no seed constructor, so one random key is shared by the key,
 /// blob and public key helpers.
 fn test_mldsa87_p384_private_key() -> &'static ssh_key::PrivateKey {
+    use ssh_key::Generate;
+
     static KEY: OnceLock<ssh_key::PrivateKey> = OnceLock::new();
 
     KEY.get_or_init(|| {
-        ssh_key::PrivateKey::from(ssh_key::private::MlDsa87P384Keypair::random(&mut rng()))
+        ssh_key::PrivateKey::from(ssh_key::private::MlDsa87P384Keypair::generate_from_rng(
+            &mut rng(),
+        ))
     })
 }
 

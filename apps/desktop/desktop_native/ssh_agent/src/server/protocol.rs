@@ -572,9 +572,9 @@ mod tests {
     fn build_sign_response_has_sign_response_type_byte() {
         use bitwarden_random::rng;
         use signature::Signer as _;
-        use ssh_key::private::Ed25519Keypair;
+        use ssh_key::{private::Ed25519Keypair, Generate};
 
-        let keypair = Ed25519Keypair::random(&mut rng());
+        let keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         let sig = keypair.sign(TEST_DATA);
 
         let msg = build_sign_response(&sig);
@@ -586,9 +586,9 @@ mod tests {
     fn build_sign_response_encodes_algorithm_name() {
         use bitwarden_random::rng;
         use signature::Signer as _;
-        use ssh_key::private::Ed25519Keypair;
+        use ssh_key::{private::Ed25519Keypair, Generate};
 
-        let keypair = Ed25519Keypair::random(&mut rng());
+        let keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         let sig = keypair.sign(TEST_DATA);
 
         let msg = build_sign_response(&sig);
@@ -602,9 +602,9 @@ mod tests {
     fn build_sign_response_encodes_signature_bytes() {
         use bitwarden_random::rng;
         use signature::Signer as _;
-        use ssh_key::private::Ed25519Keypair;
+        use ssh_key::{private::Ed25519Keypair, Generate};
 
-        let keypair = Ed25519Keypair::random(&mut rng());
+        let keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         let sig = keypair.sign(TEST_DATA);
 
         let msg = build_sign_response(&sig);

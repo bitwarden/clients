@@ -284,7 +284,7 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAE3NrLXRlc3RAZXhhbXBsZS5jb20BAgMEBQY=
     fn from_private_key_pem_mldsa44_ed25519_sets_correct_algorithm_string() {
         // A composite private key is two seeds, so a fixed 64-byte value yields a stable test key
         // without a multi-kilobyte PEM literal.
-        let keypair = ssh_key::private::MlDsa44Ed25519Keypair::from_seed(&[0x2a; 64]).unwrap();
+        let keypair = ssh_key::private::MlDsa44Ed25519Keypair::from_seed(&[0x2a; 64]);
         let pem = ssh_key::PrivateKey::from(keypair)
             .to_openssh(ssh_key::LineEnding::LF)
             .unwrap()
@@ -297,7 +297,9 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAE3NrLXRlc3RAZXhhbXBsZS5jb20BAgMEBQY=
 
     #[test]
     fn from_private_key_pem_mldsa87_p384_sets_correct_algorithm_string() {
-        let keypair = ssh_key::private::MlDsa87P384Keypair::random(&mut rng());
+        use ssh_key::Generate;
+
+        let keypair = ssh_key::private::MlDsa87P384Keypair::generate_from_rng(&mut rng());
         let pem = ssh_key::PrivateKey::from(keypair)
             .to_openssh(ssh_key::LineEnding::LF)
             .unwrap()

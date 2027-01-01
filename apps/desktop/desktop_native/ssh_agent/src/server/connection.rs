@@ -538,9 +538,9 @@ mod tests {
     #[tokio::test]
     async fn sign_request_when_authorized_key_found_returns_sign_response() {
         use bitwarden_random::rng;
-        use ssh_key::private::Ed25519Keypair;
+        use ssh_key::{private::Ed25519Keypair, Generate};
 
-        let keypair = Ed25519Keypair::random(&mut rng());
+        let keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         let blob = make_minimal_ed25519_blob();
         let expected_public_key = PublicKey {
             alg: "ssh-ed25519".to_string(),
@@ -777,9 +777,9 @@ mod tests {
     #[test]
     fn session_bind_valid_not_forwarding_returns_success() {
         use bitwarden_random::rng;
-        use ssh_key::private::Ed25519Keypair;
+        use ssh_key::{private::Ed25519Keypair, Generate};
 
-        let keypair = Ed25519Keypair::random(&mut rng());
+        let keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         let bind_payload = make_session_bind_payload_ed25519(&keypair, &[0x42u8; 32], false);
         let payload = make_extension_payload(b"session-bind@openssh.com", &bind_payload);
 
@@ -792,9 +792,9 @@ mod tests {
     #[test]
     fn session_bind_valid_forwarding_returns_success_and_sets_flag() {
         use bitwarden_random::rng;
-        use ssh_key::private::Ed25519Keypair;
+        use ssh_key::{private::Ed25519Keypair, Generate};
 
-        let keypair = Ed25519Keypair::random(&mut rng());
+        let keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         let bind_payload = make_session_bind_payload_ed25519(&keypair, &[0x42u8; 32], true);
         let payload = make_extension_payload(b"session-bind@openssh.com", &bind_payload);
 
@@ -807,9 +807,9 @@ mod tests {
     #[test]
     fn session_bind_is_forwarding_latched_on_rebind() {
         use bitwarden_random::rng;
-        use ssh_key::private::Ed25519Keypair;
+        use ssh_key::{private::Ed25519Keypair, Generate};
 
-        let keypair = Ed25519Keypair::random(&mut rng());
+        let keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         let mut state = SessionBindState::default();
 
         let forwarding_payload = make_session_bind_payload_ed25519(&keypair, &[0x01u8; 32], true);
@@ -835,9 +835,9 @@ mod tests {
     #[tokio::test]
     async fn session_bind_is_forwarding_propagates_to_sign_request_auth() {
         use bitwarden_random::rng;
-        use ssh_key::private::Ed25519Keypair;
+        use ssh_key::{private::Ed25519Keypair, Generate};
 
-        let keypair = Ed25519Keypair::random(&mut rng());
+        let keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         let bind_payload = make_session_bind_payload_ed25519(&keypair, &[0x42u8; 32], true);
         let ext_payload = make_extension_payload(b"session-bind@openssh.com", &bind_payload);
 
@@ -880,9 +880,9 @@ mod tests {
     #[tokio::test]
     async fn host_fingerprint_propagates_to_sign_request_auth() {
         use bitwarden_random::rng;
-        use ssh_key::private::Ed25519Keypair;
+        use ssh_key::{private::Ed25519Keypair, Generate};
 
-        let keypair = Ed25519Keypair::random(&mut rng());
+        let keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         let bind_payload = make_session_bind_payload_ed25519(&keypair, &[0x42u8; 32], true);
         let ext_payload = make_extension_payload(b"session-bind@openssh.com", &bind_payload);
 
@@ -1149,10 +1149,10 @@ mod tests {
     #[tokio::test]
     async fn malformed_bind_trailing_data_closes_connection() {
         use bitwarden_random::rng;
-        use ssh_key::private::Ed25519Keypair;
+        use ssh_key::{private::Ed25519Keypair, Generate};
         use tokio::io::AsyncWriteExt;
 
-        let keypair = Ed25519Keypair::random(&mut rng());
+        let keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         let mut bind_payload = make_session_bind_payload_ed25519(&keypair, &[0x42u8; 32], true);
         bind_payload.push(0u8);
 
@@ -1210,14 +1210,14 @@ mod tests {
     #[tokio::test]
     async fn valid_then_failed_rebind_closes_connection_without_signing() {
         use bitwarden_random::rng;
-        use ssh_key::private::Ed25519Keypair;
+        use ssh_key::{private::Ed25519Keypair, Generate};
         use tokio::io::AsyncWriteExt;
 
         let policy = Arc::new(CountingAuthPolicy::default());
         let (mut client, handler) = spawn_handler(policy.clone(), MockKeyStore::new());
 
         // First hop: a valid forwarded Ed25519 bind succeeds.
-        let keypair = Ed25519Keypair::random(&mut rng());
+        let keypair = Ed25519Keypair::generate_from_rng(&mut rng());
         let valid = make_session_bind_payload_ed25519(&keypair, &[0x01u8; 32], true);
         client
             .write_all(&framed_session_bind(&valid))
