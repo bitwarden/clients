@@ -1,5 +1,5 @@
 <bit-section>
-  <h3 bitTypography="h3">{{ "unpaid" | i18n }} {{ "invoices" | i18n }}</h3>
+  <h3 bitTypography="h3">{{ "unpaidInvoices" | i18n }}</h3>
   <p bitTypography="body1" *ngIf="!openInvoices || !openInvoices.length">
     {{ "noUnpaidInvoices" | i18n }}
   </p>
@@ -43,7 +43,7 @@
   </bit-table>
 </bit-section>
 <bit-section>
-  <h3 bitTypography="h3">{{ "paid" | i18n }} {{ "invoices" | i18n }}</h3>
+  <h3 bitTypography="h3">{{ "paidInvoices" | i18n }}</h3>
   <p bitTypography="body1" *ngIf="!paidInvoices || !paidInvoices.length">
     {{ "noPaidInvoices" | i18n }}
   </p>

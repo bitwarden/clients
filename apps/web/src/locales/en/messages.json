@@ -5639,6 +5639,10 @@
   "noPaidInvoices": {
     "message": "No paid invoices."
   },
+  "paidInvoices": {
+    "message": "Paid invoices",
+    "description": "Heading above the list of invoices that have been paid."
+  },
   "paid": {
     "message": "Paid",
     "description": "Past tense status of an invoice. ex. Paid or unpaid."
