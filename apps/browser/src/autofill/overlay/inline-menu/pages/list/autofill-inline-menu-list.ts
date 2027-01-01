@@ -1732,7 +1732,12 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
     }
 
     if (cipher.login?.totpField && cipher.login?.totp) {
-      return this.buildTotpElement(cipher.login?.totp, cipher.login?.username, cipher.reprompt);
+      return this.buildTotpElement(
+        cipher.login?.totp,
+        cipher.login?.username,
+        cipher.reprompt,
+        cipher.name,
+      );
     }
     const subTitleText = this.getSubTitleText(cipher);
     const cipherSubtitleElement = this.buildCipherSubtitleElement(subTitleText);
@@ -1764,6 +1769,7 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
     totpCode: string,
     username: string | undefined,
     reprompt: CipherRepromptType,
+    cipherName: string,
   ): HTMLDivElement | null {
     if (!totpCode) {
       return null;
@@ -1775,7 +1781,7 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
     containerElement.classList.add("cipher-details");
     const totpHeading = document.createElement("span");
     totpHeading.classList.add("cipher-name");
-    totpHeading.textContent = this.getTranslation("fillVerificationCode");
+    totpHeading.textContent = cipherName || this.getTranslation("fillVerificationCode");
     totpHeading.setAttribute("aria-label", this.getTranslation("fillVerificationCodeAria"));
 
     containerElement.appendChild(totpHeading);

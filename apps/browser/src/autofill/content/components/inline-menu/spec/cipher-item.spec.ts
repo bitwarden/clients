@@ -104,6 +104,7 @@ describe("InlineMenuCipherItem", () => {
       );
       expect(TotpCipherInfo).toHaveBeenCalledWith(
         expect.objectContaining({
+          heading: cipher.name,
           totp: cipher.login!.totp,
           username: cipher.login!.username,
           masked: false,
