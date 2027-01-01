@@ -550,6 +550,56 @@ describe("AccountSecurityComponent", () => {
     });
   });
 
+  describe("auto biometrics prompt with shared unlock", () => {
+    beforeEach(() => {
+      policyService.policiesByType$.mockReturnValue(of([null]));
+      // The shared unlock feature flag is read in the constructor, so rebuild the fixture with it on.
+      configService.getFeatureFlag$.mockReturnValue(of(true));
+    });
+
+    it("shows the auto-prompt toggle when unlock sharing with desktop is on", async () => {
+      sharedUnlockSettingsService.allowSharingUnlockStateWithDesktop$.mockReturnValue(of(true));
+
+      fixture = TestBed.createComponent(AccountSecurityComponent);
+      component = fixture.componentInstance;
+
+      await component.ngOnInit();
+      fixture.detectChanges();
+
+      const autoPromptElement = fixture.debugElement.query(By.css("#autoBiometricsPrompt"));
+      expect(autoPromptElement).not.toBeNull();
+      expect(autoPromptElement.name).toBe("input");
+    });
+
+    it("hides the auto-prompt toggle when unlock sharing with desktop is off", async () => {
+      sharedUnlockSettingsService.allowSharingUnlockStateWithDesktop$.mockReturnValue(of(false));
+
+      fixture = TestBed.createComponent(AccountSecurityComponent);
+      component = fixture.componentInstance;
+
+      await component.ngOnInit();
+      fixture.detectChanges();
+
+      const autoPromptElement = fixture.debugElement.query(By.css("#autoBiometricsPrompt"));
+      expect(autoPromptElement).toBeNull();
+    });
+
+    it("persists the auto-prompt preference when the toggle changes", async () => {
+      sharedUnlockSettingsService.allowSharingUnlockStateWithDesktop$.mockReturnValue(of(true));
+
+      fixture = TestBed.createComponent(AccountSecurityComponent);
+      component = fixture.componentInstance;
+
+      await component.ngOnInit();
+      fixture.detectChanges();
+
+      component.form.controls.enableAutoBiometricsPrompt.setValue(true);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(biometricStateService.setPromptAutomatically).toHaveBeenCalledWith(true, mockUserId);
+    });
+  });
+
   describe("unlock sharing disabled for untrusted device", () => {
     beforeEach(() => {
       policyService.policiesByType$.mockReturnValue(of([null]));
