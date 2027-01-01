@@ -1,5 +1,8 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
+import * as fs from "fs";
+import * as path from "path";
+
 import { app, ipcMain } from "electron";
 import { firstValueFrom } from "rxjs";
 
@@ -12,6 +15,7 @@ import { MenuUpdateRequest } from "./menu/menu.updater";
 
 const SyncInterval = 5 * 60 * 1000; // 5 minutes
 export const AUTOSTART_FLAG = "--autostart";
+const LINUX_LAUNCHER = "bitwarden";
 
 export class MessagingMain {
   private syncTimeout: NodeJS.Timeout;
@@ -119,7 +123,7 @@ export class MessagingMain {
     if (process.platform === "linux") {
       autostart
         .setAutostart(enabled, {
-          execPath: app.getPath("exe"),
+          execPath: this.linuxAutostartPath(),
           autostartFlag: AUTOSTART_FLAG,
         })
         .catch((e) => {
@@ -128,6 +132,14 @@ export class MessagingMain {
     } else {
       app.setLoginItemSettings({ openAtLogin: enabled, args: enabled ? [AUTOSTART_FLAG] : [] });
     }
+  }
+
+  // Prefer the launcher script installed by scripts/after-pack.js next to the binary: only the
+  // launcher is covered by the deb's AppArmor profile; the binary alone can't be sandboxed.
+  private linuxAutostartPath(): string {
+    const exe = app.getPath("exe");
+    const launcher = path.join(path.dirname(exe), LINUX_LAUNCHER);
+    return fs.existsSync(launcher) ? launcher : exe;
   }
 
   private async setFocus() {
