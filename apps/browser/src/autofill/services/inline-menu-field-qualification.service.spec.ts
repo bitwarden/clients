@@ -490,7 +490,7 @@ describe("InlineMenuFieldQualificationService", () => {
 
     describe("qualifying a username field for a login form", () => {
       describe("an invalid username field", () => {
-        ["username", "email"].forEach((autoCompleteType) => {
+        ["username", "email", "webauthn"].forEach((autoCompleteType) => {
           it(`has a ${autoCompleteType} 'autoCompleteType' value when structured on a page with new password fields`, () => {
             const field = mock<AutofillField>({
               type: "text",
@@ -926,7 +926,7 @@ describe("InlineMenuFieldQualificationService", () => {
       });
 
       describe("a valid username field", () => {
-        ["username", "email"].forEach((autoCompleteType) => {
+        ["username", "email", "webauthn"].forEach((autoCompleteType) => {
           it(`has a ${autoCompleteType} 'autoCompleteType' value`, () => {
             const field = mock<AutofillField>({
               type: "text",
@@ -948,6 +948,44 @@ describe("InlineMenuFieldQualificationService", () => {
               inlineMenuFieldQualificationService.isFieldForLoginForm(field, pageDetails),
             ).toBe(true);
           });
+        });
+
+        it("qualifies a text input with autocomplete='webauthn' and no username keyword", () => {
+          const field = mock<AutofillField>({
+            type: "text",
+            autoCompleteType: "webauthn",
+            htmlID: "userfield",
+            htmlName: "user",
+            placeholder: "Mon numéro de sécurité sociale",
+            title: "Mon numéro de sécurité sociale",
+          });
+          pageDetails.fields = [field];
+
+          expect(inlineMenuFieldQualificationService.isFieldForLoginForm(field, pageDetails)).toBe(
+            true,
+          );
+        });
+
+        it("does not classify a revealed password field with autocomplete='current-password webauthn' as a username field", () => {
+          const currentPasswordText = mock<AutofillField>({
+            type: "text",
+            autoCompleteType: "current-password webauthn",
+            htmlID: "field",
+            htmlName: "field",
+            placeholder: "",
+          });
+          const newPasswordText = mock<AutofillField>({
+            type: "text",
+            autoCompleteType: "new-password webauthn",
+            htmlID: "field",
+            htmlName: "field",
+            placeholder: "",
+          });
+
+          expect(inlineMenuFieldQualificationService.isUsernameField(currentPasswordText)).toBe(
+            false,
+          );
+          expect(inlineMenuFieldQualificationService.isUsernameField(newPasswordText)).toBe(false);
         });
 
         describe("does not have a parent form element", () => {
@@ -1752,6 +1790,39 @@ describe("InlineMenuFieldQualificationService", () => {
         inlineMenuFieldQualificationService.isFieldForAccountCreationForm(field, pageDetails),
       ).toBe(true);
     });
+  });
+
+  describe("isFieldForIdentityForm", () => {
+    it("does not qualify a field whose only autocomplete signal is webauthn", () => {
+      const field = mock<AutofillField>({
+        type: "text",
+        autoCompleteType: "webauthn",
+        htmlID: "userfield",
+        htmlName: "user",
+        placeholder: "Mon numéro de sécurité sociale",
+      });
+
+      expect(inlineMenuFieldQualificationService.isFieldForIdentityForm(field, pageDetails)).toBe(
+        false,
+      );
+    });
+
+    it.each(["username", "email"])(
+      "still qualifies an identity field with autocomplete='%s'",
+      (autoCompleteType) => {
+        const field = mock<AutofillField>({
+          type: "text",
+          autoCompleteType,
+          htmlID: "field",
+          htmlName: "field",
+          placeholder: "",
+        });
+
+        expect(inlineMenuFieldQualificationService.isFieldForIdentityForm(field, pageDetails)).toBe(
+          true,
+        );
+      },
+    );
   });
 
   describe("isFieldForIdentityUsername", () => {
