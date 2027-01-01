@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { Router, RouterLink } from "@angular/router";
 
+import { EnvironmentSelectorComponent } from "@bitwarden/angular/auth/environment-selector/environment-selector.component";
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import {
   LoginStrategyServiceAbstraction,
@@ -34,6 +35,7 @@ import { I18nPipe } from "@bitwarden/ui-common";
     ReactiveFormsModule,
     RouterLink,
     JslibModule,
+    EnvironmentSelectorComponent,
     AsyncActionsModule,
     ButtonModule,
     FormFieldModule,

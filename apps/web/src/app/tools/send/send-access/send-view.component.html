@@ -15,11 +15,21 @@
   @if (unavailable()) {
     <div class="tw-text-main tw-text-center">
       <p bitTypography="body1">{{ "sendAccessUnavailable" | i18n }}</p>
+      <div
+        class="tw-mt-5 tw-border-0 tw-border-t tw-border-solid tw-border-border-base tw-pt-3 tw-text-center"
+      >
+        <environment-selector isReadOnly label="accessing"></environment-selector>
+      </div>
     </div>
   }
   @if (error()) {
     <div class="tw-text-main tw-text-center">
       <p bitTypography="body1">{{ "unexpectedErrorSend" | i18n }}</p>
+      <div
+        class="tw-mt-5 tw-border-0 tw-border-t tw-border-solid tw-border-border-base tw-pt-3 tw-text-center"
+      >
+        <environment-selector isReadOnly label="accessing"></environment-selector>
+      </div>
     </div>
   }
   @if (send()) {
@@ -52,6 +62,11 @@
           {{ "sendExpiresOn" | i18n: formattedExpirationTime : formattedExpirationDate }}
         </p>
       }
+      <div
+        class="tw-mt-5 tw-border-0 tw-border-t tw-border-solid tw-border-border-base tw-pt-3 tw-text-center"
+      >
+        <environment-selector isReadOnly label="accessing"></environment-selector>
+      </div>
     </div>
   }
 }

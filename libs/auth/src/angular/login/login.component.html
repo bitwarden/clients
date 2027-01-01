@@ -3,7 +3,7 @@
     <!-- Email Address input -->
     <!-- Stays in the DOM while hidden so autofill can fill email and master password together.
          Read-only during master password entry so autofill cannot replace the email shown in the page subtitle. -->
-    <bit-form-field>
+    <bit-form-field disableMargin>
       <bit-label>{{ "emailAddress" | i18n }}</bit-label>
       <input
         id="email"
@@ -17,6 +17,12 @@
         (keyup.enter)="ssoRequired ? handleSsoClick() : continuePressed()"
       />
     </bit-form-field>
+
+    <environment-selector
+      label="loggingInOn"
+      triggerId="login_button_environment"
+      class="tw-mb-4 bit-compact:tw-mb-3"
+    ></environment-selector>
 
     <!-- Remember Email input -->
     <bit-form-control>

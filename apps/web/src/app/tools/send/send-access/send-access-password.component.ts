@@ -3,12 +3,14 @@
 import { ChangeDetectionStrategy, Component, input, OnDestroy, OnInit } from "@angular/core";
 import { FormControl, FormGroup, Validators } from "@angular/forms";
 
+import { EnvironmentSelectorComponent } from "@bitwarden/angular/auth/environment-selector/environment-selector.component";
+
 import { SharedModule } from "../../../shared";
 
 @Component({
   selector: "app-send-access-password",
   templateUrl: "send-access-password.component.html",
-  imports: [SharedModule],
+  imports: [SharedModule, EnvironmentSelectorComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SendAccessPasswordComponent implements OnInit, OnDestroy {

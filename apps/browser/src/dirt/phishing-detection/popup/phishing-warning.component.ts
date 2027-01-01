@@ -4,6 +4,7 @@ import { toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, RouterModule } from "@angular/router";
 import { map } from "rxjs";
 
+import { EnvironmentSelectorComponent } from "@bitwarden/angular/auth/environment-selector/environment-selector.component";
 import {
   AsyncActionsModule,
   ButtonModule,
@@ -42,6 +43,7 @@ import {
     CalloutComponent,
     TypographyModule,
     I18nPipe,
+    EnvironmentSelectorComponent,
   ],
 })
 export class PhishingWarningComponent {

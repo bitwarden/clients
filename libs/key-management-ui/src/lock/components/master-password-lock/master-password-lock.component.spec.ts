@@ -5,9 +5,15 @@ import { By } from "@angular/platform-browser";
 import { mock } from "jest-mock-extended";
 import { of } from "rxjs";
 
+import { EnvironmentSelectorComponentService } from "@bitwarden/angular/auth/environment-selector/environment-selector-component.service";
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { ClientType } from "@bitwarden/client-type";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { AvailableRegionsService } from "@bitwarden/common/platform/abstractions/available-regions.service";
+import {
+  Environment,
+  EnvironmentService,
+} from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { mockAccountInfoWith } from "@bitwarden/common/spec";
@@ -48,6 +54,12 @@ describe("MasterPasswordLockComponent", () => {
   const dialogService = mock<DialogService>();
   const unlockService = mock<UnlockService>();
   const keyService = mock<KeyService>();
+  const environmentService = mock<EnvironmentService>();
+  environmentService.environment$ = of(mock<Environment>());
+  environmentService.globalEnvironment$ = of(mock<Environment>());
+  environmentService.availableRegions.mockReturnValue([]);
+  const availableRegionsService = mock<AvailableRegionsService>();
+  availableRegionsService.availableRegions$ = of([]);
 
   const mockMasterPassword = "testExample";
   const activeAccount: Account = {
@@ -121,6 +133,12 @@ describe("MasterPasswordLockComponent", () => {
         { provide: DialogService, useValue: dialogService },
         { provide: UnlockService, useValue: unlockService },
         { provide: KeyService, useValue: keyService },
+        { provide: EnvironmentService, useValue: environmentService },
+        { provide: AvailableRegionsService, useValue: availableRegionsService },
+        {
+          provide: EnvironmentSelectorComponentService,
+          useValue: mock<EnvironmentSelectorComponentService>(),
+        },
       ],
     }).compileComponents();
 
