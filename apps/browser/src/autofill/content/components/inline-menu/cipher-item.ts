@@ -113,7 +113,7 @@ export function InlineMenuCipherItem({
             isTotp
               ? TotpCipherInfo({
                   theme,
-                  heading: cipher.name || (fillVerificationCodeText ?? ""),
+                  heading: cipher.name || fillVerificationCodeText || "",
                   totp: cipher.login!.totp!,
                   totpCodeAria,
                   username: showTotpUsername ? cipher.login?.username : undefined,

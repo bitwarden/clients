@@ -745,8 +745,8 @@ exports[`AutofillInlineMenuList initAutofillInlineMenuList the list of ciphers f
             class="cipher-details"
           >
             <span
+              aria-label=""
               class="cipher-name"
-              title="website login 1"
             >
               website login 1
             </span>
@@ -2146,8 +2146,8 @@ exports[`AutofillInlineMenuList initAutofillInlineMenuList the list of ciphers f
             class="cipher-details"
           >
             <span
+              aria-label=""
               class="cipher-name"
-              title="website login 1"
             >
               website login 1
             </span>
@@ -2260,8 +2260,8 @@ exports[`AutofillInlineMenuList initAutofillInlineMenuList the list of ciphers f
             class="cipher-details"
           >
             <span
+              aria-label=""
               class="cipher-name"
-              title="website login 2"
             >
               website login 2
             </span>

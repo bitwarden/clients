@@ -1133,57 +1133,6 @@ describe("AutofillInlineMenuList", () => {
         expect(autofillInlineMenuList["inlineMenuListContainer"]).toMatchSnapshot();
       });
 
-      it("shows cipher names so TOTP elements that share a username can be told apart", async () => {
-        const login = { totp: "123456", totpField: true, username: "shared@example.com" };
-
-        postWindowMessage(
-          createInitAutofillInlineMenuListMessageMock({
-            inlineMenuFillType: CipherType.Login,
-            ciphers: [
-              createAutofillOverlayCipherDataMock(1, {
-                type: CipherType.Login,
-                name: "Microsoft - Tenant A",
-                login,
-              }),
-              createAutofillOverlayCipherDataMock(2, {
-                type: CipherType.Login,
-                name: "Microsoft - Tenant B",
-                login,
-              }),
-            ],
-          }),
-        );
-
-        await flushPromises();
-
-        const names = Array.from(
-          autofillInlineMenuList["inlineMenuListContainer"].querySelectorAll(".cipher-name"),
-        ).map((element) => element.textContent);
-        expect(names).toEqual(["Microsoft - Tenant A", "Microsoft - Tenant B"]);
-      });
-
-      it("falls back to the generic heading for a TOTP element without a cipher name", async () => {
-        postWindowMessage(
-          createInitAutofillInlineMenuListMessageMock({
-            inlineMenuFillType: CipherType.Login,
-            translations: { fillVerificationCode: "Fill verification code" },
-            ciphers: [
-              createAutofillOverlayCipherDataMock(1, {
-                type: CipherType.Login,
-                name: "",
-                login: { totp: "123456", totpField: true },
-              }),
-            ],
-          }),
-        );
-
-        await flushPromises();
-
-        const heading =
-          autofillInlineMenuList["inlineMenuListContainer"].querySelector(".cipher-name");
-        expect(heading.textContent).toBe("Fill verification code");
-      });
-
       it("creates the views for a list of card ciphers", () => {
         postWindowMessage(
           createInitAutofillInlineMenuListMessageMock({

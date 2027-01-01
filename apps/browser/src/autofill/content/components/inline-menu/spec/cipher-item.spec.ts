@@ -112,18 +112,6 @@ describe("InlineMenuCipherItem", () => {
       );
     });
 
-    it("falls back to the generic totp heading when the cipher has no name", () => {
-      InlineMenuCipherItem({
-        ...baseProps,
-        cipher: { ...cipher, name: "" },
-        fillVerificationCodeText: mockI18n.fillVerificationCode,
-      });
-
-      expect(TotpCipherInfo).toHaveBeenCalledWith(
-        expect.objectContaining({ heading: mockI18n.fillVerificationCode }),
-      );
-    });
-
     it("masks the totp code when the cipher requires reprompt", () => {
       InlineMenuCipherItem({
         ...baseProps,

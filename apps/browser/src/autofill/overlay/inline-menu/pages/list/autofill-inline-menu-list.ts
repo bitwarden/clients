@@ -1736,7 +1736,7 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
         cipher.login?.totp,
         cipher.login?.username,
         cipher.reprompt,
-        cipherNameElement,
+        cipher.name,
       );
     }
     const subTitleText = this.getSubTitleText(cipher);
@@ -1762,16 +1762,14 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
   /**
    * Builds a TOTP element for a given TOTP code.
    *
-   * @param totpCode - The TOTP code to display.
-   * @param username - The username, shown when more than one TOTP element is displayed.
-   * @param reprompt - Whether the cipher requires a master password reprompt, which masks the code.
-   * @param cipherNameElement - The cipher name, shown as the heading so that ciphers sharing a username can be told apart.
+   * @param totp - The TOTP code to display.
    */
+
   private buildTotpElement(
     totpCode: string,
     username: string | undefined,
     reprompt: CipherRepromptType,
-    cipherNameElement: HTMLSpanElement | null,
+    cipherName: string,
   ): HTMLDivElement | null {
     if (!totpCode) {
       return null;
@@ -1781,7 +1779,12 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
 
     const containerElement = globalThis.document.createElement("div");
     containerElement.classList.add("cipher-details");
-    containerElement.appendChild(cipherNameElement ?? this.buildTotpHeadingElement());
+    const totpHeading = document.createElement("span");
+    totpHeading.classList.add("cipher-name");
+    totpHeading.textContent = cipherName || this.getTranslation("fillVerificationCode");
+    totpHeading.setAttribute("aria-label", this.getTranslation("fillVerificationCodeAria"));
+
+    containerElement.appendChild(totpHeading);
 
     if (this.multipleTotpElements() && username) {
       const usernameSubtitle = this.buildCipherSubtitleElement(username);
@@ -1799,18 +1802,6 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
     containerElement.appendChild(totpCodeSpan);
 
     return containerElement;
-  }
-
-  /**
-   * Builds the generic heading used for a TOTP element when the cipher has no name.
-   */
-  private buildTotpHeadingElement(): HTMLSpanElement {
-    const totpHeading = globalThis.document.createElement("span");
-    totpHeading.classList.add("cipher-name");
-    totpHeading.textContent = this.getTranslation("fillVerificationCode");
-    totpHeading.setAttribute("aria-label", this.getTranslation("fillVerificationCodeAria"));
-
-    return totpHeading;
   }
 
   /**
