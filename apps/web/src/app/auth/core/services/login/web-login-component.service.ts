@@ -241,7 +241,7 @@ export class WebLoginComponentService
         await this.organizationInviteService.clearOrganizationInvite();
 
         this.logService.error(
-          `WebLoginComponentService.getOrgPoliciesFromOrgInvite: Email mismatch. Expected: ${orgInvite.email}, Received: ${email}`,
+          "WebLoginComponentService.getOrgPoliciesFromOrgInvite: The submitted email does not match the org invite",
         );
         return undefined;
       }
