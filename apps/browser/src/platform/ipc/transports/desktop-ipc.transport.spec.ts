@@ -80,6 +80,24 @@ describe("DesktopIpcTransport", () => {
     jest.restoreAllMocks();
   });
 
+  describe("reconnection backoff", () => {
+    it("doubles the delay between failed attempts instead of spawning the proxy every 10 seconds", async () => {
+      await startConnecting();
+      expect(BrowserApi.connectNative).toHaveBeenCalledTimes(1);
+
+      // First attempt times out after 5s; the retry follows 10s later.
+      await jest.advanceTimersByTimeAsync(CONNECTION_TIMEOUT_MS + 10_000);
+      expect(BrowserApi.connectNative).toHaveBeenCalledTimes(2);
+
+      // Second attempt times out; the next retry is 20s later, not 10s.
+      await jest.advanceTimersByTimeAsync(CONNECTION_TIMEOUT_MS + 10_000);
+      expect(BrowserApi.connectNative).toHaveBeenCalledTimes(2);
+
+      await jest.advanceTimersByTimeAsync(10_000);
+      expect(BrowserApi.connectNative).toHaveBeenCalledTimes(3);
+    });
+  });
+
   describe("a send issued while a connection attempt is in flight", () => {
     it("rejects as unreachable when the attempt times out", async () => {
       await startConnecting();
