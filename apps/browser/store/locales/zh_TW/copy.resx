@@ -121,46 +121,46 @@
     <value>Bitwarden 密碼管理工具</value>
   </data>
   <data name="Summary" xml:space="preserve">
-    <value>Securely store, share, and autofill passwords and passkeys anywhere.</value>
+    <value>隨時隨地安全儲存、分享及自動填入密碼與通行金鑰。</value>
   </data>
   <data name="Description" xml:space="preserve">
-    <value>Bitwarden is the trusted open source password manager used by millions to secure their accounts from hackers and data breaches. Generate, save, and autofill strong passwords for every account on every device.
+    <value>Bitwarden 是值得信賴的開放原始碼密碼管理器，數百萬人使用它保護帳戶，免受駭客攻擊與資料外洩威脅。在每部裝置上，為每個帳戶產生、儲存並自動填入高強度密碼。
 
-Recognized by PCMag, WIRED, The Verge, CNET, G2, and more!
+獲得 PCMag、WIRED、The Verge、CNET、G2 等媒體推薦！
 
-AUTOFILL EVERYTHING INSTANTLY
-Never forget a password again. Autofill logins from anywhere, on any device.
+即時自動填入所有內容
+不再忘記密碼。在任何裝置上，隨處自動填入登入資料。
 
-EASILY GENERATE STRONG PASSWORDS
-Protect all accounts with long, complex, and unique passwords. Generate usernames and email aliases for added security.
+輕鬆產生高強度密碼
+使用長度足夠、複雜且不重複的密碼保護所有帳戶。還能產生使用者名稱與電子郵件別名，進一步提升安全性。
 
-A SECURE VAULT FOR SENSITIVE INFORMATION
-Keep passkeys, payment cards, secure notes, identities, and more in the end-to-end encrypted vault that syncs everywhere.
+安全存放敏感資訊的密碼庫
+將通行金鑰、付款卡、安全筆記、身分等資料，保存在隨處同步的端對端加密密碼庫中。
 
-SYNC PASSKEYS SECURELY
-Create and store passkeys for your logins that you can use across your devices, regardless of browser, mobile device, or computer OS.
+安全同步通行金鑰
+為您的登入資料建立並儲存通行金鑰，不受瀏覽器、行動裝置或電腦作業系統限制，在所有裝置上皆可使用。
 
-SHARE PASSWORDS SAFELY
-Share logins with family or friends in a shared vault or use a secure link to directly share encrypted text, or vault items and files with Premium, with strong security controls.
+安全分享密碼
+透過共享密碼庫與家人或朋友分享登入資料，或使用安全連結直接分享加密文字；升級至 Premium 還可分享密碼庫項目與檔案，並提供強大的安全控制。
 
-ACCESS FROM ANY DEVICE
-Use Bitwarden on your phone, tablet, and computer, in every major browser. Store unlimited passwords and sync across unlimited devices.
+從任何裝置存取
+在手機、平板電腦及電腦的各大主流瀏覽器中使用 Bitwarden。密碼儲存數量與同步裝置數量皆無限制。
 
-SECURITY YOU CAN VERIFY
-Bitwarden codebase is open source, meaning it can be viewed by anyone to ensure it functions securely. Third-party security audits are published annually. There’s nothing to hide.
+可供驗證的安全性
+Bitwarden 程式碼完全開放，任何人都能檢視，以確保其安全運作。第三方安全稽核報告每年公開發布。我們沒有任何隱瞞。
 
-INDIVIDUALS AND FAMILIES
-Bitwarden offers plans for everyone, even a basic free plan. Premium plans have even more features to make security easier, and a Families plan gives six users premium features and a shared vault.
+個人與家庭
+Bitwarden 為每個人提供合適的方案，包括基本的免費方案。Premium 方案提供更多功能，讓安全防護更輕鬆；Families 方案則為六位使用者提供 Premium 功能及共享密碼庫。
 
-TEAMS AND ENTERPRISE
-Bitwarden secures businesses around the world. Features like Login with SSO, role-based access controls, SCIM provisioning, enterprise policies, reporting, and centralized ownership secure organizations of any size.
+團隊與企業
+Bitwarden 為全球企業提供安全防護。SSO 登入、角色型存取控制、SCIM 佈建、企業政策、報告及集中擁有權等功能，可保護各種規模的組織。
 
-MORE FROM BITWARDEN
-For developers and DevOps, Bitwarden Secrets Manager secures dev secrets, AI agents, and machine accounts and integrates with Bitwarden Password Manager.
+更多 BITWARDEN 產品
+Bitwarden Secrets Manager 專為開發人員與 DevOps 打造，可保護開發祕密、AI 代理程式及機器帳戶，並與 Bitwarden Password Manager 整合。
 </value>
   </data>
   <data name="AssetTitle" xml:space="preserve">
-    <value>Securely store, share, and autofill passwords and passkeys anywhere.</value>
+    <value>隨時隨地安全儲存、分享及自動填入密碼與通行金鑰。</value>
   </data>
   <data name="ScreenshotSync" xml:space="preserve">
     <value>在多部裝置上同步和存取密碼庫</value>

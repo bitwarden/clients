@@ -720,10 +720,10 @@
     "description": "Verb"
   },
   "archiveUpgradeTitle": {
-    "message": "Declutter your vault with Archive"
+    "message": "Schaffe Ordnung in deinem Tresor mit dem Archiv"
   },
   "archiveUpgradeDescription": {
-    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
+    "message": "Verberge Einträge, die du nicht in den Suchergebnissen oder den Auto-Ausfüllen-Vorschlägen sehen möchtest, ohne sie dabei endgültig zu verlieren."
   },
   "unArchive": {
     "message": "Nicht mehr archivieren"
@@ -1375,12 +1375,12 @@
   },
   "notificationViewAria": {
     "message": "$ITEMNAME$ anzeigen, öffnet sich in neuem Fenster",
-    "description": "Aria label for the view button in notification bar confirmation message",
     "placeholders": {
       "itemName": {
         "content": "$1"
       }
-    }
+    },
+    "description": "Aria label for the view button in notification bar confirmation message"
   },
   "notificationNewItemAria": {
     "message": "Neuer Eintrag, öffnet sich in neuem Fenster",
@@ -1453,16 +1453,15 @@
   },
   "loginUpdateTaskSuccess": {
     "message": "Gut gemacht! Du hast die Schritte unternommen, um dich und $ORGANIZATION$ sicherer zu machen.",
-    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
       }
-    }
+    },
+    "description": "Shown to user after login is updated."
   },
   "loginUpdateTaskSuccessAdditional": {
     "message": "Vielen Dank, dass du $ORGANIZATION$ sicherer gemacht hast. Du hast $TASK_COUNT$ weitere Passwörter zum Aktualisieren.",
-    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
@@ -1470,7 +1469,8 @@
       "task_count": {
         "content": "$2"
       }
-    }
+    },
+    "description": "Shown to user after login is updated."
   },
   "nextSecurityTaskAction": {
     "message": "Nächstes Passwort ändern",
@@ -1533,13 +1533,13 @@
     "message": "Über Fill Assist"
   },
   "fillAssistDefaultOnDialogTitle": {
-    "message": "Autofill now works on more sites"
+    "message": "Auto-Ausfüllen funktioniert jetzt auf mehr Websites"
   },
   "fillAssistDefaultOnDialogBody": {
-    "message": "Fill assist is now on. It uses rules built for popular sites' login pages to help Bitwarden autofill more reliably. You can turn it off anytime in Settings."
+    "message": "Fill Assist ist nun aktiviert. Es nutzt Regeln, die für die Anmeldeseiten beliebter Websites entwickelt wurden, damit Bitwarden die Zugangsdaten zuverlässiger automatisch ausfüllen kann. Du kannst diese Funktion jederzeit in den Einstellungen deaktivieren."
   },
   "goToSettings": {
-    "message": "Go to Settings"
+    "message": "Zu den Einstellungen wechseln"
   },
   "honorDataBitwardenIgnoreAttributeLabel": {
     "message": "Websites erlauben, Felder zum Auto-Ausfüllen auszuschließen"
@@ -1711,7 +1711,10 @@
     "message": "Ein geteilter Ordner ist erforderlich."
   },
   "importUnassignedItemsRequireSharedFolder": {
-    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+    "message": "Die Datei enthält nicht zugewiesene Einträge. Um fortzufahren, verschiebe deine Datei in einen geteilten Ordner."
+  },
+  "importUnassignedItemsNoSharedFolder": {
+    "message": "Die Datei enthält nicht zugewiesene Einträge. Um fortzufahren, erstelle einen geteilten Ordner oder wähle einen anderen Tresor aus."
   },
   "importIntoOrganization": {
     "message": "Die Einträge werden in $ORGANIZATION$ importiert.",
@@ -1901,13 +1904,13 @@
     "message": "Aktualisiere deine Verschlüsselungseinstellungen"
   },
   "dataRecoveryRequiredDesc": {
-    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+    "message": "Dein Tresor muss zunächst überprüft werden, bevor deine Verschlüsselungseinstellungen aktualisiert werden können. Führe eine Diagnose durch, um das Problem zu identifizieren und zu beheben."
   },
   "dataRecoveryRequiredWarning": {
-    "message": "Some of your data is in a state that prevents an upgrade at this time."
+    "message": "Einige deiner Daten befinden sich in einem Zustand, der ein Upgrade derzeit verhindert."
   },
   "openWebApp": {
-    "message": "Open web app"
+    "message": "Web-App öffnen"
   },
   "updateEncryptionSettingsDesc": {
     "message": "Die neuen empfohlenen Verschlüsselungseinstellungen verbessern deine Kontosicherheit. Gib dein Master-Passwort ein, um sie jetzt zu aktualisieren."
@@ -2967,16 +2970,16 @@
     "message": "Zeile auswählen"
   },
   "deselectAll": {
-    "message": "Deselect all"
+    "message": "Alles abwählen"
   },
   "selectionOptions": {
-    "message": "Selection options"
+    "message": "Auswahloptionen"
   },
   "selectCurrentPage": {
-    "message": "Select current page"
+    "message": "Aktuelle Seite auswählen"
   },
   "selectAll": {
-    "message": "Select all"
+    "message": "Alle auswählen"
   },
   "showingItemRange": {
     "message": "Es werden $START$ - $END$ von $TOTAL$ angezeigt",
@@ -3073,23 +3076,23 @@
   },
   "filterResults": {
     "message": "$COUNT$ Ergebnisse",
-    "description": "Shown above a filter menu's option list when a search matches more than one option.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "5"
       }
-    }
+    },
+    "description": "Shown above a filter menu's option list when a search matches more than one option."
   },
   "noFiltersMatchTerm": {
     "message": "Keine Filter stimmen mit \"$SEARCH$\" überein",
-    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes.",
     "placeholders": {
       "search": {
         "content": "$1",
         "example": "eng"
       }
-    }
+    },
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
   },
   "clearSearch": {
     "message": "Suche löschen"
@@ -3744,23 +3747,23 @@
   },
   "atRiskChangePrompt": {
     "message": "Dein Passwort für diese Website ist gefährdet. $ORGANIZATION$ hat dich aufgefordert, es zu ändern.",
-    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    }
+    },
+    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known."
   },
   "atRiskNavigatePromptV2": {
     "message": "Dein Passwort für diese Seite ist gefährdet. $ORGANIZATION$ hat darum gebeten, zu deinen Kontoeinstellungen zu gehen und es ändern.",
-    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    }
+    },
+    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided."
   },
   "reviewAndChangeAtRiskPassword": {
     "message": "Überprüfe und ändere ein gefährdetes Passwort"
@@ -3893,11 +3896,11 @@
     "message": "Datei"
   },
   "fileSendUpgradeTitle": {
-    "message": "Send files without the risk",
+    "message": "Dateien ohne Risiko senden",
     "description": "Title of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated."
   },
   "fileSendUpgradeDescription": {
-    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments.",
+    "message": "Versende Dateien wie Steuererklärungen, Verträge und Ausweisdokumente sicher – und verzichte auf riskante E-Mail-Anhänge.",
     "description": "Body of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated. 'IDs' means identity documents."
   },
   "item": {
@@ -6298,6 +6301,9 @@
   "includeSharedFolders": {
     "message": "Geteilte Ordner mit einbeziehen"
   },
+  "includeLastPassSharedFolders": {
+    "message": "Include LastPass shared folders"
+  },
   "lastPassEmail": {
     "message": "LastPass E-Mail-Adresse"
   },
@@ -8156,15 +8162,18 @@
   },
   "newLoginNudgeBodyOne": {
     "message": "Füge eine",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
+    "example": "Include a Website so this login appears as an autofill suggestion."
   },
   "newLoginNudgeBodyBold": {
     "message": "Website",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
+    "example": "Include a Website so this login appears as an autofill suggestion."
   },
   "newLoginNudgeBodyTwo": {
     "message": "hinzu, damit diese Zugangsdaten als Auto-Ausfüllen-Vorschlag erscheinen.",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
+    "example": "Include a Website so this login appears as an autofill suggestion."
   },
   "newCardNudgeTitle": {
     "message": "Nahtlose Online-Kaufabwicklung"
@@ -8189,22 +8198,26 @@
   },
   "newSshNudgeBodyOne": {
     "message": "Speichere deine Schlüssel und verbinde dich mit dem SSH-Agenten für eine schnelle, verschlüsselte Authentifizierung.",
-    "description": "Two part message"
+    "description": "Two part message",
+    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
   },
   "newSshNudgeBodyTwo": {
     "message": "Erfahre mehr über den SSH-Agenten",
-    "description": "Two part message"
+    "description": "Two part message",
+    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
   },
   "generatorNudgeTitle": {
     "message": "Passwörter schnell erstellen"
   },
   "generatorNudgeBodyOne": {
     "message": "Generiere ganz einfach starke und einzigartige Passwörter, indem du auf den",
-    "description": "Two part message"
+    "description": "Two part message",
+    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
   },
   "generatorNudgeBodyTwo": {
     "message": ", um dir zu helfen, deine Zugangsdaten sicher zu halten.",
-    "description": "Two part message"
+    "description": "Two part message",
+    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
   },
   "generatorNudgeBodyAria": {
     "message": "Generiere ganz einfach starke und einzigartige Passwörter, indem du auf den \"Passwort generieren\"-Button klickst, um dir zu helfen, deine Zugangsdaten sicher zu halten.",
@@ -8277,19 +8290,19 @@
     "message": "Und mehr!"
   },
   "builtInVerificationCodes": {
-    "message": "Built-in verification codes"
+    "message": "Integrierte Verifizierungscodes"
   },
   "reportsOnRiskyPasswords": {
-    "message": "Reports on risky passwords"
+    "message": "Berichte über gefährdete Passwörter"
   },
   "secureFileStorageAndSharing": {
-    "message": "Secure file storage and sharing"
+    "message": "Sicheres Speichern und Teilen von Daten"
   },
   "trustedEmergencyContacts": {
-    "message": "Trusted emergency contacts"
+    "message": "Vertrauenswürdige Notfallkontakte"
   },
   "prioritySupport247": {
-    "message": "24/7 priority support"
+    "message": "24/7 bevorzugter Support"
   },
   "advancedOnlineSecurity": {
     "message": "Erweiterte Online-Sicherheit"
@@ -8860,6 +8873,18 @@
   },
   "upgradeToViewPasswords": {
     "message": "Upgraden, um Passwörter anzuzeigen"
+  },
+  "healthUpgradeTitle": {
+    "message": "Gefährdete Passwörter finden und korrigieren",
+    "description": "Title of the Premium upgrade prompt shown over a free user's Health report"
+  },
+  "healthUpgradeDescription": {
+    "message": "Gesundheitsberichte scannen deinen Tresor und markieren die kompromittierten, schwachen und wiederverwendeten Passwörter, damit du sie korrigieren kannst.",
+    "description": "Body of the Premium upgrade prompt shown over a free user's Health report"
+  },
+  "healthFeatureName": {
+    "message": "Gesundheit",
+    "description": "Name of the Health feature, inserted into the message shown while a Premium upgrade is confirmed, e.g. 'Premium features like Health will be available soon'"
   },
   "categoryHealthy": {
     "message": "Keine Einträge benötigen Aufmerksamkeit",
@@ -9609,6 +9634,12 @@
   "month": {
     "message": "Monat"
   },
+  "onePasswordLoginSecretKeyAndPasswordDesc": {
+    "message": "Bitte gib deinen geheimen 1Password-Schlüssel und dein Passwort ein."
+  },
+  "onePasswordLoginCodeDesc": {
+    "message": "Bitte gib den unten stehenden Verifizierungscode ein."
+  },
   "excludedFromList": {
     "message": "Von der Liste ausgeschlossen",
     "description": "Section header for items excluded from vault health reports"
@@ -9622,10 +9653,10 @@
     "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "attachmentsUpgradeTitle": {
-    "message": "Store sensitive documents safely"
+    "message": "Bewahre vertrauliche Dokumente sicher auf"
   },
   "attachmentsUpgradeDescription": {
-    "message": "Store passports, IDs, digital receipts, and more in your vault with encryption."
+    "message": "Speicher Reisepässe, Ausweise, digitale Quittungen und vieles mehr verschlüsselt in deinem Tresor."
   },
   "confirmingYourUpgrade": {
     "message": "Dein Upgrade wird bestätigt",
@@ -9660,5 +9691,14 @@
   "archiveFeatureName": {
     "message": "Archivierung",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "any": {
+    "message": "Alle"
+  },
+  "hasPasskey": {
+    "message": "Passkey vorhanden"
+  },
+  "noPasskey": {
+    "message": "Kein Passkey"
   }
 }

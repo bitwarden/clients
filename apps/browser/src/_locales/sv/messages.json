@@ -14,7 +14,7 @@
     "description": "Extension name for the beta channel, MUST be less than 40 characters (Safari restriction)"
   },
   "extDescV2": {
-    "message": "Securely store, share, and autofill passwords and passkeys anywhere.",
+    "message": "Lagra, dela och fyll i lösenord och passnycklar säkert var du än är.",
     "description": "Extension description, MUST be less than 112 characters (Safari restriction)"
   },
   "loginOrCreateNewAccount": {
@@ -434,20 +434,20 @@
     "message": "Mappnamn"
   },
   "nestFolderUnder": {
-    "message": "Nest folder under"
+    "message": "Placera mappen under"
   },
   "nestFolderUnderNone": {
-    "message": "None",
+    "message": "Ingen",
     "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
   },
   "folderNameSlashNotAllowed": {
-    "message": "/ is not allowed in folder names. Remove the /."
+    "message": "/ är inte tillåtet i mappnamn. Ta bort /."
   },
   "folderNestingCalloutDesc": {
-    "message": "To nest a folder, choose its parent from the Nest folder under field. You no longer need to add a slash to the name."
+    "message": "Om du vill lägga en mapp i en annan väljer du överordnad mapp under Placera mappen under. Du behöver inte längre lägga till ett snedstreck i namnet."
   },
   "deletedParentFolder": {
-    "message": "$NAME$ (Deleted)",
+    "message": "$NAME$ (borttagen)",
     "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
     "placeholders": {
       "name": {
@@ -704,7 +704,7 @@
     "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
   },
   "keyCommand": {
-    "message": "Command",
+    "message": "Kommando",
     "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
   },
   "clearSearchTooltip": {
@@ -720,10 +720,10 @@
     "description": "Verb"
   },
   "archiveUpgradeTitle": {
-    "message": "Declutter your vault with Archive"
+    "message": "Rensa upp i valvet med Arkiv"
   },
   "archiveUpgradeDescription": {
-    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
+    "message": "Lägg undan objekt som du inte vill se i sökresultat eller förslag på automatisk ifyllnad utan att förlora dem för gott."
   },
   "unArchive": {
     "message": "Avarkivera"
@@ -1375,12 +1375,12 @@
   },
   "notificationViewAria": {
     "message": "Visa $ITEMNAME$, öppnas i nytt fönster",
-    "description": "Aria label for the view button in notification bar confirmation message",
     "placeholders": {
       "itemName": {
         "content": "$1"
       }
-    }
+    },
+    "description": "Aria label for the view button in notification bar confirmation message"
   },
   "notificationNewItemAria": {
     "message": "Nytt föremål, öppnas i nytt fönster",
@@ -1453,16 +1453,15 @@
   },
   "loginUpdateTaskSuccess": {
     "message": "Bra jobbat! Du tog stegen för att göra dig och $ORGANIZATION$ säkrare.",
-    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
       }
-    }
+    },
+    "description": "Shown to user after login is updated."
   },
   "loginUpdateTaskSuccessAdditional": {
     "message": "Tack för att du gör $ORGANIZATION$ säkrare. Du har $TASK_COUNT$ fler lösenord att uppdatera.",
-    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
@@ -1470,7 +1469,8 @@
       "task_count": {
         "content": "$2"
       }
-    }
+    },
+    "description": "Shown to user after login is updated."
   },
   "nextSecurityTaskAction": {
     "message": "Ändra nästa lösenord",
@@ -1533,13 +1533,13 @@
     "message": "Om ifyllnadsassistans"
   },
   "fillAssistDefaultOnDialogTitle": {
-    "message": "Autofill now works on more sites"
+    "message": "Automatisk ifyllnad fungerar nu på fler webbplatser"
   },
   "fillAssistDefaultOnDialogBody": {
-    "message": "Fill assist is now on. It uses rules built for popular sites' login pages to help Bitwarden autofill more reliably. You can turn it off anytime in Settings."
+    "message": "Hjälp med ifyllnad är nu aktiverad. Regler för populära webbplatsers inloggningssidor hjälper Bitwarden att fylla i uppgifter mer tillförlitligt."
   },
   "goToSettings": {
-    "message": "Go to Settings"
+    "message": "Gå till Inställningar"
   },
   "honorDataBitwardenIgnoreAttributeLabel": {
     "message": "Tillåt webbplatser att exkludera fält för autofyll"
@@ -1711,7 +1711,10 @@
     "message": "En delad mapp krävs."
   },
   "importUnassignedItemsRequireSharedFolder": {
-    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+    "message": "Filen innehåller otilldelade objekt. Flytta filen till en delad mapp för att fortsätta."
+  },
+  "importUnassignedItemsNoSharedFolder": {
+    "message": "Filen innehåller otilldelade objekt. Skapa en delad mapp eller välj ett annat valv för att fortsätta."
   },
   "importIntoOrganization": {
     "message": "Posterna importeras till $ORGANIZATION$.",
@@ -1832,7 +1835,7 @@
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
   "info": {
-    "message": "Info",
+    "message": "Information",
     "description": "Screen reader label for an informational toast notification"
   },
   "warningCapitalized": {
@@ -1901,13 +1904,13 @@
     "message": "Uppdatera dina krypteringsinställningar"
   },
   "dataRecoveryRequiredDesc": {
-    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+    "message": "Ditt valv behöver åtgärdas innan krypteringsinställningarna kan uppdateras. Kör diagnostiken för att identifiera och åtgärda problemet."
   },
   "dataRecoveryRequiredWarning": {
-    "message": "Some of your data is in a state that prevents an upgrade at this time."
+    "message": "Vissa av dina data hindrar för närvarande en uppgradering."
   },
   "openWebApp": {
-    "message": "Open web app"
+    "message": "Öppna webbappen"
   },
   "updateEncryptionSettingsDesc": {
     "message": "De nya rekommenderade krypteringsinställningarna kommer att förbättra säkerheten för ditt konto. Ange ditt huvudlösenord för att uppdatera nu."
@@ -2330,7 +2333,7 @@
     "message": "Visa förslag för autofyll i formulärfält"
   },
   "filterInlineMenuByFieldValueLabel": {
-    "message": "Filter suggestions by entered field values"
+    "message": "Filtrera förslag efter angivna fältvärden"
   },
   "howDoesBitwardenProtectFromPhishing": {
     "message": "Hur skyddar Bitwarden dina data från nätfiske?"
@@ -2967,16 +2970,16 @@
     "message": "Markera rad"
   },
   "deselectAll": {
-    "message": "Deselect all"
+    "message": "Avmarkera alla"
   },
   "selectionOptions": {
-    "message": "Selection options"
+    "message": "Markeringsalternativ"
   },
   "selectCurrentPage": {
-    "message": "Select current page"
+    "message": "Markera aktuell sida"
   },
   "selectAll": {
-    "message": "Select all"
+    "message": "Markera alla"
   },
   "showingItemRange": {
     "message": "Visar $START$ - $END$ av $TOTAL$",
@@ -3073,23 +3076,23 @@
   },
   "filterResults": {
     "message": "$COUNT$ resultat",
-    "description": "Shown above a filter menu's option list when a search matches more than one option.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "5"
       }
-    }
+    },
+    "description": "Shown above a filter menu's option list when a search matches more than one option."
   },
   "noFiltersMatchTerm": {
     "message": "Inga filter matchar ”$SEARCH$”",
-    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes.",
     "placeholders": {
       "search": {
         "content": "$1",
         "example": "eng"
       }
-    }
+    },
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
   },
   "clearSearch": {
     "message": "Rensa sökning"
@@ -3102,7 +3105,7 @@
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
   },
   "noActionsAvailable": {
-    "message": "No actions available"
+    "message": "Inga åtgärder tillgängliga"
   },
   "bulkActionsBar": {
     "message": "Massåtgärder"
@@ -3250,27 +3253,27 @@
     "description": "ex. A good password. Scale: Weak -> Good -> Strong"
   },
   "exposed": {
-    "message": "Exposed",
+    "message": "Exponerat",
     "description": "ex. A password that has been exposed in a data breach."
   },
   "passwordExposedInDataBreach": {
-    "message": "Password exposed in data breach.",
+    "message": "Lösenordet har exponerats i ett dataintrång.",
     "description": "Tooltip for the exposed password risk badge on the view login page."
   },
   "passwordTooShortOrSimple": {
-    "message": "Password is too short or simple.",
+    "message": "Lösenordet är för kort eller enkelt.",
     "description": "Tooltip for the weak password risk badge on the view login page."
   },
   "passwordReusedForSeveralLogins": {
-    "message": "Password reused for several logins.",
+    "message": "Lösenordet används för flera inloggningar.",
     "description": "Tooltip for the reused password risk badge on the view login page."
   },
   "passwordAtRisk": {
-    "message": "At risk",
+    "message": "I riskzonen",
     "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
   },
   "passwordFlaggedByOrganization": {
-    "message": "Your organization asked you to change this password.",
+    "message": "Din organisation har bett dig ändra det här lösenordet.",
     "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
   },
   "weak": {
@@ -3744,23 +3747,23 @@
   },
   "atRiskChangePrompt": {
     "message": "Ditt lösenord för den här webbplatsen är i fara. $ORGANIZATION$ har begärt att du ändrar det.",
-    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    }
+    },
+    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known."
   },
   "atRiskNavigatePromptV2": {
     "message": "Ditt lösenord för den här webbplatsen är riskutsatt. $ORGANIZATION$ har begärt att du går till kontoinställningarna och ändrar det.",
-    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    }
+    },
+    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided."
   },
   "reviewAndChangeAtRiskPassword": {
     "message": "Granska och ändra ett risklösenord"
@@ -3893,18 +3896,18 @@
     "message": "Fil"
   },
   "fileSendUpgradeTitle": {
-    "message": "Send files without the risk",
+    "message": "Skicka filer utan riskerna",
     "description": "Title of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated."
   },
   "fileSendUpgradeDescription": {
-    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments.",
+    "message": "Skicka filer som skattedeklarationer, avtal och ID-handlingar säkert och slipp riskerna med e-postbilagor.",
     "description": "Body of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated. 'IDs' means identity documents."
   },
   "item": {
-    "message": "Item"
+    "message": "Objekt"
   },
   "sendsCount": {
-    "message": "$COUNT$ Sends",
+    "message": "$COUNT$ Send-delningar",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
     "placeholders": {
       "count": {
@@ -3914,18 +3917,18 @@
     }
   },
   "oneSendCount": {
-    "message": "1 Send",
+    "message": "1 Send-delning",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsTitleNoItemsV2": {
-    "message": "You have no Sends",
+    "message": "Du har inga Send-delningar",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsBodyNoItemsV2": {
-    "message": "Share text or files securely with anyone. Your information will be end-to-end encrypted."
+    "message": "Dela text eller filer säkert med vem som helst. Informationen är end-to-end-krypterad."
   },
   "pendingDeletion": {
-    "message": "Pending deletion"
+    "message": "Väntar på radering"
   },
   "allSends": {
     "message": "Alla Sends",
@@ -5284,7 +5287,7 @@
     "description": "Button text to display in overlay when there are no matching items"
   },
   "inlineMenuShowAllItems": {
-    "message": "Show all items",
+    "message": "Visa alla objekt",
     "description": "Button text to display in overlay when suggestions are filtered by the entered field value"
   },
   "addNewVaultItem": {
@@ -5350,10 +5353,10 @@
     }
   },
   "importSuccessful": {
-    "message": "Import successful"
+    "message": "Importen lyckades"
   },
   "importConfirmationBody": {
-    "message": "You’ve successfully imported $AMOUNT$ items into Bitwarden.",
+    "message": "Du har importerat $AMOUNT$ objekt till Bitwarden.",
     "placeholders": {
       "amount": {
         "content": "$1",
@@ -5362,13 +5365,13 @@
     }
   },
   "importConfirmationBodySingular": {
-    "message": "You’ve successfully imported 1 item into Bitwarden."
+    "message": "Du har importerat 1 objekt till Bitwarden."
   },
   "importConfirmationTipLabel": {
-    "message": "Tip:"
+    "message": "Tips:"
   },
   "importDeleteFileTip": {
-    "message": "Don't forget to delete $FILENAME$. It contains sensitive data and may be unencrypted.",
+    "message": "Glöm inte att radera $FILENAME$. Filen innehåller känsliga uppgifter och kan vara okrypterad.",
     "placeholders": {
       "filename": {
         "content": "$1",
@@ -5377,16 +5380,16 @@
     }
   },
   "importDeleteFileTipGeneric": {
-    "message": "Don't forget to delete your import file. It contains sensitive data and may be unencrypted."
+    "message": "Glöm inte att radera importfilen. Den innehåller känsliga uppgifter och kan vara okrypterad."
   },
   "importingTitle": {
-    "message": "Importing"
+    "message": "Importerar"
   },
   "importingDescription": {
-    "message": "This process may take a few minutes."
+    "message": "Det här kan ta några minuter."
   },
   "importingItemsTitle": {
-    "message": "Importing $COUNT$ items!",
+    "message": "Importerar $COUNT$ objekt!",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -5395,29 +5398,29 @@
     }
   },
   "importingItemsTitleSingular": {
-    "message": "Importing 1 item!"
+    "message": "Importerar 1 objekt!"
   },
   "openingExtensionSubtitle": {
-    "message": "Opening the browser extension"
+    "message": "Öppnar webbläsartillägget"
   },
   "openedExtensionTitle": {
-    "message": "Opened the browser extension"
+    "message": "Webbläsartillägget öppnades"
   },
   "somethingWentWrong": {
-    "message": "Something went wrong..."
+    "message": "Något gick fel …"
   },
   "openingExtensionError": {
-    "message": "We had trouble opening the Bitwarden browser extension. Click the button to open it now."
+    "message": "Det gick inte att öppna Bitwardens webbläsartillägg. Klicka på knappen för att öppna det nu."
   },
   "openExtension": {
-    "message": "Open extension"
+    "message": "Öppna tillägget"
   },
   "openingExtensionToolbarErrorPart1": {
-    "message": "We had trouble opening the Bitwarden browser extension. Open the Bitwarden icon ",
+    "message": "Det gick inte att öppna Bitwardens webbläsartillägg. Klicka på Bitwarden-ikonen",
     "description": "This will be used as part of a larger sentence, broken up to include the Bitwarden icon. The full sentence will read 'We had trouble opening the Bitwarden browser extension. Open the Bitwarden icon [Bitwarden Icon] from the toolbar.'"
   },
   "openingExtensionToolbarErrorPart2": {
-    "message": " from the toolbar.",
+    "message": " i verktygsfältet.",
     "description": "This will be used as part of a larger sentence, broken up to include the Bitwarden icon. The full sentence will read 'We had trouble opening the Bitwarden browser extension. Open the Bitwarden icon [Bitwarden Icon] from the toolbar.'"
   },
   "tryAgain": {
@@ -6046,16 +6049,16 @@
     "message": "Ange ett giltigt fillösenord."
   },
   "filePasswordInvalidV2": {
-    "message": "Invalid file password."
+    "message": "Ogiltigt fillösenord."
   },
   "importPasteContent": {
-    "message": "Paste content"
+    "message": "Klistra in innehåll"
   },
   "importFileLabel": {
-    "message": "Import file"
+    "message": "Importera fil"
   },
   "importDataManualSubtitleV2": {
-    "message": "Select the export file from $VENDOR$ or copy and paste the file content. We'll parse it and show you a preview before importing.",
+    "message": "Välj exportfilen från $VENDOR$ eller kopiera och klistra in filinnehållet. Vi tolkar det och visar en förhandsgranskning före importen.",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -6064,7 +6067,7 @@
     }
   },
   "importHelpSiteInstructions": {
-    "message": "See detailed $NAME$ instructions on our",
+    "message": "Se detaljerade instruktioner för $NAME$ på vår",
     "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
     "placeholders": {
       "name": {
@@ -6074,13 +6077,13 @@
     }
   },
   "importHelpSiteLinkText": {
-    "message": "help site"
+    "message": "hjälpwebbplats"
   },
   "importPasteContentRequired": {
-    "message": "Add the text you want to import."
+    "message": "Lägg till texten du vill importera."
   },
   "importFileRequired": {
-    "message": "Select a $TYPES$ file to upload.",
+    "message": "Välj en $TYPES$-fil att ladda upp.",
     "placeholders": {
       "types": {
         "content": "$1",
@@ -6089,7 +6092,7 @@
     }
   },
   "fileTypeNotSupportedV2": {
-    "message": "This file type isn't supported. Select a $TYPES$ file.",
+    "message": "Filtypen stöds inte. Välj en $TYPES$-fil.",
     "placeholders": {
       "types": {
         "content": "$1",
@@ -6098,25 +6101,25 @@
     }
   },
   "importDataFormatInvalid": {
-    "message": "Data is formatted incorrectly. Copy and paste the file data."
+    "message": "Data har fel format. Kopiera och klistra in filens data."
   },
   "importFileStructureInvalid": {
-    "message": "File formatted incorrectly. Check your file and try again."
+    "message": "Filen har fel format. Kontrollera filen och försök igen."
   },
   "importFileEmpty": {
-    "message": "Import file is empty"
+    "message": "Importfilen är tom"
   },
   "importEncryptionKeyMismatch": {
-    "message": "Encryption key does not match the key used to export."
+    "message": "Krypteringsnyckeln matchar inte nyckeln som användes vid exporten."
   },
   "unsupportedEncryptedImport": {
-    "message": "Importing encrypted files is currently not supported."
+    "message": "Import av krypterade filer stöds inte för närvarande."
   },
   "importTooMuchData": {
-    "message": "This file has too many items to import at once. Split it into smaller files and try again."
+    "message": "Filen innehåller för många objekt för att importeras samtidigt. Dela upp den i mindre filer och försök igen."
   },
   "noSourcesMatch": {
-    "message": "No sources match “$VALUE$”",
+    "message": "Inga källor matchar ”$VALUE$”",
     "placeholders": {
       "value": {
         "content": "$1",
@@ -6125,22 +6128,22 @@
     }
   },
   "kdbxPasswordInvalidV2": {
-    "message": "Enter a valid password."
+    "message": "Ange ett giltigt lösenord."
   },
   "lastPassLoginPasswordInvalidV2": {
-    "message": "Enter a valid password."
+    "message": "Ange ett giltigt lösenord."
   },
   "multifactorAuthenticationCancelledV2": {
-    "message": "Multifactor authentication cancelled."
+    "message": "Flerfaktorsautentiseringen avbröts."
   },
   "multifactorAuthenticationFailedV2": {
-    "message": "Multifactor authentication failed."
+    "message": "Flerfaktorsautentiseringen misslyckades."
   },
   "noLastPassDataFoundV2": {
-    "message": "No LastPass data found."
+    "message": "Inga LastPass-data hittades."
   },
   "incorrectUsernameOrPasswordV2": {
-    "message": "Incorrect username or password."
+    "message": "Felaktigt användarnamn eller lösenord."
   },
   "filePasswordProtectedSubtitle": {
     "message": "Den uppladdade filen är lösenordsskyddad. Ange lösenordet för att fortsätta."
@@ -6298,6 +6301,9 @@
   "includeSharedFolders": {
     "message": "Inkludera delade mappar"
   },
+  "includeLastPassSharedFolders": {
+    "message": "Inkludera delade mappar från LastPass"
+  },
   "lastPassEmail": {
     "message": "LastPass E-post"
   },
@@ -6443,7 +6449,7 @@
     "message": "Endast inloggning med lösenord stöds. Försök igen eller använd en annan importmetod."
   },
   "onePasswordUnsupportedSignIn": {
-    "message": "This 1Password account uses a sign-in method that is not supported. Try again or use a different import method."
+    "message": "Det här 1Password-kontot använder en inloggningsmetod som inte stöds. Försök igen eller använd en annan importmetod."
   },
   "enterValidEmailOrUseDifferentImportMethod": {
     "message": "Ange en giltig e-postadress eller använd en annan importmetod."
@@ -6464,7 +6470,7 @@
     "message": "Ange en giltig inloggningsadress."
   },
   "onePasswordSignInAddressHint": {
-    "message": "Find this in your 1Password Emergency Kit."
+    "message": "Du hittar detta i ditt Emergency Kit från 1Password."
   },
   "secretKeyIsRequired": {
     "message": "Hemlig nyckel krävs."
@@ -6488,7 +6494,7 @@
     "message": "Ange e-postadressen som du använder för att logga in på 1Password"
   },
   "onePasswordEmailHintPasswordLoginOnly": {
-    "message": "Enter the email you use to log in to 1Password. Only login with password is supported."
+    "message": "Ange e-postadressen du använder för att logga in på 1Password. Endast inloggning med lösenord stöds."
   },
   "secretKey": {
     "message": "Hemlig nyckel"
@@ -6500,28 +6506,28 @@
     "message": "Ditt konto skyddas med en hemlig nyckel och ett lösenord. Du behöver ange båda för att fortsätta."
   },
   "onePasswordSsoLogInTitle": {
-    "message": "Log in with SSO"
+    "message": "Logga in med SSO"
   },
   "onePasswordSsoSwitchToSignInPage": {
-    "message": "Switch to the SSO sign-in page to finish importing into Bitwarden."
+    "message": "Gå till inloggningssidan för SSO för att slutföra importen till Bitwarden."
   },
   "onePasswordSsoEncryptionKeyTransfer": {
-    "message": "Encryption key transfer"
+    "message": "Överföring av krypteringsnyckel"
   },
   "onePasswordSsoVerifyInPendingSignIns": {
-    "message": "Log in to 1Password and navigate to Pending Sign-ins to verify this request."
+    "message": "Logga in på 1Password och gå till Pending Sign-ins för att verifiera begäran."
   },
   "onePasswordSsoCodeDidNotWork": {
-    "message": "That code didn't work. Check your other device for a new one."
+    "message": "Koden fungerade inte. Kontrollera din andra enhet för en ny kod."
   },
   "onePasswordSsoSignInClosed": {
-    "message": "The SSO sign-in page was closed before you finished signing in. Try again to continue importing."
+    "message": "Inloggningssidan för SSO stängdes innan du var klar. Försök igen för att fortsätta importen."
   },
   "onePasswordSsoDeviceDenied": {
-    "message": "This device was not approved on your other device. Try again or use a different import method."
+    "message": "Enheten godkändes inte på din andra enhet. Försök igen eller använd en annan importmetod."
   },
   "onePasswordSsoTooManyWrongCodes": {
-    "message": "Too many incorrect verification codes. Try again or use a different import method."
+    "message": "För många felaktiga verifieringskoder. Försök igen eller använd en annan importmetod."
   },
   "keeperEmail": {
     "message": "Keeper-e-post"
@@ -7325,28 +7331,28 @@
     "message": "Autentiseringsnyckel"
   },
   "authenticatorKeyDescription": {
-    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+    "message": "Bitwarden lagrar autentiseringsnycklar så att de är säkra även om enheten försvinner eller blir stulen. Med Premium får du inbyggd generering av TOTP-koder."
   },
   "deleteAuthenticatorKey": {
-    "message": "Delete authenticator key"
+    "message": "Radera autentiseringsnyckel"
   },
   "deleteAuthenticatorKeyConfirmation": {
-    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+    "message": "Autentiseringsnyckeln raderas permanent från inloggningsobjektet. När den har raderats genereras inga fler TOTP-koder."
   },
   "totpCode": {
-    "message": "TOTP code"
+    "message": "TOTP-kod"
   },
   "totpCodeInactive": {
-    "message": "TOTP code is inactive until you add an authenticator key."
+    "message": "TOTP-koden är inaktiv tills du lägger till en autentiseringsnyckel."
   },
   "upgradeToUnlockBuiltInTotpCodes": {
-    "message": "Upgrade to unlock built-in TOTP codes."
+    "message": "Uppgradera för att låsa upp inbyggda TOTP-koder."
   },
   "totpUpgradeTitle": {
-    "message": "Log in faster with built-in codes"
+    "message": "Logga in snabbare med inbyggda koder"
   },
   "totpUpgradeDescription": {
-    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
+    "message": "Premium lägger till TOTP-verifieringskoder för inloggningar i valvet. Ingen separat autentiseringsapp behövs."
   },
   "autofillOptions": {
     "message": "Alternativ för autofyll"
@@ -7379,11 +7385,11 @@
     }
   },
   "invalidAppPairing": {
-    "message": "Invalid app pairing",
+    "message": "Ogiltig app-parkoppling",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
   },
   "unsupportedAppPairing": {
-    "message": "Unsupported app pairing",
+    "message": "App-parkopplingen stöds inte",
     "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
@@ -8156,15 +8162,18 @@
   },
   "newLoginNudgeBodyOne": {
     "message": "Inkludera ett",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
+    "example": "Include a Website so this login appears as an autofill suggestion."
   },
   "newLoginNudgeBodyBold": {
     "message": "Webbplats",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
+    "example": "Include a Website so this login appears as an autofill suggestion."
   },
   "newLoginNudgeBodyTwo": {
     "message": "så att den här inloggningen visas som ett förslag för autofyll.",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
+    "example": "Include a Website so this login appears as an autofill suggestion."
   },
   "newCardNudgeTitle": {
     "message": "Sömlös utcheckning online"
@@ -8189,22 +8198,26 @@
   },
   "newSshNudgeBodyOne": {
     "message": "Förvara dina nycklar och anslut till SSH-agenten för snabb, krypterad autentisering.",
-    "description": "Two part message"
+    "description": "Two part message",
+    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
   },
   "newSshNudgeBodyTwo": {
     "message": "Läs mer om SSH-agent",
-    "description": "Two part message"
+    "description": "Two part message",
+    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
   },
   "generatorNudgeTitle": {
     "message": "Skapa lösenord snabbt"
   },
   "generatorNudgeBodyOne": {
     "message": "Skapa enkelt starka och unika lösenord genom att klicka på",
-    "description": "Two part message"
+    "description": "Two part message",
+    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
   },
   "generatorNudgeBodyTwo": {
     "message": "för att hjälpa dig att hålla dina inloggningar säkra.",
-    "description": "Two part message"
+    "description": "Two part message",
+    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
   },
   "generatorNudgeBodyAria": {
     "message": "Skapa enkelt starka och unika lösenord genom att klicka på knappen Generera lösenord så att du kan hålla dina inloggningar säkra.",
@@ -8277,19 +8290,19 @@
     "message": "Och mer!"
   },
   "builtInVerificationCodes": {
-    "message": "Built-in verification codes"
+    "message": "Inbyggda verifieringskoder"
   },
   "reportsOnRiskyPasswords": {
-    "message": "Reports on risky passwords"
+    "message": "Rapporter om riskfyllda lösenord"
   },
   "secureFileStorageAndSharing": {
-    "message": "Secure file storage and sharing"
+    "message": "Säker lagring och delning av filer"
   },
   "trustedEmergencyContacts": {
-    "message": "Trusted emergency contacts"
+    "message": "Betrodda nödkontakter"
   },
   "prioritySupport247": {
-    "message": "24/7 priority support"
+    "message": "Prioriterad support dygnet runt"
   },
   "advancedOnlineSecurity": {
     "message": "Avancerad säkerhet online"
@@ -8448,7 +8461,7 @@
     "message": "Hur hanterar jag mitt valv?"
   },
   "transferYourItemsToOrganizationTitle": {
-    "message": "Transfer your items to $ORGANIZATION$",
+    "message": "Överför dina objekt till $ORGANIZATION$",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -8457,7 +8470,7 @@
     }
   },
   "transferItemsToOrganizationRequiredDescription": {
-    "message": "$ORGANIZATION$ now requires all member items to be owned by the organization. Your personal items will move to a folder called My items that only you can see.",
+    "message": "$ORGANIZATION$ kräver nu att organisationen äger alla medlemmars objekt. Dina personliga objekt flyttas till en mapp som heter Mina objekt som bara du har åtkomst till.",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -8861,6 +8874,18 @@
   "upgradeToViewPasswords": {
     "message": "Uppgradera för att visa lösenord"
   },
+  "healthUpgradeTitle": {
+    "message": "Hitta och åtgärda riskfyllda lösenord",
+    "description": "Title of the Premium upgrade prompt shown over a free user's Health report"
+  },
+  "healthUpgradeDescription": {
+    "message": "Hälsorapporter söker igenom valvet och markerar exponerade, svaga och återanvända lösenord så att du kan åtgärda dem.",
+    "description": "Body of the Premium upgrade prompt shown over a free user's Health report"
+  },
+  "healthFeatureName": {
+    "message": "Hälsa",
+    "description": "Name of the Health feature, inserted into the message shown while a Premium upgrade is confirmed, e.g. 'Premium features like Health will be available soon'"
+  },
   "categoryHealthy": {
     "message": "Inga objekt behöver åtgärdas",
     "description": "Accessible label for the checkmark shown on a risk category with a count of zero."
@@ -9107,23 +9132,23 @@
     "message": "Återställ till standard"
   },
   "fillLoginPopUpPromptsLabel": {
-    "message": "Fill browser login pop-up prompts",
+    "message": "Fyll i webbläsarens inloggningsdialoger",
     "description": "Label for the login item setting that lets the browser extension fill the username and password prompt that a browser shows for HTTP authentication"
   },
   "fillLoginPopUpPromptsTitle": {
-    "message": "Filling pop-up prompts",
+    "message": "Fyller i dialoger",
     "description": "Title of the warning shown before turning on the setting that fills browser login pop-up prompts"
   },
   "fillLoginPopUpPromptsWarning": {
-    "message": "When this setting is on, the browser may use your credentials again without prompting after the first fill.",
+    "message": "När inställningen är aktiverad kan webbläsaren återanvända dina autentiseringsuppgifter utan att fråga efter den första ifyllnaden.",
     "description": "Warning shown before turning on the setting that fills browser login pop-up prompts"
   },
   "fillLoginPopUpPromptsHelpArticleSignpost": {
-    "message": "Learn more about filling pop-up prompts (opens in a new tab)",
+    "message": "Läs mer om ifyllnad av dialoger (öppnas i en ny flik)",
     "description": "Accessible label for the Learn more link in the warning about filling browser login pop-up prompts"
   },
   "fillLoginPopUpPromptsLogInTo": {
-    "message": "Log in to $ORIGIN$",
+    "message": "Logga in på $ORIGIN$",
     "description": "Title of the window that asks which login to use for a website's browser login pop-up prompt",
     "placeholders": {
       "origin": {
@@ -9133,7 +9158,7 @@
     }
   },
   "fillLoginPopUpPromptsChooseLogin": {
-    "message": "Choose a login for $ORIGIN$",
+    "message": "Välj en inloggning för $ORIGIN$",
     "description": "Label for the list of logins offered for a website's browser login pop-up prompt",
     "placeholders": {
       "origin": {
@@ -9143,11 +9168,11 @@
     }
   },
   "fillLoginPopUpPromptsUseBrowserInstead": {
-    "message": "Use browser instead",
+    "message": "Använd webbläsaren i stället",
     "description": "Button that closes the Bitwarden window and shows the browser's own login pop-up prompt instead"
   },
   "vaultItem": {
-    "message": "Vault item"
+    "message": "Valvobjekt"
   },
   "pamStartLeaseErrorWindowNotStarted": {
     "message": "Det godkända åtkomstfönstret har inte startat ännu."
@@ -9356,17 +9381,17 @@
     "message": "Åtkomstregeln för den här autentiseringsuppgiften tillåter inte begäranden från ditt nuvarande nätverk eller vid den här tidpunkten."
   },
   "pamSlotTakenHeading": {
-    "message": "Someone else is using this credential",
+    "message": "Någon annan använder dessa autentiseringsuppgifter",
     "description": "Heading on a privileged item while another member has access and the access rule allows only one member at a time."
   },
   "pamSlotTakenRequestBody": {
-    "message": "You can request access, but it won't reserve this credential for you."
+    "message": "Du kan begära åtkomst, men det reserverar inte autentiseringsuppgifterna åt dig."
   },
   "pamSlotTakenStartBody": {
-    "message": "You can start access once they're done."
+    "message": "Du kan börja använda uppgifterna när den andra personen är klar."
   },
   "pamSlotTakenRequestLaterBody": {
-    "message": "You can request access once they're done."
+    "message": "Du kan begära åtkomst när den andra personen är klar."
   },
   "pamApprovedRequestBannerHeadingV2": {
     "message": "Klar att använda"
@@ -9425,7 +9450,7 @@
     }
   },
   "pamRequestAccessBannerMaxDurationInstantApproval": {
-    "message": "Access for up to $DURATION$. If you meet the conditions, you’ll get instant approval.",
+    "message": "Åtkomst i upp till $DURATION$. Om du uppfyller villkoren får du omedelbart godkännande.",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -9587,52 +9612,58 @@
     "message": "Åtkomst har begärts"
   },
   "itemSendDeletedItemCalloutTitle": {
-    "message": "Shared item deleted",
+    "message": "Delat objekt raderat",
     "description": "The title of the callout shown when an item-type Send's item has been deleted."
   },
   "itemSendDeletedItemCalloutBody": {
-    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "message": "Objektet i den här Send-delningen har raderats, så delningslänken fungerar inte längre. Delningen tas bort automatiskt om några minuter.",
     "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "cancelAnytime": {
-    "message": "Cancel anytime",
+    "message": "Avsluta när du vill",
     "description": "Reassurance under the Premium upgrade button"
   },
   "secureCheckoutViaStripe": {
-    "message": "Secure checkout via Stripe",
+    "message": "Säker betalning via Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
   },
   "notNow": {
-    "message": "Not now",
+    "message": "Inte nu",
     "description": "Dismisses the Premium upgrade prompt"
   },
   "month": {
-    "message": "month"
+    "message": "månad"
+  },
+  "onePasswordLoginSecretKeyAndPasswordDesc": {
+    "message": "Ange din hemliga 1Password-nyckel och ditt lösenord."
+  },
+  "onePasswordLoginCodeDesc": {
+    "message": "Ange verifieringskoden nedan."
   },
   "excludedFromList": {
-    "message": "Excluded from list",
+    "message": "Utesluten från listan",
     "description": "Section header for items excluded from vault health reports"
   },
   "itemRestoredToList": {
-    "message": "Item restored to list",
+    "message": "Objekt återställt till listan",
     "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
   },
   "itemRestoreFailed": {
-    "message": "Error occurred. Try restoring again.",
+    "message": "Ett fel uppstod. Försök återställa igen.",
     "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "attachmentsUpgradeTitle": {
-    "message": "Store sensitive documents safely"
+    "message": "Lagra känsliga dokument säkert"
   },
   "attachmentsUpgradeDescription": {
-    "message": "Store passports, IDs, digital receipts, and more in your vault with encryption."
+    "message": "Lagra pass, ID-handlingar, digitala kvitton och annat krypterat i valvet."
   },
   "confirmingYourUpgrade": {
-    "message": "Confirming your upgrade",
+    "message": "Bekräftar din uppgradering",
     "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
   },
   "confirmingYourUpgradeDesc": {
-    "message": "We're confirming your payment. If it went through, Premium features like $FEATURE$ will be available soon.",
+    "message": "Vi bekräftar din betalning. Om den gick igenom blir Premium-funktioner som $FEATURE$ snart tillgängliga.",
     "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
     "placeholders": {
       "feature": {
@@ -9642,23 +9673,32 @@
     }
   },
   "upgradedToPremium": {
-    "message": "Upgraded to Premium",
+    "message": "Uppgraderat till Premium",
     "description": "Toast shown when Premium is confirmed after checkout"
   },
   "totpFeatureName": {
-    "message": "TOTP verification codes",
+    "message": "TOTP-verifieringskoder",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
   },
   "fileSendFeatureName": {
-    "message": "file sends",
+    "message": "filsändningar",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
   },
   "attachmentsFeatureName": {
-    "message": "attachments",
+    "message": "bilagor",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
   },
   "archiveFeatureName": {
-    "message": "archive",
+    "message": "arkiv",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "any": {
+    "message": "Alla"
+  },
+  "hasPasskey": {
+    "message": "Har passnyckel"
+  },
+  "noPasskey": {
+    "message": "Ingen passnyckel"
   }
 }
