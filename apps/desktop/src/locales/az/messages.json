@@ -739,7 +739,7 @@
     "message": "SSH açar tələbinin vaxtı bitdi."
   },
   "enableSshAgent": {
-    "message": "SSH agenti fəallaşdır"
+    "message": "SSH agentini fəallaşdır"
   },
   "enableSshAgentDesc": {
     "message": "SSH tələblərini birbaşa Bitwarden seyfinizdən imzalamaq üçün SSH agentini fəallaşdırın."
@@ -1882,6 +1882,15 @@
   "updateEncryptionSettingsTitle": {
     "message": "Şifrləmə ayarlarınızı güncəlləyin"
   },
+  "dataRecoveryRequiredDesc": {
+    "message": "Şifrləmə ayarlarınızı güncəlləməzdən əvvəl seyfiniz diqqətinizi tələb edir. Problemi müəyyən etmək və həll etmək üçün diaqnostikanı çalışdırın."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Verilərinizin bir hissəsi, hazırda yüksəltməni icra etməyə imkan verməyən vəziyyətdədir."
+  },
+  "openWebApp": {
+    "message": "Veb tətbiqi aç"
+  },
   "updateEncryptionSettingsDesc": {
     "message": "Tövsiyə edilən yeni şifrləmə ayarları, hesabınızın təhlükəsizliyini artıracaq. İndi güncəlləmək üçün ana parolunuzu daxil edin."
   },
@@ -2133,6 +2142,12 @@
   "showIconsChangePasswordUrls": {
     "message": "Veb-sayt simgələrini göstər və parol dəyişdirmə URL-lərini al"
   },
+  "showIconsChangePasswordUrlsDesc": {
+    "message": "Simgələri və parol dəyişmə URL-lərini tapmaq üçün saxlanılmış giriş URI-lərini istifadə edin. Heç bir məlumat yığılmır və ya saxlanılmır."
+  },
+  "showQuickCopyActionsInVaultDesc": {
+    "message": "İstifadəçi adınızı, parolunuzu və ya doğrulama kodunuzu kopyalamaq üçün elementlərin yanına düymə əlavə edin."
+  },
   "showQuickCopyActionsInVault": {
     "message": "Seyfdə cəld kopyalama fəaliyyətlərini göstər"
   },
@@ -2149,10 +2164,10 @@
     "message": "Siz pəncərəni bağladığınız zaman, Bitwarden-ə menyu çubuğundan erişə bilərsiniz. SSH agent və ya brauzer inteqrasiyası istifadə edilən zaman tövsiyə olunur."
   },
   "openAtLogin": {
-    "message": "Giriş ediləndə avtomatik başlat"
+    "message": "Giriş etdikdə avtomatik başlat"
   },
   "openAtLoginDesc": {
-    "message": "Giriş ediləndə Bitwarden masaüstü tətbiqini avtomatik başlat."
+    "message": "Sistem hesabına giriş ediləndə Bitwarden masaüstü tətbiqini avtomatik başlat."
   },
   "language": {
     "message": "Dil"
@@ -2374,6 +2389,15 @@
   "selectRow": {
     "message": "Sətri seç"
   },
+  "deselectAll": {
+    "message": "Heç birini seçmə"
+  },
+  "selectionOptions": {
+    "message": "Seçim seçənəkləri"
+  },
+  "selectCurrentPage": {
+    "message": "Hazırkı səhifəni seç"
+  },
   "showingItemRange": {
     "message": "$START$ - $END$/$TOTAL$ göstərilir",
     "placeholders": {
@@ -2593,7 +2617,7 @@
     "message": "Kömək"
   },
   "window": {
-    "message": "Aralıq"
+    "message": "Pəncərə"
   },
   "checkPassword": {
     "message": "Parolunuzun oğurlanıb oğurlanmadığını yoxlayın."
@@ -2744,6 +2768,10 @@
     "message": "XƏBƏRDARLIQ",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "Məlumat",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "confirmVaultExport": {
     "message": "Seyfi xaricə köçürməyi təsdiqlə"
   },
@@ -2791,16 +2819,16 @@
     "description": "PIN code. Ex. The short code (often numeric) that you use to unlock a device."
   },
   "unlockWithPin": {
-    "message": "PIN ilə kilidi açın"
+    "message": "Kilidi PIN ilə aç"
   },
   "setYourPinCode": {
-    "message": "Bitwarden-in kilidini açmaq üçün PIN kod ayarlayın. Hər tətbiqdən tam çıxış edəndə PIN ayarlarınız sıfırlanacaq."
+    "message": "Bitwarden-in kilidini açmaq üçün PIN kod təyin edin. Tətbiqdən tam çıxış etsəniz, PIN ayarlarınız sıfırlanacaq."
   },
   "pinRequired": {
     "message": "PIN kod lazımdır."
   },
   "invalidPin": {
-    "message": "Yararsız PIN kod."
+    "message": "Keçərsiz PIN kod."
   },
   "tooManyInvalidPinEntryAttemptsLoggingOut": {
     "message": "Həddən artıq yararsız PIN giriş cəhdi. Çıxış edilir."
@@ -2819,6 +2847,36 @@
   },
   "additionalTouchIdSettings": {
     "message": "Əlavə Touch ID ayarları"
+  },
+  "vaultDisplayHeader": {
+    "message": "Seyf ekranı",
+    "description": "Section heading on the device settings page for options that change how the vault is displayed."
+  },
+  "appearanceHeader": {
+    "message": "Görünüş",
+    "description": "Section heading on the device settings page for theme and appearance options."
+  },
+  "startupHeader": {
+    "message": "Açılış və arxaplan",
+    "description": "Section heading on the device settings page for options that control launching the app at login and running in the background."
+  },
+  "settingsScopeDeviceDesc": {
+    "message": "Bu ayarlar, masaüstü tətbiqində istifadə etdiyiniz bütün Bitwarden hesablarına şamil olunur."
+  },
+  "settingsScopeAccountDesc": {
+    "message": "Bu ayarlar, yalnız bu cihazdakı hesabınıza şamil olunur."
+  },
+  "unlockMethodsHeader": {
+    "message": "Kilid açma seçənəkləri",
+    "description": "Section heading on the account security settings page for unlocking with a PIN or biometrics."
+  },
+  "requireMasterPasswordOnAppRestartDescVfo1": {
+    "message": "Kompüterinizdəki digər tətbiqlərin Bitwarden-in kilidini açma cəhdini önləməyə kömək edir.",
+    "description": "Helper text under the checkbox that requires the master password when the app restarts."
+  },
+  "requireMasterPasswordOnAppRestartWarningVfo1": {
+    "message": "Bu sönülü olduğu zaman, kompüterinizdəki digər tətbiqlər Bitwarden-nin kilidini aça və saxlanılmış parollarınıza erişə bilər.",
+    "description": "Warning shown when the option to require the master password on app restart is turned off."
   },
   "touchIdConsentMessage": {
     "message": "seyfinizin kilidini açın"
@@ -4854,6 +4912,12 @@
   "importSharedFolderRequired": {
     "message": "Paylaşılan bir qovluq tələb olunur."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "Faylda təyin edilməmiş elementlər var. Davam etmək üçün faylınızı paylaşılan qovluğa daşıyın."
+  },
+  "importUnassignedItemsNoSharedFolder": {
+    "message": "File contains unassigned items. To proceed, create a shared folder or choose a different vault."
+  },
   "importIntoOrganization": {
     "message": "Elementlər $ORGANIZATION$ daxilinə köçürüləcək.",
     "placeholders": {
@@ -4865,15 +4929,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Bütün elementləri paylaşılan bir qovluğa daşı"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Elementlər, paylaşılan bir qovluq olmadan $ORGANIZATION$ daxilinə köçürülə bilməz və orada heç bir qovluğu idarə etmirsiniz. Başqa bir yer seçin.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "$COUNT$ elementi daxilə köçür",
@@ -5597,6 +5652,9 @@
   },
   "includeSharedFolders": {
     "message": "Paylaşılan qovluqları daxil et"
+  },
+  "includeLastPassSharedFolders": {
+    "message": "Include LastPass shared folders"
   },
   "lastPassEmail": {
     "message": "LastPass E-poçtu"
@@ -6761,6 +6819,31 @@
   "editShortcut": {
     "message": "Qısayola düzəliş et"
   },
+  "enableAppAutofill": {
+    "message": "Tətbiq avto-doldurmasını fəallaşdır"
+  },
+  "enableAppAutofillShortcut": {
+    "message": "Tətbiq avto-doldurmasını fəallaşdırma qısayolu:"
+  },
+  "autotypeUpgradeTitle": {
+    "message": "Masaüstü tətbiqlərdə dərhal giriş edin"
+  },
+  "autotypeUpgradeDescription": {
+    "message": "Premium ilə avto-doldurmanı istifadə edərək masaüstü tətbiqlərdə giriş edə bilərsiniz."
+  },
+  "autotypeUnlockConnectApps": {
+    "message": "Masaüstü tətbiqlərinizi Bitwarden-ə bağlayın"
+  },
+  "autotypeUnlockFillInstantly": {
+    "message": "İstifadəçi adlarını və parolları şifrlənmiş seyfinizdən dərhal doldurun"
+  },
+  "autotypeUnlockSaveTime": {
+    "message": "Hər girişdə və hər tətbiqdə vaxta qənaət edin"
+  },
+  "autotypeFeatureName": {
+    "message": "avto-doldurma",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
   "archiveNoun": {
     "message": "Arxiv",
     "description": "Noun"
@@ -6875,6 +6958,21 @@
   },
   "andMoreFeatures": {
     "message": "Və daha çoxu!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Daxili doğrulama kodları"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Riskli parollar barədə hesabatlar"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Təhlükəsiz fayl depolama və paylaşma"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Güvənilən fövqəladə hal kontaktları"
+  },
+  "prioritySupport247": {
+    "message": "24/7 prioritet dəstək"
   },
   "advancedOnlineSecurity": {
     "message": "Qabaqcıl onlayn təhlükəsizlik"
@@ -7869,6 +7967,12 @@
     "message": "Stripe ilə təhlükəsiz ödəniş",
     "description": "Shown with the Premium price where checkout opens in the browser"
   },
+  "onePasswordLoginSecretKeyAndPasswordDesc": {
+    "message": "Please enter your 1Password secret key and password."
+  },
+  "onePasswordLoginCodeDesc": {
+    "message": "Please enter the verification code below."
+  },
   "sendCreatedDescriptionEmail": {
     "message": "Bu Send keçidini kopyala və paylaş. Qeyd etdiyiniz şəxslər buna növbəti $TIME$ ərzində baxa bilər.",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
@@ -7960,5 +8064,58 @@
   "archiveFeatureName": {
     "message": "arxivlər",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "languageDescVfo1": {
+    "message": "Tətbiq tərəfindən istifadə edilən dili dəyişdirin. Yenidən başlatma lazımdır."
+  },
+  "themeDescVfo1": {
+    "message": "Tətbiqin rəng temasını dəyişdir."
+  },
+  "searchSettings": {
+    "message": "Ayarlarda axtar",
+    "description": "Accessible label and placeholder of the search field in the header of the desktop Settings pages."
+  },
+  "settingsSearchResults": {
+    "message": "Ayarlarda axtarış nəticələri",
+    "description": "Accessible name of the list of matching settings shown under the Settings search field."
+  },
+  "settingsSearchNoResults": {
+    "message": "Heç bir ayar tapılmadı",
+    "description": "Empty state shown (and announced to screen readers) when no setting matches the Settings search text."
+  },
+  "settingsSearchOneResult": {
+    "message": "1 ayar tapıldı",
+    "description": "Screen reader announcement when exactly one setting matches the Settings search text."
+  },
+  "settingsSearchResultCount": {
+    "message": "$COUNT$ ayar tapılmadı",
+    "description": "Screen reader announcement of how many settings match the Settings search text. Used for 2 or more results.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "settingsSearchKeywordsTheme": {
+    "message": "Qaranlıq rejim, işıqlı rejim, rənglər",
+    "description": "Comma-separated search synonyms for the theme setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsTimeout": {
+    "message": "Kilid, çıxış, avto-kilidləmə, boşda",
+    "description": "Comma-separated search synonyms for the session timeout setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsBiometrics": {
+    "message": "Biometrik, barmaq izi, üz tanıma, touchid, touch id, windows hello, windows-hello, sistem kilidini açma, sistem kilid açma, polkit",
+    "description": "Comma-separated search synonyms for the biometric unlock settings. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "passkeys": {
+    "message": "Passkeys"
+  },
+  "hasPasskey": {
+    "message": "Has passkey"
+  },
+  "noPasskey": {
+    "message": "No passkey"
   }
 }

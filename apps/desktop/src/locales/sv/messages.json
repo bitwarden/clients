@@ -132,7 +132,7 @@
     "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
   },
   "keyCommand": {
-    "message": "Command",
+    "message": "Kommando",
     "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
   },
   "clearSearchTooltip": {
@@ -309,19 +309,19 @@
     "message": "Bilagor"
   },
   "attachmentsUpgradeTitle": {
-    "message": "Store sensitive documents safely"
+    "message": "Lagra känsliga dokument säkert"
   },
   "attachmentsUpgradeDescription": {
-    "message": "Upload and attach your important documents to items in your vault."
+    "message": "Ladda upp och bifoga viktiga dokument till objekt i valvet."
   },
   "attachmentsUnlockIds": {
-    "message": "Passports and other IDs"
+    "message": "Pass och andra ID-handlingar"
   },
   "attachmentsUnlockReceipts": {
-    "message": "Digital receipts"
+    "message": "Digitala kvitton"
   },
   "attachmentsUnlockTaxForms": {
-    "message": "Tax forms"
+    "message": "Skatteblanketter"
   },
   "viewItem": {
     "message": "Visa objekt"
@@ -953,28 +953,28 @@
     "message": "Autentiseringsnyckel"
   },
   "authenticatorKeyDescription": {
-    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+    "message": "Bitwarden lagrar autentiseringsnycklar så att de är säkra även om enheten försvinner eller blir stulen. Med Premium får du inbyggd generering av TOTP-koder."
   },
   "deleteAuthenticatorKey": {
-    "message": "Delete authenticator key"
+    "message": "Radera autentiseringsnyckel"
   },
   "deleteAuthenticatorKeyConfirmation": {
-    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+    "message": "Autentiseringsnyckeln raderas permanent från inloggningsobjektet. När den har raderats genereras inga fler TOTP-koder."
   },
   "totpCode": {
-    "message": "TOTP code"
+    "message": "TOTP-kod"
   },
   "totpCodeInactive": {
-    "message": "TOTP code is inactive until you add an authenticator key."
+    "message": "TOTP-koden är inaktiv tills du lägger till en autentiseringsnyckel."
   },
   "upgradeToUnlockBuiltInTotpCodes": {
-    "message": "Upgrade to unlock built-in TOTP codes."
+    "message": "Uppgradera för att låsa upp inbyggda TOTP-koder."
   },
   "totpUpgradeTitle": {
-    "message": "Log in faster with built-in codes"
+    "message": "Logga in snabbare med inbyggda koder"
   },
   "totpUpgradeDescription": {
-    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
+    "message": "Premium lägger till TOTP-verifieringskoder för inloggningar i valvet. Ingen separat autentiseringsapp behövs."
   },
   "autofillOptions": {
     "message": "Alternativ för automatisk ifyllning"
@@ -1007,11 +1007,11 @@
     }
   },
   "invalidAppPairing": {
-    "message": "Invalid app pairing",
+    "message": "Ogiltig app-parkoppling",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
   },
   "unsupportedAppPairing": {
-    "message": "Unsupported app pairing",
+    "message": "App-parkopplingen stöds inte",
     "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
@@ -1882,6 +1882,15 @@
   "updateEncryptionSettingsTitle": {
     "message": "Uppdatera dina krypteringsinställningar"
   },
+  "dataRecoveryRequiredDesc": {
+    "message": "Ditt valv behöver åtgärdas innan krypteringsinställningarna kan uppdateras. Kör diagnostiken för att identifiera och åtgärda problemet."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Vissa av dina data hindrar för närvarande en uppgradering."
+  },
+  "openWebApp": {
+    "message": "Öppna webbappen"
+  },
   "updateEncryptionSettingsDesc": {
     "message": "De nya rekommenderade krypteringsinställningarna kommer att förbättra säkerheten för ditt konto. Ange ditt huvudlösenord för att uppdatera nu."
   },
@@ -2133,6 +2142,12 @@
   "showIconsChangePasswordUrls": {
     "message": "Visa webbplatsikoner och URLer för lösenordsändringar"
   },
+  "showIconsChangePasswordUrlsDesc": {
+    "message": "Använd sparade inloggnings-URI:er för att hitta ikoner och webbadresser för lösenordsbyte. Ingen information samlas in eller sparas."
+  },
+  "showQuickCopyActionsInVaultDesc": {
+    "message": "Visa knappar bredvid objekt för att kopiera användarnamn, lösenord eller verifieringskod."
+  },
   "showQuickCopyActionsInVault": {
     "message": "Visa snabbkopieringsåtgärder i valvet"
   },
@@ -2374,6 +2389,15 @@
   "selectRow": {
     "message": "Markera rad"
   },
+  "deselectAll": {
+    "message": "Avmarkera alla"
+  },
+  "selectionOptions": {
+    "message": "Markeringsalternativ"
+  },
+  "selectCurrentPage": {
+    "message": "Markera aktuell sida"
+  },
   "showingItemRange": {
     "message": "Visar $START$ - $END$ av $TOTAL$",
     "placeholders": {
@@ -2413,7 +2437,7 @@
     }
   },
   "itemSingular": {
-    "message": "1 item",
+    "message": "1 objekt",
     "description": "Count of exactly one item, e.g. on a folder card holding a single item."
   },
   "all": {
@@ -2499,7 +2523,7 @@
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
   },
   "noActionsAvailable": {
-    "message": "No actions available"
+    "message": "Inga åtgärder tillgängliga"
   },
   "bulkActionsBar": {
     "message": "Massåtgärder"
@@ -2744,6 +2768,10 @@
     "message": "VARNING",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "Information",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "confirmVaultExport": {
     "message": "Bekräfta export av valv"
   },
@@ -2819,6 +2847,36 @@
   },
   "additionalTouchIdSettings": {
     "message": "Ytterligare Touch ID-inställningar"
+  },
+  "vaultDisplayHeader": {
+    "message": "Valvvisning",
+    "description": "Section heading on the device settings page for options that change how the vault is displayed."
+  },
+  "appearanceHeader": {
+    "message": "Utseende",
+    "description": "Section heading on the device settings page for theme and appearance options."
+  },
+  "startupHeader": {
+    "message": "Start och bakgrund",
+    "description": "Section heading on the device settings page for options that control launching the app at login and running in the background."
+  },
+  "settingsScopeDeviceDesc": {
+    "message": "Inställningarna gäller alla Bitwarden-konton du använder i skrivbordsappen."
+  },
+  "settingsScopeAccountDesc": {
+    "message": "Inställningarna gäller endast ditt konto på den här enheten."
+  },
+  "unlockMethodsHeader": {
+    "message": "Upplåsningsalternativ",
+    "description": "Section heading on the account security settings page for unlocking with a PIN or biometrics."
+  },
+  "requireMasterPasswordOnAppRestartDescVfo1": {
+    "message": "Hjälper till att hindra andra appar på datorn från att låsa upp Bitwarden.",
+    "description": "Helper text under the checkbox that requires the master password when the app restarts."
+  },
+  "requireMasterPasswordOnAppRestartWarningVfo1": {
+    "message": "När detta är avstängt kan andra appar på datorn kanske låsa upp Bitwarden och komma åt dina sparade lösenord.",
+    "description": "Warning shown when the option to require the master password on app restart is turned off."
   },
   "touchIdConsentMessage": {
     "message": "lås upp ditt valv"
@@ -2968,16 +3026,16 @@
     "message": "Borttagna samlingar"
   },
   "itemAddedToFolder": {
-    "message": "Item added to folder"
+    "message": "Objekt tillagt i mappen"
   },
   "itemsAddedToFolder": {
-    "message": "Items added to folder"
+    "message": "Objekt tillagda i mappen"
   },
   "itemNowHasNoFolder": {
-    "message": "Item now has no folder"
+    "message": "Objektet saknar nu mapp"
   },
   "itemsNowHaveNoFolder": {
-    "message": "Items now have no folder"
+    "message": "Objekten saknar nu mapp"
   },
   "vaultTimeoutLogOutConfirmation": {
     "message": "Genom att logga ut upphör all åtkomst till valvet och onlineautentisering krävs efter att tidsgränsen överskridits. Är du säker på att du vill använda denna inställning?"
@@ -3340,7 +3398,7 @@
     "message": "Anpassad"
   },
   "deleteSend": {
-    "message": "Delete Send",
+    "message": "Ta bort Send",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "deleteSendConfirmation": {
@@ -4576,10 +4634,10 @@
     }
   },
   "importSuccessful": {
-    "message": "Import successful"
+    "message": "Importen lyckades"
   },
   "importConfirmationBody": {
-    "message": "You’ve successfully imported $AMOUNT$ items into Bitwarden.",
+    "message": "Du har importerat $AMOUNT$ objekt till Bitwarden.",
     "placeholders": {
       "amount": {
         "content": "$1",
@@ -4588,13 +4646,13 @@
     }
   },
   "importConfirmationBodySingular": {
-    "message": "You’ve successfully imported 1 item into Bitwarden."
+    "message": "Du har importerat 1 objekt till Bitwarden."
   },
   "importConfirmationTipLabel": {
-    "message": "Tip:"
+    "message": "Tips:"
   },
   "importDeleteFileTip": {
-    "message": "Don't forget to delete $FILENAME$. It contains sensitive data and may be unencrypted.",
+    "message": "Glöm inte att radera $FILENAME$. Filen innehåller känsliga uppgifter och kan vara okrypterad.",
     "placeholders": {
       "filename": {
         "content": "$1",
@@ -4603,13 +4661,13 @@
     }
   },
   "importDeleteFileTipGeneric": {
-    "message": "Don't forget to delete your import file. It contains sensitive data and may be unencrypted."
+    "message": "Glöm inte att radera importfilen. Den innehåller känsliga uppgifter och kan vara okrypterad."
   },
   "importingTitle": {
-    "message": "Importing"
+    "message": "Importerar"
   },
   "importingDescription": {
-    "message": "This process may take a few minutes."
+    "message": "Det här kan ta några minuter."
   },
   "total": {
     "message": "Totalt"
@@ -4854,6 +4912,12 @@
   "importSharedFolderRequired": {
     "message": "En delad mapp krävs."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "Filen innehåller otilldelade objekt. Flytta filen till en delad mapp för att fortsätta."
+  },
+  "importUnassignedItemsNoSharedFolder": {
+    "message": "Filen innehåller otilldelade objekt. Skapa en delad mapp eller välj ett annat valv för att fortsätta."
+  },
   "importIntoOrganization": {
     "message": "Posterna importeras till $ORGANIZATION$.",
     "placeholders": {
@@ -4865,15 +4929,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Flytta alla poster till en delad mapp"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Det går inte att importera poster till $ORGANIZATION$ utan en delad mapp, och du hanterar ingen sådan där. Välj en annan plats.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Importera $COUNT$ poster",
@@ -4951,7 +5006,7 @@
     "message": "Välj fil"
   },
   "allFiles": {
-    "message": "All files",
+    "message": "Alla filer",
     "description": "Entry in a file picker's file type list that shows every file."
   },
   "chooseFileSentenceCase": {
@@ -5409,16 +5464,16 @@
     "message": "Ange ett giltigt fillösenord."
   },
   "filePasswordInvalidV2": {
-    "message": "Invalid file password."
+    "message": "Ogiltigt fillösenord."
   },
   "importPasteContent": {
-    "message": "Paste content"
+    "message": "Klistra in innehåll"
   },
   "importFileLabel": {
-    "message": "Import file"
+    "message": "Importera fil"
   },
   "importDataManualSubtitleV2": {
-    "message": "Select the export file from $VENDOR$ or copy and paste the file content. We'll parse it and show you a preview before importing.",
+    "message": "Välj exportfilen från $VENDOR$ eller kopiera och klistra in filinnehållet. Vi tolkar det och visar en förhandsgranskning före importen.",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -5427,7 +5482,7 @@
     }
   },
   "importHelpSiteInstructions": {
-    "message": "See detailed $NAME$ instructions on our",
+    "message": "Se detaljerade instruktioner för $NAME$ på vår",
     "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
     "placeholders": {
       "name": {
@@ -5437,13 +5492,13 @@
     }
   },
   "importHelpSiteLinkText": {
-    "message": "help site"
+    "message": "hjälpwebbplats"
   },
   "importPasteContentRequired": {
-    "message": "Add the text you want to import."
+    "message": "Lägg till texten du vill importera."
   },
   "importFileRequired": {
-    "message": "Select a $TYPES$ file to upload.",
+    "message": "Välj en $TYPES$-fil att ladda upp.",
     "placeholders": {
       "types": {
         "content": "$1",
@@ -5452,7 +5507,7 @@
     }
   },
   "fileTypeNotSupportedV2": {
-    "message": "This file type isn't supported. Select a $TYPES$ file.",
+    "message": "Filtypen stöds inte. Välj en $TYPES$-fil.",
     "placeholders": {
       "types": {
         "content": "$1",
@@ -5461,25 +5516,25 @@
     }
   },
   "importDataFormatInvalid": {
-    "message": "Data is formatted incorrectly. Copy and paste the file data."
+    "message": "Data har fel format. Kopiera och klistra in filens data."
   },
   "importFileStructureInvalid": {
-    "message": "File formatted incorrectly. Check your file and try again."
+    "message": "Filen har fel format. Kontrollera filen och försök igen."
   },
   "importFileEmpty": {
-    "message": "Import file is empty"
+    "message": "Importfilen är tom"
   },
   "importEncryptionKeyMismatch": {
-    "message": "Encryption key does not match the key used to export."
+    "message": "Krypteringsnyckeln matchar inte nyckeln som användes vid exporten."
   },
   "unsupportedEncryptedImport": {
-    "message": "Importing encrypted files is currently not supported."
+    "message": "Import av krypterade filer stöds inte för närvarande."
   },
   "importTooMuchData": {
-    "message": "This file has too many items to import at once. Split it into smaller files and try again."
+    "message": "Filen innehåller för många objekt för att importeras samtidigt. Dela upp den i mindre filer och försök igen."
   },
   "noSourcesMatch": {
-    "message": "No sources match “$VALUE$”",
+    "message": "Inga källor matchar ”$VALUE$”",
     "placeholders": {
       "value": {
         "content": "$1",
@@ -5488,22 +5543,22 @@
     }
   },
   "kdbxPasswordInvalidV2": {
-    "message": "Enter a valid password."
+    "message": "Ange ett giltigt lösenord."
   },
   "lastPassLoginPasswordInvalidV2": {
-    "message": "Enter a valid password."
+    "message": "Ange ett giltigt lösenord."
   },
   "multifactorAuthenticationCancelledV2": {
-    "message": "Multifactor authentication cancelled."
+    "message": "Flerfaktorsautentiseringen avbröts."
   },
   "multifactorAuthenticationFailedV2": {
-    "message": "Multifactor authentication failed."
+    "message": "Flerfaktorsautentiseringen misslyckades."
   },
   "noLastPassDataFoundV2": {
-    "message": "No LastPass data found."
+    "message": "Inga LastPass-data hittades."
   },
   "incorrectUsernameOrPasswordV2": {
-    "message": "Incorrect username or password."
+    "message": "Felaktigt användarnamn eller lösenord."
   },
   "filePasswordProtectedSubtitle": {
     "message": "Den uppladdade filen är lösenordsskyddad. Ange lösenordet för att fortsätta."
@@ -5597,6 +5652,9 @@
   },
   "includeSharedFolders": {
     "message": "Inkludera delade mappar"
+  },
+  "includeLastPassSharedFolders": {
+    "message": "Inkludera delade mappar från LastPass"
   },
   "lastPassEmail": {
     "message": "LastPass E-post"
@@ -5749,7 +5807,7 @@
     "message": "Endast inloggning med lösenord stöds. Försök igen eller använd en annan importmetod."
   },
   "onePasswordUnsupportedSignIn": {
-    "message": "This 1Password account uses a sign-in method that is not supported. Try again or use a different import method."
+    "message": "Det här 1Password-kontot använder en inloggningsmetod som inte stöds. Försök igen eller använd en annan importmetod."
   },
   "enterValidEmailOrUseDifferentImportMethod": {
     "message": "Ange en giltig e-postadress eller använd en annan importmetod."
@@ -5770,7 +5828,7 @@
     "message": "Ange en giltig inloggningsadress."
   },
   "onePasswordSignInAddressHint": {
-    "message": "Find this in your 1Password Emergency Kit."
+    "message": "Du hittar detta i ditt Emergency Kit från 1Password."
   },
   "secretKeyIsRequired": {
     "message": "Hemlig nyckel krävs."
@@ -5794,7 +5852,7 @@
     "message": "Ange e-postadressen som du använder för att logga in på 1Password"
   },
   "onePasswordEmailHintPasswordLoginOnly": {
-    "message": "Enter the email you use to log in to 1Password. Only login with password is supported."
+    "message": "Ange e-postadressen du använder för att logga in på 1Password. Endast inloggning med lösenord stöds."
   },
   "secretKey": {
     "message": "Hemlig nyckel"
@@ -5806,28 +5864,28 @@
     "message": "Ditt konto skyddas med en hemlig nyckel och ett lösenord. Du måste ange båda för att fortsätta."
   },
   "onePasswordSsoLogInTitle": {
-    "message": "Log in with SSO"
+    "message": "Logga in med SSO"
   },
   "onePasswordSsoSwitchToSignInPage": {
-    "message": "Switch to the SSO sign-in page to finish importing into Bitwarden."
+    "message": "Gå till inloggningssidan för SSO för att slutföra importen till Bitwarden."
   },
   "onePasswordSsoEncryptionKeyTransfer": {
-    "message": "Encryption key transfer"
+    "message": "Överföring av krypteringsnyckel"
   },
   "onePasswordSsoVerifyInPendingSignIns": {
-    "message": "Log in to 1Password and navigate to Pending Sign-ins to verify this request."
+    "message": "Logga in på 1Password och gå till Pending Sign-ins för att verifiera begäran."
   },
   "onePasswordSsoCodeDidNotWork": {
-    "message": "That code didn't work. Check your other device for a new one."
+    "message": "Koden fungerade inte. Kontrollera din andra enhet för en ny kod."
   },
   "onePasswordSsoSignInClosed": {
-    "message": "The SSO sign-in page was closed before you finished signing in. Try again to continue importing."
+    "message": "Inloggningssidan för SSO stängdes innan du var klar. Försök igen för att fortsätta importen."
   },
   "onePasswordSsoDeviceDenied": {
-    "message": "This device was not approved on your other device. Try again or use a different import method."
+    "message": "Enheten godkändes inte på din andra enhet. Försök igen eller använd en annan importmetod."
   },
   "onePasswordSsoTooManyWrongCodes": {
-    "message": "Too many incorrect verification codes. Try again or use a different import method."
+    "message": "För många felaktiga verifieringskoder. Försök igen eller använd en annan importmetod."
   },
   "keeperEmail": {
     "message": "Keeper-e-post"
@@ -6072,7 +6130,7 @@
     "message": "Inaktivera hårdvaruacceleration och starta om"
   },
   "enableHardwareAccelerationRestart": {
-    "message": "Inaktivera hårdvaruacceleration och starta om"
+    "message": "Aktivera hårdvaruacceleration och starta om"
   },
   "removePasskey": {
     "message": "Ta bort inloggningsnyckel"
@@ -6332,7 +6390,7 @@
     "message": "Inga passkeys hittades för detta program."
   },
   "passkeyNotAllowedForBitwardenVault": {
-    "message": "Lösenordsnycklar för $DOMAIN$ kan inte sparas eller användas i Bitwarden.",
+    "message": "Passnycklar för $DOMAIN$ kan inte sparas eller användas i Bitwarden.",
     "placeholders": {
       "domain": {
         "content": "$1",
@@ -6341,7 +6399,7 @@
     }
   },
   "passkeyNotAllowedForBitwardenVaultDesc": {
-    "message": "Om lösenordsnyckeln för ditt Bitwarden konto lagras i ditt valv kan du bli utelåst från kontot."
+    "message": "Om passnyckeln för ditt Bitwarden konto lagras i ditt valv kan du bli utelåst från kontot."
   },
   "closeThisWindow": {
     "message": "Stäng detta fönster"
@@ -6398,20 +6456,20 @@
     "message": "Mappnamn"
   },
   "nestFolderUnder": {
-    "message": "Nest folder under"
+    "message": "Placera mappen under"
   },
   "nestFolderUnderNone": {
-    "message": "None",
+    "message": "Ingen",
     "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
   },
   "folderNameSlashNotAllowed": {
-    "message": "/ is not allowed in folder names. Remove the /."
+    "message": "/ är inte tillåtet i mappnamn. Ta bort /."
   },
   "folderNestingCalloutDesc": {
-    "message": "To nest a folder, choose its parent from the Nest folder under field. You no longer need to add a slash to the name."
+    "message": "Om du vill lägga en mapp i en annan väljer du överordnad mapp under Placera mappen under. Du behöver inte längre lägga till ett snedstreck i namnet."
   },
   "deletedParentFolder": {
-    "message": "$NAME$ (Deleted)",
+    "message": "$NAME$ (borttagen)",
     "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
     "placeholders": {
       "name": {
@@ -6425,7 +6483,7 @@
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsTitleNoItemsV2": {
-    "message": "You have no Sends",
+    "message": "Du har inga Send-delningar",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsTitleNoSearchResults": {
@@ -6436,7 +6494,7 @@
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsBodyNoItemsV2": {
-    "message": "Share text or files securely with anyone. Your information will be end-to-end encrypted."
+    "message": "Dela text eller filer säkert med vem som helst. Informationen är end-to-end-krypterad."
   },
   "sendsBodyNoSearchResults": {
     "message": "Töm filtren eller försök med en annan sökterm"
@@ -6529,7 +6587,7 @@
     "message": "objekt"
   },
   "itemUpper": {
-    "message": "Item"
+    "message": "Objekt"
   },
   "itemsLower": {
     "message": "objekt"
@@ -6761,6 +6819,31 @@
   "editShortcut": {
     "message": "Redigera genväg"
   },
+  "enableAppAutofill": {
+    "message": "Aktivera automatisk appifyllnad"
+  },
+  "enableAppAutofillShortcut": {
+    "message": "Aktivera kortkommando för automatisk appifyllnad:"
+  },
+  "autotypeUpgradeTitle": {
+    "message": "Logga in direkt i skrivbordsappar"
+  },
+  "autotypeUpgradeDescription": {
+    "message": "Med Premium kan du logga in i skrivbordsappar med automatisk ifyllnad."
+  },
+  "autotypeUnlockConnectApps": {
+    "message": "Anslut dina skrivbordsappar till Bitwarden"
+  },
+  "autotypeUnlockFillInstantly": {
+    "message": "Fyll genast i användarnamn och lösenord från ditt krypterade valv"
+  },
+  "autotypeUnlockSaveTime": {
+    "message": "Spara tid vid varje inloggning i alla appar"
+  },
+  "autotypeFeatureName": {
+    "message": "automatisk ifyllnad",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
   "archiveNoun": {
     "message": "Arkiv",
     "description": "Noun"
@@ -6770,10 +6853,10 @@
     "description": "Verb"
   },
   "archiveUpgradeTitle": {
-    "message": "Declutter your vault with Archive"
+    "message": "Rensa upp i valvet med Arkiv"
   },
   "archiveUpgradeDescription": {
-    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
+    "message": "Lägg undan objekt som du inte vill se i sökresultat eller förslag på automatisk ifyllnad utan att förlora dem för gott."
   },
   "unArchive": {
     "message": "Avarkivera"
@@ -6875,6 +6958,21 @@
   },
   "andMoreFeatures": {
     "message": "Och mer!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Inbyggda verifieringskoder"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Rapporter om riskfyllda lösenord"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Säker lagring och delning av filer"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Betrodda nödkontakter"
+  },
+  "prioritySupport247": {
+    "message": "Prioriterad support dygnet runt"
   },
   "advancedOnlineSecurity": {
     "message": "Avancerad säkerhet online"
@@ -7032,7 +7130,7 @@
     "message": "Hur hanterar jag mitt valv?"
   },
   "transferYourItemsToOrganizationTitle": {
-    "message": "Transfer your items to $ORGANIZATION$",
+    "message": "Överför dina objekt till $ORGANIZATION$",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -7041,7 +7139,7 @@
     }
   },
   "transferItemsToOrganizationRequiredDescription": {
-    "message": "$ORGANIZATION$ now requires all member items to be owned by the organization. Your personal items will move to a folder called My items that only you can see.",
+    "message": "$ORGANIZATION$ kräver nu att organisationen äger alla medlemmars objekt. Dina personliga objekt flyttas till en mapp som heter Mina objekt som bara du har åtkomst till.",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -7548,7 +7646,7 @@
     }
   },
   "confirmPasskeyRegistrationMfaMacOS": {
-    "message": "skapa en ny lösenordsnyckel för $RPID$ åt $USERNAME$. $RPID$ begär denna kontroll för flerfaktorsautentisering",
+    "message": "skapa en ny passnyckel för $RPID$ åt $USERNAME$. $RPID$ begär denna kontroll för flerfaktorsautentisering",
     "description": "Prompt for the user to create a passkey. Shown in macOS Touch ID prompt as \"Bitwarden is trying to {message}.\", so the first sentence should omit capitalization and the final sentence should omit ending punctuation.",
     "placeholders": {
       "rpId": {
@@ -7562,7 +7660,7 @@
     }
   },
   "confirmPasskeyOverwriteMfaMacOS": {
-    "message": "skriva över en lösenordsnyckel för $RPID$ åt $USERNAME$. $RPID$ begär denna kontroll för flerfaktorsautentisering",
+    "message": "skriva över en passnyckel för $RPID$ åt $USERNAME$. $RPID$ begär denna kontroll för flerfaktorsautentisering",
     "description": "Prompt for the user to overwrite an existing passkey. Shown in macOS Touch ID prompt as \"Bitwarden is trying to {message}.\", so the first sentence should omit capitalization and the final sentence should omit ending punctuation.",
     "placeholders": {
       "rpId": {
@@ -7576,7 +7674,7 @@
     }
   },
   "confirmPasskeyAssertionMfaMacOS": {
-    "message": "logga in som $USERNAME$ med lösenordsnyckeln för $RPID$. $RPID$ begär denna kontroll för flerfaktorsautentisering",
+    "message": "logga in som $USERNAME$ med passnyckeln för $RPID$. $RPID$ begär denna kontroll för flerfaktorsautentisering",
     "description": "Prompt for the user to use a passkey. Shown in macOS Touch ID prompt as \"Bitwarden is trying to {message}.\", so the first sentence should omit capitalization and the final sentence should omit ending punctuation.",
     "placeholders": {
       "rpId": {
@@ -7590,7 +7688,7 @@
     }
   },
   "confirmPasskeyRegistrationMfaWindows": {
-    "message": "Verifiera att det är du för att skapa en ny lösenordsnyckel för $RPID$ åt $USERNAME$. $RPID$ begär denna kontroll för flerfaktorsautentisering.",
+    "message": "Verifiera att det är du för att skapa en ny passnyckel för $RPID$ åt $USERNAME$. $RPID$ begär denna kontroll för flerfaktorsautentisering.",
     "description": "Prompt in Windows Hello to register a new passkey.",
     "placeholders": {
       "rpId": {
@@ -7604,7 +7702,7 @@
     }
   },
   "confirmPasskeyOverwriteMfaWindows": {
-    "message": "Verifiera att det är du för att skriva över en lösenordsnyckel för $RPID$ åt $USERNAME$. $RPID$ begär denna kontroll för flerfaktorsautentisering.",
+    "message": "Verifiera att det är du för att skriva över en passnyckel för $RPID$ åt $USERNAME$. $RPID$ begär denna kontroll för flerfaktorsautentisering.",
     "description": "Prompt in Windows Hello to overwrite an existing passkey.",
     "placeholders": {
       "rpId": {
@@ -7618,7 +7716,7 @@
     }
   },
   "confirmPasskeyAssertionMfaWindows": {
-    "message": "Verifiera att det är du för att logga in som $USERNAME$ med lösenordsnyckeln för $RPID$. $RPID$ begär denna kontroll för flerfaktorsautentisering.",
+    "message": "Verifiera att det är du för att logga in som $USERNAME$ med passnyckeln för $RPID$. $RPID$ begär denna kontroll för flerfaktorsautentisering.",
     "description": "Prompt in Windows Hello to use an existing passkey.",
     "placeholders": {
       "rpId": {
@@ -7820,57 +7918,63 @@
     }
   },
   "reused": {
-    "message": "Reused",
+    "message": "Återanvänt",
     "description": "ex. A password that is reused across multiple logins."
   },
   "exposed": {
-    "message": "Exposed",
+    "message": "Exponerat",
     "description": "ex. A password that has been exposed in a data breach."
   },
   "changePassword": {
-    "message": "Change password"
+    "message": "Ändra lösenord"
   },
   "passwordExposedInDataBreach": {
-    "message": "Password exposed in data breach.",
+    "message": "Lösenordet har exponerats i ett dataintrång.",
     "description": "Tooltip for the exposed password risk badge on the view login page."
   },
   "passwordTooShortOrSimple": {
-    "message": "Password is too short or simple.",
+    "message": "Lösenordet är för kort eller enkelt.",
     "description": "Tooltip for the weak password risk badge on the view login page."
   },
   "passwordReusedForSeveralLogins": {
-    "message": "Password reused for several logins.",
+    "message": "Lösenordet används för flera inloggningar.",
     "description": "Tooltip for the reused password risk badge on the view login page."
   },
   "passwordAtRisk": {
-    "message": "At risk",
+    "message": "I riskzonen",
     "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
   },
   "passwordFlaggedByOrganization": {
-    "message": "Your organization asked you to change this password.",
+    "message": "Din organisation har bett dig ändra det här lösenordet.",
     "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
   },
   "item": {
-    "message": "Item"
+    "message": "Objekt"
   },
   "cancelAnytime": {
-    "message": "Cancel anytime",
+    "message": "Avsluta när du vill",
     "description": "Reassurance under the Premium upgrade button"
   },
   "itemSendDeletedItemCalloutTitle": {
-    "message": "Shared item deleted",
+    "message": "Delat objekt raderat",
     "description": "The title of the callout shown when an item-type Send's item has been deleted."
   },
   "itemSendDeletedItemCalloutBody": {
-    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "message": "Objektet i den här Send-delningen har raderats, så delningslänken fungerar inte längre. Delningen tas bort automatiskt om några minuter.",
     "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "secureCheckoutViaStripe": {
-    "message": "Secure checkout via Stripe",
+    "message": "Säker betalning via Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
   },
+  "onePasswordLoginSecretKeyAndPasswordDesc": {
+    "message": "Ange din hemliga 1Password-nyckel och ditt lösenord."
+  },
+  "onePasswordLoginCodeDesc": {
+    "message": "Ange verifieringskoden nedan."
+  },
   "sendCreatedDescriptionEmail": {
-    "message": "Copy and share this Send link. It can be viewed by the people you specified for the next $TIME$.",
+    "message": "Kopiera och dela den här Send-länken. Den kan visas av de personer du angett under de närmaste $TIME$.",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
     "placeholders": {
       "time": {
@@ -7880,7 +7984,7 @@
     }
   },
   "sendCreatedDescriptionPassword": {
-    "message": "Copy and share this Send link. The Send will be available to anyone with the link and password you set for the next $TIME$.",
+    "message": "Kopiera och dela den här Send-länken. Delningen är tillgänglig för alla med länken och lösenordet du angett under de närmaste $TIME$.",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
     "placeholders": {
       "time": {
@@ -7890,7 +7994,7 @@
     }
   },
   "sendCreatedDescriptionV2": {
-    "message": "Copy and share this Send link. The Send will be available to anyone with the link for the next $TIME$.",
+    "message": "Kopiera och dela den här Send-länken. Delningen är tillgänglig för alla med länken under de närmaste $TIME$.",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
     "placeholders": {
       "time": {
@@ -7900,11 +8004,11 @@
     }
   },
   "sendCreatedSuccessfully": {
-    "message": "Send created successfully!",
+    "message": "Send-delningen skapades!",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "durationTimeHours": {
-    "message": "$HOURS$ hours",
+    "message": "$HOURS$ timmar",
     "placeholders": {
       "hours": {
         "content": "$1",
@@ -7913,11 +8017,11 @@
     }
   },
   "confirmingYourUpgrade": {
-    "message": "Confirming your upgrade",
+    "message": "Bekräftar din uppgradering",
     "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
   },
   "confirmingYourUpgradeDesc": {
-    "message": "We're confirming your payment. If it went through, Premium features like $FEATURE$ will be available soon.",
+    "message": "Vi bekräftar din betalning. Om den gick igenom blir Premium-funktioner som $FEATURE$ snart tillgängliga.",
     "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
     "placeholders": {
       "feature": {
@@ -7927,38 +8031,91 @@
     }
   },
   "upgradedToPremium": {
-    "message": "Upgraded to Premium",
+    "message": "Uppgraderat till Premium",
     "description": "Toast shown when Premium is confirmed after checkout"
   },
   "totpFeatureName": {
-    "message": "TOTP verification codes",
+    "message": "TOTP-verifieringskoder",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
   },
   "fileSendUpgradeTitle": {
-    "message": "Send sensitive files without the risk"
+    "message": "Skicka känsliga filer utan riskerna"
   },
   "fileSendUpgradeDescription": {
-    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments."
+    "message": "Skicka filer som skattedeklarationer, avtal och ID-handlingar säkert och slipp riskerna med e-postbilagor."
   },
   "fileSendUnlockEncrypted": {
-    "message": "End-to-end encrypted"
+    "message": "End-to-end-krypterat"
   },
   "fileSendUnlockExpiringLinks": {
-    "message": "Auto-expiring links"
+    "message": "Länkar som upphör automatiskt"
   },
   "fileSendUnlockSize": {
-    "message": "Send files up to 500 MB"
+    "message": "Skicka filer på upp till 500 MB"
   },
   "fileSendFeatureName": {
-    "message": "file sends",
+    "message": "filsändningar",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
   },
   "attachmentsFeatureName": {
-    "message": "attachments",
+    "message": "bilagor",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
   },
   "archiveFeatureName": {
-    "message": "archive",
+    "message": "arkiv",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "languageDescVfo1": {
+    "message": "Ändra appens språk. Omstart krävs."
+  },
+  "themeDescVfo1": {
+    "message": "Ändra appens färgtema."
+  },
+  "searchSettings": {
+    "message": "Sök i inställningar",
+    "description": "Accessible label and placeholder of the search field in the header of the desktop Settings pages."
+  },
+  "settingsSearchResults": {
+    "message": "Sökresultat för inställningar",
+    "description": "Accessible name of the list of matching settings shown under the Settings search field."
+  },
+  "settingsSearchNoResults": {
+    "message": "Inga inställningar hittades",
+    "description": "Empty state shown (and announced to screen readers) when no setting matches the Settings search text."
+  },
+  "settingsSearchOneResult": {
+    "message": "1 inställning hittades",
+    "description": "Screen reader announcement when exactly one setting matches the Settings search text."
+  },
+  "settingsSearchResultCount": {
+    "message": "$COUNT$ inställningar hittades",
+    "description": "Screen reader announcement of how many settings match the Settings search text. Used for 2 or more results.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "settingsSearchKeywordsTheme": {
+    "message": "Mörkt läge, ljust läge, färger",
+    "description": "Comma-separated search synonyms for the theme setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsTimeout": {
+    "message": "Lås, logga ut, automatiskt lås, inaktivitet",
+    "description": "Comma-separated search synonyms for the session timeout setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsBiometrics": {
+    "message": "Biometri, fingeravtryck, ansiktsigenkänning, Touch ID, Windows Hello, systemupplåsning, polkit",
+    "description": "Comma-separated search synonyms for the biometric unlock settings. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "passkeys": {
+    "message": "Passnycklar"
+  },
+  "hasPasskey": {
+    "message": "Har passnyckel"
+  },
+  "noPasskey": {
+    "message": "Ingen passnyckel"
   }
 }
