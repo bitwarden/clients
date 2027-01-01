@@ -8,11 +8,12 @@ import {
   CenterPositionStrategy,
   IconModule,
 } from "@bitwarden/components";
+import { Fingerprint } from "@bitwarden/sdk-internal";
 
 import { JslibModule } from "../../jslib.module";
 
 export type FingerprintDialogData = {
-  fingerprint: string[];
+  fingerprint: Fingerprint;
 };
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush

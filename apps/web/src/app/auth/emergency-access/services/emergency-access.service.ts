@@ -14,6 +14,7 @@ import {
 } from "@bitwarden/common/key-management/master-password/types/master-password.types";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
 import { asUuid, SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { UserId } from "@bitwarden/common/types/guid";
@@ -30,13 +31,13 @@ import {
   EncString,
   KdfConfig,
   KdfType,
-  LegacyCompatKeyService,
   PBKDF2KdfConfig,
 } from "@bitwarden/legacy-crypto";
 import {
   EmergencyAccessClient,
   EmergencyAccessId,
   EmergencyAccessType as SdkEmergencyAccessType,
+  PureCrypto,
   UnsignedSharedKeyNamespace,
 } from "@bitwarden/sdk-internal";
 
@@ -55,7 +56,6 @@ export class EmergencyAccessService {
   constructor(
     private emergencyAccessApiService: EmergencyAccessApiService,
     private keyService: KeyService,
-    private legacyCompatKeyService: LegacyCompatKeyService,
     private encryptService: EncryptService,
     private cipherService: CipherService,
     private logService: LogService,
@@ -233,9 +233,9 @@ export class EmergencyAccessService {
     activeUserId: UserId,
   ): Promise<void> {
     try {
+      await SdkLoadService.Ready;
       this.logService.debug(
-        "User's fingerprint: " +
-          (await this.legacyCompatKeyService.getFingerprint(granteeId, publicKey)).join("-"),
+        "User's fingerprint: " + PureCrypto.calculate_fingerprint(granteeId, publicKey),
       );
     } catch {
       // Ignore errors since it's just a debug message

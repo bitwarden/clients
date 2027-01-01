@@ -15,6 +15,7 @@ import {
 import { ListResponse } from "@bitwarden/common/models/response/list.response";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
 import { asUuid } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { MockSdkService } from "@bitwarden/common/platform/spec/mock-sdk.service";
@@ -34,7 +35,6 @@ import {
   EncryptService,
   EncString,
   KdfType,
-  LegacyCompatKeyService,
   SymmetricCryptoKey,
 } from "@bitwarden/legacy-crypto";
 import {
@@ -42,9 +42,11 @@ import {
   CipherView as SdkCipherView,
   DecryptCipherResult,
   EmergencyAccessClient,
+  Fingerprint,
   GranteeEmergencyAccess as SdkGranteeEmergencyAccess,
   GrantorEmergencyAccess as SdkGrantorEmergencyAccess,
   Policy as SdkPolicy,
+  PureCrypto,
 } from "@bitwarden/sdk-internal";
 
 import { EmergencyAccessStatusType } from "../enums/emergency-access-status-type";
@@ -63,7 +65,6 @@ import { EmergencyAccessService } from "./emergency-access.service";
 describe("EmergencyAccessService", () => {
   let emergencyAccessApiService: MockProxy<EmergencyAccessApiService>;
   let keyService: MockProxy<KeyService>;
-  let legacyCompatKeyService: MockProxy<LegacyCompatKeyService>;
   let encryptService: MockProxy<EncryptService>;
   let cipherService: MockProxy<CipherService>;
   let logService: MockProxy<LogService>;
@@ -77,7 +78,6 @@ describe("EmergencyAccessService", () => {
   beforeAll(() => {
     emergencyAccessApiService = mock<EmergencyAccessApiService>();
     keyService = mock<KeyService>();
-    legacyCompatKeyService = mock<LegacyCompatKeyService>();
     encryptService = mock<EncryptService>();
     cipherService = mock<CipherService>();
     logService = mock<LogService>();
@@ -88,7 +88,6 @@ describe("EmergencyAccessService", () => {
     emergencyAccessService = new EmergencyAccessService(
       emergencyAccessApiService,
       keyService,
-      legacyCompatKeyService,
       encryptService,
       cipherService,
       logService,
@@ -101,6 +100,10 @@ describe("EmergencyAccessService", () => {
 
   beforeEach(() => {
     configService.getFeatureFlag.mockResolvedValue(false);
+    Object.defineProperty(SdkLoadService, "Ready", {
+      value: Promise.resolve(),
+      configurable: true,
+    });
   });
 
   afterEach(() => {
@@ -180,6 +183,31 @@ describe("EmergencyAccessService", () => {
         expect(emergencyAccessApiService.postEmergencyAccessConfirm).toHaveBeenCalledWith(id, {
           key: mockUserPublicKeyEncryptedUserKey.encryptedString,
         });
+      });
+
+      it("calculates the fingerprint after the SDK loads", async () => {
+        let markReady!: () => void;
+        Object.defineProperty(SdkLoadService, "Ready", {
+          value: new Promise<void>((resolve) => (markReady = resolve)),
+          configurable: true,
+        });
+        const calculateFingerprint = jest
+          .spyOn(PureCrypto, "calculate_fingerprint")
+          .mockReturnValue("sticky-kettle-mural" as Fingerprint);
+        keyService.userKey$.mockReturnValue(of(null));
+
+        const confirm = emergencyAccessService
+          .confirm("some-id", "grantee-id", new Uint8Array(64), mockUserId)
+          .catch(() => {});
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        expect(calculateFingerprint).not.toHaveBeenCalled();
+
+        markReady();
+        await confirm;
+
+        expect(calculateFingerprint).toHaveBeenCalledWith("grantee-id", new Uint8Array(64));
+        calculateFingerprint.mockRestore();
       });
     });
   });

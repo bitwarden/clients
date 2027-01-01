@@ -14,6 +14,7 @@ import { InternalMasterPasswordServiceAbstraction } from "@bitwarden/common/key-
 import { ListResponse } from "@bitwarden/common/models/response/list.response";
 import { AuthRequestPushNotification } from "@bitwarden/common/models/response/notification.response";
 import { AppIdService } from "@bitwarden/common/platform/abstractions/app-id.service";
+import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import {
   AUTH_REQUEST_DISK_LOCAL,
@@ -24,8 +25,8 @@ import { UserId } from "@bitwarden/common/types/guid";
 import { UserKey } from "@bitwarden/common/types/key";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
-import { EncryptService, EncString, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
-import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
+import { EncryptService, EncString } from "@bitwarden/legacy-crypto";
+import { PureCrypto, UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 import { UnlockService } from "@bitwarden/unlock";
 
 import { AuthRequestServiceAbstraction } from "../../abstractions/auth-request.service.abstraction";
@@ -55,7 +56,6 @@ export class AuthRequestService implements AuthRequestServiceAbstraction {
     private appIdService: AppIdService,
     private masterPasswordService: InternalMasterPasswordServiceAbstraction,
     private keyService: KeyService,
-    private legacyCompatKeyService: LegacyCompatKeyService,
     private encryptService: EncryptService,
     private apiService: ApiService,
     private stateProvider: StateProvider,
@@ -191,9 +191,8 @@ export class AuthRequestService implements AuthRequestServiceAbstraction {
   }
 
   async getFingerprintPhrase(email: string, publicKey: Uint8Array): Promise<string> {
-    return (await this.legacyCompatKeyService.getFingerprint(email.toLowerCase(), publicKey)).join(
-      "-",
-    );
+    await SdkLoadService.Ready;
+    return PureCrypto.calculate_fingerprint(email.toLowerCase(), publicKey);
   }
 
   emitAdminLoginApproved(): void {
