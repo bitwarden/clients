@@ -309,19 +309,19 @@
     "message": "附件"
   },
   "attachmentsUpgradeTitle": {
-    "message": "Store sensitive documents safely"
+    "message": "安全儲存敏感文件"
   },
   "attachmentsUpgradeDescription": {
-    "message": "Upload and attach your important documents to items in your vault."
+    "message": "上傳重要文件，並附加至密碼庫中的項目。"
   },
   "attachmentsUnlockIds": {
-    "message": "Passports and other IDs"
+    "message": "護照及其他身分證件"
   },
   "attachmentsUnlockReceipts": {
-    "message": "Digital receipts"
+    "message": "電子收據"
   },
   "attachmentsUnlockTaxForms": {
-    "message": "Tax forms"
+    "message": "稅務表單"
   },
   "viewItem": {
     "message": "檢視項目"
@@ -953,28 +953,28 @@
     "message": "驗證器金鑰"
   },
   "authenticatorKeyDescription": {
-    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+    "message": "Bitwarden 會儲存驗證器金鑰，即使您的裝置遺失或遭竊，金鑰依然安全。升級至 Premium 即可使用內建的 TOTP 驗證碼產生功能。"
   },
   "deleteAuthenticatorKey": {
-    "message": "Delete authenticator key"
+    "message": "刪除驗證器金鑰"
   },
   "deleteAuthenticatorKeyConfirmation": {
-    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+    "message": "驗證器金鑰將從您的登入項目中永久刪除。刪除後，將不再產生 TOTP 驗證碼。"
   },
   "totpCode": {
-    "message": "TOTP code"
+    "message": "TOTP 驗證碼"
   },
   "totpCodeInactive": {
-    "message": "TOTP code is inactive until you add an authenticator key."
+    "message": "新增驗證器金鑰後，TOTP 驗證碼才會啟用。"
   },
   "upgradeToUnlockBuiltInTotpCodes": {
-    "message": "Upgrade to unlock built-in TOTP codes."
+    "message": "升級以解鎖內建的 TOTP 驗證碼。"
   },
   "totpUpgradeTitle": {
-    "message": "Log in faster with built-in codes"
+    "message": "使用內建驗證碼，更快登入"
   },
   "totpUpgradeDescription": {
-    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
+    "message": "Premium 可為密碼庫中的登入資料加入 TOTP 驗證碼，無須另外使用驗證器應用程式。"
   },
   "autofillOptions": {
     "message": "自動填入選項"
@@ -993,11 +993,11 @@
     }
   },
   "desktopApp": {
-    "message": "Desktop app",
+    "message": "桌面應用程式",
     "description": "Label for a field that shows an application installed on the computer that the item is paired with. Also the menu option that adds one."
   },
   "desktopAppCount": {
-    "message": "Desktop app $COUNT$",
+    "message": "桌面應用程式 $COUNT$",
     "description": "Label for a field that shows an application installed on the computer that the item is paired with. The field is part of a list of fields, and the count indicates the position of the field in the list.",
     "placeholders": {
       "count": {
@@ -1007,11 +1007,11 @@
     }
   },
   "invalidAppPairing": {
-    "message": "Invalid app pairing",
+    "message": "無效的應用程式配對",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
   },
   "unsupportedAppPairing": {
-    "message": "Unsupported app pairing",
+    "message": "不支援的應用程式配對",
     "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
@@ -1515,7 +1515,7 @@
     "message": "設定一個強密碼"
   },
   "finishCreatingYourAccountBySettingAPassword": {
-    "message": "設定密碼以完成帳號創建"
+    "message": "設定密碼以完成帳號建立"
   },
   "logIn": {
     "message": "登入"
@@ -1882,6 +1882,15 @@
   "updateEncryptionSettingsTitle": {
     "message": "更新您的加密設定"
   },
+  "dataRecoveryRequiredDesc": {
+    "message": "您的密碼庫需要先處理問題，才能更新加密設定。請執行診斷以找出並修復問題。"
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "您的部分資料目前處於無法升級的狀態。"
+  },
+  "openWebApp": {
+    "message": "開啟網頁應用程式"
+  },
   "updateEncryptionSettingsDesc": {
     "message": "新的建議加密設定將提升您的帳戶安全性。請輸入主密碼以立即更新。"
   },
@@ -2133,6 +2142,12 @@
   "showIconsChangePasswordUrls": {
     "message": "顯示網站圖示並取得變更密碼網址"
   },
+  "showIconsChangePasswordUrlsDesc": {
+    "message": "使用已儲存的登入 URI 尋找圖示及變更密碼的 URL。不會收集或儲存任何資訊。"
+  },
+  "showQuickCopyActionsInVaultDesc": {
+    "message": "在項目旁顯示按鈕，用於複製使用者名稱、密碼或驗證碼。"
+  },
   "showQuickCopyActionsInVault": {
     "message": "在保管庫中顯示快速複製操作"
   },
@@ -2374,6 +2389,15 @@
   "selectRow": {
     "message": "選取列"
   },
+  "deselectAll": {
+    "message": "取消全選"
+  },
+  "selectionOptions": {
+    "message": "選取選項"
+  },
+  "selectCurrentPage": {
+    "message": "選取目前頁面"
+  },
   "showingItemRange": {
     "message": "顯示第 $START$ - $END$ 項，共 $TOTAL$ 項",
     "placeholders": {
@@ -2413,7 +2437,7 @@
     }
   },
   "itemSingular": {
-    "message": "1 item",
+    "message": "1 個項目",
     "description": "Count of exactly one item, e.g. on a folder card holding a single item."
   },
   "all": {
@@ -2499,7 +2523,7 @@
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
   },
   "noActionsAvailable": {
-    "message": "No actions available"
+    "message": "沒有可用的動作"
   },
   "bulkActionsBar": {
     "message": "大量操作"
@@ -2744,6 +2768,10 @@
     "message": "警告",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "資訊",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "confirmVaultExport": {
     "message": "確認匯出密碼庫"
   },
@@ -2819,6 +2847,36 @@
   },
   "additionalTouchIdSettings": {
     "message": "額外的 Touch ID 設定"
+  },
+  "vaultDisplayHeader": {
+    "message": "密碼庫顯示",
+    "description": "Section heading on the device settings page for options that change how the vault is displayed."
+  },
+  "appearanceHeader": {
+    "message": "外觀",
+    "description": "Section heading on the device settings page for theme and appearance options."
+  },
+  "startupHeader": {
+    "message": "啟動與背景執行",
+    "description": "Section heading on the device settings page for options that control launching the app at login and running in the background."
+  },
+  "settingsScopeDeviceDesc": {
+    "message": "這些設定會套用至您在桌面應用程式中使用的所有 Bitwarden 帳戶。"
+  },
+  "settingsScopeAccountDesc": {
+    "message": "這些設定僅會套用至您在此裝置上的帳戶。"
+  },
+  "unlockMethodsHeader": {
+    "message": "解鎖選項",
+    "description": "Section heading on the account security settings page for unlocking with a PIN or biometrics."
+  },
+  "requireMasterPasswordOnAppRestartDescVfo1": {
+    "message": "有助於防止電腦上的其他應用程式解鎖 Bitwarden。",
+    "description": "Helper text under the checkbox that requires the master password when the app restarts."
+  },
+  "requireMasterPasswordOnAppRestartWarningVfo1": {
+    "message": "關閉此選項時，電腦上的其他應用程式可能可以解鎖 Bitwarden，並存取您儲存的密碼。",
+    "description": "Warning shown when the option to require the master password on app restart is turned off."
   },
   "touchIdConsentMessage": {
     "message": "解鎖您的密碼庫"
@@ -2968,16 +3026,16 @@
     "message": "已刪除的集合"
   },
   "itemAddedToFolder": {
-    "message": "Item added to folder"
+    "message": "已將項目新增至資料夾"
   },
   "itemsAddedToFolder": {
-    "message": "Items added to folder"
+    "message": "已將多個項目新增至資料夾"
   },
   "itemNowHasNoFolder": {
-    "message": "Item now has no folder"
+    "message": "項目現在不屬於任何資料夾"
   },
   "itemsNowHaveNoFolder": {
-    "message": "Items now have no folder"
+    "message": "多個項目現在不屬於任何資料夾"
   },
   "vaultTimeoutLogOutConfirmation": {
     "message": "選擇登出將會在密碼庫逾時後移除對密碼庫的所有存取權限，若要重新驗證則需連線網路。確定要使用此設定嗎？"
@@ -3315,7 +3373,7 @@
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "createSendV2": {
-    "message": "創建 Send",
+    "message": "建立 Send",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendTextDesc": {
@@ -3340,7 +3398,7 @@
     "message": "自訂"
   },
   "deleteSend": {
-    "message": "Delete Send",
+    "message": "刪除 Send",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "deleteSendConfirmation": {
@@ -3373,32 +3431,32 @@
     "message": "已停用"
   },
   "removeAuth": {
-    "message": "Remove password or email verification"
+    "message": "移除密碼或電子郵件驗證"
   },
   "removedAuth": {
-    "message": "Password or email verification removed"
+    "message": "已移除密碼或電子郵件驗證"
   },
   "removeAuthConfirmation": {
-    "message": "Are you sure you want to remove the password or email verification requirement from this Send?"
+    "message": "確定要移除此 Send 的密碼或電子郵件驗證要求嗎？"
   },
   "removePassword": {
     "message": "移除密碼"
   },
   "removeEmailVerification": {
-    "message": "Remove email verification"
+    "message": "移除電子郵件驗證"
   },
   "removedPassword": {
     "message": "已移除密碼"
   },
   "removedEmailVerification": {
-    "message": "Email verification removed"
+    "message": "已移除電子郵件驗證"
   },
   "removeSendPasswordConfirmation": {
-    "message": "Are you sure you want to remove the password requirement from this Send?",
+    "message": "確定要移除此 Send 的密碼要求嗎？",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "removeSendEmailVerificationConfirmation": {
-    "message": "Are you sure you want to remove the email verification requirement from this Send?",
+    "message": "確定要移除此 Send 的電子郵件驗證要求嗎？",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "maxAccessCountReached": {
@@ -4576,10 +4634,10 @@
     }
   },
   "importSuccessful": {
-    "message": "Import successful"
+    "message": "匯入成功"
   },
   "importConfirmationBody": {
-    "message": "You’ve successfully imported $AMOUNT$ items into Bitwarden.",
+    "message": "您已成功將 $AMOUNT$ 個項目匯入 Bitwarden。",
     "placeholders": {
       "amount": {
         "content": "$1",
@@ -4588,13 +4646,13 @@
     }
   },
   "importConfirmationBodySingular": {
-    "message": "You’ve successfully imported 1 item into Bitwarden."
+    "message": "您已成功將 1 個項目匯入 Bitwarden。"
   },
   "importConfirmationTipLabel": {
-    "message": "Tip:"
+    "message": "提示："
   },
   "importDeleteFileTip": {
-    "message": "Don't forget to delete $FILENAME$. It contains sensitive data and may be unencrypted.",
+    "message": "別忘了刪除 $FILENAME$。該檔案包含敏感資料，且可能未加密。",
     "placeholders": {
       "filename": {
         "content": "$1",
@@ -4603,13 +4661,13 @@
     }
   },
   "importDeleteFileTipGeneric": {
-    "message": "Don't forget to delete your import file. It contains sensitive data and may be unencrypted."
+    "message": "別忘了刪除您的匯入檔案。該檔案包含敏感資料，且可能未加密。"
   },
   "importingTitle": {
-    "message": "Importing"
+    "message": "正在匯入"
   },
   "importingDescription": {
-    "message": "This process may take a few minutes."
+    "message": "此過程可能需要幾分鐘。"
   },
   "total": {
     "message": "總計"
@@ -4787,31 +4845,31 @@
     }
   },
   "selectVault": {
-    "message": "Select vault",
+    "message": "選擇密碼庫",
     "description": "Progress label of the import step where the user picks which vault to import into."
   },
   "selectLocation": {
-    "message": "Select location",
+    "message": "選擇位置",
     "description": "Progress label of the import step where the user picks where to import to. Used instead of 'Select vault' when a My items card is offered."
   },
   "selectAVaultTitle": {
-    "message": "Select a vault"
+    "message": "選擇一個密碼庫"
   },
   "selectALocationTitle": {
-    "message": "Select a location"
+    "message": "選擇一個位置"
   },
   "importDestinationDescription": {
-    "message": "Choose where to import these items."
+    "message": "選擇要將這些項目匯入的位置。"
   },
   "importMyItemsOption": {
-    "message": "My items",
+    "message": "我的項目",
     "description": "Card title for the user's own collection inside an organization that centralizes ownership."
   },
   "importVisibleOnlyToYou": {
-    "message": "Visible only to you"
+    "message": "僅您可見"
   },
   "importMyItemsOwnedBy": {
-    "message": "Owned by $ORGANIZATION$, but visible only to you",
+    "message": "由 $ORGANIZATION$ 擁有，但僅您可見",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -4820,16 +4878,16 @@
     }
   },
   "importOrganizationVault": {
-    "message": "Organization vault"
+    "message": "組織密碼庫"
   },
   "importSharedWithOnePerson": {
-    "message": "Shared with one person"
+    "message": "已與 1 人共享"
   },
   "importFamilyVault": {
-    "message": "Family vault"
+    "message": "家庭密碼庫"
   },
   "importMoveAllItemsIntoSharedFolderA": {
-    "message": "Move all items into a $ORGANIZATION$ shared folder",
+    "message": "將所有項目移至 $ORGANIZATION$ 共享資料夾",
     "description": "Checkbox label. Used when the organization name starts with a consonant; the 'An' variant is used for vowels.",
     "placeholders": {
       "organization": {
@@ -4839,7 +4897,7 @@
     }
   },
   "importMoveAllItemsIntoSharedFolderAn": {
-    "message": "Move all items into an $ORGANIZATION$ shared folder",
+    "message": "將所有項目移至 $ORGANIZATION$ 共享資料夾",
     "description": "Checkbox label. Used when the organization name starts with a vowel; the 'A' variant is used for consonants.",
     "placeholders": {
       "organization": {
@@ -4849,13 +4907,19 @@
     }
   },
   "importSharedFolderHint": {
-    "message": "Move everything to a parent folder, the nested folder structure will be maintained."
+    "message": "將所有內容移至上層資料夾，並保留巢狀資料夾結構。"
   },
   "importSharedFolderRequired": {
-    "message": "A shared folder is required."
+    "message": "必須選擇共享資料夾。"
+  },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "檔案包含未指派的項目。若要繼續，請將檔案移至共享資料夾。"
+  },
+  "importUnassignedItemsNoSharedFolder": {
+    "message": "檔案包含未指派項目。請建立共享資料夾或選擇另一個密碼庫以繼續。"
   },
   "importIntoOrganization": {
-    "message": "Items will be imported into $ORGANIZATION$.",
+    "message": "項目將匯入至 $ORGANIZATION$。",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -4864,19 +4928,10 @@
     }
   },
   "importMoveAllItemsIntoSharedFolder": {
-    "message": "Move all items into a shared folder"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Items can't be imported into $ORGANIZATION$ without a shared folder, and you don't manage any in it. Choose another location.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
+    "message": "將所有項目移至共享資料夾"
   },
   "importItemsCount": {
-    "message": "Import $COUNT$ items",
+    "message": "匯入 $COUNT$ 個項目",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -4885,10 +4940,10 @@
     }
   },
   "importItemsSingular": {
-    "message": "Import 1 item"
+    "message": "匯入 1 個項目"
   },
   "importToOrganization": {
-    "message": "Import to $ORGANIZATION$",
+    "message": "匯入至 $ORGANIZATION$",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -4897,10 +4952,10 @@
     }
   },
   "importDataMayBeShared": {
-    "message": "Your data may be shared with members of this organization."
+    "message": "您的資料可能會與此組織的成員共享。"
   },
   "importItemTypesRestricted": {
-    "message": "$ORGANIZATION$ doesn’t allow you to import $ITEM_TYPES$. If they are in your import, they will be skipped.",
+    "message": "$ORGANIZATION$ 不允許您匯入$ITEM_TYPES$。若您的匯入內容包含這些項目，將會略過。",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -4913,45 +4968,45 @@
     }
   },
   "importRestrictedTypeLogin": {
-    "message": "logins",
+    "message": "登入資料",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeSecureNote": {
-    "message": "secure notes",
+    "message": "安全筆記",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeCard": {
-    "message": "cards",
+    "message": "付款卡",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeIdentity": {
-    "message": "identities",
+    "message": "身分",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeSshKey": {
-    "message": "SSH keys",
+    "message": "SSH 金鑰",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeBankAccount": {
-    "message": "bank accounts",
+    "message": "銀行帳戶",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeDriversLicense": {
-    "message": "licenses",
+    "message": "駕照",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypePassport": {
-    "message": "passports",
+    "message": "護照",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "goToAccessIntelligence": {
-    "message": "Go to Access Intelligence"
+    "message": "前往 Access Intelligence"
   },
   "chooseFile": {
     "message": "選擇檔案"
   },
   "allFiles": {
-    "message": "All files",
+    "message": "所有檔案",
     "description": "Entry in a file picker's file type list that shows every file."
   },
   "chooseFileSentenceCase": {
@@ -5409,16 +5464,16 @@
     "message": "請輸入有效的檔案密碼。"
   },
   "filePasswordInvalidV2": {
-    "message": "Invalid file password."
+    "message": "檔案密碼無效。"
   },
   "importPasteContent": {
-    "message": "Paste content"
+    "message": "貼上內容"
   },
   "importFileLabel": {
-    "message": "Import file"
+    "message": "匯入檔案"
   },
   "importDataManualSubtitleV2": {
-    "message": "Select the export file from $VENDOR$ or copy and paste the file content. We'll parse it and show you a preview before importing.",
+    "message": "選擇從 $VENDOR$ 匯出的檔案，或複製並貼上檔案內容。我們會加以解析，並在匯入前顯示預覽。",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -5427,7 +5482,7 @@
     }
   },
   "importHelpSiteInstructions": {
-    "message": "See detailed $NAME$ instructions on our",
+    "message": "查看詳細的 $NAME$ 操作說明：",
     "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
     "placeholders": {
       "name": {
@@ -5437,13 +5492,13 @@
     }
   },
   "importHelpSiteLinkText": {
-    "message": "help site"
+    "message": "說明網站"
   },
   "importPasteContentRequired": {
-    "message": "Add the text you want to import."
+    "message": "請新增要匯入的文字。"
   },
   "importFileRequired": {
-    "message": "Select a $TYPES$ file to upload.",
+    "message": "請選擇要上傳的 $TYPES$ 檔案。",
     "placeholders": {
       "types": {
         "content": "$1",
@@ -5452,7 +5507,7 @@
     }
   },
   "fileTypeNotSupportedV2": {
-    "message": "This file type isn't supported. Select a $TYPES$ file.",
+    "message": "不支援此檔案類型。請選擇 $TYPES$ 檔案。",
     "placeholders": {
       "types": {
         "content": "$1",
@@ -5461,25 +5516,25 @@
     }
   },
   "importDataFormatInvalid": {
-    "message": "Data is formatted incorrectly. Copy and paste the file data."
+    "message": "資料格式不正確。請複製並貼上檔案資料。"
   },
   "importFileStructureInvalid": {
-    "message": "File formatted incorrectly. Check your file and try again."
+    "message": "檔案格式不正確。請檢查檔案後再試一次。"
   },
   "importFileEmpty": {
-    "message": "Import file is empty"
+    "message": "匯入檔案是空的"
   },
   "importEncryptionKeyMismatch": {
-    "message": "Encryption key does not match the key used to export."
+    "message": "加密金鑰與匯出時使用的金鑰不符。"
   },
   "unsupportedEncryptedImport": {
-    "message": "Importing encrypted files is currently not supported."
+    "message": "目前不支援匯入加密檔案。"
   },
   "importTooMuchData": {
-    "message": "This file has too many items to import at once. Split it into smaller files and try again."
+    "message": "此檔案的項目過多，無法一次匯入。請分割成較小的檔案後再試一次。"
   },
   "noSourcesMatch": {
-    "message": "No sources match “$VALUE$”",
+    "message": "沒有符合「$VALUE$」的來源",
     "placeholders": {
       "value": {
         "content": "$1",
@@ -5488,22 +5543,22 @@
     }
   },
   "kdbxPasswordInvalidV2": {
-    "message": "Enter a valid password."
+    "message": "請輸入有效的密碼。"
   },
   "lastPassLoginPasswordInvalidV2": {
-    "message": "Enter a valid password."
+    "message": "請輸入有效的密碼。"
   },
   "multifactorAuthenticationCancelledV2": {
-    "message": "Multifactor authentication cancelled."
+    "message": "已取消多因素驗證。"
   },
   "multifactorAuthenticationFailedV2": {
-    "message": "Multifactor authentication failed."
+    "message": "多因素驗證失敗。"
   },
   "noLastPassDataFoundV2": {
-    "message": "No LastPass data found."
+    "message": "找不到 LastPass 資料。"
   },
   "incorrectUsernameOrPasswordV2": {
-    "message": "Incorrect username or password."
+    "message": "使用者名稱或密碼不正確。"
   },
   "filePasswordProtectedSubtitle": {
     "message": "上傳的檔案受到密碼保護。請輸入密碼以繼續。"
@@ -5597,6 +5652,9 @@
   },
   "includeSharedFolders": {
     "message": "包含共用的資料夾"
+  },
+  "includeLastPassSharedFolders": {
+    "message": "Include LastPass shared folders"
   },
   "lastPassEmail": {
     "message": "LastPass 電子郵件"
@@ -5749,7 +5807,7 @@
     "message": "僅支援使用密碼登入。請再試一次，或使用其他匯入方式。"
   },
   "onePasswordUnsupportedSignIn": {
-    "message": "This 1Password account uses a sign-in method that is not supported. Try again or use a different import method."
+    "message": "此 1Password 帳戶使用不支援的登入方式。請再試一次，或使用其他匯入方式。"
   },
   "enterValidEmailOrUseDifferentImportMethod": {
     "message": "請輸入有效的電子郵件地址，或使用其他匯入方式。"
@@ -5770,7 +5828,7 @@
     "message": "請輸入有效的登入網址。"
   },
   "onePasswordSignInAddressHint": {
-    "message": "Find this in your 1Password Emergency Kit."
+    "message": "您可以在 1Password Emergency Kit 中找到此資訊。"
   },
   "secretKeyIsRequired": {
     "message": "必須輸入秘密金鑰。"
@@ -5794,7 +5852,7 @@
     "message": "輸入您用來登入 1Password 的電子郵件地址"
   },
   "onePasswordEmailHintPasswordLoginOnly": {
-    "message": "Enter the email you use to log in to 1Password. Only login with password is supported."
+    "message": "輸入您用來登入 1Password 的電子郵件地址。僅支援使用密碼登入。"
   },
   "secretKey": {
     "message": "金鑰"
@@ -5806,28 +5864,28 @@
     "message": "您的帳號已受金鑰及密碼保護。您需要輸入兩者才能繼續。"
   },
   "onePasswordSsoLogInTitle": {
-    "message": "Log in with SSO"
+    "message": "使用 SSO 登入"
   },
   "onePasswordSsoSwitchToSignInPage": {
-    "message": "Switch to the SSO sign-in page to finish importing into Bitwarden."
+    "message": "切換至 SSO 登入頁面，以完成匯入 Bitwarden。"
   },
   "onePasswordSsoEncryptionKeyTransfer": {
-    "message": "Encryption key transfer"
+    "message": "加密金鑰轉移"
   },
   "onePasswordSsoVerifyInPendingSignIns": {
-    "message": "Log in to 1Password and navigate to Pending Sign-ins to verify this request."
+    "message": "登入 1Password 並前往「Pending Sign-ins」以驗證此要求。"
   },
   "onePasswordSsoCodeDidNotWork": {
-    "message": "That code didn't work. Check your other device for a new one."
+    "message": "該驗證碼無效。請查看您的其他裝置以取得新的驗證碼。"
   },
   "onePasswordSsoSignInClosed": {
-    "message": "The SSO sign-in page was closed before you finished signing in. Try again to continue importing."
+    "message": "SSO 登入頁面在您完成登入前已關閉。請再試一次以繼續匯入。"
   },
   "onePasswordSsoDeviceDenied": {
-    "message": "This device was not approved on your other device. Try again or use a different import method."
+    "message": "您的其他裝置未核准此裝置。請再試一次，或使用其他匯入方式。"
   },
   "onePasswordSsoTooManyWrongCodes": {
-    "message": "Too many incorrect verification codes. Try again or use a different import method."
+    "message": "驗證碼錯誤次數過多。請再試一次，或使用其他匯入方式。"
   },
   "keeperEmail": {
     "message": "Keeper 電子郵件"
@@ -6398,20 +6456,20 @@
     "message": "資料夾名稱"
   },
   "nestFolderUnder": {
-    "message": "Nest folder under"
+    "message": "資料夾上層位置"
   },
   "nestFolderUnderNone": {
-    "message": "None",
+    "message": "無",
     "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
   },
   "folderNameSlashNotAllowed": {
-    "message": "/ is not allowed in folder names. Remove the /."
+    "message": "資料夾名稱不可包含 /。請移除 /。"
   },
   "folderNestingCalloutDesc": {
-    "message": "To nest a folder, choose its parent from the Nest folder under field. You no longer need to add a slash to the name."
+    "message": "若要建立巢狀資料夾，請在「資料夾上層位置」欄位中選擇上層資料夾。您不再需要在名稱中加入斜線。"
   },
   "deletedParentFolder": {
-    "message": "$NAME$ (Deleted)",
+    "message": "$NAME$（已刪除）",
     "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
     "placeholders": {
       "name": {
@@ -6425,7 +6483,7 @@
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsTitleNoItemsV2": {
-    "message": "You have no Sends",
+    "message": "您沒有任何 Send",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsTitleNoSearchResults": {
@@ -6436,7 +6494,7 @@
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsBodyNoItemsV2": {
-    "message": "Share text or files securely with anyone. Your information will be end-to-end encrypted."
+    "message": "與任何人安全地分享文字或檔案。您的資訊將受到端對端加密保護。"
   },
   "sendsBodyNoSearchResults": {
     "message": "清除過濾器或更換另一個搜尋條件"
@@ -6529,7 +6587,7 @@
     "message": "項目"
   },
   "itemUpper": {
-    "message": "Item"
+    "message": "項目"
   },
   "itemsLower": {
     "message": "項目"
@@ -6761,6 +6819,31 @@
   "editShortcut": {
     "message": "編輯捷徑"
   },
+  "enableAppAutofill": {
+    "message": "啟用應用程式自動填入"
+  },
+  "enableAppAutofillShortcut": {
+    "message": "啟用應用程式自動填入快速鍵："
+  },
+  "autotypeUpgradeTitle": {
+    "message": "立即登入桌面應用程式"
+  },
+  "autotypeUpgradeDescription": {
+    "message": "升級至 Premium，即可使用自動填入登入桌面應用程式。"
+  },
+  "autotypeUnlockConnectApps": {
+    "message": "將您的桌面應用程式連結至 Bitwarden"
+  },
+  "autotypeUnlockFillInstantly": {
+    "message": "從加密的密碼庫即時填入使用者名稱和密碼"
+  },
+  "autotypeUnlockSaveTime": {
+    "message": "在每個應用程式中，每次登入都能節省時間"
+  },
+  "autotypeFeatureName": {
+    "message": "自動填入",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
   "archiveNoun": {
     "message": "封存",
     "description": "Noun"
@@ -6770,10 +6853,10 @@
     "description": "Verb"
   },
   "archiveUpgradeTitle": {
-    "message": "Declutter your vault with Archive"
+    "message": "使用封存功能整理您的密碼庫"
   },
   "archiveUpgradeDescription": {
-    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
+    "message": "將您不想在搜尋結果或自動填入建議中看到的項目收起來，但不會永久失去它們。"
   },
   "unArchive": {
     "message": "取消封存"
@@ -6875,6 +6958,21 @@
   },
   "andMoreFeatures": {
     "message": "以及其他功能功能！"
+  },
+  "builtInVerificationCodes": {
+    "message": "內建驗證碼"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "風險密碼報告"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "安全的檔案儲存與分享"
+  },
+  "trustedEmergencyContacts": {
+    "message": "受信任的緊急聯絡人"
+  },
+  "prioritySupport247": {
+    "message": "全年無休的優先支援"
   },
   "advancedOnlineSecurity": {
     "message": "進階線上安全防護"
@@ -7032,7 +7130,7 @@
     "message": "我要如何管理我的密碼庫？"
   },
   "transferYourItemsToOrganizationTitle": {
-    "message": "Transfer your items to $ORGANIZATION$",
+    "message": "將您的項目轉移至 $ORGANIZATION$",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -7041,7 +7139,7 @@
     }
   },
   "transferItemsToOrganizationRequiredDescription": {
-    "message": "$ORGANIZATION$ now requires all member items to be owned by the organization. Your personal items will move to a folder called My items that only you can see.",
+    "message": "$ORGANIZATION$ 現在要求所有成員項目皆由組織擁有。您的個人項目將移至名為「我的項目」的資料夾，且僅您可見。",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -7472,7 +7570,7 @@
     "message": "製作副本"
   },
   "errorImportingMyItemsMultiCollectionV2": {
-    "message": "You cannot import items into My items that are part of multiple collections"
+    "message": "您無法將屬於多個收藏集的項目匯入「我的項目」"
   },
   "driversLicenseDetails": {
     "message": "駕照詳細資訊"
@@ -7820,57 +7918,63 @@
     }
   },
   "reused": {
-    "message": "Reused",
+    "message": "重複使用",
     "description": "ex. A password that is reused across multiple logins."
   },
   "exposed": {
-    "message": "Exposed",
+    "message": "已暴露",
     "description": "ex. A password that has been exposed in a data breach."
   },
   "changePassword": {
-    "message": "Change password"
+    "message": "變更密碼"
   },
   "passwordExposedInDataBreach": {
-    "message": "Password exposed in data breach.",
+    "message": "密碼已在資料外洩事件中暴露。",
     "description": "Tooltip for the exposed password risk badge on the view login page."
   },
   "passwordTooShortOrSimple": {
-    "message": "Password is too short or simple.",
+    "message": "密碼過短或過於簡單。",
     "description": "Tooltip for the weak password risk badge on the view login page."
   },
   "passwordReusedForSeveralLogins": {
-    "message": "Password reused for several logins.",
+    "message": "多個登入資料重複使用此密碼。",
     "description": "Tooltip for the reused password risk badge on the view login page."
   },
   "passwordAtRisk": {
-    "message": "At risk",
+    "message": "高風險",
     "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
   },
   "passwordFlaggedByOrganization": {
-    "message": "Your organization asked you to change this password.",
+    "message": "您的組織要求您變更此密碼。",
     "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
   },
   "item": {
-    "message": "Item"
+    "message": "項目"
   },
   "cancelAnytime": {
-    "message": "Cancel anytime",
+    "message": "可隨時取消",
     "description": "Reassurance under the Premium upgrade button"
   },
   "itemSendDeletedItemCalloutTitle": {
-    "message": "Shared item deleted",
+    "message": "已刪除共享的項目",
     "description": "The title of the callout shown when an item-type Send's item has been deleted."
   },
   "itemSendDeletedItemCalloutBody": {
-    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "message": "此 Send 中的項目已刪除，因此分享連結已失效。此 Send 將在幾分鐘後自動移除。",
     "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "secureCheckoutViaStripe": {
-    "message": "Secure checkout via Stripe",
+    "message": "透過 Stripe 安全結帳",
     "description": "Shown with the Premium price where checkout opens in the browser"
   },
+  "onePasswordLoginSecretKeyAndPasswordDesc": {
+    "message": "請輸入您的 1Password 金鑰及密碼。"
+  },
+  "onePasswordLoginCodeDesc": {
+    "message": "請在下方輸入驗證碼。"
+  },
   "sendCreatedDescriptionEmail": {
-    "message": "Copy and share this Send link. It can be viewed by the people you specified for the next $TIME$.",
+    "message": "複製並分享此 Send 連結。您指定的人員可在接下來的 $TIME$ 內檢視。",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
     "placeholders": {
       "time": {
@@ -7880,7 +7984,7 @@
     }
   },
   "sendCreatedDescriptionPassword": {
-    "message": "Copy and share this Send link. The Send will be available to anyone with the link and password you set for the next $TIME$.",
+    "message": "複製並分享此 Send 連結。在接下來的 $TIME$ 內，任何擁有連結及您所設密碼的人都可以存取此 Send。",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
     "placeholders": {
       "time": {
@@ -7890,7 +7994,7 @@
     }
   },
   "sendCreatedDescriptionV2": {
-    "message": "Copy and share this Send link. The Send will be available to anyone with the link for the next $TIME$.",
+    "message": "複製並分享此 Send 連結。在接下來的 $TIME$ 內，任何擁有連結的人都可以存取此 Send。",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
     "placeholders": {
       "time": {
@@ -7900,11 +8004,11 @@
     }
   },
   "sendCreatedSuccessfully": {
-    "message": "Send created successfully!",
+    "message": "已成功建立 Send！",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "durationTimeHours": {
-    "message": "$HOURS$ hours",
+    "message": "$HOURS$ 小時",
     "placeholders": {
       "hours": {
         "content": "$1",
@@ -7913,11 +8017,11 @@
     }
   },
   "confirmingYourUpgrade": {
-    "message": "Confirming your upgrade",
+    "message": "正在確認您的升級",
     "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
   },
   "confirmingYourUpgradeDesc": {
-    "message": "We're confirming your payment. If it went through, Premium features like $FEATURE$ will be available soon.",
+    "message": "我們正在確認您的付款。若付款成功，$FEATURE$等 Premium 功能將很快可供使用。",
     "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
     "placeholders": {
       "feature": {
@@ -7927,38 +8031,91 @@
     }
   },
   "upgradedToPremium": {
-    "message": "Upgraded to Premium",
+    "message": "已升級至 Premium",
     "description": "Toast shown when Premium is confirmed after checkout"
   },
   "totpFeatureName": {
-    "message": "TOTP verification codes",
+    "message": "TOTP 驗證碼",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
   },
   "fileSendUpgradeTitle": {
-    "message": "Send sensitive files without the risk"
+    "message": "安心傳送敏感檔案，避免風險"
   },
   "fileSendUpgradeDescription": {
-    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments."
+    "message": "安全傳送報稅資料、合約及身分證件等檔案，不必使用有風險的電子郵件附件。"
   },
   "fileSendUnlockEncrypted": {
-    "message": "End-to-end encrypted"
+    "message": "端對端加密"
   },
   "fileSendUnlockExpiringLinks": {
-    "message": "Auto-expiring links"
+    "message": "自動到期的連結"
   },
   "fileSendUnlockSize": {
-    "message": "Send files up to 500 MB"
+    "message": "傳送最大 500 MB 的檔案"
   },
   "fileSendFeatureName": {
-    "message": "file sends",
+    "message": "檔案 Send",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
   },
   "attachmentsFeatureName": {
-    "message": "attachments",
+    "message": "附件",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
   },
   "archiveFeatureName": {
-    "message": "archive",
+    "message": "封存",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "languageDescVfo1": {
+    "message": "變更應用程式使用的語言。需要重新啟動。"
+  },
+  "themeDescVfo1": {
+    "message": "變更應用程式的色彩主題。"
+  },
+  "searchSettings": {
+    "message": "搜尋設定",
+    "description": "Accessible label and placeholder of the search field in the header of the desktop Settings pages."
+  },
+  "settingsSearchResults": {
+    "message": "設定搜尋結果",
+    "description": "Accessible name of the list of matching settings shown under the Settings search field."
+  },
+  "settingsSearchNoResults": {
+    "message": "找不到設定",
+    "description": "Empty state shown (and announced to screen readers) when no setting matches the Settings search text."
+  },
+  "settingsSearchOneResult": {
+    "message": "找到 1 項設定",
+    "description": "Screen reader announcement when exactly one setting matches the Settings search text."
+  },
+  "settingsSearchResultCount": {
+    "message": "找到 $COUNT$ 項設定",
+    "description": "Screen reader announcement of how many settings match the Settings search text. Used for 2 or more results.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "settingsSearchKeywordsTheme": {
+    "message": "深色模式, 淺色模式, 色彩",
+    "description": "Comma-separated search synonyms for the theme setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsTimeout": {
+    "message": "鎖定, 登出, 自動鎖定, 閒置",
+    "description": "Comma-separated search synonyms for the session timeout setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsBiometrics": {
+    "message": "生物辨識, 指紋, 臉部辨識, touchid, touch id, windows hello, windows-hello, 系統解鎖, system-unlock, polkit",
+    "description": "Comma-separated search synonyms for the biometric unlock settings. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "passkeys": {
+    "message": "通行密鑰"
+  },
+  "hasPasskey": {
+    "message": "有通行密鑰"
+  },
+  "noPasskey": {
+    "message": "沒有通行密鑰"
   }
 }

@@ -1,6 +1,6 @@
 {
   "appLogoLabel": {
-    "message": "Bitwarden logo"
+    "message": "Bitwarden-logo"
   },
   "bitwarden": {
     "message": "Bitwarden"
@@ -132,7 +132,7 @@
     "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
   },
   "keyCommand": {
-    "message": "Command",
+    "message": "Komento",
     "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
   },
   "clearSearchTooltip": {
@@ -190,7 +190,7 @@
     }
   },
   "folderCount": {
-    "message": "$COUNT$ folders",
+    "message": "$COUNT$ kansiota",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -199,7 +199,7 @@
     }
   },
   "folderSingular": {
-    "message": "$COUNT$ folder",
+    "message": "$COUNT$ kansio",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -941,7 +941,7 @@
     "message": "Muokkaa"
   },
   "editInfo": {
-    "message": "Edit info"
+    "message": "Muokkaa tietoja"
   },
   "editAccess": {
     "message": "Edit access"
@@ -956,13 +956,13 @@
     "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
   },
   "deleteAuthenticatorKey": {
-    "message": "Delete authenticator key"
+    "message": "Poista todennusavain"
   },
   "deleteAuthenticatorKeyConfirmation": {
     "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
   },
   "totpCode": {
-    "message": "TOTP code"
+    "message": "TOTP-koodi"
   },
   "totpCodeInactive": {
     "message": "TOTP code is inactive until you add an authenticator key."
@@ -993,7 +993,7 @@
     }
   },
   "desktopApp": {
-    "message": "Desktop app",
+    "message": "Työpöytäsovellus",
     "description": "Label for a field that shows an application installed on the computer that the item is paired with. Also the menu option that adds one."
   },
   "desktopAppCount": {
@@ -1227,7 +1227,7 @@
     "message": "Kohde siirrettiin roskakoriin"
   },
   "deleteItemError": {
-    "message": "Couldn't delete the item."
+    "message": "Kohdetta ei voitu poistaa."
   },
   "restrictedItemChangeRefused": {
     "message": "This item is restricted. Your change was not saved."
@@ -1882,6 +1882,15 @@
   "updateEncryptionSettingsTitle": {
     "message": "Päivitä salausasetuksesi"
   },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "openWebApp": {
+    "message": "Avaa verkkosovellus"
+  },
   "updateEncryptionSettingsDesc": {
     "message": "Uudet suositellut salausasetukset parantavat tilisi turvallisuutta. Anna pääsalasanasi päivittääksesi nyt."
   },
@@ -2133,6 +2142,12 @@
   "showIconsChangePasswordUrls": {
     "message": "Näytä verkkosivustojen kuvakkeet ja hae salasanan vaihto-URL-osoitteet"
   },
+  "showIconsChangePasswordUrlsDesc": {
+    "message": "Use saved login URIs to find icons and change password URLs. No information is collected or saved."
+  },
+  "showQuickCopyActionsInVaultDesc": {
+    "message": "Show buttons next to items to copy your username, password, or verification code."
+  },
   "showQuickCopyActionsInVault": {
     "message": "Näytä pikakopiointitoiminnot holvissa"
   },
@@ -2167,10 +2182,10 @@
     "message": "Use Bitwarden to save and sign in with passkeys in other apps."
   },
   "turnedOn": {
-    "message": "On"
+    "message": "Käytössä"
   },
   "turnedOff": {
-    "message": "Off"
+    "message": "Ei käytössä"
   },
   "manageInSystemSettings": {
     "message": "Manage in system settings"
@@ -2374,6 +2389,15 @@
   "selectRow": {
     "message": "Valitse rivi"
   },
+  "deselectAll": {
+    "message": "Deselect all"
+  },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
   "showingItemRange": {
     "message": "Näytetään $START$ - $END$ / $TOTAL$",
     "placeholders": {
@@ -2413,7 +2437,7 @@
     }
   },
   "itemSingular": {
-    "message": "1 item",
+    "message": "1 kohde",
     "description": "Count of exactly one item, e.g. on a folder card holding a single item."
   },
   "all": {
@@ -2744,6 +2768,10 @@
     "message": "VAROITUS",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "Info",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "confirmVaultExport": {
     "message": "Vahvista holvin vienti"
   },
@@ -2819,6 +2847,36 @@
   },
   "additionalTouchIdSettings": {
     "message": "Touch ID -lisäasetukset"
+  },
+  "vaultDisplayHeader": {
+    "message": "Vault display",
+    "description": "Section heading on the device settings page for options that change how the vault is displayed."
+  },
+  "appearanceHeader": {
+    "message": "Ulkoasu",
+    "description": "Section heading on the device settings page for theme and appearance options."
+  },
+  "startupHeader": {
+    "message": "Startup and background",
+    "description": "Section heading on the device settings page for options that control launching the app at login and running in the background."
+  },
+  "settingsScopeDeviceDesc": {
+    "message": "These settings apply to all Bitwarden accounts you use in the desktop app."
+  },
+  "settingsScopeAccountDesc": {
+    "message": "These settings apply to your account on this device only."
+  },
+  "unlockMethodsHeader": {
+    "message": "Unlock options",
+    "description": "Section heading on the account security settings page for unlocking with a PIN or biometrics."
+  },
+  "requireMasterPasswordOnAppRestartDescVfo1": {
+    "message": "Helps prevent other apps on your computer from unlocking Bitwarden.",
+    "description": "Helper text under the checkbox that requires the master password when the app restarts."
+  },
+  "requireMasterPasswordOnAppRestartWarningVfo1": {
+    "message": "When this is off, other apps on your computer may be able to unlock Bitwarden and access your saved passwords.",
+    "description": "Warning shown when the option to require the master password on app restart is turned off."
   },
   "touchIdConsentMessage": {
     "message": "avaa holvisi"
@@ -3340,7 +3398,7 @@
     "message": "Mukautettu"
   },
   "deleteSend": {
-    "message": "Delete Send",
+    "message": "Poista Send",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "deleteSendConfirmation": {
@@ -3969,7 +4027,7 @@
     "description": "Displayed when a forwarder's base url fails to use https or targets a local/private network address."
   },
   "forwarderMalformedUrl": {
-    "message": "Enter a valid URL",
+    "message": "Syötä kelvollinen URL-osoite",
     "description": "Displayed when a forwarder's base url can't be parsed as a url at all."
   },
   "forwarderUnsafeUrlDialogTitle": {
@@ -4591,7 +4649,7 @@
     "message": "You’ve successfully imported 1 item into Bitwarden."
   },
   "importConfirmationTipLabel": {
-    "message": "Tip:"
+    "message": "Vinkki:"
   },
   "importDeleteFileTip": {
     "message": "Don't forget to delete $FILENAME$. It contains sensitive data and may be unencrypted.",
@@ -4606,7 +4664,7 @@
     "message": "Don't forget to delete your import file. It contains sensitive data and may be unencrypted."
   },
   "importingTitle": {
-    "message": "Importing"
+    "message": "Tuodaan"
   },
   "importingDescription": {
     "message": "This process may take a few minutes."
@@ -4753,25 +4811,25 @@
     "message": "Select source"
   },
   "importData": {
-    "message": "Import data"
+    "message": "Tuo tietoja"
   },
   "importSourceSelectTitle": {
-    "message": "Select your source"
+    "message": "Valitse lähteesi"
   },
   "importSourceSelectDescription": {
     "message": "Choose the password manager or browser you are importing from."
   },
   "importSourceBrowsers": {
-    "message": "Browsers"
+    "message": "Selaimet"
   },
   "importSourcePasswordManagers": {
     "message": "Password managers"
   },
   "importSourceShowAll": {
-    "message": "Show all"
+    "message": "Näytä kaikki"
   },
   "importSourceShowLess": {
-    "message": "Show less"
+    "message": "Näytä vähemmän"
   },
   "importSourceStepCount": {
     "message": "Step $CURRENT$ of $TOTAL$",
@@ -4787,24 +4845,24 @@
     }
   },
   "selectVault": {
-    "message": "Select vault",
+    "message": "Valitse holvi",
     "description": "Progress label of the import step where the user picks which vault to import into."
   },
   "selectLocation": {
-    "message": "Select location",
+    "message": "Valitse sijainti",
     "description": "Progress label of the import step where the user picks where to import to. Used instead of 'Select vault' when a My items card is offered."
   },
   "selectAVaultTitle": {
-    "message": "Select a vault"
+    "message": "Valitse holvi"
   },
   "selectALocationTitle": {
-    "message": "Select a location"
+    "message": "Valitse sijainti"
   },
   "importDestinationDescription": {
     "message": "Choose where to import these items."
   },
   "importMyItemsOption": {
-    "message": "My items",
+    "message": "Omat kohteet",
     "description": "Card title for the user's own collection inside an organization that centralizes ownership."
   },
   "importVisibleOnlyToYou": {
@@ -4820,7 +4878,7 @@
     }
   },
   "importOrganizationVault": {
-    "message": "Organization vault"
+    "message": "Organisaation holvi"
   },
   "importSharedWithOnePerson": {
     "message": "Shared with one person"
@@ -4854,6 +4912,12 @@
   "importSharedFolderRequired": {
     "message": "A shared folder is required."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+  },
+  "importUnassignedItemsNoSharedFolder": {
+    "message": "File contains unassigned items. To proceed, create a shared folder or choose a different vault."
+  },
   "importIntoOrganization": {
     "message": "Items will be imported into $ORGANIZATION$.",
     "placeholders": {
@@ -4866,15 +4930,6 @@
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Move all items into a shared folder"
   },
-  "importNoSharedFoldersForOrg": {
-    "message": "Items can't be imported into $ORGANIZATION$ without a shared folder, and you don't manage any in it. Choose another location.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
-  },
   "importItemsCount": {
     "message": "Import $COUNT$ items",
     "placeholders": {
@@ -4885,7 +4940,7 @@
     }
   },
   "importItemsSingular": {
-    "message": "Import 1 item"
+    "message": "Tuo 1 kohde"
   },
   "importToOrganization": {
     "message": "Import to $ORGANIZATION$",
@@ -4929,7 +4984,7 @@
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeSshKey": {
-    "message": "SSH keys",
+    "message": "SSH-avaimet",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeBankAccount": {
@@ -4951,7 +5006,7 @@
     "message": "Valitse tiedosto"
   },
   "allFiles": {
-    "message": "All files",
+    "message": "Kaikki tiedostot",
     "description": "Entry in a file picker's file type list that shows every file."
   },
   "chooseFileSentenceCase": {
@@ -5060,7 +5115,7 @@
     "message": "Ohjekeskuksesta"
   },
   "uploadFile": {
-    "message": "Upload file"
+    "message": "Lähetä tiedosto"
   },
   "pasteAsPlainText": {
     "message": "Paste as plain text"
@@ -5069,7 +5124,7 @@
     "message": "Plain text"
   },
   "profile": {
-    "message": "Profile"
+    "message": "Profiili"
   },
   "importManuallyInstead": {
     "message": "Import manually instead"
@@ -5078,10 +5133,10 @@
     "message": "Directly import instead"
   },
   "fastest": {
-    "message": "Fastest"
+    "message": "Nopein"
   },
   "importDataTitle": {
-    "message": "Import your data"
+    "message": "Tuo tietosi"
   },
   "importDataDirectTitle": {
     "message": "Import your data in minutes"
@@ -5149,7 +5204,7 @@
     "message": "Logins, cards, identities, secure notes, and TOTPs with their folder structure preserved."
   },
   "importDataSecureByDesignTitleV2": {
-    "message": "Fast and secure"
+    "message": "Nopea ja turvallinen"
   },
   "importDataSecureByDesignBodyV2": {
     "message": "This process is end-to-end encrypted. No export file needed."
@@ -5412,10 +5467,10 @@
     "message": "Invalid file password."
   },
   "importPasteContent": {
-    "message": "Paste content"
+    "message": "Liitä sisältö"
   },
   "importFileLabel": {
-    "message": "Import file"
+    "message": "Tuo tiedosto"
   },
   "importDataManualSubtitleV2": {
     "message": "Select the export file from $VENDOR$ or copy and paste the file content. We'll parse it and show you a preview before importing.",
@@ -5491,7 +5546,7 @@
     "message": "Enter a valid password."
   },
   "lastPassLoginPasswordInvalidV2": {
-    "message": "Enter a valid password."
+    "message": "Syötä kelvollinen salasana."
   },
   "multifactorAuthenticationCancelledV2": {
     "message": "Multifactor authentication cancelled."
@@ -5503,13 +5558,13 @@
     "message": "No LastPass data found."
   },
   "incorrectUsernameOrPasswordV2": {
-    "message": "Incorrect username or password."
+    "message": "Virheellinen käyttäjätunnus tai salasana."
   },
   "filePasswordProtectedSubtitle": {
     "message": "The file uploaded is password protected. Enter the password to continue."
   },
   "selectProfile": {
-    "message": "Select profile"
+    "message": "Valitse profiili"
   },
   "kdbxPasswordInvalid": {
     "message": "Enter a valid password"
@@ -5524,7 +5579,7 @@
     "message": "Avaintiedoston lataus"
   },
   "keyFileUploadV2": {
-    "message": "Key file"
+    "message": "Avaintiedosto"
   },
   "kdbxFileUpload": {
     "message": "KDBX-tiedoston lataus"
@@ -5598,6 +5653,9 @@
   "includeSharedFolders": {
     "message": "Sisällytä jaetut kansiot"
   },
+  "includeLastPassSharedFolders": {
+    "message": "Include LastPass shared folders"
+  },
   "lastPassEmail": {
     "message": "LastPass-sähköpostiosoite"
   },
@@ -5632,7 +5690,7 @@
     "message": "Tiliäsi tuodaan..."
   },
   "keeperLoginServerLabel": {
-    "message": "Server"
+    "message": "Palvelin"
   },
   "keeperLoginEmailRequired": {
     "message": "Email is required."
@@ -5686,7 +5744,7 @@
     "message": "Password is required."
   },
   "keeperLoginPasswordInvalid": {
-    "message": "Enter a valid password."
+    "message": "Syötä kelvollinen salasana."
   },
   "lastPassMFARequired": {
     "message": "Monivaiheinen LastPass-todennus vaaditaan"
@@ -5773,7 +5831,7 @@
     "message": "Find this in your 1Password Emergency Kit."
   },
   "secretKeyIsRequired": {
-    "message": "Secret key is required."
+    "message": "Salainen avain vaaditaan."
   },
   "enterValidSecretKey": {
     "message": "Enter a valid secret key."
@@ -5785,7 +5843,7 @@
     "message": "Enter a valid verification code."
   },
   "signInAddress": {
-    "message": "Sign-in address"
+    "message": "Kirjautumisosoite"
   },
   "onePasswordEmail": {
     "message": "1Password email"
@@ -5797,16 +5855,16 @@
     "message": "Enter the email you use to log in to 1Password. Only login with password is supported."
   },
   "secretKey": {
-    "message": "Secret key"
+    "message": "Salainen avain"
   },
   "secretKeyAndPassword": {
-    "message": "Secret key and password"
+    "message": "Salainen avain ja salasana"
   },
   "secretKeyAndPasswordDesc": {
     "message": "Your account is secured with a Secret Key and password. You will need to enter both to continue."
   },
   "onePasswordSsoLogInTitle": {
-    "message": "Log in with SSO"
+    "message": "Kirjaudu SSO:lla"
   },
   "onePasswordSsoSwitchToSignInPage": {
     "message": "Switch to the SSO sign-in page to finish importing into Bitwarden."
@@ -6401,7 +6459,7 @@
     "message": "Nest folder under"
   },
   "nestFolderUnderNone": {
-    "message": "None",
+    "message": "Ei mitään",
     "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
   },
   "folderNameSlashNotAllowed": {
@@ -6425,7 +6483,7 @@
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsTitleNoItemsV2": {
-    "message": "You have no Sends",
+    "message": "Sinulla ei ole Sendejä",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsTitleNoSearchResults": {
@@ -6529,7 +6587,7 @@
     "message": "kohde"
   },
   "itemUpper": {
-    "message": "Item"
+    "message": "Kohde"
   },
   "itemsLower": {
     "message": "kohteet"
@@ -6761,6 +6819,31 @@
   "editShortcut": {
     "message": "Muokkaa pikakuvaketta"
   },
+  "enableAppAutofill": {
+    "message": "Enable app autofill"
+  },
+  "enableAppAutofillShortcut": {
+    "message": "Enable app autofill shortcut:"
+  },
+  "autotypeUpgradeTitle": {
+    "message": "Log in to desktop apps instantly"
+  },
+  "autotypeUpgradeDescription": {
+    "message": "With Premium, you can log in to desktop apps using autofill."
+  },
+  "autotypeUnlockConnectApps": {
+    "message": "Connect your desktop apps to Bitwarden"
+  },
+  "autotypeUnlockFillInstantly": {
+    "message": "Fill usernames and passwords instantly from your encrypted vault"
+  },
+  "autotypeUnlockSaveTime": {
+    "message": "Save time on every login, across every app"
+  },
+  "autotypeFeatureName": {
+    "message": "autofill",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
   "archiveNoun": {
     "message": "Arkisto",
     "description": "Noun"
@@ -6875,6 +6958,21 @@
   },
   "andMoreFeatures": {
     "message": "Ja paljon muuta!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Built-in verification codes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Reports on risky passwords"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Secure file storage and sharing"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Trusted emergency contacts"
+  },
+  "prioritySupport247": {
+    "message": "24/7 priority support"
   },
   "advancedOnlineSecurity": {
     "message": "Edistynyt verkkoturvallisuus"
@@ -7173,7 +7271,7 @@
     "description": "Heading of the side navigation section that lists the shared folders the user pinned."
   },
   "pinToSidebar": {
-    "message": "Pin to sidebar",
+    "message": "Kiinnitä sivupalkkiin",
     "description": "Menu action that adds a shared folder to the Pinned section of the side navigation."
   },
   "unpinFromSidebar": {
@@ -7753,7 +7851,7 @@
     "message": "Customize your view"
   },
   "showColumns": {
-    "message": "Show columns"
+    "message": "Näytä sarakkeet"
   },
   "resetToDefault": {
     "message": "Reset to default"
@@ -7765,7 +7863,7 @@
     "message": "Did you have a password manager before? You can import a CSV of existing logins and other data into your vault."
   },
   "coachmarkAddItemTitle": {
-    "message": "Add an item"
+    "message": "Lisää kohde"
   },
   "coachmarkAddItemDescription": {
     "message": "Add new passwords, notes, and other info to your vault. Everything is protected with end-to-end encryption."
@@ -7828,7 +7926,7 @@
     "description": "ex. A password that has been exposed in a data breach."
   },
   "changePassword": {
-    "message": "Change password"
+    "message": "Vaihda salasana"
   },
   "passwordExposedInDataBreach": {
     "message": "Password exposed in data breach.",
@@ -7843,7 +7941,7 @@
     "description": "Tooltip for the reused password risk badge on the view login page."
   },
   "passwordAtRisk": {
-    "message": "At risk",
+    "message": "Riskialtis",
     "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
   },
   "passwordFlaggedByOrganization": {
@@ -7851,7 +7949,7 @@
     "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
   },
   "item": {
-    "message": "Item"
+    "message": "Kohde"
   },
   "cancelAnytime": {
     "message": "Cancel anytime",
@@ -7868,6 +7966,12 @@
   "secureCheckoutViaStripe": {
     "message": "Secure checkout via Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "onePasswordLoginSecretKeyAndPasswordDesc": {
+    "message": "Please enter your 1Password secret key and password."
+  },
+  "onePasswordLoginCodeDesc": {
+    "message": "Please enter the verification code below."
   },
   "sendCreatedDescriptionEmail": {
     "message": "Copy and share this Send link. It can be viewed by the people you specified for the next $TIME$.",
@@ -7904,7 +8008,7 @@
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "durationTimeHours": {
-    "message": "$HOURS$ hours",
+    "message": "$HOURS$ tuntia",
     "placeholders": {
       "hours": {
         "content": "$1",
@@ -7960,5 +8064,58 @@
   "archiveFeatureName": {
     "message": "archive",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "languageDescVfo1": {
+    "message": "Change the language used by the app. Restart is required."
+  },
+  "themeDescVfo1": {
+    "message": "Change the app's color theme."
+  },
+  "searchSettings": {
+    "message": "Search settings",
+    "description": "Accessible label and placeholder of the search field in the header of the desktop Settings pages."
+  },
+  "settingsSearchResults": {
+    "message": "Settings search results",
+    "description": "Accessible name of the list of matching settings shown under the Settings search field."
+  },
+  "settingsSearchNoResults": {
+    "message": "No settings found",
+    "description": "Empty state shown (and announced to screen readers) when no setting matches the Settings search text."
+  },
+  "settingsSearchOneResult": {
+    "message": "1 setting found",
+    "description": "Screen reader announcement when exactly one setting matches the Settings search text."
+  },
+  "settingsSearchResultCount": {
+    "message": "$COUNT$ settings found",
+    "description": "Screen reader announcement of how many settings match the Settings search text. Used for 2 or more results.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "settingsSearchKeywordsTheme": {
+    "message": "Dark mode, light mode, colors",
+    "description": "Comma-separated search synonyms for the theme setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsTimeout": {
+    "message": "Lock, log out, auto-lock, idle",
+    "description": "Comma-separated search synonyms for the session timeout setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsBiometrics": {
+    "message": "Biometrics, fingerprint, face recognition, touchid, touch id, windows hello, windows-hello, system unlock, system-unlock, polkit",
+    "description": "Comma-separated search synonyms for the biometric unlock settings. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "passkeys": {
+    "message": "Passkeys"
+  },
+  "hasPasskey": {
+    "message": "Has passkey"
+  },
+  "noPasskey": {
+    "message": "No passkey"
   }
 }

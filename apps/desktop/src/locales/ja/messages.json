@@ -1,12 +1,12 @@
 {
   "appLogoLabel": {
-    "message": "Bitwarden ロゴ"
+    "message": "Bitwardenロゴ"
   },
   "bitwarden": {
     "message": "Bitwarden"
   },
   "bitwardenBeta": {
-    "message": "Bitwarden ベータ",
+    "message": "Bitwardenベータ",
     "description": "Product name for the beta channel; shown in the tray tooltip and About dialog"
   },
   "filters": {
@@ -58,7 +58,7 @@
     "message": "セキュアメモ"
   },
   "typeSshKey": {
-    "message": "SSH キー"
+    "message": "SSHキー"
   },
   "typeBankAccount": {
     "message": "銀行口座"
@@ -79,7 +79,7 @@
     "message": "サーバーのログイン トークン"
   },
   "typeBankAccountSubtitle": {
-    "message": "銀行の詳細"
+    "message": "口座情報"
   },
   "typePassport": {
     "message": "パスポート"
@@ -91,7 +91,7 @@
     "message": "パスポートを追加しました"
   },
   "typePassportSubtitle": {
-    "message": "旅行文書"
+    "message": "渡航書類"
   },
   "folderSubtitle": {
     "message": "アイテムを整理する"
@@ -103,7 +103,7 @@
     "message": "免許証"
   },
   "typeDriversLicenseSubtitle": {
-    "message": "運転免許証または ID"
+    "message": "運転免許証またはID"
   },
   "chooseItemToAdd": {
     "message": "追加するアイテムを選択"
@@ -136,7 +136,7 @@
     "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
   },
   "clearSearchTooltip": {
-    "message": "ここをクリックするか、Esc キーを押すと消去します。",
+    "message": "ここをクリックするか、Escキーを押してクリアします。",
     "description": "Tooltip on the button that clears the search field. \"Esc\" is the Escape key on the keyboard — use the abbreviation printed on local keyboards."
   },
   "addItem": {
@@ -152,7 +152,7 @@
     "message": "共有フォルダー"
   },
   "sharedFoldersInParent": {
-    "message": "$NAME$ 内の共有フォルダー",
+    "message": "$NAME$内の共有フォルダー",
     "description": "Titles the grid of shared folders nested directly inside the shared folder being viewed.",
     "placeholders": {
       "name": {
@@ -162,7 +162,7 @@
     }
   },
   "sharedFolderCount": {
-    "message": "$COUNT$ 個の共有フォルダー",
+    "message": "$COUNT$個の共有フォルダー",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -171,7 +171,7 @@
     }
   },
   "sharedFolderSingular": {
-    "message": "$COUNT$ 個の共有フォルダー",
+    "message": "$COUNT$個の共有フォルダー",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -180,7 +180,7 @@
     }
   },
   "foldersInParent": {
-    "message": "フォルダー $NAME$",
+    "message": "$NAME$内のフォルダー",
     "description": "Titles the grid of the user's own folders nested directly inside the folder being viewed.",
     "placeholders": {
       "name": {
@@ -190,7 +190,7 @@
     }
   },
   "folderCount": {
-    "message": "$COUNT$ フォルダー",
+    "message": "$COUNT$個のフォルダー",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -199,7 +199,7 @@
     }
   },
   "folderSingular": {
-    "message": "$COUNT$ フォルダー",
+    "message": "$COUNT$個のフォルダー",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -208,7 +208,7 @@
     }
   },
   "nestedSharedFolderCount": {
-    "message": "$COUNT$ 個のネストされた共有フォルダー",
+    "message": "$COUNT$個のネストされた共有フォルダー",
     "description": "Subtitle under a shared folder's name, counting the shared folders directly inside it.",
     "placeholders": {
       "count": {
@@ -218,11 +218,11 @@
     }
   },
   "nestedSharedFolderSingular": {
-    "message": "1 個のネストされた共有フォルダー",
+    "message": "1個のネストされた共有フォルダー",
     "description": "Subtitle under a shared folder's name when exactly one shared folder is directly inside it."
   },
   "nestedFolderCount": {
-    "message": "$COUNT$ 個のネストされた共有フォルダー",
+    "message": "$COUNT$個のネストされたフォルダー",
     "description": "Subtitle under a folder's name in My folders, counting the folders directly inside it.",
     "placeholders": {
       "count": {
@@ -232,7 +232,7 @@
     }
   },
   "nestedFolderSingular": {
-    "message": "1 個のネストされたフォルダー",
+    "message": "1個のネストされたフォルダー",
     "description": "Subtitle under a folder's name in My folders when exactly one folder is directly inside it."
   },
   "myFolder": {
@@ -242,7 +242,7 @@
     "message": "マイフォルダー"
   },
   "foldersFilterTooltip": {
-    "message": "アイテムにフォルダーを追加すると、ここで絞り込めます。"
+    "message": "アイテムをフォルダーに追加すると、ここで絞り込めます。"
   },
   "myItemsFilterTooltip": {
     "message": "マイアイテムにアイテムを追加すると、ここで絞り込めます。"
@@ -257,7 +257,7 @@
     "message": "共有フォルダーを削除"
   },
   "deleteSharedFoldersCount": {
-    "message": "$COUNT$ 個の共有フォルダーを削除",
+    "message": "$COUNT$個の共有フォルダーを削除",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -309,25 +309,25 @@
     "message": "添付ファイル"
   },
   "attachmentsUpgradeTitle": {
-    "message": "Store sensitive documents safely"
+    "message": "機密書類を安全に保管"
   },
   "attachmentsUpgradeDescription": {
-    "message": "Upload and attach your important documents to items in your vault."
+    "message": "重要な書類をアップロードして、保管庫内のアイテムに添付できます。"
   },
   "attachmentsUnlockIds": {
-    "message": "Passports and other IDs"
+    "message": "パスポートなどの身分証明書"
   },
   "attachmentsUnlockReceipts": {
-    "message": "Digital receipts"
+    "message": "電子領収書"
   },
   "attachmentsUnlockTaxForms": {
-    "message": "Tax forms"
+    "message": "税務書類"
   },
   "viewItem": {
     "message": "アイテムの表示"
   },
   "viewItemHeaderLogin": {
-    "message": "ログインを表示",
+    "message": "ログイン情報を表示",
     "description": "Header for view login item type"
   },
   "viewItemHeaderCard": {
@@ -335,7 +335,7 @@
     "description": "Header for view card item type"
   },
   "viewItemHeaderIdentity": {
-    "message": "ID を表示",
+    "message": "IDを表示",
     "description": "Header for view identity item type"
   },
   "viewItemHeaderNote": {
@@ -347,7 +347,7 @@
     "description": "Header for view secure note item type"
   },
   "viewItemHeaderSshKey": {
-    "message": "SSH キーを表示",
+    "message": "SSHキーを表示",
     "description": "Header for view SSH key item type"
   },
   "viewItemHeaderBankAccount": {
@@ -371,7 +371,7 @@
     "description": "Header for new card item type"
   },
   "addItemHeaderIdentity": {
-    "message": "ID を追加",
+    "message": "IDを追加",
     "description": "Header for new identity item type"
   },
   "addItemHeaderNote": {
@@ -383,7 +383,7 @@
     "description": "Header for new secure note item type"
   },
   "addItemHeaderSshKey": {
-    "message": "SSH キーを追加",
+    "message": "SSHキーを追加",
     "description": "Header for new SSH key item type"
   },
   "addItemHeaderBankAccount": {
@@ -403,23 +403,23 @@
     "description": "Header for edit secure note item type"
   },
   "editItemHeaderLoginSentenceCase": {
-    "message": "ログイン情報の編集",
+    "message": "ログイン情報を編集",
     "description": "Header for edit login item type"
   },
   "editItemHeaderCardSentenceCase": {
-    "message": "カードの編集",
+    "message": "カードを編集",
     "description": "Header for edit card item type"
   },
   "editItemHeaderIdentitySentenceCase": {
-    "message": "ID の編集",
+    "message": "IDを編集",
     "description": "Header for edit identity item type"
   },
   "editItemHeaderNoteSentenceCase": {
-    "message": "メモの編集",
+    "message": "メモを編集",
     "description": "Header for edit note item type"
   },
   "editItemHeaderSshKey": {
-    "message": "SSH キーを編集",
+    "message": "SSHキーを編集",
     "description": "Header for edit SSH key item type"
   },
   "editItemHeaderBankAccount": {
@@ -451,23 +451,23 @@
     }
   },
   "deletionDateDescV2": {
-    "message": "Send はこの日付で完全に削除されます。",
+    "message": "このSendはこの日に完全に削除されます。",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "fileToShare": {
     "message": "共有するファイル"
   },
   "hideTextByDefault": {
-    "message": "デフォルトでテキストを隠す"
+    "message": "デフォルトでテキストを非表示"
   },
   "hideYourEmail": {
-    "message": "閲覧者にメールアドレスを見せないようにします。"
+    "message": "閲覧者にメールアドレスを表示しない"
   },
   "limitSendViews": {
-    "message": "表示の制限"
+    "message": "表示回数の制限"
   },
   "limitSendViewsCount": {
-    "message": "残り $ACCESSCOUNT$ 回",
+    "message": "残り$ACCESSCOUNT$回",
     "description": "Displayed under the limit views field on Send",
     "placeholders": {
       "accessCount": {
@@ -477,14 +477,14 @@
     }
   },
   "limitSendViewsHint": {
-    "message": "上限に達した後、誰もこの Send を表示できなくなります。",
+    "message": "上限に達すると、誰もこのSendを表示できなくなります。",
     "description": "Displayed under the limit views field on Send"
   },
   "privateNote": {
     "message": "非公開メモ"
   },
   "sendDetails": {
-    "message": "Send の詳細",
+    "message": "Sendの詳細",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendTypeTextToShare": {
@@ -507,7 +507,7 @@
     "description": "Header for edit file send"
   },
   "deleteSendPermanentConfirmation": {
-    "message": "この Send を完全に削除してもよろしいですか?",
+    "message": "このSendを完全に削除してもよろしいですか？",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "viewItemHeaderLoginSentenceCase": {
@@ -519,7 +519,7 @@
     "description": "Header for view card item type"
   },
   "viewItemHeaderIdentitySentenceCase": {
-    "message": "ID を表示",
+    "message": "IDを表示",
     "description": "Header for view identity item type"
   },
   "viewItemHeaderNoteSentenceCase": {
@@ -569,7 +569,7 @@
     "message": "メールアドレス"
   },
   "verificationCodeTotp": {
-    "message": "認証コード (TOTP)"
+    "message": "認証コード（TOTP）"
   },
   "website": {
     "message": "ウェブサイト"
@@ -584,7 +584,7 @@
     "message": "開く"
   },
   "launchWebsite": {
-    "message": "Web サイトを起動"
+    "message": "ウェブサイトを開く"
   },
   "copyValue": {
     "message": "値のコピー",
@@ -594,7 +594,7 @@
     "message": "ウェブサイトをコピー"
   },
   "copyCustomField": {
-    "message": "$FIELD$ をコピー",
+    "message": "$FIELD$をコピー",
     "placeholders": {
       "field": {
         "content": "$1",
@@ -606,7 +606,7 @@
     "message": "クリップボードへのコピー時に最小化する"
   },
   "minimizeOnCopyToClipboardDesc": {
-    "message": "アイテムデータをクリップボードにコピーしたときに最小化します。"
+    "message": "アイテムのデータをクリップボードにコピーしたときに、アプリを最小化します。"
   },
   "toggleVisibility": {
     "message": "表示切り替え"
@@ -631,7 +631,7 @@
     "message": "セキュリティコード"
   },
   "identityName": {
-    "message": "固有名"
+    "message": "ID名"
   },
   "company": {
     "message": "会社名"
@@ -715,7 +715,7 @@
     "message": "RSA 4096-Bit"
   },
   "sshKeyGenerated": {
-    "message": "新しい SSH キーが生成されました"
+    "message": "新しいSSHキーが生成されました"
   },
   "sshKeyWrongPassword": {
     "message": "入力されたパスワードが間違っています。"
@@ -727,40 +727,40 @@
     "message": "パスワードを確認"
   },
   "enterSshKeyPasswordDesc": {
-    "message": "SSH キーのパスワードを入力します。"
+    "message": "SSHキーのパスワードを入力してください。"
   },
   "enterSshKeyPassword": {
     "message": "パスワードを入力"
   },
   "sshAgentUnlockRequired": {
-    "message": "SSH キーリクエストを承認するには、保管庫のロックを解除してください。"
+    "message": "SSHキーのリクエストを承認するには、保管庫のロックを解除してください。"
   },
   "sshAgentUnlockTimeout": {
-    "message": "SSH キーの要求がタイムアウトしました。"
+    "message": "SSHキーのリクエストがタイムアウトしました。"
   },
   "enableSshAgent": {
-    "message": "SSH エージェントを有効にする"
+    "message": "SSHエージェントを有効にする"
   },
   "enableSshAgentDesc": {
-    "message": "Bitwarden 保管庫から直接 SSH 要求に署名するために SSH エージェントを有効にします。"
+    "message": "SSHエージェントを有効にすると、Bitwarden保管庫から直接SSHリクエストに署名できます。"
   },
   "enableSshAgentHelp": {
-    "message": "SSH エージェントとは、Bitwarden 保管庫から直接 SSH リクエストに署名できる、開発者を対象としたサービスです。"
+    "message": "SSHエージェントは、Bitwarden保管庫から直接SSHリクエストに署名できる開発者向けのサービスです。"
   },
   "sshAgentPromptBehavior": {
-    "message": "SSH エージェントを使用する際に認証を要求する"
+    "message": "SSHエージェントの使用時に承認を求める"
   },
   "sshAgentPromptBehaviorDesc": {
-    "message": "SSH エージェントの認証要求の処理方法を選択します。"
+    "message": "SSHエージェントの承認リクエストの処理方法を選択します。"
   },
   "sshAgentPromptBehaviorHelp": {
-    "message": "SSH 認証情報を記憶する"
+    "message": "SSHの承認を記憶する"
   },
   "sshAgentPromptBehaviorAlways": {
-    "message": "常に表示する"
+    "message": "常に確認する"
   },
   "sshAgentPromptBehaviorNever": {
-    "message": "表示しない"
+    "message": "確認しない"
   },
   "sshAgentPromptBehaviorRememberUntilLock": {
     "message": "保管庫がロックされるまで記憶する"
@@ -769,13 +769,13 @@
     "message": "プレミアム会員専用"
   },
   "premiumRequiredDesc": {
-    "message": "この機能はプレミアムメンバー専用です。"
+    "message": "この機能はプレミアム会員専用です。"
   },
   "syncWithBrowser": {
     "message": "ブラウザーと同期"
   },
   "acquireCookieSpeedbumpContent": {
-    "message": "$VAULTURL$ に接続するには、Bitwarden アプリで既定のブラウザを同期する必要があります。ブラウザーが同期されると、このアプリにリダイレクトされます。",
+    "message": "$VAULTURL$に接続するには、既定のブラウザーをBitwardenアプリと同期する必要があります。同期が完了すると、自動的にこのアプリに戻ります。",
     "description": "A speedbump message (dialog) shown when the user needs to sync with the browser to acquire an SSO cookie.",
     "placeholders": {
       "vaultUrl": {
@@ -797,24 +797,24 @@
     "message": "復号エラー"
   },
   "couldNotDecryptVaultItem": {
-    "message": "Bitwarden は以下に示す保管庫アイテムを復号できませんでした。Bitwarden カスタマー サポートに連絡し、以下に示すアイテム ID を提供して、復元できるか確認してください。"
+    "message": "以下の保管庫アイテムを復号できませんでした。復元できるか確認するため、下記のアイテムIDを添えてBitwardenカスタマーサポートにお問い合わせください。"
   },
   "couldNotDecryptVaultItems": {
-    "message": "Bitwarden は以下に示す保管庫アイテムを復号できませんでした。Bitwarden カスタマー サポートに連絡し、以下に示すアイテム ID を提供して、復元できるか確認してください。"
+    "message": "以下の保管庫アイテムを復号できませんでした。復元できるか確認するため、下記のアイテムIDを添えてBitwardenカスタマーサポートにお問い合わせください。"
   },
   "itemId": {
-    "message": "アイテム ID",
+    "message": "アイテムID",
     "description": "Label for a field listing the unique identifier of a single vault item."
   },
   "itemIds": {
-    "message": "アイテム ID",
+    "message": "アイテムID",
     "description": "Label for a field listing the unique identifiers of multiple vault items."
   },
   "copyId": {
-    "message": "ID をコピー"
+    "message": "IDをコピー"
   },
   "copyAllIds": {
-    "message": "すべての ID をコピー"
+    "message": "すべてのIDをコピー"
   },
   "january": {
     "message": "1月"
@@ -853,7 +853,7 @@
     "message": "12月"
   },
   "ex": {
-    "message": "例:",
+    "message": "例：",
     "description": "Short abbreviation for 'example'."
   },
   "title": {
@@ -914,7 +914,7 @@
     "message": "住所3"
   },
   "cityTown": {
-    "message": "市町村"
+    "message": "市区町村"
   },
   "stateProvince": {
     "message": "都道府県"
@@ -944,46 +944,46 @@
     "message": "情報を編集"
   },
   "editAccess": {
-    "message": "Edit access"
+    "message": "アクセス権を編集"
   },
   "authenticatorKeyTotp": {
-    "message": "認証キー (TOTP)"
+    "message": "認証キー（TOTP）"
   },
   "authenticatorKey": {
     "message": "認証キー"
   },
   "authenticatorKeyDescription": {
-    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+    "message": "Bitwardenに認証キーを保存しておけば、デバイスの紛失や盗難に遭っても安全です。プレミアムでは、内蔵のTOTPコード生成機能を利用できます。"
   },
   "deleteAuthenticatorKey": {
-    "message": "Delete authenticator key"
+    "message": "認証キーを削除"
   },
   "deleteAuthenticatorKeyConfirmation": {
-    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+    "message": "このログインアイテムから認証キーが完全に削除されます。削除すると、TOTPコードは生成されなくなります。"
   },
   "totpCode": {
-    "message": "TOTP code"
+    "message": "TOTPコード"
   },
   "totpCodeInactive": {
-    "message": "TOTP code is inactive until you add an authenticator key."
+    "message": "認証キーを追加するまで、TOTPコードは無効です。"
   },
   "upgradeToUnlockBuiltInTotpCodes": {
-    "message": "Upgrade to unlock built-in TOTP codes."
+    "message": "内蔵TOTPコードを利用するにはアップグレードしてください。"
   },
   "totpUpgradeTitle": {
-    "message": "Log in faster with built-in codes"
+    "message": "内蔵コードですばやくログイン"
   },
   "totpUpgradeDescription": {
-    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
+    "message": "プレミアムなら、保管庫内のログイン情報にTOTP認証コードを追加できます。別の認証アプリは不要です。"
   },
   "autofillOptions": {
     "message": "自動入力のオプション"
   },
   "websiteUri": {
-    "message": "ウェブサイト (URI)"
+    "message": "ウェブサイト（URI）"
   },
   "websiteUriCount": {
-    "message": "ウェブサイト (URI) $COUNT$",
+    "message": "ウェブサイト（URI）$COUNT$",
     "description": "Label for an input field that contains a website URI. The input field is part of a list of fields, and the count indicates the position of the field in the list.",
     "placeholders": {
       "count": {
@@ -997,7 +997,7 @@
     "description": "Label for a field that shows an application installed on the computer that the item is paired with. Also the menu option that adds one."
   },
   "desktopAppCount": {
-    "message": "Desktop app $COUNT$",
+    "message": "デスクトップアプリ$COUNT$",
     "description": "Label for a field that shows an application installed on the computer that the item is paired with. The field is part of a list of fields, and the count indicates the position of the field in the list.",
     "placeholders": {
       "count": {
@@ -1007,11 +1007,11 @@
     }
   },
   "invalidAppPairing": {
-    "message": "Invalid app pairing",
+    "message": "無効なアプリペアリング",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
   },
   "unsupportedAppPairing": {
-    "message": "Unsupported app pairing",
+    "message": "非対応のアプリペアリング",
     "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
@@ -1027,7 +1027,7 @@
     "message": "ウェブサイトを削除"
   },
   "deleteCustomField": {
-    "message": "$LABEL$ を削除",
+    "message": "$LABEL$を削除",
     "placeholders": {
       "label": {
         "content": "$1",
@@ -1072,7 +1072,7 @@
     "message": "フィールドを編集"
   },
   "editFieldLabel": {
-    "message": "$LABEL$ を編集",
+    "message": "$LABEL$を編集",
     "placeholders": {
       "label": {
         "content": "$1",
@@ -1093,19 +1093,19 @@
     "message": "追加"
   },
   "textHelpText": {
-    "message": "秘密の質問などのデータには、テキストフィールドを使用します"
+    "message": "秘密の質問などのデータには、テキストフィールドを使用します。"
   },
   "hiddenHelpText": {
-    "message": "パスワードのような機密データには、非表示フィールドを使用します"
+    "message": "パスワードのような機密データには、非表示フィールドを使用します。"
   },
   "checkBoxHelpText": {
-    "message": "「メールアドレスを記憶する」などのフォームのチェックボックスを自動入力する場合は、チェックボックスを使用します"
+    "message": "フォーム上のチェックボックス（「メールアドレスを記憶する」など）を自動入力するときに使用します。"
   },
   "linkedHelpText": {
     "message": "ウェブサイトで自動入力できない場合、ユーザー名・パスワードに紐付くフィールドをここで指定できます。"
   },
   "linkedFieldLabelHelpText": {
-    "message": "フィールドの HTML ID、名前、aria-label、またはプレースホルダを入力してください。"
+    "message": "フィールドのHTML id、name、aria-label、またはプレースホルダーを入力してください。"
   },
   "folder": {
     "message": "フォルダー"
@@ -1161,7 +1161,7 @@
     "message": "アイテムの削除"
   },
   "deleteItemsCount": {
-    "message": "$COUNT$ 個のアイテムを削除",
+    "message": "$COUNT$個のアイテムを削除",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -1170,16 +1170,16 @@
     }
   },
   "deleteItemDesc": {
-    "message": "このアイテムはあなたのゴミ箱に送信されます。30日後に完全に削除されます。"
+    "message": "このアイテムはごみ箱に移動します。30日後に完全に削除されます。"
   },
   "deleteItemsDesc": {
-    "message": "これらのアイテムはあなたのゴミ箱に送られます。30日後に完全に削除されます。"
+    "message": "これらのアイテムはごみ箱に移動します。30日後に完全に削除されます。"
   },
   "deleteItemPermanently": {
     "message": "アイテムを完全に削除"
   },
   "deleteItemsPermanentlyCount": {
-    "message": "$COUNT$ 件のアイテムを完全に削除",
+    "message": "$COUNT$個のアイテムを完全に削除",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -1188,13 +1188,13 @@
     }
   },
   "deleteItemPermanentlyDesc": {
-    "message": "アイテムを復元することはできません。"
+    "message": "このアイテムは復元できません。"
   },
   "deleteItemsPermanentlyDesc": {
-    "message": "アイテムを復元することはできません。"
+    "message": "これらのアイテムは復元できません。"
   },
   "deleteSelection": {
-    "message": "選択箇所を削除"
+    "message": "選択項目を削除"
   },
   "deleteFolder": {
     "message": "フォルダーの削除"
@@ -1203,7 +1203,7 @@
     "message": "添付ファイルの削除"
   },
   "deleteAttachmentName": {
-    "message": "添付ファイル $NAME$ を削除",
+    "message": "添付ファイル「$NAME$」を削除",
     "placeholders": {
       "name": {
         "content": "$1",
@@ -1212,7 +1212,7 @@
     }
   },
   "downloadAttachmentName": {
-    "message": "$NAME$ をダウンロード",
+    "message": "$NAME$をダウンロード",
     "placeholders": {
       "name": {
         "content": "$1",
@@ -1221,7 +1221,7 @@
     }
   },
   "deleteItemConfirmation": {
-    "message": "このアイテムを削除してもよろしいですか?"
+    "message": "このアイテムをごみ箱に移動してもよろしいですか？"
   },
   "deletedItem": {
     "message": "ごみ箱に移動しました"
@@ -1230,10 +1230,10 @@
     "message": "アイテムを削除できませんでした。"
   },
   "restrictedItemChangeRefused": {
-    "message": "このアイテムは制限されています。変更を保存できませんでした。"
+    "message": "このアイテムは制限されています。変更は保存されませんでした。"
   },
   "controlledAccess": {
-    "message": "Controlled access"
+    "message": "アクセス制御"
   },
   "overwritePasswordConfirmation": {
     "message": "現在のパスワードを上書きしてもよろしいですか?"
@@ -1255,7 +1255,7 @@
     "message": "フォルダーの編集"
   },
   "editFolderNamed": {
-    "message": "$NAME$ を編集",
+    "message": "$NAME$を編集",
     "placeholders": {
       "name": {
         "content": "$1",
@@ -1264,7 +1264,7 @@
     }
   },
   "deleteFolderNamed": {
-    "message": "$NAME$ を削除",
+    "message": "$NAME$を削除",
     "placeholders": {
       "name": {
         "content": "$1",
@@ -1279,10 +1279,10 @@
     "message": "パスワードのコピー"
   },
   "regenerateSshKey": {
-    "message": "SSH キーを再生成"
+    "message": "SSHキーを再生成"
   },
   "copySshPrivateKey": {
-    "message": "SSH 秘密鍵をコピー"
+    "message": "SSH秘密鍵をコピー"
   },
   "copyPassphrase": {
     "message": "パスフレーズをコピー",
@@ -1292,7 +1292,7 @@
     "message": "URI のコピー"
   },
   "copyVerificationCodeTotp": {
-    "message": "認証コード (TOTP) をコピー"
+    "message": "認証コード（TOTP）をコピー"
   },
   "copyPrivateKey": {
     "message": "秘密鍵をコピー"
@@ -1322,7 +1322,7 @@
     "description": "deprecated. Use numbersLabel instead."
   },
   "specialCharacters": {
-    "message": "特殊文字（!@#$%^&*)"
+    "message": "特殊文字（!@#$%^&*）"
   },
   "include": {
     "message": "含む",
@@ -1367,7 +1367,7 @@
     "description": "Make the first letter of a word uppercase."
   },
   "includeNumber": {
-    "message": "数字を含む"
+    "message": "数字を含める"
   },
   "close": {
     "message": "閉じる"
@@ -1376,7 +1376,7 @@
     "message": "数字の最小数"
   },
   "minSpecial": {
-    "message": "記号の最小数",
+    "message": "特殊文字の最小数",
     "description": "Minimum Special Characters"
   },
   "ambiguous": {
@@ -1404,13 +1404,13 @@
     "message": "この添付ファイルを削除してよろしいですか？"
   },
   "attachmentSaved": {
-    "message": "添付ファイルを保存しました。"
+    "message": "添付ファイルを保存しました"
   },
   "addAttachment": {
     "message": "添付ファイルを追加"
   },
   "itemsTransferred": {
-    "message": "アイテムを移行しました"
+    "message": "アイテムを転送しました"
   },
   "fixEncryption": {
     "message": "暗号化を修正"
@@ -1422,7 +1422,7 @@
     "message": "添付ファイルを更新しました"
   },
   "maxFileSizeSansPunctuation": {
-    "message": "ファイルサイズの上限は 500MB です"
+    "message": "ファイルサイズの上限は500MBです"
   },
   "file": {
     "message": "ファイル"
@@ -1434,13 +1434,13 @@
     "message": "ファイルを選択してください。"
   },
   "selectFileUnsupportedType": {
-    "message": "That file type isn't accepted for this source. Choose a different file"
+    "message": "このソースではそのファイル形式は使用できません。別のファイルを選択してください"
   },
   "pasteContentRequired": {
-    "message": "Paste the exported content"
+    "message": "エクスポートした内容を貼り付けてください"
   },
   "fileTypeNotSupported": {
-    "message": "This file type isn't supported. Select a $TYPES$ file",
+    "message": "このファイル形式はサポートされていません。$TYPES$ファイルを選択してください",
     "placeholders": {
       "types": {
         "content": "$1",
@@ -1449,19 +1449,19 @@
     }
   },
   "pasteContentFormatMismatch": {
-    "message": "The pasted content doesn't match the selected format"
+    "message": "貼り付けた内容が選択した形式と一致しません"
   },
   "errorReadingFile": {
-    "message": "The selected file could not be read"
+    "message": "選択したファイルを読み込めませんでした"
   },
   "maxFileSize": {
     "message": "最大ファイルサイズは500MBです。"
   },
   "legacyEncryptionUnsupported": {
-    "message": "従来の暗号化はサポートされていません。アカウントを復元するにはサポートにお問い合わせください。"
+    "message": "従来の暗号化はサポートが終了しました。アカウントを復元するにはサポートにお問い合わせください。"
   },
   "editedFolder": {
-    "message": "フォルダーを編集しました"
+    "message": "フォルダーを保存しました"
   },
   "addedFolder": {
     "message": "フォルダーを追加しました"
@@ -1482,7 +1482,7 @@
     "message": "フォルダーを削除しました"
   },
   "deleteFoldersCount": {
-    "message": "$COUNT$ 個のフォルダーを削除",
+    "message": "$COUNT$個のフォルダーを削除",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -1491,7 +1491,7 @@
     }
   },
   "deleteFolderDescription": {
-    "message": "$NAME$ フォルダーを削除すると、適用されているすべてのアイテムから削除されます。アイテム自体は削除されません。",
+    "message": "「$NAME$」フォルダーを削除すると、設定されているすべてのアイテムから解除されます。アイテム自体は削除されません。",
     "placeholders": {
       "name": {
         "content": "$1",
@@ -1500,7 +1500,7 @@
     }
   },
   "deleteFoldersDescription": {
-    "message": "これらのフォルダーを削除すると、適用されているすべてのアイテムから削除されます。アイテム自体は削除されません。"
+    "message": "これらのフォルダーを削除すると、設定されているすべてのアイテムから解除されます。アイテム自体は削除されません。"
   },
   "loginOrCreateNewAccount": {
     "message": "安全なデータ保管庫へアクセスするためにログインまたはアカウントを作成してください。"
@@ -1509,7 +1509,7 @@
     "message": "アカウントの作成"
   },
   "newToBitwarden": {
-    "message": "Bitwarden は初めてですか？"
+    "message": "Bitwardenは初めてですか？"
   },
   "setAStrongPassword": {
     "message": "強力なパスワードを設定する"
@@ -1521,7 +1521,7 @@
     "message": "ログイン"
   },
   "loginPageEmailEntryScreenTitle": {
-    "message": "Bitwarden にログイン"
+    "message": "Bitwardenにログイン"
   },
   "enterTheCodeSentToYourEmail": {
     "message": "メールアドレスに送信されたコードを入力してください"
@@ -1530,7 +1530,7 @@
     "message": "認証アプリに表示されているコードを入力してください"
   },
   "pressYourYubiKeyToAuthenticate": {
-    "message": "YubiKey を押して認証してください"
+    "message": "YubiKeyを押して認証してください"
   },
   "logInWithPasskey": {
     "message": "パスキーでログイン"
@@ -1542,7 +1542,7 @@
     "message": "シングルサインオンを使用する"
   },
   "yourOrganizationRequiresSingleSignOn": {
-    "message": "あなたの組織ではシングルサインオン (SSO) を使用する必要があります。"
+    "message": "所属する組織では、シングルサインオン（SSO）が必要です。"
   },
   "submit": {
     "message": "送信"
@@ -1557,10 +1557,10 @@
     "message": "マスターパスワードのヒントは、パスワードを忘れた場合に役立ちます。"
   },
   "reTypeMasterPass": {
-    "message": "新しいパスワードを再入力"
+    "message": "マスターパスワードを再入力"
   },
   "masterPassHint": {
-    "message": "マスターパスワードのヒント (省略可能)"
+    "message": "マスターパスワードのヒント（省略可能）"
   },
   "masterPassHintText": {
     "message": "パスワードを忘れた場合、パスワードのヒントをメールに送信できます。 最大文字数：$CURRENT$/$MAXIMUM$",
@@ -1676,10 +1676,10 @@
     "message": "予期せぬエラーが発生しました。"
   },
   "unexpectedErrorShort": {
-    "message": "予期しないエラーが発生しました"
+    "message": "予期しないエラー"
   },
   "closeThisBitwardenWindow": {
-    "message": "Bitwarden ウィンドウを閉じてもう一度やり直してください。"
+    "message": "このBitwardenウィンドウを閉じてもう一度お試しください。"
   },
   "itemInformation": {
     "message": "アイテム情報"
@@ -1719,7 +1719,7 @@
     "message": "認証コードが間違っています"
   },
   "invalidEmailOrVerificationCode": {
-    "message": "無効なメールアドレスか認証コードです"
+    "message": "メールアドレスまたは確認コードが無効です"
   },
   "continue": {
     "message": "続行"
@@ -1734,7 +1734,7 @@
     }
   },
   "dontAskAgainOnThisDeviceFor30Days": {
-    "message": "このデバイスで30日間再表示しない"
+    "message": "このデバイスでは30日間確認しない"
   },
   "selectAnotherMethod": {
     "message": "別の方法を選択",
@@ -1767,7 +1767,7 @@
     "description": "'Duo Security' and 'Duo Mobile' are product names and should not be translated."
   },
   "duoOrganizationDesc": {
-    "message": "組織の Duo Security を Duo Mobile アプリや SMS、電話、U2F セキュリティーキーを使用して認証します。",
+    "message": "Duo Mobileアプリ、SMS、電話、またはU2Fセキュリティキーを使って、組織のDuo Securityで認証します。",
     "description": "'Duo Security' and 'Duo Mobile' are product names and should not be translated."
   },
   "verifyYourIdentity": {
@@ -1783,7 +1783,7 @@
     "message": "FIDO2 WebAuthn"
   },
   "webAuthnDesc": {
-    "message": "アカウントにアクセスするには、WebAuthn 対応のセキュリティキーを使用してください。"
+    "message": "アカウントにアクセスするには、WebAuthn対応のセキュリティキーを使用してください。"
   },
   "emailTitle": {
     "message": "メールアドレス"
@@ -1792,10 +1792,10 @@
     "message": "メールアドレスに送信されたコードを入力してください。"
   },
   "loginUnavailable": {
-    "message": "ログインできません。"
+    "message": "ログインできません"
   },
   "noTwoStepProviders": {
-    "message": "このアカウントは2段階認証が有効ですが、このブラウザに対応した2段階認証プロパイダが一つも設定されていません。"
+    "message": "このアカウントでは2段階認証が有効ですが、設定されている2段階認証プロバイダーはいずれもこのデバイスに対応していません。"
   },
   "noTwoStepProviders2": {
     "message": "より幅広い端末に対応した認証プロパイダを追加してください。"
@@ -1807,7 +1807,7 @@
     "message": "2段階認証の方法を選択"
   },
   "selfHostedEnvironment": {
-    "message": "セルフホスティング環境"
+    "message": "自己ホスト型環境"
   },
   "selfHostedBaseUrlHint": {
     "message": "オンプレミスホストした Bitwarden のベース URL を指定してください。例: https://bitwarden.company.com"
@@ -1819,7 +1819,7 @@
     "message": "ベース サーバー URL または少なくとも 1 つのカスタム環境を追加する必要があります。"
   },
   "selfHostedEnvMustUseHttps": {
-    "message": "URL は HTTPS を使用する必要があります。"
+    "message": "URLにはHTTPSを使用する必要があります。"
   },
   "customEnvironment": {
     "message": "カスタム環境"
@@ -1834,29 +1834,29 @@
     "message": "認証セッションの有効期限が切れました。ログイン操作を最初からやり直してください。"
   },
   "selfHostBaseUrl": {
-    "message": "自己ホスト型サーバーの URL",
+    "message": "自己ホスト型サーバーのURL",
     "description": "Label for field requesting a self-hosted integration service URL"
   },
   "apiUrl": {
-    "message": "API サーバー URL"
+    "message": "APIサーバーURL"
   },
   "webVaultUrl": {
-    "message": "ウェブ保管庫サーバー URL"
+    "message": "ウェブ保管庫サーバーURL"
   },
   "identityUrl": {
-    "message": "ID サーバー URL"
+    "message": "IDサーバーURL"
   },
   "notificationsUrl": {
-    "message": "通知サーバー URL"
+    "message": "通知サーバーURL"
   },
   "iconsUrl": {
-    "message": "アイコンサーバー URL"
+    "message": "アイコンサーバーURL"
   },
   "sendUrl": {
-    "message": "サーバーの URL を送信"
+    "message": "SendサーバーURL"
   },
   "environmentSaved": {
-    "message": "環境 URL を保存しました。"
+    "message": "環境URLを保存しました"
   },
   "ok": {
     "message": "OK"
@@ -1882,11 +1882,20 @@
   "updateEncryptionSettingsTitle": {
     "message": "暗号化設定を更新する"
   },
+  "dataRecoveryRequiredDesc": {
+    "message": "暗号化設定を更新する前に、保管庫の確認が必要です。診断を実行して問題を特定し、修復してください。"
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "一部のデータの状態により、現時点ではアップグレードできません。"
+  },
+  "openWebApp": {
+    "message": "ウェブアプリを開く"
+  },
   "updateEncryptionSettingsDesc": {
     "message": "新しく推奨される暗号化設定により、アカウントのセキュリティが向上します。今すぐ更新するには、マスターパスワードを入力してください。"
   },
   "rotateAccountEncKey": {
-    "message": "アカウントの暗号化キーをローテーションする"
+    "message": "アカウントの暗号化キーもローテーションする"
   },
   "impactOfRotatingYourEncryptionKey": {
     "message": "暗号化キーのローテーションによる影響"
@@ -1898,10 +1907,10 @@
     "message": "暗号化キーをローテーションする"
   },
   "rotateEncKeyConfirmation": {
-    "message": "暗号化キーをローテーションしてよろしいですか？"
+    "message": "暗号化キーをローテーションしてもよろしいですか？"
   },
   "updateEncryptionKeyWarning": {
-    "message": "暗号化キーを更新した後は、現在使用中のすべての Bitwarden アプリケーション (モバイルアプリやブラウザー拡張機能など) からログアウトして再ログインする必要があります。ログアウトして再ログインしない場合 (新しい暗号化キーがダウンロードされない場合)、データ破損が発生する可能性があります。自動ログアウトを試みますが、遅れる場合があります。"
+    "message": "暗号化キーを更新した後は、現在使用中のすべてのBitwardenアプリ（モバイルアプリやブラウザー拡張機能など）からログアウトして再ログインする必要があります。ログアウトと再ログインを行わないと新しい暗号化キーがダウンロードされず、データが破損するおそれがあります。自動的にログアウトを試みますが、反映が遅れる場合があります。"
   },
   "updateEncryptionKeyAccountExportWarning": {
     "message": "保存済みのアカウント制限付きエクスポートは無効になります。"
@@ -1916,7 +1925,7 @@
     "message": "設定を更新"
   },
   "featureUnavailable": {
-    "message": "サービスが利用できません"
+    "message": "機能を利用できません"
   },
   "loggedOut": {
     "message": "ログアウトしました"
@@ -1964,7 +1973,7 @@
     "message": "保管庫をロック"
   },
   "passwordGenerator": {
-    "message": "パスワード生成ツール"
+    "message": "パスワードジェネレーター"
   },
   "contactUs": {
     "message": "お問い合わせ"
@@ -1991,7 +2000,7 @@
     "message": "マスターパスワードの変更"
   },
   "fingerprintPhrase": {
-    "message": "パスフレーズ",
+    "message": "フィンガープリントフレーズ",
     "description": "A 'fingerprint phrase' is a unique word phrase (similar to a passphrase) that a user can use to authenticate their public key with another user, for the purposes of sharing."
   },
   "yourAccountsFingerprint": {
@@ -2005,7 +2014,7 @@
     "message": "モバイルアプリを取得"
   },
   "getBrowserExtension": {
-    "message": "ブラウザの拡張機能を取得"
+    "message": "ブラウザー拡張機能を取得"
   },
   "syncingComplete": {
     "message": "同期が完了しました"
@@ -2014,7 +2023,7 @@
     "message": "同期に失敗しました"
   },
   "yourVaultIsLocked": {
-    "message": "保管庫がロックされています。開くにはマスターパスワードを入力してください。"
+    "message": "保管庫がロックされています。続行するには本人確認を行ってください。"
   },
   "yourAccountIsLocked": {
     "message": "アカウントがロックされています"
@@ -2032,7 +2041,7 @@
     "message": "ロック解除"
   },
   "loggedInAsOn": {
-    "message": "$HOSTNAME$ の $EMAIL$ としてログインしました。",
+    "message": "$HOSTNAME$に$EMAIL$としてログインしました。",
     "placeholders": {
       "email": {
         "content": "$1",
@@ -2048,7 +2057,7 @@
     "message": "マスターパスワードが間違っています"
   },
   "invalidMasterPasswordConfirmEmailAndHost": {
-    "message": "マスターパスワードが正しくありません。メールアドレスが正しく、アカウントが $HOST$ で作成されたことを確認してください。",
+    "message": "マスターパスワードが正しくありません。メールアドレスが正しいこと、およびアカウントが$HOST$で作成されたことを確認してください。",
     "placeholders": {
       "host": {
         "content": "$1",
@@ -2057,7 +2066,7 @@
     }
   },
   "twoStepLoginConfirmation": {
-    "message": "2段階認証を使うと、ログイン時にセキュリティキーや認証アプリ、SMS、電話やメールでの認証を必要にすることでアカウントをさらに安全に出来ます。2段階認証は bitwarden.com ウェブ保管庫で有効化できます。ウェブサイトを開きますか？"
+    "message": "2段階認証では、ログイン時にセキュリティキー、認証アプリ、SMS、電話、またはメールによる確認が必要となり、アカウントをより安全に保護できます。2段階認証はbitwarden.comのウェブ保管庫で設定できます。ウェブサイトを開きますか？"
   },
   "twoStepLogin": {
     "message": "2段階認証"
@@ -2069,7 +2078,7 @@
     "message": "タイムアウト"
   },
   "vaultTimeoutDesc": {
-    "message": "保管庫がタイムアウトし、選択したアクションを実行するタイミングを選択します。"
+    "message": "保管庫のタイムアウト動作を実行するタイミングを選択します。"
   },
   "immediately": {
     "message": "すぐに"
@@ -2105,13 +2114,13 @@
     "message": "4時間"
   },
   "onIdle": {
-    "message": "アイドル時"
+    "message": "システムアイドル時"
   },
   "onSleep": {
-    "message": "スリープ時"
+    "message": "システムスリープ時"
   },
   "onLocked": {
-    "message": "ロック時"
+    "message": "システムロック時"
   },
   "onRestart": {
     "message": "再起動時"
@@ -2131,28 +2140,34 @@
     "description": "Clipboard is the operating system thing where you copy/paste data to on your device."
   },
   "showIconsChangePasswordUrls": {
-    "message": "ウェブサイトのアイコンを表示し、パスワード変更 URL を取得する"
+    "message": "ウェブサイトのアイコンを表示し、パスワード変更URLを取得する"
+  },
+  "showIconsChangePasswordUrlsDesc": {
+    "message": "保存済みのログインURIを使用して、アイコンやパスワード変更URLを取得します。情報が収集・保存されることはありません。"
+  },
+  "showQuickCopyActionsInVaultDesc": {
+    "message": "アイテムの横に、ユーザー名・パスワード・認証コードをコピーするボタンを表示します。"
   },
   "showQuickCopyActionsInVault": {
-    "message": "保管庫にクイック コピー操作を表示"
+    "message": "保管庫にクイックコピー操作を表示"
   },
   "noDetailsToCopy": {
-    "message": "コピーする詳細がありません"
+    "message": "コピーできる情報がありません"
   },
   "runInBackground": {
-    "message": "Bitwarden をバックグラウンドで実行する"
+    "message": "Bitwardenをバックグラウンドで実行する"
   },
   "runInBackgroundDesc": {
-    "message": "ウィンドウを閉じても、トレイから Bitwarden にアクセスできます。SSH エージェントまたはブラウザの統合を使用している場合におすすめです。"
+    "message": "ウィンドウを閉じても、トレイからBitwardenにアクセスできます。SSHエージェントまたはブラウザー統合を使用している場合におすすめです。"
   },
   "runInBackgroundDescMac": {
-    "message": "ウィンドウを閉じても、メニューバーから Bitwarden にアクセスできます。SSH エージェントまたはブラウザの統合を使用している場合におすすめです。"
+    "message": "ウィンドウを閉じても、メニューバーからBitwardenにアクセスできます。SSHエージェントまたはブラウザー統合を使用している場合におすすめです。"
   },
   "openAtLogin": {
     "message": "ログイン時に自動的に起動"
   },
   "openAtLoginDesc": {
-    "message": "Bitwarden デスクトップアプリケーションをログイン時に自動的に起動します。"
+    "message": "Bitwardenデスクトップアプリをログイン時に自動で起動します。"
   },
   "language": {
     "message": "Language"
@@ -2161,10 +2176,10 @@
     "message": "アプリで使用する言語を変更します。再起動が必要です。"
   },
   "passkeyProvider": {
-    "message": "パスキー プロバイダー"
+    "message": "パスキープロバイダー"
   },
   "passkeyProviderDesc": {
-    "message": "Bitwarden を使って、他のアプリでパスキーの保存やログインができます。"
+    "message": "Bitwardenを使って、他のアプリでパスキーの保存やログインができます。"
   },
   "turnedOn": {
     "message": "オン"
@@ -2176,14 +2191,14 @@
     "message": "システム設定で管理"
   },
   "mayOpenSystemSettings": {
-    "message": "May open the system settings app.",
+    "message": "システム設定アプリを開く場合があります。",
     "description": "Screen reader hint for the 'Manage in system settings' link, which shows an inline prompt when possible and otherwise opens the operating system's settings app."
   },
   "theme": {
     "message": "テーマ"
   },
   "themeDesc": {
-    "message": "アプリのテーマカラーを変更します。"
+    "message": "アプリのカラーテーマを変更します。"
   },
   "dark": {
     "message": "ダーク",
@@ -2198,7 +2213,7 @@
     "description": "Copy to clipboard"
   },
   "checkForUpdates": {
-    "message": "更新を確認"
+    "message": "更新を確認…"
   },
   "version": {
     "message": "バージョン $VERSION_NUM$",
@@ -2252,7 +2267,7 @@
     "message": "メモをコピー"
   },
   "copyVerificationCode": {
-    "message": "認証コードのコピー"
+    "message": "認証コードをコピー"
   },
   "noUsername": {
     "message": "ユーザー名がありません"
@@ -2261,7 +2276,7 @@
     "message": "パスワードがありません"
   },
   "noVerificationCode": {
-    "message": "確認コードがありません"
+    "message": "認証コードがありません"
   },
   "noNumber": {
     "message": "番号がありません"
@@ -2273,7 +2288,7 @@
     "message": "ユーザー名のコピー"
   },
   "copyNumber": {
-    "message": "番号のコピー",
+    "message": "番号をコピー",
     "description": "Copy credit card number"
   },
   "copyName": {
@@ -2284,7 +2299,7 @@
     "message": "メールアドレスをコピー"
   },
   "copySecurityCode": {
-    "message": "セキュリティコードのコピー",
+    "message": "セキュリティコードをコピー",
     "description": "Copy credit card security code (CVV)"
   },
   "premiumMembership": {
@@ -2297,7 +2312,7 @@
     "message": "会員情報は bitwarden.com ウェブ保管庫で管理できます。ウェブサイトを開きますか？"
   },
   "premiumSignUpStorage": {
-    "message": "1GB の暗号化されたファイルストレージ。"
+    "message": "添付ファイル用の暗号化されたストレージ（1GB）。"
   },
   "premiumPurchase": {
     "message": "プレミアム会員に加入"
@@ -2333,7 +2348,7 @@
     "message": "生成履歴を消去"
   },
   "clearGeneratorHistoryDescription": {
-    "message": "続行すると、すべてのエントリが生成履歴から完全に削除されます。続行してもよろしいですか？"
+    "message": "続行すると、生成履歴のすべての項目が完全に削除されます。よろしいですか？"
   },
   "clear": {
     "message": "消去する",
@@ -2374,8 +2389,17 @@
   "selectRow": {
     "message": "行を選択"
   },
+  "deselectAll": {
+    "message": "すべて選択解除"
+  },
+  "selectionOptions": {
+    "message": "選択オプション"
+  },
+  "selectCurrentPage": {
+    "message": "現在のページを選択"
+  },
   "showingItemRange": {
-    "message": "$START$ - $END$ / $TOTAL$ を表示中",
+    "message": "$TOTAL$件中$START$ - $END$を表示",
     "placeholders": {
       "start": {
         "content": "$1",
@@ -2395,7 +2419,7 @@
     "message": "ページあたりの行数"
   },
   "rowsPerPageOption": {
-    "message": "ページあたり $COUNT$ 行",
+    "message": "ページあたり$COUNT$行",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -2404,7 +2428,7 @@
     }
   },
   "itemCount": {
-    "message": "$COUNT$ 個のアイテム",
+    "message": "$COUNT$個のアイテム",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -2413,7 +2437,7 @@
     }
   },
   "itemSingular": {
-    "message": "1 アイテム",
+    "message": "1個のアイテム",
     "description": "Count of exactly one item, e.g. on a folder card holding a single item."
   },
   "all": {
@@ -2426,7 +2450,7 @@
     "message": "フィルター"
   },
   "filtersSelected": {
-    "message": "$COUNT$ 個を選択中",
+    "message": "$COUNT$個を選択中",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -2444,7 +2468,7 @@
     "message": "ページへ移動"
   },
   "ofPageCount": {
-    "message": "$COUNT$ 中",
+    "message": " / $COUNT$",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -2465,11 +2489,11 @@
     }
   },
   "oneFilterResult": {
-    "message": "1 件の結果",
+    "message": "1件の結果",
     "description": "Shown above a filter menu's option list when a search matches exactly one option."
   },
   "filterResults": {
-    "message": "$COUNT$ 件の結果",
+    "message": "$COUNT$件の結果",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -2499,13 +2523,13 @@
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
   },
   "noActionsAvailable": {
-    "message": "No actions available"
+    "message": "利用可能な操作はありません"
   },
   "bulkActionsBar": {
     "message": "一括操作"
   },
   "bulkActionsBarAnnouncement": {
-    "message": "$COUNT$ 個のアイテムを選択しました。一括操作バーが画面下部に表示されています。$SHORTCUTBINDING$ を押すと、一括操作バーにフォーカスが切り替わります。",
+    "message": "$COUNT$個のアイテムを選択しました。画面下部に一括操作バーが表示されています。$SHORTCUTBINDING$を押すと、一括操作バーにフォーカスが移ります。",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -2530,7 +2554,7 @@
     "message": "縮小"
   },
   "resetZoom": {
-    "message": "拡大をリセット"
+    "message": "ズームをリセット"
   },
   "toggleFullScreen": {
     "message": "全画面表示の切り替え"
@@ -2539,7 +2563,7 @@
     "message": "再読み込み"
   },
   "toggleDevTools": {
-    "message": "開発者ツールを表示"
+    "message": "開発者ツールの表示切り替え"
   },
   "minimize": {
     "message": "最小化",
@@ -2729,10 +2753,10 @@
     "message": "アカウント制限"
   },
   "restrictCardTypeImport": {
-    "message": "カードアイテムタイプをインポートできません"
+    "message": "カードタイプのアイテムをインポートできません"
   },
   "restrictCardTypeImportDesc": {
-    "message": "組織によって設定された1つ以上のポリシーによって、保管庫にカード情報をインポートできなくなります。"
+    "message": "1つ以上の組織ポリシーにより、保管庫にカード情報をインポートできなくなっています。"
   },
   "filePasswordConfirmationMismatch": {
     "message": "「ファイルパスワード」と「ファイルパスワードの確認」が一致しません。"
@@ -2744,20 +2768,24 @@
     "message": "警告",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "情報",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "confirmVaultExport": {
-    "message": "保管庫のエクスポートの確認"
+    "message": "保管庫エクスポートの確認"
   },
   "exportUnencryptedWarningDesc": {
-    "message": "このエクスポートデータは暗号化されていない形式の保管庫データを含んでいます。メールなどのセキュリティ保護されていない方法で共有したり保管したりしないでください。使用した後はすぐに削除してください。"
+    "message": "このエクスポートデータには、暗号化されていない保管庫データが含まれています。安全ではない場所への保存や、メールなどの安全ではない経路での送信はしないでください。使用後はすぐに削除してください。"
   },
   "encExportKeyWarningDesc": {
-    "message": "このエクスポートは、アカウントの暗号化キーを使用してデータを暗号化します。 暗号化キーをローテーションした場合は、このエクスポートファイルを復号することはできなくなるため、もう一度エクスポートする必要があります。"
+    "message": "このエクスポートでは、アカウントの暗号化キーを使ってデータを暗号化します。暗号化キーをローテーションすると、このファイルは復号できなくなるため、再度エクスポートしてください。"
   },
   "encExportAccountWarningDesc": {
-    "message": "アカウント暗号化キーは各 Bitwarden ユーザーアカウントに固有であるため、暗号化されたエクスポートを別のアカウントにインポートすることはできません。"
+    "message": "アカウントの暗号化キーはBitwardenアカウントごとに固有のため、暗号化されたエクスポートデータを別のアカウントにインポートすることはできません。"
   },
   "noOrganizationsList": {
-    "message": "あなたはどの組織にも属していません。組織では他のユーザーとアイテムを安全に共有できます。"
+    "message": "どの組織にも所属していません。組織を使うと、他のユーザーとアイテムを安全に共有できます。"
   },
   "noCollectionsInList": {
     "message": "表示するコレクションがありません"
@@ -2791,55 +2819,85 @@
     "description": "PIN code. Ex. The short code (often numeric) that you use to unlock a device."
   },
   "unlockWithPin": {
-    "message": "PIN でロック解除"
+    "message": "PINでロック解除"
   },
   "setYourPinCode": {
-    "message": "Bitwarden のロックを解除するための PIN コードを設定します。アプリから完全にログアウトすると、PIN 設定はリセットされます。"
+    "message": "Bitwardenのロックを解除するためのPINコードを設定します。アプリから完全にログアウトすると、PIN設定はリセットされます。"
   },
   "pinRequired": {
-    "message": "PIN コードが必要です。"
+    "message": "PINコードが必要です。"
   },
   "invalidPin": {
-    "message": "PIN コードが間違っています。"
+    "message": "PINコードが間違っています。"
   },
   "tooManyInvalidPinEntryAttemptsLoggingOut": {
     "message": "無効な PIN 入力の試行回数が多すぎます。ログアウトします。"
   },
   "unlockWithWindowsHello": {
-    "message": "Windows Hello でロック解除"
+    "message": "Windows Helloでロック解除"
   },
   "unlockWithPolkit": {
     "message": "システム認証でロック解除"
   },
   "windowsHelloConsentMessage": {
-    "message": "Bitwarden の認証を行います。"
+    "message": "Bitwardenの認証を行います。"
   },
   "unlockWithTouchId": {
-    "message": "Touch ID でロック解除"
+    "message": "Touch IDでロック解除"
   },
   "additionalTouchIdSettings": {
     "message": "追加の Touch ID 設定"
   },
+  "vaultDisplayHeader": {
+    "message": "保管庫の表示",
+    "description": "Section heading on the device settings page for options that change how the vault is displayed."
+  },
+  "appearanceHeader": {
+    "message": "外観",
+    "description": "Section heading on the device settings page for theme and appearance options."
+  },
+  "startupHeader": {
+    "message": "起動とバックグラウンド",
+    "description": "Section heading on the device settings page for options that control launching the app at login and running in the background."
+  },
+  "settingsScopeDeviceDesc": {
+    "message": "これらの設定は、デスクトップアプリで使用するすべてのBitwardenアカウントに適用されます。"
+  },
+  "settingsScopeAccountDesc": {
+    "message": "これらの設定は、このデバイス上のアカウントにのみ適用されます。"
+  },
+  "unlockMethodsHeader": {
+    "message": "ロック解除オプション",
+    "description": "Section heading on the account security settings page for unlocking with a PIN or biometrics."
+  },
+  "requireMasterPasswordOnAppRestartDescVfo1": {
+    "message": "コンピューター上の他のアプリがBitwardenのロックを解除するのを防ぎます。",
+    "description": "Helper text under the checkbox that requires the master password when the app restarts."
+  },
+  "requireMasterPasswordOnAppRestartWarningVfo1": {
+    "message": "これをオフにすると、コンピューター上の他のアプリがBitwardenのロックを解除し、保存されたパスワードにアクセスできる可能性があります。",
+    "description": "Warning shown when the option to require the master password on app restart is turned off."
+  },
   "touchIdConsentMessage": {
-    "message": "Bitwarden の認証を行います。"
+    "message": "保管庫のロックを解除"
   },
   "autoPromptTouchId": {
-    "message": "起動時に Touch ID を要求する"
+    "message": "起動時にTouch IDを要求する"
   },
   "lockWithMasterPassOnRestart1": {
     "message": "再起動時にマスターパスワードでロック"
   },
   "requireMasterPasswordOrPinOnAppRestart": {
-    "message": "アプリの再起動時にマスター パスワードまたは PIN を要求する"
+    "message": "アプリの再起動時にマスターパスワードまたはPINを要求する"
   },
   "requireMasterPasswordOnAppRestart": {
-    "message": "アプリの再起動時にマスターパスワードを必要とする"
+    "message": "アプリの再起動時にマスターパスワードを要求する"
   },
   "requireMasterPasswordOnAppRestartDesc": {
-    "message": "This setting provides an additional layer of protection by helping prevent other applications on your computer from unlocking Bitwarden."
+    "message": "この設定を有効にすると、コンピューター上の他のアプリがBitwardenのロックを解除するのを防ぎ、保護を強化できます。"
   },
   "requireMasterPasswordOnAppRestartWarning": {
-    "message": "Unchecking this means any application on your computer may unlock Bitwarden, and access all your saved passwords."
+    "message": "このチェックを外すと、コンピューター上の他のアプリがBitwardenのロックを解除し、保存されているすべてのパスワードにアクセスできる可能性があります。"
   },
   "deleteAccount": {
     "message": "アカウントを削除"
@@ -2851,16 +2909,16 @@
     "message": "アカウントを恒久的に削除します。元に戻すことはできません。"
   },
   "deleteAccountOrganizationOwnerWarning": {
-    "message": "あなたは少なくとも 1 つの組織のオーナーです。アカウントを削除すると、あなたが唯一のオーナーである組織も削除されます。"
+    "message": "1つ以上の組織の所有者です。アカウントを削除すると、あなたが唯一の所有者である組織も削除されます。"
   },
   "cannotDeleteAccountOrganizationOwnerDesc": {
-    "message": "組織のオーナーである間はアカウントを削除できません。先に所有権を移譲するか、組織を削除してください。"
+    "message": "組織の所有者である間はアカウントを削除できません。先に所有権を移譲するか、組織を削除してください。"
   },
   "cannotDeleteAccount": {
     "message": "アカウントを削除できません"
   },
   "cannotDeleteAccountDesc": {
-    "message": "このアカウントは組織が所有しているため、操作を完了できません。詳しくは組織の管理者へご確認ください。"
+    "message": "このアカウントは組織が所有しているため、操作を完了できません。詳しくは組織の管理者にお問い合わせください。"
   },
   "accountDeleted": {
     "message": "アカウントが削除されました"
@@ -2875,16 +2933,16 @@
     "message": "メニューバーに隠す"
   },
   "selectOneCollection": {
-    "message": "最低でも一つのコレクションを選んでください。"
+    "message": "コレクションを1つ以上選択してください。"
   },
   "premiumUpdated": {
     "message": "プレミアムにアップグレードしました。"
   },
   "restore": {
-    "message": "リストア"
+    "message": "復元"
   },
   "premiumManageAlertAppStore": {
-    "message": "App Store でサブスクリプションを管理できます。今すぐ開きますか？"
+    "message": "App Storeでサブスクリプションを管理できます。今すぐ開きますか？"
   },
   "legal": {
     "message": "法的事項",
@@ -2903,10 +2961,10 @@
     "message": "変更が保存されていません"
   },
   "unsavedChangesUpdateBody": {
-    "message": "今離れると、変更は保存されません。後で更新をインストールして、ここに留まり変更を保存してください。"
+    "message": "今この画面を離れると、変更内容は保存されません。この画面に残って変更を保存できるよう、更新は後でインストールしてください。"
   },
   "installLater": {
-    "message": "あとでインストール"
+    "message": "後でインストール"
   },
   "continueWithInstall": {
     "message": "インストールを続行"
@@ -2915,16 +2973,16 @@
     "message": "複製"
   },
   "passwordGeneratorPolicyInEffect": {
-    "message": "一つ以上の組織のポリシーがパスワード生成の設定に影響しています。"
+    "message": "1つ以上の組織ポリシーがパスワード生成の設定に影響しています。"
   },
   "vaultTimeoutAction": {
     "message": "保管庫タイムアウト時のアクション"
   },
   "vaultTimeoutActionLockDesc": {
-    "message": "ロックされた保管庫にアクセスするには、マスターパスワードを再入力してください。"
+    "message": "保管庫に再びアクセスするには、マスターパスワードまたはその他のロック解除方法が必要です。"
   },
   "vaultTimeoutActionLogOutDesc": {
-    "message": "ログアウトした保管庫にアクセスするには、再認証してください。"
+    "message": "保管庫に再びアクセスするには、再認証が必要です。"
   },
   "lock": {
     "message": "ロック",
@@ -2941,7 +2999,7 @@
     "message": "このアイテムを完全に削除してもよろしいですか？"
   },
   "permanentlyDeletedItem": {
-    "message": "完全に削除されたアイテム"
+    "message": "アイテムを完全に削除しました"
   },
   "archivedItemRestored": {
     "message": "アーカイブされたアイテムを復元しました"
@@ -2950,10 +3008,10 @@
     "message": "アーカイブされたアイテムを復元しました"
   },
   "restoredItem": {
-    "message": "リストアされたアイテム"
+    "message": "アイテムを復元しました"
   },
   "restoredItems": {
-    "message": "アイテムが復元されました"
+    "message": "アイテムを復元しました"
   },
   "permanentlyDelete": {
     "message": "完全に削除"
@@ -2962,25 +3020,25 @@
     "message": "アイテムを完全に削除しました"
   },
   "deletedItems": {
-    "message": "ゴミ箱に送られたアイテム"
+    "message": "アイテムをごみ箱に移動しました"
   },
   "deletedCollections": {
-    "message": "削除されたコレクション"
+    "message": "コレクションを削除しました"
   },
   "itemAddedToFolder": {
-    "message": "Item added to folder"
+    "message": "アイテムをフォルダーに追加しました"
   },
   "itemsAddedToFolder": {
-    "message": "Items added to folder"
+    "message": "アイテムをフォルダーに追加しました"
   },
   "itemNowHasNoFolder": {
-    "message": "Item now has no folder"
+    "message": "アイテムからフォルダーを解除しました"
   },
   "itemsNowHaveNoFolder": {
-    "message": "Items now have no folder"
+    "message": "アイテムからフォルダーを解除しました"
   },
   "vaultTimeoutLogOutConfirmation": {
-    "message": "ログアウトすると保管庫へのすべてのアクセスが制限され、タイムアウト期間後にオンライン認証が必要になります。 この設定を使用してもよろしいですか？"
+    "message": "ログアウトすると保管庫に一切アクセスできなくなり、タイムアウト後はオンライン認証が必要になります。この設定を使用してもよろしいですか？"
   },
   "vaultTimeoutLogOutConfirmationTitle": {
     "message": "タイムアウトアクションの確認"
@@ -3012,7 +3070,7 @@
     "message": "カード情報"
   },
   "cardBrandDetails": {
-    "message": "$BRAND$ の詳細",
+    "message": "$BRAND$の詳細",
     "placeholders": {
       "brand": {
         "content": "$1",
@@ -3024,7 +3082,7 @@
     "message": "認証方法の詳細"
   },
   "copyTOTP": {
-    "message": "認証キー (TOTP) をコピー "
+    "message": "認証キー（TOTP）をコピー"
   },
   "copyNotes": {
     "message": "メモをコピー"
@@ -3033,10 +3091,10 @@
     "message": "2段階認証をシームレスにする"
   },
   "totpHelper": {
-    "message": "Bitwarden は 2 段階認証コードを保存・入力できます。この欄にキーをコピーして貼り付けてください。"
+    "message": "Bitwardenは2段階認証コードを保存・自動入力できます。この欄にキーをコピーして貼り付けてください。"
   },
   "totpHelperWithCapture": {
-    "message": "Bitwarden は 2 段階認証コードを保存・入力できます。カメラアイコンを選択して、このウェブサイトの認証 QR コードのスクリーンショットを撮るか、キーをコピーしてこのフィールドに貼り付けてください。"
+    "message": "Bitwardenは2段階認証コードを保存・自動入力できます。カメラアイコンを選択してこのウェブサイトの認証QRコードのスクリーンショットを撮るか、キーをコピーしてこの欄に貼り付けてください。"
   },
   "premium": {
     "message": "プレミアム",
@@ -3046,10 +3104,10 @@
     "message": "無料の組織は添付ファイルを使用できません"
   },
   "singleFieldNeedsAttention": {
-    "message": "1フィールドは注意が必要です。"
+    "message": "1つのフィールドを確認してください。"
   },
   "multipleFieldsNeedAttention": {
-    "message": "$COUNT$ フィールドは注意が必要です。",
+    "message": "$COUNT$個のフィールドを確認してください。",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -3061,7 +3119,7 @@
     "message": "期限切れのカード"
   },
   "cardExpiredMessage": {
-    "message": "カードの更新があった場合、カード情報を更新してください"
+    "message": "カードを更新した場合は、カード情報を更新してください"
   },
   "verificationRequired": {
     "message": "認証が必要です",
@@ -3077,10 +3135,10 @@
     "message": "新しいマスターパスワードの確認"
   },
   "masterPasswordPolicyInEffect": {
-    "message": "組織が求めるマスターパスワードの要件："
+    "message": "組織ポリシーにより、マスターパスワードは次の要件を満たす必要があります："
   },
   "policyInEffectMinComplexity": {
-    "message": "複雑度は最低$SCORE$",
+    "message": "複雑度は$SCORE$以上",
     "placeholders": {
       "score": {
         "content": "$1",
@@ -3089,7 +3147,7 @@
     }
   },
   "policyInEffectMinLength": {
-    "message": "長さは最低$LENGTH$",
+    "message": "長さは$LENGTH$文字以上",
     "placeholders": {
       "length": {
         "content": "$1",
@@ -3098,16 +3156,16 @@
     }
   },
   "policyInEffectUppercase": {
-    "message": "大文字が最低１つ必要"
+    "message": "大文字を1つ以上含む"
   },
   "policyInEffectLowercase": {
-    "message": "小文字が最低１つ必要"
+    "message": "小文字を1つ以上含む"
   },
   "policyInEffectNumbers": {
-    "message": "数字が最低１つ必要"
+    "message": "数字を1つ以上含む"
   },
   "policyInEffectSpecial": {
-    "message": "次の記号から１つ以上：$CHARS$",
+    "message": "次の特殊文字を1つ以上含む：$CHARS$",
     "placeholders": {
       "chars": {
         "content": "$1",
@@ -3116,13 +3174,13 @@
     }
   },
   "masterPasswordPolicyRequirementsNotMet": {
-    "message": "新しいマスターパスワードは最低要件を満たしていません。"
+    "message": "新しいマスターパスワードがポリシー要件を満たしていません。"
   },
   "changePasswordDelegationMasterPasswordPolicyInEffect": {
-    "message": "組織ポリシーの要件を満たすためにマスターパスワードが必要です:"
+    "message": "組織ポリシーにより、マスターパスワードは次の要件を満たす必要があります："
   },
   "receiveMarketingEmails": {
-    "message": "メールで Bitwarden から最新情報を受け取りましょう。"
+    "message": "Bitwardenからの最新情報をメールで受け取る"
   },
   "unsubscribe": {
     "message": "配信停止"
@@ -3137,7 +3195,7 @@
     "message": "と"
   },
   "acceptPolicies": {
-    "message": "以下に同意しチェックします:"
+    "message": "このチェックボックスをオンにすると、以下に同意したものとみなします："
   },
   "acceptPoliciesRequired": {
     "message": "利用規約とプライバシーポリシーを確認してください。"
@@ -3173,10 +3231,10 @@
     "message": "このリクエストが自身でしたものでない場合は、承認しないでください。"
   },
   "biometricsNotEnabledTitle": {
-    "message": "生体認証が有効になっていません。"
+    "message": "生体認証が設定されていません"
   },
   "biometricsNotEnabledDesc": {
-    "message": "ブラウザで生体認証を利用するには、最初に設定でデスクトップ生体認証を有効にする必要があります。"
+    "message": "ブラウザーで生体認証を利用するには、先に設定でデスクトップアプリの生体認証を有効にする必要があります。"
   },
   "biometricsManualSetupTitle": {
     "message": "自動設定は利用できません"
@@ -3209,14 +3267,14 @@
     "message": "ID"
   },
   "contactInfo": {
-    "message": "お問い合わせ先"
+    "message": "連絡先情報"
   },
   "send": {
     "message": "Send",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "allSends": {
-    "message": "すべての Send",
+    "message": "すべてのSend",
     "description": "'Sends' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendTypeFile": {
@@ -3226,18 +3284,18 @@
     "message": "テキスト"
   },
   "searchSends": {
-    "message": "Send を検索",
+    "message": "Sendを検索",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "editSend": {
-    "message": "Send を編集",
+    "message": "Sendを編集",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "me": {
     "message": "自分"
   },
   "myVault": {
-    "message": "自分の保管庫"
+    "message": "マイ保管庫"
   },
   "text": {
     "message": "テキスト"
@@ -3246,14 +3304,14 @@
     "message": "削除日時"
   },
   "deletionDateDesc": {
-    "message": "Send は指定された日時に完全に削除されます。",
+    "message": "このSendは指定された日時に完全に削除されます。",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "expirationDate": {
     "message": "有効期限"
   },
   "expirationDateDesc": {
-    "message": "設定されている場合、この Send へのアクセスは指定された日時に失効します。",
+    "message": "設定すると、このSendへのアクセスは指定された日時に失効します。",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "maxAccessCount": {
@@ -3261,61 +3319,61 @@
     "description": "This text will be displayed after a Send has been accessed the maximum amount of times."
   },
   "maxAccessCountDesc": {
-    "message": "設定されている場合、最大アクセス数に達するとユーザーはこの Send にアクセスできなくなります。",
+    "message": "設定すると、最大アクセス数に達した時点でこのSendにアクセスできなくなります。",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "currentAccessCount": {
     "message": "現在のアクセス数"
   },
   "disableSend": {
-    "message": "誰もアクセスできないように、この Send を無効にする",
+    "message": "誰もアクセスできないように、このSendを無効にする",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendPasswordDesc": {
-    "message": "必要に応じて、ユーザーがこの Send にアクセスするためのパスワードを要求します。",
+    "message": "このSendへのアクセスにパスワードを要求できます（任意）。",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendNotesDesc": {
-    "message": "この Send に関するプライベートメモ",
+    "message": "このSendに関するプライベートメモ",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendLink": {
-    "message": "Send リンク",
+    "message": "Sendリンク",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendLinkLabel": {
-    "message": "Send リンク",
+    "message": "Sendリンク",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "textHiddenByDefault": {
-    "message": "Send へのアクセス時に既定でテキストを非表示にする",
+    "message": "Sendへのアクセス時にデフォルトでテキストを非表示にする",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "createdSend": {
-    "message": "作成した Send",
+    "message": "Sendを追加しました",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "editedSend": {
-    "message": "編集済みの Send",
+    "message": "Sendを保存しました",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "deletedSend": {
-    "message": "削除した Send",
+    "message": "Sendを削除しました",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "newPassword": {
     "message": "新しいパスワード"
   },
   "whatTypeOfSend": {
-    "message": "この Send の種類は何ですか？",
+    "message": "このSendの種類は何ですか？",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "createSend": {
-    "message": "Send を作成",
+    "message": "Sendを作成",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "createSendV2": {
-    "message": "Send を作成",
+    "message": "Sendを作成",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendTextDesc": {
@@ -3340,30 +3398,30 @@
     "message": "カスタム"
   },
   "deleteSend": {
-    "message": "Send を削除",
+    "message": "Sendを削除",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "deleteSendConfirmation": {
-    "message": "この Send を削除してもよろしいですか?",
+    "message": "このSendを削除してもよろしいですか？",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "copySendLink": {
-    "message": "Send リンクをコピー",
+    "message": "Sendリンクをコピー",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "copySendLinkToClipboard": {
-    "message": "Send リンクをクリップボードにコピー",
+    "message": "Sendリンクをクリップボードにコピー",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "copySendLinkOnSave": {
-    "message": "Send の保存時にクリップボードへリンクをコピーします。"
+    "message": "Sendの保存時に共有リンクをクリップボードにコピーします。"
   },
   "sendDisabled": {
-    "message": "Send 無効",
+    "message": "Sendは無効です",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendDisabledWarning": {
-    "message": "組織のポリシーにより、既存の Send のみを削除できます。",
+    "message": "組織のポリシーにより、既存のSendの削除のみ許可されています。",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "copyLink": {
@@ -3373,13 +3431,13 @@
     "message": "無効"
   },
   "removeAuth": {
-    "message": "Remove password or email verification"
+    "message": "パスワードまたはメール認証を削除"
   },
   "removedAuth": {
-    "message": "Password or email verification removed"
+    "message": "パスワードまたはメール認証を削除しました"
   },
   "removeAuthConfirmation": {
-    "message": "Are you sure you want to remove the password or email verification requirement from this Send?"
+    "message": "このSendからパスワードまたはメール認証の要件を削除してもよろしいですか？"
   },
   "removePassword": {
     "message": "パスワードを削除"
@@ -3394,11 +3452,11 @@
     "message": "メール認証を削除しました"
   },
   "removeSendPasswordConfirmation": {
-    "message": "Are you sure you want to remove the password requirement from this Send?",
+    "message": "このSendからパスワードの要件を削除してもよろしいですか？",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "removeSendEmailVerificationConfirmation": {
-    "message": "Are you sure you want to remove the email verification requirement from this Send?",
+    "message": "このSendからメール認証の要件を削除してもよろしいですか？",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "maxAccessCountReached": {
@@ -3411,7 +3469,7 @@
     "message": "削除の保留中"
   },
   "webAuthnAuthenticate": {
-    "message": "WebAuthn の認証"
+    "message": "WebAuthnの認証"
   },
   "readSecurityKey": {
     "message": "セキュリティキーの読み取り"
@@ -3423,7 +3481,7 @@
     "message": "受信者に自分のメールアドレスを表示しない"
   },
   "sendOptionsPolicyInEffect": {
-    "message": "一つ以上の組織ポリシーが Send の設定に影響しています。"
+    "message": "1つ以上の組織ポリシーがSendの設定に影響しています。"
   },
   "emailVerificationRequired": {
     "message": "メールアドレスの確認が必要です"
@@ -3450,10 +3508,10 @@
     "message": "マスターパスワードを更新しました"
   },
   "updateMasterPassword": {
-    "message": "マスターパスワードを更新しました"
+    "message": "マスターパスワードを更新"
   },
   "updateMasterPasswordWarning": {
-    "message": "マスターパスワードは最近組織の管理者によって変更されました。保管庫にアクセスするには、今すぐ更新する必要があります。 続行すると現在のセッションからログアウトし、再度ログインする必要があります。 他のデバイスでのアクティブなセッションは、最大1時間アクティブになり続けることがあります。"
+    "message": "マスターパスワードが最近、組織の管理者によって変更されました。保管庫にアクセスするには、今すぐ更新してください。続行すると現在のセッションからログアウトし、再度ログインする必要があります。他のデバイス上のアクティブなセッションは、最大1時間維持される場合があります。"
   },
   "updateWeakMasterPasswordWarning": {
     "message": "マスターパスワードが組織のポリシーに適合していません。保管庫にアクセスするには、今すぐマスターパスワードを更新しなければなりません。続行すると現在のセッションからログアウトし、再度ログインする必要があります。 他のデバイス上のアクティブなセッションは、最大1時間アクティブであり続けることがあります。"
@@ -3555,7 +3613,7 @@
     "message": "保管庫のタイムアウトが組織によって設定された制限を超えています。"
   },
   "vaultTimeoutPolicyInEffect": {
-    "message": "あなたの組織ポリシーは保管庫のタイムアウトに影響を与えています。最大保管庫のタイムアウト時間は $HOURS$ 時間 $MINUTES$ 分です。",
+    "message": "組織のポリシーにより、保管庫のタイムアウトの最大値は$HOURS$時間$MINUTES$分に設定されています。",
     "placeholders": {
       "hours": {
         "content": "$1",
@@ -3568,7 +3626,7 @@
     }
   },
   "vaultTimeoutPolicyMaximumError": {
-    "message": "タイムアウトが組織によって設定された制限を超えています: 最大 $HOURS$ 時間 $MINUTES$ 分",
+    "message": "タイムアウトが組織の制限を超えています：最大$HOURS$時間$MINUTES$分",
     "placeholders": {
       "hours": {
         "content": "$1",
@@ -3581,7 +3639,7 @@
     }
   },
   "vaultCustomTimeoutMinimum": {
-    "message": "カスタムタイムアウトの最小値は 1 分です。"
+    "message": "カスタムタイムアウトの最小値は1分です。"
   },
   "inviteAccepted": {
     "message": "招待が承認されました"
@@ -3605,7 +3663,7 @@
     "message": "マスターパスワードを削除する"
   },
   "removedMasterPassword": {
-    "message": "マスターパスワードを削除しました。"
+    "message": "マスターパスワードを削除しました"
   },
   "organizationName": {
     "message": "組織名"
@@ -3623,7 +3681,7 @@
     "message": "組織から脱退しました。"
   },
   "ssoKeyConnectorError": {
-    "message": "キーコネクターエラー: キーコネクターが使用可能で、正常に動作しているか確認してください。"
+    "message": "キーコネクターエラー：キーコネクターが利用可能で、正常に動作しているか確認してください。"
   },
   "lockAllVaults": {
     "message": "すべての保管庫をロック"
@@ -3635,7 +3693,7 @@
     "message": "設定"
   },
   "appPreferences": {
-    "message": "アプリ設定 (すべてのアカウント)"
+    "message": "アプリ設定（すべてのアカウント）"
   },
   "accountSwitcherLimitReached": {
     "message": "アカウントの制限に達しました。別のアカウントを追加するにはアカウントからログアウトしてください。"
@@ -3650,7 +3708,7 @@
     }
   },
   "switchAccount": {
-    "message": "アカウント切替"
+    "message": "アカウント切り替え"
   },
   "alreadyHaveAccount": {
     "message": "すでにアカウントをお持ちですか？"
@@ -3659,7 +3717,7 @@
     "message": "オプション"
   },
   "optionsForItem": {
-    "message": "$NAME$ のオプション",
+    "message": "$NAME$のオプション",
     "placeholders": {
       "name": {
         "content": "$1",
@@ -3671,7 +3729,7 @@
     "message": "共有フォルダーなし"
   },
   "filterByName": {
-    "message": "$NAME$ で絞り込む",
+    "message": "$NAME$で絞り込む",
     "placeholders": {
       "name": {
         "content": "$1",
@@ -3689,10 +3747,10 @@
     "message": "組織保管庫のエクスポート"
   },
   "exportingIndividualVaultScopeDescription": {
-    "message": "個人の保管庫のアイテムのみがエクスポートされます。"
+    "message": "個人保管庫内のアイテムのみがエクスポートされます。"
   },
   "exportingOrganizationVaultScopeDescription": {
-    "message": "$ORGANIZATION$ の保管庫に関連付けられたアイテムのみがエクスポートされます。個人の保管庫内のアイテムはエクスポートされません。",
+    "message": "$ORGANIZATION$の保管庫に関連付けられたアイテムのみがエクスポートされます。個人保管庫内のアイテムはエクスポートされません。",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -3701,7 +3759,7 @@
     }
   },
   "exportingOrganizationVaultFromPasswordManagerWithDataOwnershipDesc": {
-    "message": "$ORGANIZATION$ に関連付けられた組織の保管庫のみがエクスポートされます。",
+    "message": "$ORGANIZATION$に関連付けられた組織保管庫のみがエクスポートされます。",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -3710,7 +3768,7 @@
     }
   },
   "exportingOrganizationVaultFromAdminConsoleWithDataOwnershipDesc": {
-    "message": "$ORGANIZATION$ に関連付けられた組織の保管庫のみがエクスポートされます。自分のアイテムコレクションは含まれません。",
+    "message": "$ORGANIZATION$に関連付けられた組織保管庫のみがエクスポートされます。「マイアイテム」コレクションは含まれません。",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -3747,10 +3805,10 @@
     "message": "メールアドレスを生成"
   },
   "usernameGenerator": {
-    "message": "ユーザー名生成ツール"
+    "message": "ユーザー名ジェネレーター"
   },
   "generatePassword": {
-    "message": "パスワードの自動生成"
+    "message": "パスワードを生成"
   },
   "generatePassphrase": {
     "message": "パスフレーズを生成"
@@ -3768,7 +3826,7 @@
     "message": "メールアドレスを生成しました"
   },
   "spinboxBoundariesHint": {
-    "message": "値は $MIN$ から $MAX$ の間でなければなりません。",
+    "message": "値は$MIN$から$MAX$の間で入力してください。",
     "description": "Explains spin box minimum and maximum values to the user",
     "placeholders": {
       "min": {
@@ -3782,7 +3840,7 @@
     }
   },
   "passwordLengthRecommendationHint": {
-    "message": " 強力なパスワードを生成するには、 $RECOMMENDED$ 文字以上を使用してください。",
+    "message": "強力なパスワードを生成するには、$RECOMMENDED$文字以上を使用してください。",
     "description": "Appended to `spinboxBoundariesHint` to recommend a length to the user. This must include any language-specific 'sentence' separator characters (e.g. a space in english).",
     "placeholders": {
       "recommended": {
@@ -3792,7 +3850,7 @@
     }
   },
   "passphraseNumWordsRecommendationHint": {
-    "message": " 強力なパスフレーズを生成するには、 $RECOMMENDED$ 単語以上を使用してください。",
+    "message": "強力なパスフレーズを生成するには、$RECOMMENDED$単語以上を使用してください。",
     "description": "Appended to `spinboxBoundariesHint` to recommend a number of words to the user. This must include any language-specific 'sentence' separator characters (e.g. a space in english).",
     "placeholders": {
       "recommended": {
@@ -3818,13 +3876,13 @@
     "message": "ドメインに設定されたキャッチオール受信トレイを使用します。"
   },
   "useThisEmail": {
-    "message": "このメールアドレスを使う"
+    "message": "このメールアドレスを使用する"
   },
   "useThisPassword": {
     "message": "このパスワードを使用する"
   },
   "useThisPassphrase": {
-    "message": "このパスフレーズを使用"
+    "message": "このパスフレーズを使用する"
   },
   "useThisUsername": {
     "message": "このユーザー名を使用する"
@@ -3845,7 +3903,7 @@
     "message": "すべての保管庫"
   },
   "forwardedEmail": {
-    "message": "転送されたメールエイリアス"
+    "message": "転送メールエイリアス"
   },
   "forwardedEmailDesc": {
     "message": "外部転送サービスを使用してメールエイリアスを生成します。"
@@ -3887,7 +3945,7 @@
     }
   },
   "forwarderInvalidToken": {
-    "message": "不正な $SERVICENAME$ API トークン",
+    "message": "無効な$SERVICENAME$ APIトークン",
     "description": "Displayed when the user's API token is empty or rejected by the forwarding service.",
     "placeholders": {
       "servicename": {
@@ -3897,7 +3955,7 @@
     }
   },
   "forwarderInvalidTokenWithMessage": {
-    "message": "不正な $SERVICENAME$ API トークン: $ERRORMESSAGE$",
+    "message": "無効な$SERVICENAME$ APIトークン：$ERRORMESSAGE$",
     "description": "Displayed when the user's API token is rejected by the forwarding service with an error message.",
     "placeholders": {
       "servicename": {
@@ -3911,7 +3969,7 @@
     }
   },
   "forwarderInvalidOperation": {
-    "message": "$SERVICENAME$ はリクエストを拒否しました。サービスプロバイダーにお問い合わせください。",
+    "message": "$SERVICENAME$がリクエストを拒否しました。サービスプロバイダーにお問い合わせください。",
     "description": "Displayed when the user is forbidden from using the API by the forwarding service.",
     "placeholders": {
       "servicename": {
@@ -3921,7 +3979,7 @@
     }
   },
   "forwarderInvalidOperationWithMessage": {
-    "message": "$SERVICENAME$ があなたのリクエストを拒否しました: $ERRORMESSAGE$",
+    "message": "$SERVICENAME$がリクエストを拒否しました：$ERRORMESSAGE$",
     "description": "Displayed when the user is forbidden from using the API by the forwarding service with an error message.",
     "placeholders": {
       "servicename": {
@@ -3965,27 +4023,27 @@
     }
   },
   "forwarderUnsafeUrl": {
-    "message": "This URL isn't allowed. It must use https and can't point to a local or private network address.",
+    "message": "このURLは許可されていません。HTTPSを使用し、ローカルまたはプライベートネットワークのアドレス以外を指定してください。",
     "description": "Displayed when a forwarder's base url fails to use https or targets a local/private network address."
   },
   "forwarderMalformedUrl": {
-    "message": "有効な URL を入力してください",
+    "message": "有効なURLを入力してください",
     "description": "Displayed when a forwarder's base url can't be parsed as a url at all."
   },
   "forwarderUnsafeUrlDialogTitle": {
-    "message": "安全でない URL を検出しました",
+    "message": "安全でないURLを検出しました",
     "description": "Title of the dialog shown when a forwarder's self-hosted base url fails the safety check."
   },
   "forwarderUnsafeUrlDialogContent": {
-    "message": "This URL may be insecure or point to a private network. Using it may result in exposure of private data. Only continue if you trust this server.",
+    "message": "このURLは安全でないか、プライベートネットワークを指している可能性があります。使用すると個人データが流出するおそれがあります。このサーバーを信頼できる場合にのみ続行してください。",
     "description": "Body of the dialog shown when a forwarder's self-hosted base url fails the safety check."
   },
   "forwarderTrustUrl": {
-    "message": "URL を信頼する",
+    "message": "URLを信頼する",
     "description": "Accept button on the forwarder unsafe url confirmation dialog."
   },
   "forwarderUrlTrustedHint": {
-    "message": "This URL has been marked as trusted. You can edit at any time.",
+    "message": "このURLは信頼済みとしてマークされています。いつでも編集できます。",
     "description": "Hint shown below the forwarder base url field once the user has trusted an unsafe value."
   },
   "forwarderUnknownError": {
@@ -4024,16 +4082,16 @@
     "message": "API アクセストークン"
   },
   "apiKey": {
-    "message": "API キー"
+    "message": "APIキー"
   },
   "premiumSubscriptionRequired": {
     "message": "プレミアムサブスクリプションが必要です"
   },
   "organizationIsDisabled": {
-    "message": "組織は無効です。"
+    "message": "組織が停止されています"
   },
   "disabledOrganizationFilterError": {
-    "message": "無効な組織のアイテムにアクセスすることはできません。組織の所有者に連絡してください。"
+    "message": "停止中の組織のアイテムにはアクセスできません。組織の所有者にお問い合わせください。"
   },
   "neverLockWarning": {
     "message": "本当に「なし」オプションを使用しますか？ロックオプションを「なし」に設定すると、保管庫の暗号化キーがデバイスに保存されます。 このオプションを使用する場合は、デバイスを適切に保護する必要があります。"
@@ -4079,10 +4137,10 @@
     "message": "ウェブアプリ"
   },
   "notificationSentDevicePart2": {
-    "message": "上で、Bitwarden をロック解除してください。承認する前に、フィンガープリントフレーズが以下と一致していることを確認してください。"
+    "message": "上で、Bitwardenをロック解除してください。承認する前に、フィンガープリントフレーズが以下と一致していることを確認してください。"
   },
   "needAnotherOptionV1": {
-    "message": "別の選択肢が必要ですか？"
+    "message": "別の方法が必要ですか？"
   },
   "fingerprintMatchInfo": {
     "message": "保管庫がロックされていることと、パスフレーズが他のデバイスと一致していることを確認してください。"
@@ -4110,7 +4168,7 @@
     "description": "'Character count' describes a feature that displays a number next to each character of the password."
   },
   "accessAttemptBy": {
-    "message": "$EMAIL$ によるログインの試行",
+    "message": "$EMAIL$によるログインの試行",
     "placeholders": {
       "email": {
         "content": "$1",
@@ -4119,7 +4177,7 @@
     }
   },
   "loginRequestApprovedForEmailOnDevice": {
-    "message": "$EMAIL$ に $DEVICE$ でのログインを承認しました",
+    "message": "$DEVICE$での$EMAIL$のログインリクエストを承認しました",
     "placeholders": {
       "email": {
         "content": "$1",
@@ -4132,10 +4190,10 @@
     }
   },
   "youDeniedLoginAttemptFromAnotherDevice": {
-    "message": "別のデバイスからのログイン試行を拒否しました。自分自身である場合は、もう一度デバイスでログインしてください。"
+    "message": "別のデバイスからのログイン試行を拒否しました。ご自身の操作である場合は、もう一度そのデバイスでログインしてください。"
   },
   "webApp": {
-    "message": "Web アプリ"
+    "message": "ウェブアプリ"
   },
   "mobile": {
     "message": "モバイル",
@@ -4196,7 +4254,7 @@
     "message": "このリクエストは無効になりました。"
   },
   "confirmAccessAttempt": {
-    "message": "$EMAIL$ のログイン試行を確認",
+    "message": "$EMAIL$のログイン試行を確認",
     "placeholders": {
       "email": {
         "content": "$1",
@@ -4247,7 +4305,7 @@
     "message": "このパスワードの既知のデータ流出を確認"
   },
   "loggedInExclamation": {
-    "message": "ログインしました!"
+    "message": "ログインしました！"
   },
   "important": {
     "message": "重要"
@@ -4307,7 +4365,7 @@
     "message": "ログインを完了できません"
   },
   "loginOnTrustedDeviceOrAskAdminToAssignPassword": {
-    "message": "信頼できるデバイスにログインするか、管理者にパスワードの割り当てを依頼する必要があります。"
+    "message": "信頼できるデバイスでログインするか、管理者にパスワードの割り当てを依頼してください。"
   },
   "region": {
     "message": "リージョン"
@@ -4344,7 +4402,7 @@
     "message": "ユーザーのメールアドレスがありません"
   },
   "activeUserEmailNotFoundLoggingYouOut": {
-    "message": "アクティブなユーザーメールアドレスが見つかりません。ログアウトします。"
+    "message": "アクティブなユーザーのメールアドレスが見つかりません。ログアウトします。"
   },
   "deviceTrusted": {
     "message": "信頼されたデバイス"
@@ -4359,10 +4417,10 @@
     "message": "デバイスとは"
   },
   "aDeviceIs": {
-    "message": "デバイスとは、あなたがログインしている Bitwarden アプリの一意なインストールです。 再インストールや、アプリデータの消去、 Cookie の消去をすると、同じデバイスが複数回表示される場合があります。"
+    "message": "デバイスとは、ログインしているBitwardenアプリの個々のインストール環境を指します。再インストールやアプリデータの消去、Cookieの消去を行うと、同じデバイスが複数回表示される場合があります。"
   },
   "deviceListDescriptionTemp": {
-    "message": "あなたのアカウントは以下に示す各デバイスにログインしていました。"
+    "message": "アカウントは次の各デバイスにログインしていました。"
   },
   "loginStatus": {
     "message": "ログイン状態"
@@ -4401,7 +4459,7 @@
     "message": "デバイスIDがありません"
   },
   "deviceTypeMissing": {
-    "message": "デバイス種類がありません"
+    "message": "デバイスの種類がありません"
   },
   "deviceCreationDateMissing": {
     "message": "デバイスの作成日がありません"
@@ -4425,7 +4483,7 @@
     "message": "アカウントのセキュリティ保護のため、自分がこの組織のメンバーであり、アカウント復旧が有効になっていて、下に表示されているフィンガープリントが組織のフィンガープリントと一致する場合にのみ続行してください。"
   },
   "orgTrustWarning1": {
-    "message": "この組織には、あなたをアカウント復旧に登録するエンタープライズポリシーがあります。登録すると、組織の管理者があなたのパスワードを変更できるようになります。この組織に心当たりがあり、下に表示されているフィンガープリントフレーズが組織のフィンガープリントと一致する場合にのみ続行してください。"
+    "message": "この組織には、アカウント復旧に自動登録するエンタープライズポリシーが設定されています。登録すると、組織の管理者がパスワードを変更できるようになります。この組織に心当たりがあり、下に表示されているフィンガープリントフレーズが組織のフィンガープリントと一致する場合にのみ続行してください。"
   },
   "trustUser": {
     "message": "ユーザーを信頼"
@@ -4488,7 +4546,7 @@
     "message": "1つ以上のメールアドレスが無効です"
   },
   "sendEmailsCharacterLimitReached": {
-    "message": "メール受信者リストは2,500文字を超えることはできません。続行するには1つ以上の受信者を削除してください。"
+    "message": "メールの受信者リストは2,500文字を超えられません。続行するには、受信者を1件以上削除してください。"
   },
   "inputTrimValidator": {
     "message": "値を空白のみにしないでください。",
@@ -4579,7 +4637,7 @@
     "message": "インポートに成功しました"
   },
   "importConfirmationBody": {
-    "message": "You’ve successfully imported $AMOUNT$ items into Bitwarden.",
+    "message": "Bitwardenに$AMOUNT$件のアイテムをインポートしました。",
     "placeholders": {
       "amount": {
         "content": "$1",
@@ -4588,13 +4646,13 @@
     }
   },
   "importConfirmationBodySingular": {
-    "message": "You’ve successfully imported 1 item into Bitwarden."
+    "message": "Bitwardenに1件のアイテムをインポートしました。"
   },
   "importConfirmationTipLabel": {
-    "message": "ヒント:"
+    "message": "ヒント："
   },
   "importDeleteFileTip": {
-    "message": "Don't forget to delete $FILENAME$. It contains sensitive data and may be unencrypted.",
+    "message": "$FILENAME$を削除するのを忘れないでください。機密データが含まれており、暗号化されていない可能性があります。",
     "placeholders": {
       "filename": {
         "content": "$1",
@@ -4603,13 +4661,13 @@
     }
   },
   "importDeleteFileTipGeneric": {
-    "message": "Don't forget to delete your import file. It contains sensitive data and may be unencrypted."
+    "message": "インポートしたファイルを削除するのを忘れないでください。機密データが含まれており、暗号化されていない可能性があります。"
   },
   "importingTitle": {
     "message": "インポート中"
   },
   "importingDescription": {
-    "message": "This process may take a few minutes."
+    "message": "この処理には数分かかる場合があります。"
   },
   "total": {
     "message": "合計"
@@ -4630,7 +4688,7 @@
     "message": "アカウントには Duo 二段階認証が必要です。"
   },
   "duoTwoFactorRequiredPageSubtitle": {
-    "message": "このアカウントでは Duo 二段階認証を行う必要があります。以下の手順に従ってログインを完了してください。"
+    "message": "このアカウントではDuoの2段階認証が必要です。以下の手順に従ってログインを完了してください。"
   },
   "followTheStepsBelowToFinishLoggingIn": {
     "message": "以下の手順に従ってログインを完了してください。"
@@ -4645,13 +4703,13 @@
     "message": "データが正しい形式ではありません。インポートするファイルを確認してやり直してください。"
   },
   "importUnsupportedKdfSettings": {
-    "message": "This file uses unsupported encryption settings and cannot be imported."
+    "message": "このファイルはサポートされていない暗号化設定を使用しているため、インポートできません。"
   },
   "importNothingError": {
     "message": "何もインポートされませんでした。"
   },
   "importPartialErrorTitle": {
-    "message": "$COUNT$ 個のアイテムはスキップされます",
+    "message": "$COUNT$個のアイテムがスキップされます",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -4660,7 +4718,7 @@
     }
   },
   "importPartialErrorTitleSingular": {
-    "message": "$COUNT$ 個のアイテムはスキップされます",
+    "message": "$COUNT$個のアイテムがスキップされます",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -4669,13 +4727,13 @@
     }
   },
   "importPartialErrorDescription": {
-    "message": "以下のアイテムは読み込めないためインポートに含まれません:"
+    "message": "以下のアイテムは読み込めないため、インポートに含まれません："
   },
   "importSkipReasonSshKeyParse": {
-    "message": "この SSH キーはインポートできませんでした"
+    "message": "このSSHキーはインポートできませんでした"
   },
   "importSkipReasonUnsupportedType": {
-    "message": "サポートされていないアイテム タイプ"
+    "message": "サポートされていないアイテムタイプ"
   },
   "importSkipReasonGeneric": {
     "message": "このアイテムをインポートできませんでした"
@@ -4684,7 +4742,7 @@
     "message": "識別子"
   },
   "contact": {
-    "message": "お問い合わせ"
+    "message": "連絡先"
   },
   "membership": {
     "message": "メンバーシップ"
@@ -4696,7 +4754,7 @@
     "message": "運転免許証"
   },
   "ssnCard": {
-    "message": "ID カード"
+    "message": "IDカード"
   },
   "birthCertificate": {
     "message": "出生証明書"
@@ -4714,7 +4772,7 @@
     "message": "健康保険"
   },
   "wifiCredentials": {
-    "message": "Wi-Fi 資格情報"
+    "message": "Wi-Fi資格情報"
   },
   "general": {
     "message": "全般"
@@ -4732,10 +4790,10 @@
     "message": "インポートオプションの詳細"
   },
   "importTargetHintCollection": {
-    "message": "インポートしたファイルコンテンツをコレクションに移動したい場合は、このオプションを選択してください"
+    "message": "インポートしたファイルの内容をコレクションに移動する場合は、このオプションを選択してください"
   },
   "importTargetHintFolder": {
-    "message": "インポートしたファイルコンテンツをフォルダーに移動したい場合は、このオプションを選択してください"
+    "message": "インポートしたファイルの内容をフォルダーに移動する場合は、このオプションを選択してください"
   },
   "importTargetHintSharedFolder": {
     "message": "インポートしたファイルコンテンツを共有フォルダーに移動したい場合は、このオプションを選択してください"
@@ -4808,10 +4866,10 @@
     "description": "Card title for the user's own collection inside an organization that centralizes ownership."
   },
   "importVisibleOnlyToYou": {
-    "message": "Visible only to you"
+    "message": "自分のみに表示"
   },
   "importMyItemsOwnedBy": {
-    "message": "Owned by $ORGANIZATION$, but visible only to you",
+    "message": "$ORGANIZATION$が所有していますが、自分のみに表示されます",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -4823,13 +4881,13 @@
     "message": "組織の保管庫"
   },
   "importSharedWithOnePerson": {
-    "message": "Shared with one person"
+    "message": "1人と共有"
   },
   "importFamilyVault": {
     "message": "ファミリーの保管庫"
   },
   "importMoveAllItemsIntoSharedFolderA": {
-    "message": "すべてのアイテムを $ORGANIZATION$ 共有フォルダーに移動",
+    "message": "すべてのアイテムを$ORGANIZATION$の共有フォルダーに移動",
     "description": "Checkbox label. Used when the organization name starts with a consonant; the 'An' variant is used for vowels.",
     "placeholders": {
       "organization": {
@@ -4839,7 +4897,7 @@
     }
   },
   "importMoveAllItemsIntoSharedFolderAn": {
-    "message": "すべてのアイテムを $ORGANIZATION$ 共有フォルダーに移動",
+    "message": "すべてのアイテムを$ORGANIZATION$の共有フォルダーに移動",
     "description": "Checkbox label. Used when the organization name starts with a vowel; the 'A' variant is used for consonants.",
     "placeholders": {
       "organization": {
@@ -4854,8 +4912,14 @@
   "importSharedFolderRequired": {
     "message": "共有フォルダーが必要です。"
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "ファイルに未割り当てのアイテムが含まれています。続行するには、アイテムを共有フォルダーに移動してください。"
+  },
+  "importUnassignedItemsNoSharedFolder": {
+    "message": "ファイルに未割り当てのアイテムが含まれています。続行するには、共有フォルダーを作成するか、別の保管庫を選択してください。"
+  },
   "importIntoOrganization": {
-    "message": "Items will be imported into $ORGANIZATION$.",
+    "message": "アイテムは$ORGANIZATION$にインポートされます。",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -4864,19 +4928,10 @@
     }
   },
   "importMoveAllItemsIntoSharedFolder": {
-    "message": "Move all items into a shared folder"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Items can't be imported into $ORGANIZATION$ without a shared folder, and you don't manage any in it. Choose another location.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
+    "message": "すべてのアイテムを共有フォルダーに移動"
   },
   "importItemsCount": {
-    "message": "Import $COUNT$ items",
+    "message": "$COUNT$個のアイテムをインポート",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -4885,10 +4940,10 @@
     }
   },
   "importItemsSingular": {
-    "message": "Import 1 item"
+    "message": "1個のアイテムをインポート"
   },
   "importToOrganization": {
-    "message": "Import to $ORGANIZATION$",
+    "message": "$ORGANIZATION$にインポート",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -4897,10 +4952,10 @@
     }
   },
   "importDataMayBeShared": {
-    "message": "Your data may be shared with members of this organization."
+    "message": "データはこの組織のメンバーと共有される可能性があります。"
   },
   "importItemTypesRestricted": {
-    "message": "$ORGANIZATION$ doesn’t allow you to import $ITEM_TYPES$. If they are in your import, they will be skipped.",
+    "message": "$ORGANIZATION$では$ITEM_TYPES$のインポートが許可されていません。インポートファイルに含まれている場合はスキップされます。",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -4925,11 +4980,11 @@
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeIdentity": {
-    "message": "identities",
+    "message": "ID",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeSshKey": {
-    "message": "SSH キー",
+    "message": "SSHキー",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeBankAccount": {
@@ -4951,7 +5006,7 @@
     "message": "ファイルを選択"
   },
   "allFiles": {
-    "message": "All files",
+    "message": "すべてのファイル",
     "description": "Entry in a file picker's file type list that shows every file."
   },
   "chooseFileSentenceCase": {
@@ -4964,7 +5019,7 @@
     "message": "ファイルが選択されていません"
   },
   "fileChosen": {
-    "message": "選択したファイル: $FILE_NAME$",
+    "message": "選択したファイル：$FILE_NAME$",
     "placeholders": {
       "file_name": {
         "content": "$1",
@@ -4973,7 +5028,7 @@
     }
   },
   "fileAdded": {
-    "message": "追加したファイル: $FILE_NAME$",
+    "message": "追加したファイル：$FILE_NAME$",
     "placeholders": {
       "file_name": {
         "content": "$1",
@@ -4982,7 +5037,7 @@
     }
   },
   "filesAdded": {
-    "message": "$COUNT$ 個のファイルを追加しました: $FILE_NAMES$",
+    "message": "$COUNT$個のファイルを追加しました：$FILE_NAMES$",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -4995,7 +5050,7 @@
     }
   },
   "fileRemoved": {
-    "message": "削除したファイル: $FILE_NAME$",
+    "message": "削除したファイル：$FILE_NAME$",
     "placeholders": {
       "file_name": {
         "content": "$1",
@@ -5004,10 +5059,10 @@
     }
   },
   "oneFileUploaded": {
-    "message": "1 個のファイルをアップロードしました"
+    "message": "1個のファイルをアップロードしました"
   },
   "filesUploaded": {
-    "message": "$COUNT$ 個のファイルをアップロードしました",
+    "message": "$COUNT$個のファイルをアップロードしました",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -5019,13 +5074,13 @@
     "message": "アップロード済みファイル"
   },
   "clickToUploadOrDragAndDrop": {
-    "message": "クリックしてアップロードするか、ドラッグ アンド ドロップ"
+    "message": "クリックしてアップロード、またはドラッグアンドドロップ"
   },
   "chooseFiles": {
     "message": "ファイルを選択"
   },
   "maxFileSizeParam": {
-    "message": "最大ファイル サイズ: $SIZE$ MB",
+    "message": "最大ファイルサイズ：$SIZE$MB",
     "placeholders": {
       "size": {
         "content": "$1",
@@ -5047,7 +5102,7 @@
     }
   },
   "importHelpCenterInstructions": {
-    "message": "$NAME$ の詳細な手順については、当社の",
+    "message": "$NAME$の詳細な手順はこちら：",
     "description": "Followed by a hyperlink whose text is importHelpCenterLinkText, e.g. 'See detailed Safari instructions in our Help Center'.",
     "placeholders": {
       "name": {
@@ -5057,7 +5112,7 @@
     }
   },
   "importHelpCenterLinkText": {
-    "message": "ヘルプ センター"
+    "message": "ヘルプセンター"
   },
   "uploadFile": {
     "message": "ファイルをアップロード"
@@ -5075,7 +5130,7 @@
     "message": "代わりに手動でインポート"
   },
   "directlyImportInstead": {
-    "message": "Directly import instead"
+    "message": "代わりに直接インポート"
   },
   "fastest": {
     "message": "超高速"
@@ -5087,15 +5142,15 @@
     "message": "データを数分でインポート"
   },
   "importDataDirectSubtitlePrefix": {
-    "message": "Import your items directly from",
+    "message": "すべてのデータを移行するには、",
     "description": "First half of a sentence that continues with a vendor name rendered in bold, then concludes with importDataDirectSubtitleSuffix. Fixed order, not independently reorderable: 'Import your items directly from [KeePass] to get all your data.'"
   },
   "importDataDirectSubtitleSuffix": {
-    "message": "to get all your data.",
+    "message": "から直接アイテムをインポートします。",
     "description": "Second half of the sentence started by importDataDirectSubtitlePrefix, continuing immediately after the bolded vendor name."
   },
   "importDataManualSubtitle": {
-    "message": "Import from $VENDOR$ or copy and paste the export content.",
+    "message": "$VENDOR$のエクスポートファイルを選択するか、内容をコピーして貼り付けてください。",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -5104,10 +5159,10 @@
     }
   },
   "importDataChromiumSubtitle": {
-    "message": "Select the profile you wish to import passwords from."
+    "message": "パスワードをインポートするプロファイルを選択してください。"
   },
   "importDataLoginTitle": {
-    "message": "$VENDOR$ にログイン",
+    "message": "$VENDOR$にログイン",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -5119,10 +5174,10 @@
     "message": "資格情報は転送中に暗号化され、保存されません。"
   },
   "importDataSecureByDesignTitle": {
-    "message": "Secure by design"
+    "message": "セキュアな設計"
   },
   "importDataSecureByDesignBody": {
-    "message": "End-to-end encrypted handoff. Bitwarden never sees your $VENDOR$ login details.",
+    "message": "データはエンドツーエンドで暗号化して引き継がれます。Bitwardenが$VENDOR$のログイン情報を見ることはありません。",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -5131,10 +5186,10 @@
     }
   },
   "importDataLoginInfoTitle": {
-    "message": "We'll ask for your login info"
+    "message": "ログイン情報が必要です"
   },
   "importDataLoginInfoBody": {
-    "message": "In the next step, log in to your $VENDOR$ account.",
+    "message": "次のステップで$VENDOR$アカウントにログインしてください。",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -5146,19 +5201,19 @@
     "message": "すべてを転送"
   },
   "importDataEverythingTransfersBody": {
-    "message": "フォルダー構造を維持したままログイン、カード、ID、セキュアメモ、TOTP を保存します。"
+    "message": "フォルダー構造を維持したまま、ログイン、カード、ID、セキュアメモ、TOTPを転送します。"
   },
   "importDataSecureByDesignTitleV2": {
     "message": "高速で安全"
   },
   "importDataSecureByDesignBodyV2": {
-    "message": "This process is end-to-end encrypted. No export file needed."
+    "message": "この処理はエンドツーエンドで暗号化されます。エクスポートファイルは不要です。"
   },
   "importDataLoginInfoTitleV2": {
-    "message": "All you need is your login"
+    "message": "必要なのはログイン情報だけ"
   },
   "importDataLoginInfoBodyV2": {
-    "message": "次のステップで $VENDOR$ のログイン情報を入力してください。",
+    "message": "次のステップで$VENDOR$のログイン情報を入力してください。",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -5167,13 +5222,13 @@
     }
   },
   "importDataAutomaticTransferTitle": {
-    "message": "What will transfer"
+    "message": "転送される内容"
   },
   "importDataAutomaticTransferBody": {
     "message": "ログイン情報、他のアイテム、フォルダーを転送します。パスキーと添付ファイルは除外される場合があります。"
   },
   "importAcceptedFormats": {
-    "message": "承認済み: $FORMATS$",
+    "message": "対応形式：$FORMATS$",
     "placeholders": {
       "formats": {
         "content": "$1",
@@ -5182,7 +5237,7 @@
     }
   },
   "importVendorFileType": {
-    "message": "$VENDOR$ ファイルタイプ",
+    "message": "$VENDOR$のファイル形式",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -5191,192 +5246,192 @@
     }
   },
   "importChromiumAliasPreamble": {
-    "message": "手順は Google Chrome からのインポートとまったく同じです。",
+    "message": "手順はGoogle Chromeからのインポートとまったく同じです。",
     "description": "Shown for Chromium-based browsers other than Chrome, immediately before importHelpCenterInstructions."
   },
   "importKeepassxInstructions": {
-    "message": "KeePassX デスクトップ アプリケーションで「データベース」→「CSV ファイルにエクスポート」に移動し、CSV ファイルを保存します。"
+    "message": "KeePassXデスクトップアプリで「データベース」→「CSVファイルにエクスポート」に移動し、CSVファイルを保存します。"
   },
   "importAviraInstructions": {
-    "message": "Avira Web 保管庫で「設定」→「マイ データ」→「データをエクスポート」に移動し、CSV ファイルを保存します。"
+    "message": "Aviraウェブ保管庫で「設定」→「マイデータ」→「データをエクスポート」に移動し、CSVファイルを保存します。"
   },
   "importBlurInstructions": {
-    "message": "Blur Web 保管庫で上部のユーザー名をクリックし、「設定」→「データのエクスポート」に移動して、「アカウント」の「CSV をエクスポート」をクリックします。"
+    "message": "Blurウェブ保管庫で上部のユーザー名をクリックし、「設定」→「データのエクスポート」に移動して、「アカウント」の「CSVをエクスポート」をクリックします。"
   },
   "importSafeincloudInstructions": {
-    "message": "SafeInCloud デスクトップ アプリケーションで「ファイル」→「エクスポート」→「XML として」に移動し、XML ファイルを保存します。"
+    "message": "SafeInCloudデスクトップアプリで「ファイル」→「エクスポート」→「XMLとして」に移動し、XMLファイルを保存します。"
   },
   "importPadlockInstructions": {
-    "message": "Padlock デスクトップ アプリケーションで左上隅のハンバーガー アイコンをクリックし、「設定」→「エクスポート」ボタンに移動して、ファイルを「CSV として」保存します。"
+    "message": "Padlockデスクトップアプリで左上隅のハンバーガーアイコンをクリックし、「設定」→「エクスポート」ボタンに移動して、ファイルを「CSVとして」保存します。"
   },
   "importKeepass2Instructions": {
-    "message": "KeePass 2 デスクトップ アプリケーションで「ファイル」→「エクスポート」に移動し、「KeePass XML (2.x)」オプションを選択します。"
+    "message": "KeePass 2デスクトップアプリで「ファイル」→「エクスポート」に移動し、「KeePass XML (2.x)」オプションを選択します。"
   },
   "importUpmInstructions": {
-    "message": "Universal Password Manager デスクトップ アプリケーションで「データベース」→「エクスポート」に移動し、CSV ファイルを保存します。"
+    "message": "Universal Password Managerデスクトップアプリで「データベース」→「エクスポート」に移動し、CSVファイルを保存します。"
   },
   "importSaferpassInstructions": {
-    "message": "SaferPass ブラウザー拡張機能で左上隅のハンバーガー アイコンをクリックし、「設定」に移動します。「アカウントをエクスポート」ボタンをクリックして CSV ファイルを保存します。"
+    "message": "SaferPassブラウザー拡張機能で左上隅のハンバーガーアイコンをクリックし、「設定」に移動します。「アカウントをエクスポート」ボタンをクリックしてCSVファイルを保存します。"
   },
   "importMeldiumInstructions": {
-    "message": "Meldium Web 保管庫で「設定」に移動します。「データのエクスポート」機能を探し、「自分のデータを表示」をクリックして CSV ファイルを保存します。"
+    "message": "Meldiumウェブ保管庫で「設定」に移動します。「データのエクスポート」機能を探し、「自分のデータを表示」をクリックしてCSVファイルを保存します。"
   },
   "importPassworddragonInstructions": {
-    "message": "Password Dragon デスクトップ アプリケーションで「ファイル」→「エクスポート」→「XML へ」に移動します。表示されるダイアログで「すべての行」を選択し、すべてのフィールドにチェックを入れます。「エクスポート」ボタンをクリックして XML ファイルを保存します。"
+    "message": "Password Dragonデスクトップアプリで「ファイル」→「エクスポート」→「XMLへ」に移動します。表示されるダイアログで「すべての行」を選択し、すべてのフィールドにチェックを入れます。「エクスポート」ボタンをクリックしてXMLファイルを保存します。"
   },
   "importEnpassCsvInstructions": {
-    "message": "Enpass デスクトップ アプリケーションで「ファイル」→「エクスポート」→「CSV として」に移動します。警告アラートで「OK」を選択し、CSV ファイルを保存します。インポーターは Enpass が英語に設定されているときにエクスポートされたファイルのみをサポートするため、設定を適宜調整してください。"
+    "message": "Enpassデスクトップアプリで「ファイル」→「エクスポート」→「CSVとして」に移動します。警告アラートで「OK」を選択し、CSVファイルを保存します。インポーターはEnpassが英語に設定されているときにエクスポートされたファイルのみをサポートするため、設定を適宜調整してください。"
   },
   "importEnpassJsonInstructions": {
-    "message": "Enpass 6 デスクトップ アプリケーションでメニュー ボタンをクリックし、「ファイル」→「エクスポート」に移動します。「.json」ファイル形式オプションを選択し、JSON ファイルを保存します。"
+    "message": "Enpass 6デスクトップアプリでメニューボタンをクリックし、「ファイル」→「エクスポート」に移動します。「.json」ファイル形式オプションを選択し、JSONファイルを保存します。"
   },
   "importPwsafeInstructions": {
-    "message": "Password Safe デスクトップ アプリケーションで「ファイル」→「エクスポート先」→「XML 形式...」に移動し、XML ファイルを保存します。"
+    "message": "Password Safeデスクトップアプリで「ファイル」→「エクスポート先」→「XML形式…」に移動し、XMLファイルを保存します。"
   },
   "importDashlaneCsvInstructions": {
-    "message": "Dashlane にログインし、「マイ アカウント」→「設定」→「ファイルをエクスポート」をクリックして「CSV ファイルとしてエクスポート」を選択します。さまざまな CSV ファイルを含む zip アーカイブがダウンロードされます。アーカイブを解凍し、各 CSV ファイルを個別にインポートします。"
+    "message": "Dashlaneにログインし、「マイアカウント」→「設定」→「ファイルをエクスポート」をクリックして「CSVファイルとしてエクスポート」を選択します。複数のCSVファイルを含むZIPアーカイブがダウンロードされます。アーカイブを展開し、各CSVファイルを個別にインポートします。"
   },
   "importDashlaneJsonInstructions": {
-    "message": "Dashlane は JSON 形式をサポートしなくなりました。既存の JSON をインポートする場合にのみこれを使用してください。新しいエクスポートを作成するときは CSV インポーターを使用してください。"
+    "message": "DashlaneはJSON形式をサポートしなくなりました。既存のJSONをインポートする場合にのみ使用してください。新しくエクスポートを作成するときはCSVインポーターを使用してください。"
   },
   "importMsecureInstructions": {
-    "message": "mSecure デスクトップ アプリケーションで「ファイル」→「エクスポート」→「CSV ファイル...」に移動し、CSV ファイルを保存します。"
+    "message": "mSecureデスクトップアプリで「ファイル」→「エクスポート」→「CSVファイル…」に移動し、CSVファイルを保存します。"
   },
   "importStickypasswordInstructions": {
-    "message": "Sticky Password デスクトップ アプリケーションで「メニュー」(右上) →「エクスポート」→「すべてエクスポート」に移動します。非暗号化形式 XML オプションを選択し、XML ファイルを保存します。"
+    "message": "Sticky Passwordデスクトップアプリで「メニュー」（右上）→「エクスポート」→「すべてエクスポート」に移動します。非暗号化形式のXMLオプションを選択し、XMLファイルを保存します。"
   },
   "importTruekeyInstructions": {
-    "message": "True Key デスクトップ アプリケーションで歯車アイコン (右上) をクリックし、「アプリ設定」に移動します。「エクスポート」ボタンをクリックし、パスワードを入力して CSV ファイルを保存します。"
+    "message": "True Keyデスクトップアプリで歯車アイコン（右上）をクリックし、「アプリ設定」に移動します。「エクスポート」ボタンをクリックし、パスワードを入力してCSVファイルを保存します。"
   },
   "importClipperzInstructions": {
-    "message": "Clipperz Web アプリケーション (clipperz.is/app) にログインします。右上のハンバーガー メニュー アイコンをクリックしてナビゲーション バーを展開します。「データ」→「エクスポート」に移動します。「HTML+JSON をダウンロード」ボタンをクリックして HTML ファイルを保存します。"
+    "message": "Clipperzウェブアプリ（clipperz.is/app）にログインします。右上のハンバーガーメニューアイコンをクリックしてナビゲーションバーを展開します。「データ」→「エクスポート」に移動します。「HTML+JSONをダウンロード」ボタンをクリックしてHTMLファイルを保存します。"
   },
   "importRoboformInstructions": {
-    "message": "RoboForm Editor デスクトップ アプリケーションで「RoboForm」(左上) →「オプション」→「アカウント & データ」に移動し、「エクスポート」ボタンをクリックします。すべてのデータを選択し、「形式」を「CSV ファイル」に変更してから「エクスポート」ボタンをクリックして CSV ファイルを保存します。注: RoboForm ではログインのみをエクスポートできます。その他のアイテムはエクスポートされません。"
+    "message": "RoboForm Editorデスクトップアプリで「RoboForm」（左上）→「オプション」→「アカウント & データ」に移動し、「エクスポート」ボタンをクリックします。すべてのデータを選択し、「形式」を「CSVファイル」に変更してから「エクスポート」ボタンをクリックしてCSVファイルを保存します。注：RoboFormではログインのみエクスポートできます。その他のアイテムはエクスポートされません。"
   },
   "importPassboltInstructions": {
-    "message": "Passbolt Web 保管庫にログインし、「パスワード」一覧に移動します。エクスポートするすべてのパスワードを選択し、一覧上部の「エクスポート」ボタンをクリックします。「csv (lastpass)」エクスポート形式を選択し、「エクスポート」ボタンをクリックします。"
+    "message": "Passboltウェブ保管庫にログインし、「パスワード」一覧に移動します。エクスポートするすべてのパスワードを選択し、一覧上部の「エクスポート」ボタンをクリックします。「csv (lastpass)」エクスポート形式を選択し、「エクスポート」ボタンをクリックします。"
   },
   "importAscendoInstructions": {
-    "message": "Ascendo DataVault デスクトップ アプリケーションで「ツール」→「エクスポート」に移動します。表示されるダイアログで「すべてのアイテム (DVX, CSV)」オプションを選択します。「OK」ボタンをクリックして CSV ファイルを保存します。"
+    "message": "Ascendo DataVaultデスクトップアプリで「ツール」→「エクスポート」に移動します。表示されるダイアログで「すべてのアイテム (DVX, CSV)」オプションを選択します。「OK」ボタンをクリックしてCSVファイルを保存します。"
   },
   "importPasswordbossInstructions": {
-    "message": "Password Boss デスクトップ アプリケーションで「ファイル」→「データをエクスポート」→「Password Boss JSON - 非暗号化」に移動し、JSON ファイルを保存します。"
+    "message": "Password Bossデスクトップアプリで「ファイル」→「データをエクスポート」→「Password Boss JSON - 非暗号化」に移動し、JSONファイルを保存します。"
   },
   "importZohoInstructions": {
-    "message": "Zoho Web 保管庫 (vault.zoho.com) にログインします。「ツール」→「シークレットをエクスポート」に移動します。「すべてのシークレット」を選択し、「Zoho Vault Format CSV」ボタンをクリックします。テキストエリアからデータを強調表示してコピーします。メモ帳などのテキスト エディターを開いてデータを貼り付けます。テキスト エディターのデータを次として保存します",
+    "message": "Zohoウェブ保管庫（vault.zoho.com）にログインします。「ツール」→「シークレットをエクスポート」に移動します。「すべてのシークレット」を選択し、「Zoho Vault Format CSV」ボタンをクリックします。テキストエリアからデータを選択してコピーします。メモ帳などのテキストエディターを開いてデータを貼り付け、次のファイル名で保存します：",
     "description": "Followed by a literal filename (zoho_export.csv) rendered as code, then a period."
   },
   "importSplashidInstructions": {
-    "message": "SplashID Safe デスクトップ アプリケーションで右上隅の SplashID 青いロック ロゴをクリックします。「エクスポート」→「CSV としてエクスポート」に移動し、CSV ファイルを保存します。"
+    "message": "SplashID Safeデスクトップアプリで右上隅のSplashIDの青い鍵ロゴをクリックします。「エクスポート」→「CSVとしてエクスポート」に移動し、CSVファイルを保存します。"
   },
   "importPasskeepInstructions": {
-    "message": "PassKeep モバイル アプリで「バックアップ/復元」に移動します。「CSV バックアップ/復元」セクションを探し、「CSV にバックアップ」をクリックして CSV ファイルを保存します。"
+    "message": "PassKeepモバイルアプリで「バックアップ/復元」に移動します。「CSVバックアップ/復元」セクションを探し、「CSVにバックアップ」をクリックしてCSVファイルを保存します。"
   },
   "importGnomeInstructionsIntro": {
-    "message": "python-keyring と python-gnomekeyring がインストールされていることを確認します。次を保存します",
+    "message": "python-keyringとpython-gnomekeyringがインストールされていることを確認してください。",
     "description": "Followed by a hyperlink whose text is importGnomeInstructionsLinkText."
   },
   "importGnomeInstructionsLinkText": {
-    "message": "GNOME Keyring のインポート/エクスポート"
+    "message": "GNOME Keyringのインポート/エクスポート"
   },
   "importGnomeInstructionsScriptLabel": {
-    "message": "python スクリプトをデスクトップに次として保存します",
+    "message": "のPythonスクリプトをデスクトップに次の名前で保存します：",
     "description": "Followed by a literal filename (pw_helper.py) rendered as code."
   },
   "importGnomeInstructionsRunTerminal": {
-    "message": "。ターミナルを開いて次を実行します",
+    "message": "。ターミナルを開いて次を実行します：",
     "description": "Follows the pw_helper.py filename; followed by a terminal command rendered as code."
   },
   "importGnomeInstructionsAndThen": {
-    "message": "そして",
+    "message": "、次に",
     "description": "Between two terminal commands rendered as code."
   },
   "importGnomeInstructionsUploadResult": {
-    "message": "。次に、結果の",
+    "message": "。その後、生成された",
     "description": "Followed by a literal filename (my_passwords.json) rendered as code."
   },
   "importGnomeInstructionsFileHere": {
-    "message": "ファイルをここで Bitwarden にアップロードします。",
+    "message": "ファイルをここでBitwardenにアップロードします。",
     "description": "Follows the my_passwords.json filename."
   },
   "importPasswordagentInstructions": {
-    "message": "Password Agent デスクトップ アプリケーションで「ファイル」→「エクスポート」に移動し、「エクスポートするフィールド」ボタンを選択してすべてのフィールドにチェックを入れ、「出力形式」を「CSV」に変更してから「開始」ボタンをクリックして CSV ファイルを保存します。"
+    "message": "Password Agentデスクトップアプリで「ファイル」→「エクスポート」に移動し、「エクスポートするフィールド」ボタンを選択してすべてのフィールドにチェックを入れ、「出力形式」を「CSV」に変更してから「開始」ボタンをクリックしてCSVファイルを保存します。"
   },
   "importPasspackInstructions": {
-    "message": "Passpack Web サイト保管庫にログインし、「設定」→「エクスポート」に移動して、「ダウンロード」ボタンをクリックして CSV ファイルを保存します。"
+    "message": "Passpackウェブサイト保管庫にログインし、「設定」→「エクスポート」に移動して、「ダウンロード」ボタンをクリックしてCSVファイルを保存します。"
   },
   "importPassmanInstructions": {
-    "message": "Passman 保管庫を開き、左下隅の「設定」をクリックします。「設定」ウィンドウで「資格情報をエクスポート」タブに切り替え、エクスポート タイプとして「JSON」を選択します。保管庫のパスフレーズを入力し、「エクスポート」ボタンをクリックして JSON ファイルを保存します。"
+    "message": "Passman保管庫を開き、左下隅の「設定」をクリックします。「設定」ウィンドウで「資格情報をエクスポート」タブに切り替え、エクスポートタイプとして「JSON」を選択します。保管庫のパスフレーズを入力し、「エクスポート」ボタンをクリックしてJSONファイルを保存します。"
   },
   "importAvastCsvInstructions": {
-    "message": "Avast Passwords デスクトップ アプリケーションを開き、「設定」→「データのインポート/エクスポート」に移動します。「CSV ファイルにエクスポート」オプションの「エクスポート」ボタンを選択して CSV ファイルを保存します。"
+    "message": "Avast Passwordsデスクトップアプリを開き、「設定」→「データのインポート/エクスポート」に移動します。「CSVファイルにエクスポート」オプションの「エクスポート」ボタンを選択してCSVファイルを保存します。"
   },
   "importAvastJsonInstructions": {
-    "message": "Avast Passwords デスクトップ アプリケーションを開き、「設定」→「データのインポート/エクスポート」に移動します。「JSON ファイルにエクスポート」オプションの「エクスポート」ボタンを選択して JSON ファイルを保存します。"
+    "message": "Avast Passwordsデスクトップアプリを開き、「設定」→「データのインポート/エクスポート」に移動します。「JSONファイルにエクスポート」オプションの「エクスポート」ボタンを選択してJSONファイルを保存します。"
   },
   "importFsecureInstructions": {
-    "message": "F-Secure KEY デスクトップ アプリケーションを開き、「設定」→「パスワードをエクスポート」に移動します。「エクスポート」ボタンを選択し、マスターパスワードを入力して FSK ファイルを保存します。"
+    "message": "F-Secure KEYデスクトップアプリを開き、「設定」→「パスワードをエクスポート」に移動します。「エクスポート」ボタンを選択し、マスターパスワードを入力してFSKファイルを保存します。"
   },
   "importKasperskyInstructions": {
-    "message": "Kaspersky Password Manager デスクトップ アプリケーションを開き、「設定」→「インポート/エクスポート」に移動します。「テキスト ファイルにエクスポート」セクションを探し、「エクスポート」ボタンを選択して TXT ファイルを保存します。"
+    "message": "Kaspersky Password Managerデスクトップアプリを開き、「設定」→「インポート/エクスポート」に移動します。「テキストファイルにエクスポート」セクションを探し、「エクスポート」ボタンを選択してTXTファイルを保存します。"
   },
   "importRemembearInstructions": {
-    "message": "RememBear デスクトップ アプリケーションを開き、「設定」→「アカウント」→「エクスポート」に移動します。マスターパスワードを入力し、「とにかくエクスポート」ボタンを選択して CSV ファイルを保存します。"
+    "message": "RememBearデスクトップアプリを開き、「設定」→「アカウント」→「エクスポート」に移動します。マスターパスワードを入力し、「とにかくエクスポート」ボタンを選択してCSVファイルを保存します。"
   },
   "importPasswordwalletInstructions": {
-    "message": "PasswordWallet デスクトップ アプリケーションを開き、「ファイル」→「エクスポート」→「表示中のエントリをテキスト ファイルへ」に移動します。パスワードを入力し、「OK」ボタンを選択して TXT ファイルを保存します。"
+    "message": "PasswordWalletデスクトップアプリを開き、「ファイル」→「エクスポート」→「表示中のエントリをテキストファイルへ」に移動します。パスワードを入力し、「OK」ボタンを選択してTXTファイルを保存します。"
   },
   "importMykiInstructions": {
-    "message": "Myki デスクトップ ブラウザー拡張機能を開き、「詳細」→「アカウントをエクスポート」に移動し、モバイル デバイスで QR コードをスキャンします。その後、さまざまな CSV ファイルがコンピューターのダウンロード フォルダーに保存されます。"
+    "message": "Mykiデスクトップブラウザー拡張機能を開き、「詳細」→「アカウントをエクスポート」に移動し、モバイルデバイスでQRコードをスキャンします。その後、複数のCSVファイルがコンピューターのダウンロードフォルダーに保存されます。"
   },
   "importSecuresafeInstructions": {
-    "message": "SecureSafe パスワード保管庫をカンマ区切りの CSV ファイルにエクスポートします。"
+    "message": "SecureSafeパスワード保管庫をカンマ区切りのCSVファイルにエクスポートします。"
   },
   "importLogmeonceInstructions": {
-    "message": "LogMeOnce ブラウザー拡張機能を開き、「メニューを開く」→「エクスポート先」に移動して「CSV ファイル」を選択し、CSV ファイルを保存します。"
+    "message": "LogMeOnceブラウザー拡張機能を開き、「メニューを開く」→「エクスポート先」に移動して「CSVファイル」を選択し、CSVファイルを保存します。"
   },
   "importBlackberryInstructions": {
-    "message": "BlackBerry Password Keeper アプリケーションを開き、「設定」→「インポート/エクスポート」に移動します。「パスワードをエクスポート」を選択し、画面の指示に従って非暗号化 CSV ファイルを保存します。"
+    "message": "BlackBerry Password Keeperアプリを開き、「設定」→「インポート/エクスポート」に移動します。「パスワードをエクスポート」を選択し、画面の指示に従って非暗号化CSVファイルを保存します。"
   },
   "importButtercupInstructions": {
-    "message": "Buttercup デスクトップ アプリケーションを開き、保管庫のロックを解除します。保管庫のアイコンを右クリックし、「エクスポート」を選択して CSV ファイルを保存します。"
+    "message": "Buttercupデスクトップアプリを開き、保管庫のロックを解除します。保管庫のアイコンを右クリックし、「エクスポート」を選択してCSVファイルを保存します。"
   },
   "importCodebookInstructions": {
-    "message": "Codebook デスクトップ アプリケーションを開いてログインします。「ファイル」→「すべてエクスポート」に移動し、ダイアログで「はい」をクリックして CSV ファイルを保存します。"
+    "message": "Codebookデスクトップアプリを開いてログインします。「ファイル」→「すべてエクスポート」に移動し、ダイアログで「はい」をクリックしてCSVファイルを保存します。"
   },
   "importEncryptrInstructions": {
-    "message": "Encryptr デスクトップ アプリケーションの最新バージョンを開き、すべてのデータが同期されるまで待ちます。データの同期が完了すると、右上隅のダウンロード アイコンがピンク色になります。ダウンロード アイコンをクリックして CSV ファイルを保存します。"
+    "message": "Encryptrデスクトップアプリの最新バージョンを開き、すべてのデータが同期されるまで待ちます。データの同期が完了すると、右上隅のダウンロードアイコンがピンク色になります。ダウンロードアイコンをクリックしてCSVファイルを保存します。"
   },
   "importYotiInstructions": {
-    "message": "Yoti ブラウザー拡張機能から「設定」をクリックし、次に「保存済みログインをエクスポート」をクリックして CSV ファイルを保存します。"
+    "message": "Yotiブラウザー拡張機能から「設定」をクリックし、次に「保存済みログインをエクスポート」をクリックしてCSVファイルを保存します。"
   },
   "importPsonoInstructions": {
-    "message": "Psono Web 保管庫にログインし、「サインイン中」ドロップダウンをクリックして「その他」を選択します。「エクスポート」タブに移動し、json タイプのエクスポートを選択してから「エクスポート」をクリックします。"
+    "message": "Psonoウェブ保管庫にログインし、「サインイン中」ドロップダウンをクリックして「その他」を選択します。「エクスポート」タブに移動し、JSON形式のエクスポートを選択してから「エクスポート」をクリックします。"
   },
   "importPasskyInstructions": {
-    "message": "「https://vault.passky.org」にログイン →「インポート & エクスポート」→ Passky セクションの「エクスポート」。 (「バックアップ」は暗号化されているためサポートされていません)。"
+    "message": "「https://vault.passky.org」にログイン→「インポート & エクスポート」→Passkyセクションの「エクスポート」（「バックアップ」は暗号化されているためサポートされていません）。"
   },
   "importProtonpassInstructions": {
-    "message": "ProtonPass ブラウザー拡張機能で、設定 > エクスポートに移動します。PGP 暗号化なしでエクスポートし、zip ファイルを保存します。"
+    "message": "ProtonPassブラウザー拡張機能で、「設定」>「エクスポート」に移動します。PGP暗号化なしでエクスポートし、ZIPファイルを保存します。"
   },
   "importPasswordxpInstructions": {
-    "message": "データベース → ファイルにエクスポート... メニューを選択します。→ エクスポート オプション内で、フォルダー名と列タイトルがチェックされていることを確認します。→ 参照... ボタンを押して対象ファイルを選択し、種類を CSV ファイルに設定します。"
+    "message": "「データベース」→「ファイルにエクスポート…」メニューを選択します。エクスポートオプションで「フォルダー名」と「列タイトル」がチェックされていることを確認し、「参照…」ボタンを押して保存先ファイルを選び、種類をCSVファイルに設定します。"
   },
   "importNetwrixInstructions": {
-    "message": "FullClient を開き、メイン メニューに移動してエクスポートを選択します。パスワードのエクスポート ウィザードを開始し、指示に従って CSV ファイルをエクスポートします。"
+    "message": "FullClientを開き、メインメニューに移動して「エクスポート」を選択します。パスワードのエクスポートウィザードを開始し、指示に従ってCSVファイルをエクスポートします。"
   },
   "importNordpassInstructions": {
-    "message": "NordPass にログインして設定を開く → インポートとエクスポート セクションまでスクロールし、アイテムをエクスポート を選択 → マスターパスワードを入力して続行を選択します。→ CSV ファイルをデバイスに保存します。"
+    "message": "NordPassにログインして設定を開く→「インポートとエクスポート」セクションまでスクロールし、「アイテムをエクスポート」を選択→マスターパスワードを入力して「続行」を選択→CSVファイルをデバイスに保存します。"
   },
   "importPassworddepot17Instructions": {
-    "message": "デスクトップ アプリケーションで、ツール → エクスポート → マスターパスワードを入力 → エクスポート形式として XML 形式 (*.xml) を選択 → 次へをクリック → エクスポートに含めるエントリを選択 → 次へをクリックして、以前に選択した場所にエクスポートします。"
+    "message": "デスクトップアプリで「ツール」→「エクスポート」に移動し、マスターパスワードを入力します。エクスポート形式として「XML形式 (*.xml)」を選択して「次へ」をクリックし、エクスポートするエントリを選んで「次へ」をクリックすると、選択した場所にエクスポートされます。"
   },
   "importDelineaInstructions": {
-    "message": "Delinea にログインし、「インポート/エクスポート」を検索 -> 「エクスポート」を選択 -> エクスポート形式として「XML」を選択 -> 認証タイプとして「QuantumLock」を選択 -> パスワードを入力し、「エクスポート」を選択して XML ファイルを保存します。"
+    "message": "Delineaにログインし、「インポート/エクスポート」を検索→「エクスポート」を選択→エクスポート形式として「XML」を選択→認証タイプとして「QuantumLock」を選択→パスワードを入力し、「エクスポート」を選択してXMLファイルを保存します。"
   },
   "importDelineaCsvInstructions": {
-    "message": "Delinea にログインし、「インポート/エクスポート」を検索 -> 「エクスポート」を選択 -> エクスポート形式として「CSV」を選択 -> 認証タイプとして「QuantumLock」を選択 -> パスワードを入力し、「エクスポート」を選択して CSV ファイルを保存します。"
+    "message": "Delineaにログインし、「インポート/エクスポート」を検索→「エクスポート」を選択→エクスポート形式として「CSV」を選択→認証タイプとして「QuantumLock」を選択→パスワードを入力し、「エクスポート」を選択してCSVファイルを保存します。"
   },
   "confirmVaultImport": {
     "message": "保管庫のインポートの確認"
@@ -5388,10 +5443,10 @@
     "message": "ファイルパスワードの確認"
   },
   "keePassMasterPassword": {
-    "message": "KeePass のマスターパスワード"
+    "message": "KeePassのマスターパスワード"
   },
   "keePassMasterPasswordV2": {
-    "message": "$VENDOR$ パスワード",
+    "message": "$VENDOR$のパスワード",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -5418,7 +5473,7 @@
     "message": "ファイルをインポート"
   },
   "importDataManualSubtitleV2": {
-    "message": "Select the export file from $VENDOR$ or copy and paste the file content. We'll parse it and show you a preview before importing.",
+    "message": "$VENDOR$のエクスポートファイルを選択するか、ファイルの内容をコピーして貼り付けてください。インポート前に解析してプレビューを表示します。",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -5427,7 +5482,7 @@
     }
   },
   "importHelpSiteInstructions": {
-    "message": "See detailed $NAME$ instructions on our",
+    "message": "$NAME$の詳細な手順はこちら：",
     "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
     "placeholders": {
       "name": {
@@ -5437,13 +5492,13 @@
     }
   },
   "importHelpSiteLinkText": {
-    "message": "help site"
+    "message": "ヘルプサイト"
   },
   "importPasteContentRequired": {
-    "message": "Add the text you want to import."
+    "message": "インポートするテキストを追加してください。"
   },
   "importFileRequired": {
-    "message": "アップロードする $TYPES$ ファイルを選択してください。",
+    "message": "アップロードする$TYPES$ファイルを選択してください。",
     "placeholders": {
       "types": {
         "content": "$1",
@@ -5452,7 +5507,7 @@
     }
   },
   "fileTypeNotSupportedV2": {
-    "message": "This file type isn't supported. Select a $TYPES$ file.",
+    "message": "このファイル形式はサポートされていません。$TYPES$ファイルを選択してください。",
     "placeholders": {
       "types": {
         "content": "$1",
@@ -5461,25 +5516,25 @@
     }
   },
   "importDataFormatInvalid": {
-    "message": "Data is formatted incorrectly. Copy and paste the file data."
+    "message": "データの形式が正しくありません。ファイルのデータをコピーして貼り付けてください。"
   },
   "importFileStructureInvalid": {
-    "message": "File formatted incorrectly. Check your file and try again."
+    "message": "ファイルの形式が正しくありません。ファイルを確認して、もう一度お試しください。"
   },
   "importFileEmpty": {
     "message": "インポートファイルが空です"
   },
   "importEncryptionKeyMismatch": {
-    "message": "Encryption key does not match the key used to export."
+    "message": "暗号化キーが、エクスポート時に使用されたキーと一致しません。"
   },
   "unsupportedEncryptedImport": {
-    "message": "Importing encrypted files is currently not supported."
+    "message": "暗号化されたファイルのインポートには現在対応していません。"
   },
   "importTooMuchData": {
-    "message": "This file has too many items to import at once. Split it into smaller files and try again."
+    "message": "このファイルには一度にインポートできる上限を超えるアイテムが含まれています。ファイルを分割して、もう一度お試しください。"
   },
   "noSourcesMatch": {
-    "message": "No sources match “$VALUE$”",
+    "message": "「$VALUE$」に一致するソースはありません",
     "placeholders": {
       "value": {
         "content": "$1",
@@ -5500,7 +5555,7 @@
     "message": "多要素認証に失敗しました。"
   },
   "noLastPassDataFoundV2": {
-    "message": "LastPass データが見つかりません。"
+    "message": "LastPassデータが見つかりません。"
   },
   "incorrectUsernameOrPasswordV2": {
     "message": "ユーザー名またはパスワードが正しくありません。"
@@ -5512,10 +5567,10 @@
     "message": "プロファイルを選択"
   },
   "kdbxPasswordInvalid": {
-    "message": "有効なパスワードを入力"
+    "message": "正しいパスワードを入力してください"
   },
   "importAccountMismatchError": {
-    "message": "This file can only be imported into the account it was exported from."
+    "message": "このファイルは、エクスポート元のアカウントにのみインポートできます。"
   },
   "addKeyFile": {
     "message": "キーファイルを追加"
@@ -5527,19 +5582,19 @@
     "message": "キーファイル"
   },
   "kdbxFileUpload": {
-    "message": "KDBX ファイルのアップロード"
+    "message": "KDBXファイルのアップロード"
   },
   "acceptedFormatsKdbx": {
-    "message": "受け入れられる形式: kdbx"
+    "message": "対応形式：kdbx"
   },
   "kdbxCorruptOrOutdated": {
     "message": "データが正しい形式ではありません。インポートするファイルを確認してやり直してください。"
   },
   "kdbxWrongFileType": {
-    "message": "このファイルは有効な KeePass データベース (.kdbx) ではありません。.kdbx ファイルを選択して再度お試し下さい。"
+    "message": "このファイルは有効なKeePassデータベース（.kdbx）ではありません。.kdbxファイルを選択して、もう一度お試しください。"
   },
   "kdbxFileTooLarge": {
-    "message": "この KeePass データベースは大きすぎてインポートできません。"
+    "message": "このKeePassデータベースは大きすぎてインポートできません。"
   },
   "exportSuccess": {
     "message": "保管庫データをエクスポートしました"
@@ -5548,13 +5603,13 @@
     "message": "保管庫データのエクスポート中にエラーが発生しました"
   },
   "exportSuccessSkippedAttachment": {
-    "message": "1 個の破損した添付ファイルはエクスポート中にスキップされました。その他のすべての保管庫データと添付ファイルは正常にエクスポートされました。"
+    "message": "破損した1個の添付ファイルがエクスポート中にスキップされました。その他の保管庫データと添付ファイルはすべて正常にエクスポートされました。"
   },
   "exportExcludedGatedItem": {
-    "message": "1 item was not included in this export. It is protected by a privileged access rule, so its credentials are not available on this device."
+    "message": "1個のアイテムはこのエクスポートに含まれませんでした。特権アクセスルールで保護されているため、このデバイスでは資格情報を利用できません。"
   },
   "exportExcludedGatedItems": {
-    "message": "$COUNT$ items were not included in this export. They are protected by privileged access rules, so their credentials are not available on this device.",
+    "message": "$COUNT$個のアイテムはこのエクスポートに含まれませんでした。特権アクセスルールで保護されているため、このデバイスでは資格情報を利用できません。",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -5563,7 +5618,7 @@
     }
   },
   "exportSuccessSkippedAttachments": {
-    "message": "$COUNT$ 個の破損した添付ファイルはエクスポート中にスキップされました。その他のすべての保管庫データと添付ファイルは正常にエクスポートされました。",
+    "message": "破損した$COUNT$個の添付ファイルがエクスポート中にスキップされました。その他の保管庫データと添付ファイルはすべて正常にエクスポートされました。",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -5593,10 +5648,13 @@
     "message": "多要素認証に失敗しました"
   },
   "keeperConnectionError": {
-    "message": "Keeper との通信中に問題が発生しました。もう一度インポートしてください。"
+    "message": "Keeperとの通信中に問題が発生しました。もう一度インポートしてください。"
   },
   "includeSharedFolders": {
     "message": "共有フォルダーを含める"
+  },
+  "includeLastPassSharedFolders": {
+    "message": "LastPassの共有フォルダーを含める"
   },
   "lastPassEmail": {
     "message": "LastPass メールアドレス"
@@ -5614,16 +5672,16 @@
     "message": "正しいパスワードを入力してください"
   },
   "lastPassLoginCodeInvalid": {
-    "message": "正しい認証コードを入力してください。"
+    "message": "正しい確認コードを入力してください。"
   },
   "lastPassLoginPasswordDesc": {
-    "message": "LastPass のマスターパスワードを入力してください。"
+    "message": "LastPassのマスターパスワードを入力してください。"
   },
   "lastPassLoginCodeDesc": {
-    "message": "Please enter the verification code below."
+    "message": "以下に確認コードを入力してください。"
   },
   "lastPassLoginWaitingForSso": {
-    "message": "SSO 認証を待機中"
+    "message": "SSO認証を待機中"
   },
   "lastPassLoginWaitingForSsoDesc": {
     "message": "ログイン後、自動的にインポートを続行します。"
@@ -5641,46 +5699,46 @@
     "message": "正しいメールアドレスを入力してください。"
   },
   "keeperLoginUnsupportedTwoFactor": {
-    "message": "サポートされていない 2 要素認証方法です。方法を切り替えるか、手動でインポートしてください。"
+    "message": "サポートされていない二要素認証の方法です。方法を切り替えるか、手動でインポートしてください。"
   },
   "keeperLoginApprovalMethod": {
     "message": "デバイスの承認方法"
   },
   "keeperLoginCodeInvalid": {
-    "message": "正しい認証コードを入力してください。"
+    "message": "正しい確認コードを入力してください。"
   },
   "keeperLoginCodeResent": {
-    "message": "認証コードを再送信"
+    "message": "確認コードを再送信しました"
   },
   "keeperLoginPushSentDesc": {
-    "message": "Keeper プッシュ通知を承認済みデバイスに送信しました。"
+    "message": "Keeperプッシュ通知を承認済みデバイスに送信しました。"
   },
   "keeperLoginApprovalMethodDesc": {
     "message": "以下の方法を選択してこのデバイスを承認してください。"
   },
   "keeperLoginEmailCodeDesc": {
-    "message": "Please check your email and enter the verification code below."
+    "message": "メールを確認し、以下の欄に確認コードを入力してください。"
   },
   "keeperLoginAuthenticatorDesc": {
-    "message": "Please enter the code from your authenticator app."
+    "message": "認証アプリに表示されているコードを入力してください。"
   },
   "keeperLoginSmsDesc": {
-    "message": "Please enter the code sent as a text message."
+    "message": "テキストメッセージで送信されたコードを入力してください。"
   },
   "keeperLoginPasswordDesc": {
-    "message": "Keeper マスターパスワードを入力してください。"
+    "message": "Keeperマスターパスワードを入力してください。"
   },
   "keeperLoginDnaSent": {
-    "message": "Keeper DNA を送信しました"
+    "message": "Keeper DNAを送信しました"
   },
   "keeperLoginDnaSentDesc": {
-    "message": "デバイスで Keeper DNA 通知を承認してください。"
+    "message": "デバイスでKeeper DNA通知を承認してください。"
   },
   "keeperLoginCancelRequestDesc": {
-    "message": "Your approval request will be canceled. Are you sure you want to proceed?"
+    "message": "承認リクエストはキャンセルされます。続行してもよろしいですか？"
   },
   "keeperLoginAdminRequestedDesc": {
-    "message": "We’ve sent an admin approval request to your admin."
+    "message": "管理者に承認リクエストを送信しました。"
   },
   "keeperLoginPasswordRequired": {
     "message": "パスワードが必要です。"
@@ -5716,7 +5774,7 @@
     "message": "ブラウザーから直接インポート"
   },
   "browserProfile": {
-    "message": "ブラウザのプロフィール"
+    "message": "ブラウザーのプロフィール"
   },
   "importDirectlyFromLastPass": {
     "message": "LastPass から直接インポート"
@@ -5734,7 +5792,7 @@
     "message": "LastPass アカウントに関連付けられた YubiKey を USB ポートに挿入し、ボタンをタッチしてください。"
   },
   "onePasswordPartialImport": {
-    "message": "$COUNT$ 1Password items or vaults could not be imported",
+    "message": "$COUNT$個の1Passwordアイテムまたは保管庫をインポートできませんでした",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -5743,19 +5801,19 @@
     }
   },
   "onePasswordCheckCredentials": {
-    "message": "An error has occurred. Check your credentials and try again."
+    "message": "エラーが発生しました。資格情報を確認して、もう一度お試しください。"
   },
   "onePasswordOnlyPasswordLoginTryAgain": {
-    "message": "Only login with password is supported. Try again or use a different import method."
+    "message": "パスワードでのログインのみサポートされています。もう一度お試しいただくか、別のインポート方法を使用してください。"
   },
   "onePasswordUnsupportedSignIn": {
-    "message": "This 1Password account uses a sign-in method that is not supported. Try again or use a different import method."
+    "message": "この1Passwordアカウントはサポートされていないサインイン方法を使用しています。もう一度お試しいただくか、別のインポート方法を使用してください。"
   },
   "enterValidEmailOrUseDifferentImportMethod": {
-    "message": "Enter a valid email address or use a different import method."
+    "message": "有効なメールアドレスを入力するか、別のインポート方法を使用してください。"
   },
   "onePasswordImportError": {
-    "message": "An error has occurred. Try again or use a different import method."
+    "message": "エラーが発生しました。もう一度お試しいただくか、別のインポート方法を使用してください。"
   },
   "emailIsRequired": {
     "message": "メールアドレスが必要です。"
@@ -5764,88 +5822,88 @@
     "message": "正しいメールアドレスを入力してください。"
   },
   "signInAddressIsRequired": {
-    "message": "Sign-in address is required."
+    "message": "サインインアドレスが必要です。"
   },
   "enterValidSignInAddress": {
     "message": "正しいサインインアドレスを入力してください。"
   },
   "onePasswordSignInAddressHint": {
-    "message": "1Password Emergency Kit で確認してください。"
+    "message": "1Password Emergency Kitで確認してください。"
   },
   "secretKeyIsRequired": {
-    "message": "秘密鍵が必要です。"
+    "message": "シークレットキーが必要です。"
   },
   "enterValidSecretKey": {
-    "message": "正しい秘密鍵を入力してください。"
+    "message": "正しいシークレットキーを入力してください。"
   },
   "passwordIsRequired": {
     "message": "パスワードが必要です。"
   },
   "enterValidVerificationCode": {
-    "message": "正しい認証コードを入力してください。"
+    "message": "正しい確認コードを入力してください。"
   },
   "signInAddress": {
     "message": "サインインアドレス"
   },
   "onePasswordEmail": {
-    "message": "1Password メールアドレス"
+    "message": "1Passwordメールアドレス"
   },
   "onePasswordEmailHint": {
-    "message": "1Password にログインするために使用するメールアドレスを入力してください"
+    "message": "1Passwordにログインするときに使用するメールアドレスを入力してください"
   },
   "onePasswordEmailHintPasswordLoginOnly": {
-    "message": "Enter the email you use to log in to 1Password. Only login with password is supported."
+    "message": "1Passwordにログインするときに使用するメールアドレスを入力してください。パスワードでのログインのみサポートされています。"
   },
   "secretKey": {
-    "message": "秘密鍵"
+    "message": "シークレットキー"
   },
   "secretKeyAndPassword": {
-    "message": "秘密鍵とパスワード"
+    "message": "シークレットキーとパスワード"
   },
   "secretKeyAndPasswordDesc": {
-    "message": "お客様のアカウントは秘密鍵とパスワードで保護されています。続行するには、両方を入力する必要があります。"
+    "message": "このアカウントはシークレットキーとパスワードで保護されています。続行するには、両方を入力する必要があります。"
   },
   "onePasswordSsoLogInTitle": {
-    "message": "SSO でログイン"
+    "message": "SSOでログイン"
   },
   "onePasswordSsoSwitchToSignInPage": {
-    "message": "Switch to the SSO sign-in page to finish importing into Bitwarden."
+    "message": "Bitwardenへのインポートを完了するには、SSOサインインページに切り替えてください。"
   },
   "onePasswordSsoEncryptionKeyTransfer": {
     "message": "暗号化キーの転送"
   },
   "onePasswordSsoVerifyInPendingSignIns": {
-    "message": "Log in to 1Password and navigate to Pending Sign-ins to verify this request."
+    "message": "このリクエストを確認するには、1Passwordにログインして「保留中のサインイン」に移動してください。"
   },
   "onePasswordSsoCodeDidNotWork": {
-    "message": "That code didn't work. Check your other device for a new one."
+    "message": "そのコードは無効でした。別のデバイスで新しいコードを確認してください。"
   },
   "onePasswordSsoSignInClosed": {
-    "message": "The SSO sign-in page was closed before you finished signing in. Try again to continue importing."
+    "message": "サインインが完了する前にSSOサインインページが閉じられました。インポートを続けるには、もう一度お試しください。"
   },
   "onePasswordSsoDeviceDenied": {
-    "message": "This device was not approved on your other device. Try again or use a different import method."
+    "message": "このデバイスは別のデバイスで承認されませんでした。もう一度お試しいただくか、別のインポート方法を使用してください。"
   },
   "onePasswordSsoTooManyWrongCodes": {
-    "message": "Too many incorrect verification codes. Try again or use a different import method."
+    "message": "誤った確認コードの入力回数が多すぎます。もう一度お試しいただくか、別のインポート方法を使用してください。"
   },
   "keeperEmail": {
-    "message": "Keeper メール"
+    "message": "Keeperメールアドレス"
   },
   "keeperEmailHint": {
-    "message": "Keeper にログインする際に使用するメールアドレスを入力してください"
+    "message": "Keeperにログインするときに使用するメールアドレスを入力してください"
   },
   "dataCenterLocation": {
     "message": "データセンターの場所"
   },
   "keeperMasterPassword": {
-    "message": "Keeper マスターパスワード"
+    "message": "Keeperマスターパスワード"
   },
   "keeperMasterPasswordPrompt": {
-    "message": "Keeper マスターパスワードを入力してください"
+    "message": "Keeperマスターパスワードを入力してください"
   },
   "twoFactorCodePrompt": {
-    "message": "2 段階認証方法のコードを入力してください"
+    "message": "二要素認証のコードを入力してください"
   },
   "totpCodePrompt": {
     "message": "認証アプリのコードを入力してください"
@@ -5854,7 +5912,7 @@
     "message": "テキストメッセージで送信されたコードを入力してください"
   },
   "keeperDnaCodePrompt": {
-    "message": "Keeper DNA アプリのコードを入力してください"
+    "message": "Keeper DNAアプリのコードを入力してください"
   },
   "adminApproval": {
     "message": "管理者の承認"
@@ -5875,22 +5933,22 @@
     "message": "JSON"
   },
   "ssoAuthRequired": {
-    "message": "SSO 認証が必要です"
+    "message": "SSO認証が必要です"
   },
   "keeperSsoDesc": {
-    "message": "Keeper アカウントは SSO 認証が必要です。開かれたブラウザウィンドウでサインインを完了し、ページに表示されているトークンを貼り付けてください。"
+    "message": "KeeperアカウントではSSO認証が必要です。開かれたブラウザーウィンドウでサインインを完了し、ページに表示されているトークンを貼り付けてください。"
   },
   "keeperSsoAutoCaptureDesc": {
-    "message": "開かれたブラウザタブでサインインを完了してください。トークンは自動的にキャプチャされます。"
+    "message": "開かれたブラウザータブでサインインを完了してください。トークンは自動で取得されます。"
   },
   "ssoToken": {
-    "message": "SSO トークン"
+    "message": "SSOトークン"
   },
   "keeperAuthRequired": {
-    "message": "Keeper 認証が必要です"
+    "message": "Keeper認証が必要です"
   },
   "keeperDeviceApprovalRequired": {
-    "message": "Keeper デバイスの承認が必要です"
+    "message": "Keeperデバイスの承認が必要です"
   },
   "selectApprovalMethod": {
     "message": "承認方法"
@@ -5902,46 +5960,46 @@
     "message": "以下の方法を選択してこのデバイスを承認してください"
   },
   "keeperPush": {
-    "message": "Keeper プッシュ通知"
+    "message": "Keeperプッシュ通知"
   },
   "twoFactorMethod": {
-    "message": "2 段階認証"
+    "message": "二要素認証の方法"
   },
   "emailVerification": {
     "message": "メールアドレス認証"
   },
   "approvalEmailDesc": {
-    "message": "メールアドレスを確認し、認証コードを以下に入力してください"
+    "message": "メールを確認し、以下の欄に確認コードを入力してください"
   },
   "otherDeviceApprovalPushDesc": {
-    "message": "Keeper プッシュ通知が承認されたデバイスに送信されました"
+    "message": "Keeperプッシュ通知を承認済みデバイスに送信しました"
   },
   "keeperPushSent": {
-    "message": "Keeper プッシュ通知が送信されました"
+    "message": "Keeperプッシュ通知を送信しました"
   },
   "approvalRequestWillBeCanceled": {
     "message": "承認リクエストはキャンセルされます"
   },
   "pendingApprovalCancelConfirmation": {
-    "message": "本当に退出しますか？管理者の承認リクエストはキャンセルされます。"
+    "message": "この画面を離れますか？管理者の承認リクエストはキャンセルされます。"
   },
   "cancelRequest": {
     "message": "リクエストをキャンセル"
   },
   "keeperMFARequired": {
-    "message": "Keeper 2段階認証が必要です"
+    "message": "Keeperの二要素認証が必要です"
   },
   "mfaPushDesc": {
-    "message": "認証アプリでログイン要求を承認します。このダイアログは自動的に閉じます。"
+    "message": "認証アプリでログイン要求を承認してください。このダイアログは自動的に閉じます。"
   },
   "selectTwoFactorMethod": {
-    "message": "2 段階認証の方法を選択"
+    "message": "二要素認証の方法を選択"
   },
   "selectTwoFactorMethodDesc": {
     "message": "本人確認方法を選択してください。"
   },
   "authenticatorAppTotp": {
-    "message": "認証アプリ (TOTP)"
+    "message": "認証アプリ（TOTP）"
   },
   "textMessageSms": {
     "message": "テキストメッセージ（SMS）"
@@ -5956,25 +6014,25 @@
     "message": "バックアップコード"
   },
   "securityKeyU2f": {
-    "message": "セキュリティキー (U2F)"
+    "message": "セキュリティキー（U2F）"
   },
   "securityKeyWebAuthn": {
-    "message": "セキュリティキー (WebAuthn)"
+    "message": "セキュリティキー（WebAuthn）"
   },
   "keeperDna": {
     "message": "Keeper DNA"
   },
   "keeperDnaVerification": {
-    "message": "Keeper DNA 認証"
+    "message": "Keeper DNA認証"
   },
   "keeperDnaPushWaiting": {
-    "message": "デバイスで Keeper DNA 通知を承認する"
+    "message": "デバイスでKeeper DNA通知を承認してください"
   },
   "selectKeeperDnaMethod": {
-    "message": "Keeper DNA メソッドを選択"
+    "message": "Keeper DNAの認証方法を選択"
   },
   "selectKeeperDnaMethodDesc": {
-    "message": "Keeper DNA で認証する方法を選択してください。"
+    "message": "Keeper DNAで認証する方法を選択してください。"
   },
   "pushNotification": {
     "message": "プッシュ通知"
@@ -5983,47 +6041,47 @@
     "message": "コードを手動で入力"
   },
   "twoFactorAuthentication": {
-    "message": "2 段階認証"
+    "message": "二要素認証"
   },
   "unknownMethod": {
     "message": "不明な方法"
   },
   "selectDuoMethod": {
-    "message": "Duo メソッドを選択"
+    "message": "Duoの認証方法を選択"
   },
   "selectDuoMethodDesc": {
-    "message": "Duo Security で認証する方法を選択してください。"
+    "message": "Duo Securityで認証する方法を選択してください。"
   },
   "duoPush": {
     "message": "Duo Push"
   },
   "phoneCall": {
-    "message": "電話をかける"
+    "message": "電話"
   },
   "duoVerification": {
-    "message": "Duo 認証"
+    "message": "Duo認証"
   },
   "duoPushWaiting": {
-    "message": "デバイスで Duo プッシュ通知を承認してください。"
+    "message": "デバイスでDuoプッシュ通知を承認してください。"
   },
   "duoSmsWaiting": {
-    "message": "電話にテキスト メッセージが送信されました。続行するには Duo アプリにコードを入力してください。"
+    "message": "スマートフォンにテキストメッセージが送信されました。続行するにはDuoアプリにコードを入力してください。"
   },
   "duoVoiceWaiting": {
-    "message": "Duo からの電話に出て、指示に従ってください。"
+    "message": "Duoからの電話に出て、指示に従ってください。"
   },
   "tryAnotherMethod": {
     "message": "別の方法を試す"
   },
   "keeperUnsupported2faMethod": {
-    "message": "Keeper アカウントでは、直接インポーターが現在サポートしていない二要素認証方式が必要です。"
+    "message": "Keeperアカウントで必要な二要素認証の方法は、直接インポートで現在サポートされていません。"
   },
   "commonImportFormats": {
     "message": "一般的な形式",
     "description": "Label indicating the most common import formats"
   },
   "uriMatchDefaultStrategyHint": {
-    "message": "URI の一致検出方法は、Bitwarden が自動入力候補をどのように判別するかを指定します。",
+    "message": "URIの一致検出方法は、Bitwardenが自動入力候補をどのように判別するかを指定します。",
     "description": "Explains to the user that URI match detection determines how Bitwarden suggests autofill options, and clarifies that this default strategy applies when no specific match detection is set for a login item."
   },
   "regExAdvancedOptionWarning": {
@@ -6031,7 +6089,7 @@
     "description": "Content for dialog which warns a user when selecting 'regular expression' matching strategy as a cipher match strategy"
   },
   "startsWithAdvancedOptionWarning": {
-    "message": "「次で始まる」は、認証情報が流出するリスクが高まる高度なオプションです。",
+    "message": "「前方一致」は、認証情報が流出するリスクが高まる高度なオプションです。",
     "description": "Content for dialog which warns a user when selecting 'starts with' matching strategy as a cipher match strategy"
   },
   "uriMatchWarningDialogLink": {
@@ -6056,13 +6114,13 @@
     "message": "診断レポートをダウンロード"
   },
   "experiencingAnIssue": {
-    "message": "問題が発生していますか?"
+    "message": "問題が発生していますか？"
   },
   "downloadDiagnosticReportWith": {
-    "message": "ダウンロードして診断レポートを共有してください。"
+    "message": "診断レポートをダウンロードし、こちらに共有してください："
   },
   "bitwardenSupport": {
-    "message": "Bitwarden サポート",
+    "message": "Bitwardenサポート",
     "description": "Link text following the troubleshooting description sentence. 'Bitwarden' should not be translated."
   },
   "download": {
@@ -6139,21 +6197,21 @@
     "message": "SSO ログインのための空きポートが見つかりませんでした。"
   },
   "securePasswordGenerated": {
-    "message": "安全なパスワードを生成しました! ウェブサイト上でパスワードを更新することを忘れないでください。"
+    "message": "安全なパスワードを生成しました！ウェブサイト上のパスワードも更新してください。"
   },
   "useGeneratorHelpTextPartOne": {
-    "message": "生成機能",
+    "message": "ジェネレーター",
     "description": "This will be used as part of a larger sentence, broken up to include the generator icon. The full sentence will read 'Use the generator [GENERATOR_ICON] to create a strong unique password'"
   },
   "useGeneratorHelpTextPartTwo": {
-    "message": "を使うと強力で一意なパスワードを作れます",
+    "message": "を使うと、強力で一意なパスワードを作成できます",
     "description": "This will be used as part of a larger sentence, broken up to include the generator icon. The full sentence will read 'Use the generator [GENERATOR_ICON] to create a strong unique password'"
   },
   "biometricUnlockOnRestartTurnedOff": {
-    "message": "Biometric unlock on app restart was turned off. Turn it on again in settings."
+    "message": "アプリ再起動時の生体認証によるロック解除がオフになりました。設定から再度オンにしてください。"
   },
   "biometricsStatusHelptextUnlockNeeded": {
-    "message": "PIN またはパスワードによるロック解除が先に必要であるため、生体認証によるロック解除は利用できません。"
+    "message": "先にPINまたはパスワードでのロック解除が必要なため、生体認証によるロック解除は利用できません。"
   },
   "biometricsStatusHelptextHardwareUnavailable": {
     "message": "生体認証によるロック解除は現在利用できません。"
@@ -6165,7 +6223,7 @@
     "message": "システムファイルの設定が誤っているため、生体認証によるロック解除は利用できません。"
   },
   "biometricsStatusHelptextNotEnabledLocally": {
-    "message": "生体認証による $EMAIL$ のロック解除は、 Bitwarden デスクトップアプリ上で有効になっていないため、利用できません。",
+    "message": "Bitwardenデスクトップアプリ上で$EMAIL$の生体認証によるロック解除が有効になっていないため、利用できません。",
     "placeholders": {
       "email": {
         "content": "$1",
@@ -6204,19 +6262,19 @@
     "message": "拒否"
   },
   "sshkeyApprovalTitle": {
-    "message": "SSH キーの使用を承認"
+    "message": "SSHキーの使用を承認"
   },
   "agentForwardingWarningTitle": {
-    "message": "警告: エージェント転送"
+    "message": "警告：エージェント転送"
   },
   "agentForwardingWarningText": {
-    "message": "このリクエストは、あなたがログインしているリモートデバイスから送信されています"
+    "message": "このリクエストは、ログイン中のリモートデバイスから送信されています"
   },
   "sshkeyApprovalMessageInfix": {
     "message": "が"
   },
   "sshkeyApprovalMessageSuffix": {
-    "message": "へのアクセスを要求しています。目的:"
+    "message": "へのアクセスを要求しています。目的："
   },
   "sshActionLogin": {
     "message": "サーバーへの認証"
@@ -6225,22 +6283,22 @@
     "message": "メッセージへの署名"
   },
   "sshActionGitSign": {
-    "message": "git コミットへの署名"
+    "message": "gitコミットへの署名"
   },
   "unknownApplication": {
     "message": "アプリ"
   },
   "invalidSshKey": {
-    "message": "SSH キーが無効です"
+    "message": "SSHキーが無効です"
   },
   "sshKeyTypeUnsupported": {
-    "message": "サポートされていない種類の SSH キーです"
+    "message": "サポートされていない種類のSSHキーです"
   },
   "importSshKeyFromClipboard": {
     "message": "クリップボードからキーをインポート"
   },
   "sshKeyImported": {
-    "message": "SSH キーのインポートに成功しました"
+    "message": "SSHキーをインポートしました"
   },
   "fileSavedToDevice": {
     "message": "ファイルをデバイスに保存しました。デバイスのダウンロードで管理できます。"
@@ -6252,16 +6310,16 @@
     "message": "2段階認証によるログインを設定する"
   },
   "newDeviceVerificationNoticeContentPage1": {
-    "message": "Bitwarden は 2025 年 2 月以降、新しいデバイスからのログイン時にアカウントのメールアドレスに確認コードを送信します。"
+    "message": "Bitwardenは2025年2月以降、新しいデバイスからのログイン時にアカウントのメールアドレスに確認コードを送信します。"
   },
   "newDeviceVerificationNoticeContentPage2": {
-    "message": "代わりに 2 段階認証によるログインでアカウントを保護するか、メールアドレスをあなたがアクセスできるものに変更できます。"
+    "message": "代わりに2段階認証でアカウントを保護するか、アクセス可能なメールアドレスに変更できます。"
   },
   "remindMeLater": {
     "message": "後で通知する"
   },
   "newDeviceVerificationNoticePageOneFormContent": {
-    "message": "メールアドレス $EMAIL$ は有効なものですか?",
+    "message": "$EMAIL$に届くメールを確実に確認できますか？",
     "placeholders": {
       "email": {
         "content": "$1",
@@ -6282,14 +6340,14 @@
     "message": "アカウントのメールアドレスを変更する"
   },
   "passkeyLogin": {
-    "message": "パスキーでログインしますか?",
+    "message": "パスキーでログインしますか？",
     "description": "Deprecated; we shouldn't use a question mark. Use passkeyLogin2 instead."
   },
   "passkeyLogin2": {
     "message": "パスキーでログイン"
   },
   "savePasskeyQuestion": {
-    "message": "パスキーを保存しますか?"
+    "message": "パスキーを保存しますか？"
   },
   "savePasskey": {
     "message": "パスキーを保存"
@@ -6310,7 +6368,7 @@
     "message": "このサイトに一致するログイン情報がありません"
   },
   "overwritePasskey": {
-    "message": "パスキーを上書きしますか?",
+    "message": "パスキーを上書きしますか？",
     "description": "Deprecated; we shouldn't use a question mark. Use overwritePasskey2 instead."
   },
   "overwritePasskey2": {
@@ -6320,19 +6378,19 @@
     "message": "パスキーを保存できません"
   },
   "alreadyContainsPasskey": {
-    "message": "このアイテムにはすでにパスキーが含まれています。現在のパスキーを上書きしてもよろしいですか?"
+    "message": "このアイテムにはすでにパスキーが含まれています。現在のパスキーを上書きしてもよろしいですか？"
   },
   "passkeyAlreadyExists": {
     "message": "このアプリにはすでにパスキーが存在します。"
   },
   "applicationDoesNotSupportDuplicates": {
-    "message": "このアプリケーションは重複をサポートしていません。"
+    "message": "このアプリは重複をサポートしていません。"
   },
   "noPasskeysFoundForThisApplication": {
     "message": "このアプリにはパスキーがありません。"
   },
   "passkeyNotAllowedForBitwardenVault": {
-    "message": "Passkeys for $DOMAIN$ can't be saved or used in Bitwarden.",
+    "message": "$DOMAIN$のパスキーはBitwardenに保存・使用できません。",
     "placeholders": {
       "domain": {
         "content": "$1",
@@ -6341,7 +6399,7 @@
     }
   },
   "passkeyNotAllowedForBitwardenVaultDesc": {
-    "message": "Storing the passkey for your Bitwarden account in your vault could lock you out of your account."
+    "message": "Bitwardenアカウントのパスキーを保管庫に保存すると、アカウントにアクセスできなくなる可能性があります。"
   },
   "closeThisWindow": {
     "message": "このウィンドウを閉じる"
@@ -6350,7 +6408,7 @@
     "message": "スクリーンショットを許可"
   },
   "allowScreenshotsDesc": {
-    "message": "Bitwarden デスクトップアプリをスクリーンショットでキャプチャしたり、リモートデスクトップセッションで表示したりすることを許可します。これを無効にすると、一部の外部ディスプレイ上でアクセスできなくなります。"
+    "message": "Bitwardenデスクトップアプリをスクリーンショットで撮影したり、リモートデスクトップセッションで表示したりすることを許可します。無効にすると、一部の外部ディスプレイで使用できなくなります。"
   },
   "confirmWindowStillVisibleTitle": {
     "message": "ウィンドウが表示されていることを確認"
@@ -6362,7 +6420,7 @@
     "message": "拡張機能のアップデートが必要"
   },
   "updateBrowserOrDisableFingerprintDialogMessage": {
-    "message": "お使いのブラウザ拡張機能が古くなっています。拡張機能を更新するか、デスクトップアプリの設定からブラウザ統合の指紋認証を無化してください。"
+    "message": "お使いのブラウザー拡張機能が古くなっています。拡張機能を更新するか、デスクトップアプリの設定でブラウザー統合のフィンガープリント検証を無効化してください。"
   },
   "vulnerablePassword": {
     "message": "脆弱なパスワードです。"
@@ -6371,7 +6429,7 @@
     "message": "この操作を行う権限がありません。"
   },
   "cannotRemoveViewOnlyCollections": {
-    "message": "表示のみの権限が与えられているコレクションを削除することはできません: $COLLECTIONS$",
+    "message": "表示のみの権限を持つコレクションは削除できません：$COLLECTIONS$",
     "placeholders": {
       "collections": {
         "content": "$1",
@@ -6380,7 +6438,7 @@
     }
   },
   "cannotRemoveViewOnlySharedFolders": {
-    "message": "表示のみの権限を持つ共有フォルダーは削除できません: $SHAREDFOLDERS$",
+    "message": "表示のみの権限を持つ共有フォルダーは削除できません：$SHAREDFOLDERS$",
     "placeholders": {
       "sharedfolders": {
         "content": "$1",
@@ -6398,20 +6456,20 @@
     "message": "フォルダー名"
   },
   "nestFolderUnder": {
-    "message": "Nest folder under"
+    "message": "親フォルダー"
   },
   "nestFolderUnderNone": {
     "message": "なし",
     "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
   },
   "folderNameSlashNotAllowed": {
-    "message": "/ is not allowed in folder names. Remove the /."
+    "message": "フォルダー名に「/」は使用できません。「/」を削除してください。"
   },
   "folderNestingCalloutDesc": {
-    "message": "To nest a folder, choose its parent from the Nest folder under field. You no longer need to add a slash to the name."
+    "message": "フォルダーをネストするには、「親フォルダー」欄から親フォルダーを選択してください。名前にスラッシュを追加する必要はなくなりました。"
   },
   "deletedParentFolder": {
-    "message": "$NAME$ (削除済み)",
+    "message": "$NAME$（削除済み）",
     "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
     "placeholders": {
       "name": {
@@ -6425,32 +6483,32 @@
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsTitleNoItemsV2": {
-    "message": "You have no Sends",
+    "message": "Sendがありません",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsTitleNoSearchResults": {
-    "message": "検索結果が返されませんでした"
+    "message": "検索結果が見つかりませんでした"
   },
   "sendsBodyNoItems": {
-    "message": "どのプラットフォームでも、誰とでも安全にファイルとデータを共有できます。流出を防止しながら、あなたの情報はエンドツーエンドで暗号化されます。",
+    "message": "どのプラットフォームでも、誰とでも安全にファイルやデータを共有できます。情報はエンドツーエンドで暗号化され、漏洩リスクを抑えられます。",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsBodyNoItemsV2": {
-    "message": "テキストやファイルを安全に誰とでも共有できます。あなたの情報はエンドツーエンドで暗号化されます。"
+    "message": "テキストやファイルを安全に誰とでも共有できます。情報はエンドツーエンドで暗号化されます。"
   },
   "sendsBodyNoSearchResults": {
-    "message": "フィルタをクリアするか、別の検索ワードをお試しください"
+    "message": "フィルターをクリアするか、別の検索ワードをお試しください"
   },
   "generatorNudgeTitle": {
     "message": "パスワードをすばやく作成"
   },
   "generatorNudgeBodyOne": {
-    "message": "クリックすることで、強力でユニークなパスワードを簡単に作成できます",
+    "message": "ログインを安全に保つため、強力で一意なパスワードを簡単に作成するには",
     "description": "Two part message",
     "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
   },
   "generatorNudgeBodyTwo": {
-    "message": "ログインを安全に保つためです。",
+    "message": "をクリックしてください。",
     "description": "Two part message",
     "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
   },
@@ -6462,7 +6520,7 @@
     "message": "自動入力で時間を節約"
   },
   "newLoginNudgeBodyOne": {
-    "message": "次を含めます",
+    "message": "自動入力の候補に表示するには、",
     "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
     "example": "Include a Website so this login appears as an autofill suggestion."
   },
@@ -6472,7 +6530,7 @@
     "example": "Include a Website so this login appears as an autofill suggestion."
   },
   "newLoginNudgeBodyTwo": {
-    "message": "このログインが自動入力候補として表示されるようにします。",
+    "message": "を含めてください。",
     "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
     "example": "Include a Website so this login appears as an autofill suggestion."
   },
@@ -6480,13 +6538,13 @@
     "message": "シームレスなオンライン決済"
   },
   "newCardNudgeBody": {
-    "message": "カードを使って、支払いフォームを安全かつ正確に簡単に自動入力できます。"
+    "message": "カードを使用すると、支払いフォームを安全・正確・簡単に自動入力できます。"
   },
   "newIdentityNudgeTitle": {
     "message": "アカウント作成を簡素化"
   },
   "newIdentityNudgeBody": {
-    "message": "ID を使用すると、長い登録フォームや連絡先フォームをすばやく自動入力できます。"
+    "message": "IDを使用すると、長い登録フォームや連絡先フォームをすばやく自動入力できます。"
   },
   "newNoteNudgeTitle": {
     "message": "機密データを安全に保管"
@@ -6495,15 +6553,15 @@
     "message": "メモを使用すると、銀行口座や保険の詳細情報などの機密データを安全に保存できます。"
   },
   "newSshNudgeTitle": {
-    "message": "開発者フレンドリーの SSH アクセス"
+    "message": "開発者向けのSSHアクセス"
   },
   "newSshNudgeBodyOne": {
-    "message": "SSH エージェントにキーを登録することで、高速かつ暗号化された認証が可能になります。",
+    "message": "キーを保存してSSHエージェントと連携すれば、高速かつ暗号化された認証が可能になります。",
     "description": "Two part message",
     "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
   },
   "newSshNudgeBodyTwo": {
-    "message": "SSH エージェントに関する詳細",
+    "message": "SSHエージェントの詳細",
     "description": "Two part message",
     "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
   },
@@ -6511,10 +6569,10 @@
     "message": "この設定について"
   },
   "permitCipherDetailsDescription": {
-    "message": "Bitwarden は、保存されたログイン URI を使用して、どのアイコンまたはパスワード変更 URL を使用するかを判断し、使いやすさを向上させます。このサービスの利用時に、情報が収集または保存されることはありません。"
+    "message": "Bitwardenは、保存されたログインURIを使用して表示するアイコンやパスワード変更URLを判別し、使いやすさを向上させます。このサービスの利用時に、情報が収集・保存されることはありません。"
   },
   "showQuickCopyActionsDetailsDescription": {
-    "message": "アイテムの横に 3 つのクイック コピー ボタンを追加して、ユーザー名、パスワード、または確認コードをクリップボードにコピーします。"
+    "message": "アイテムの横に3つのクイックコピーボタンを追加し、ユーザー名・パスワード・認証コードをクリップボードにコピーできるようにします。"
   },
   "assignToCollections": {
     "message": "コレクションに割り当て"
@@ -6550,10 +6608,10 @@
     "message": "割り当て"
   },
   "bulkCollectionAssignmentDialogDescription": {
-    "message": "これらのコレクションにアクセスできる組織メンバーのみがアイテムを見ることができます。"
+    "message": "これらのコレクションにアクセスできる組織メンバーのみがアイテムを表示できます。"
   },
   "bulkCollectionAssignmentWarning": {
-    "message": "$TOTAL_COUNT$ アイテムを選択しました。編集権限がないため、$READONLY_COUNT$ アイテムを更新できません。",
+    "message": "$TOTAL_COUNT$個のアイテムを選択しました。編集権限がないため、$READONLY_COUNT$個のアイテムを更新できません。",
     "placeholders": {
       "total_count": {
         "content": "$1",
@@ -6565,7 +6623,7 @@
     }
   },
   "personalItemsTransferWarning": {
-    "message": "$PERSONAL_ITEMS_COUNT$ は選択した組織に恒久的に移行されます。これらのアイテムはあなたの所有ではなくなります。",
+    "message": "$PERSONAL_ITEMS_COUNT$は選択した組織に完全に転送されます。これらのアイテムの所有権はなくなります。",
     "placeholders": {
       "personal_items_count": {
         "content": "$1",
@@ -6574,7 +6632,7 @@
     }
   },
   "personalItemsWithOrgTransferWarning": {
-    "message": "$PERSONAL_ITEMS_COUNT$ は $ORG$ に恒久的に移行されます。これらのアイテムはあなたの所有ではなくなります。",
+    "message": "$PERSONAL_ITEMS_COUNT$は$ORG$に完全に転送されます。これらのアイテムの所有権はなくなります。",
     "placeholders": {
       "personal_items_count": {
         "content": "$1",
@@ -6587,7 +6645,7 @@
     }
   },
   "personalItemWithOrgTransferWarningSingular": {
-    "message": "1 個のアイテムが $ORG$ に完全に転送されます。このアイテムの所有権はなくなります。",
+    "message": "1個のアイテムが$ORG$に完全に転送されます。このアイテムの所有権はなくなります。",
     "placeholders": {
       "org": {
         "content": "$1",
@@ -6596,10 +6654,10 @@
     }
   },
   "personalItemVaultTransferWarningSingular": {
-    "message": "1 個のアイテムが選択した保管庫に完全に転送されます。このアイテムの所有権はなくなります。"
+    "message": "1個のアイテムが選択した保管庫に完全に転送されます。このアイテムの所有権はなくなります。"
   },
   "personalItemsVaultTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ 個のアイテムが選択した保管庫に完全に転送されます。これらのアイテムの所有権はなくなります。",
+    "message": "$PERSONAL_ITEMS_COUNT$個のアイテムが選択した保管庫に完全に転送されます。これらのアイテムの所有権はなくなります。",
     "placeholders": {
       "personal_items_count": {
         "content": "$1",
@@ -6608,7 +6666,7 @@
     }
   },
   "personalItemsWithOrgTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ 個のアイテムは $ORG$ に恒久的に移行されます。これらのアイテムはあなたの所有ではなくなります。",
+    "message": "$PERSONAL_ITEMS_COUNT$個のアイテムが$ORG$に完全に転送されます。これらのアイテムの所有権はなくなります。",
     "placeholders": {
       "personal_items_count": {
         "content": "$1",
@@ -6639,7 +6697,7 @@
     "message": "アイテムを共有フォルダーに追加しました"
   },
   "itemAssignedToCollections": {
-    "message": "コレクションに割り当てられたアイテム"
+    "message": "アイテムをコレクションに割り当てました"
   },
   "itemsAssignedToCollections": {
     "message": "アイテムをコレクションに割り当てました"
@@ -6648,7 +6706,7 @@
     "message": "何も選択されていません。"
   },
   "itemsMovedToOrg": {
-    "message": "アイテムを $ORGNAME$ に移動しました",
+    "message": "アイテムを$ORGNAME$に移動しました",
     "placeholders": {
       "orgname": {
         "content": "$1",
@@ -6657,7 +6715,7 @@
     }
   },
   "itemMovedToOrg": {
-    "message": "アイテムを $ORGNAME$ に移動しました",
+    "message": "アイテムを$ORGNAME$に移動しました",
     "placeholders": {
       "orgname": {
         "content": "$1",
@@ -6666,7 +6724,7 @@
     }
   },
   "movedItemsToOrg": {
-    "message": "選択したアイテムを $ORGNAME$ に移動しました",
+    "message": "選択したアイテムを$ORGNAME$に移動しました",
     "placeholders": {
       "orgname": {
         "content": "$1",
@@ -6709,7 +6767,7 @@
     "message": "さらに表示"
   },
   "showMoreCount": {
-    "message": "$COUNT$ 件をさらに表示",
+    "message": "さらに$COUNT$件を表示",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -6718,19 +6776,19 @@
     }
   },
   "showLess": {
-    "message": "隠す"
+    "message": "一部のみ表示"
   },
   "enableAutotypeDescription": {
-    "message": "Bitwarden は入力場所を検証しません。ショートカットを使用する前に、正しいウィンドウとフィールドにいることを確認してください。"
+    "message": "Bitwardenは入力場所を検証しません。ショートカットを使用する前に、正しいウィンドウとフィールドを選択していることを確認してください。"
   },
   "typeShortcut": {
     "message": "ショートカットを入力"
   },
   "editAutotypeKeyboardModifiersDescription": {
-    "message": "Ctrl、Alt、Win、および文字のうち 1 つまたは 2 つの修飾キーを含めます。"
+    "message": "Ctrl、Alt、Winのうち1つまたは2つの修飾キーと、文字を1つ含めてください。"
   },
   "invalidShortcut": {
-    "message": "不正なショートカット"
+    "message": "無効なショートカット"
   },
   "breadcrumbs": {
     "message": "パンくずリスト",
@@ -6750,16 +6808,41 @@
     "message": "確認"
   },
   "enableAutotypeShortcutPreview": {
-    "message": "自動入力のショートカットを有効にする (プレビュー機能)"
+    "message": "自動入力ショートカットを有効にする（プレビュー機能）"
   },
   "enableAutotypeGaShortcut": {
     "message": "自動入力ショートカットを有効にする"
   },
   "enableAutotypeShortcutDescription": {
-    "message": "データを間違った場所に入力しないよう、ショートカットを使用する前に正しいフィールドにいることを確認してください。"
+    "message": "データを間違った場所に入力しないよう、ショートカットを使用する前に正しいフィールドを選択していることを確認してください。"
   },
   "editShortcut": {
     "message": "ショートカットを編集"
+  },
+  "enableAppAutofill": {
+    "message": "アプリの自動入力を有効にする"
+  },
+  "enableAppAutofillShortcut": {
+    "message": "アプリの自動入力ショートカットを有効にする："
+  },
+  "autotypeUpgradeTitle": {
+    "message": "デスクトップアプリに即座にログイン"
+  },
+  "autotypeUpgradeDescription": {
+    "message": "プレミアムでは、自動入力を使ってデスクトップアプリにログインできます。"
+  },
+  "autotypeUnlockConnectApps": {
+    "message": "デスクトップアプリをBitwardenに接続"
+  },
+  "autotypeUnlockFillInstantly": {
+    "message": "暗号化された保管庫からユーザー名とパスワードを瞬時に入力"
+  },
+  "autotypeUnlockSaveTime": {
+    "message": "あらゆるアプリのログイン時間を短縮"
+  },
+  "autotypeFeatureName": {
+    "message": "自動入力",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   },
   "archiveNoun": {
     "message": "アーカイブ",
@@ -6770,10 +6853,10 @@
     "description": "Verb"
   },
   "archiveUpgradeTitle": {
-    "message": "Declutter your vault with Archive"
+    "message": "アーカイブで保管庫を整理"
   },
   "archiveUpgradeDescription": {
-    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
+    "message": "検索結果や自動入力の候補に表示したくないアイテムを、完全に削除することなく保管しておけます。"
   },
   "unArchive": {
     "message": "アーカイブ解除"
@@ -6800,13 +6883,13 @@
     "message": "アイテムをアーカイブ"
   },
   "archiveItemDialogContent": {
-    "message": "アーカイブされると、このアイテムは検索結果と自動入力の候補から除外されます。"
+    "message": "アーカイブすると、このアイテムは検索結果と自動入力の候補から除外されます。"
   },
   "unArchiveAndSave": {
     "message": "アーカイブを解除して保存"
   },
   "archiveItemsPlural": {
-    "message": "$NUM$ 個のアイテムをアーカイブ",
+    "message": "$NUM$個のアイテムをアーカイブ",
     "description": "Title of the archive items dialog when multiple items are selected",
     "placeholders": {
       "num": {
@@ -6829,7 +6912,7 @@
     "message": "アイテムのアーカイブを解除しました"
   },
   "moveSelectedItemsDesc": {
-    "message": "選択した $COUNT$ 個のアイテムを追加するフォルダーを選択してください。",
+    "message": "選択した$COUNT$個のアイテムを追加するフォルダーを選択してください。",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -6844,13 +6927,13 @@
     "message": "プレミアムを再開"
   },
   "premiumSubscriptionEnded": {
-    "message": "プレミアム サブスクリプションが終了しました"
+    "message": "プレミアムサブスクリプションが終了しました"
   },
   "premiumSubscriptionEndedDesc": {
-    "message": "アーカイブへのアクセスを回復するには、プレミアムサブスクリプションを再開してください。再開する前にアーカイブ済みアイテムの詳細を編集すると、そのアイテムは保管庫に戻されます。"
+    "message": "アーカイブへのアクセスを回復するには、プレミアムサブスクリプションを再開してください。再開する前にアーカイブ済みアイテムの詳細を編集すると、保管庫に戻されます。"
   },
   "itemRestored": {
-    "message": "アイテムをリストアしました"
+    "message": "アイテムを復元しました"
   },
   "zipPostalCodeLabel": {
     "message": "郵便番号"
@@ -6862,7 +6945,7 @@
     "message": "今すぐアップグレード"
   },
   "builtInAuthenticator": {
-    "message": "認証機を内蔵"
+    "message": "内蔵の認証機能"
   },
   "secureFileStorage": {
     "message": "セキュアなファイルストレージ"
@@ -6876,6 +6959,21 @@
   "andMoreFeatures": {
     "message": "などなど！"
   },
+  "builtInVerificationCodes": {
+    "message": "内蔵の認証コード"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "危険なパスワードのレポート"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "安全なファイル保存と共有"
+  },
+  "trustedEmergencyContacts": {
+    "message": "信頼できる緊急連絡先"
+  },
+  "prioritySupport247": {
+    "message": "24時間365日の優先サポート"
+  },
   "advancedOnlineSecurity": {
     "message": "高度なオンラインセキュリティ"
   },
@@ -6883,7 +6981,7 @@
     "message": "プレミアムにアップグレード"
   },
   "removeMasterPasswordForOrgUserKeyConnector": {
-    "message": "あなたの組織では、Bitwarden へのログインにマスターパスワードを使用しなくなりました。続行するには、組織とドメインを確認してください。"
+    "message": "所属する組織では、Bitwardenへのログインにマスターパスワードを使用しなくなりました。続行するには、組織とドメインを確認してください。"
   },
   "continueWithLogIn": {
     "message": "ログインして続行"
@@ -6910,7 +7008,7 @@
     "message": "組織を確認しない場合、組織へのアクセス権が取り消されます。"
   },
   "leaveNow": {
-    "message": "今すぐ退出"
+    "message": "今すぐ脱退"
   },
   "verifyYourDomainToLogin": {
     "message": "ログインするにはドメインを確認してください"
@@ -6925,13 +7023,13 @@
     "message": "タイムアウト時のアクション"
   },
   "errorCannotDecrypt": {
-    "message": "エラー: 復号できません"
+    "message": "エラー：復号できません"
   },
   "sessionTimeoutHeader": {
     "message": "セッションタイムアウト"
   },
   "browserAccessDenied": {
-    "message": "無効なブラウザー ディレクトリが選択されたか、アクセスが拒否されました"
+    "message": "無効なブラウザーディレクトリが選択されたか、アクセスが拒否されました"
   },
   "resizeSideNavigation": {
     "message": "サイドナビのサイズを変更"
@@ -6940,7 +7038,7 @@
     "message": "この設定は組織によって管理されています。"
   },
   "sessionTimeoutSettingsPolicySetMaximumTimeoutToHoursMinutes": {
-    "message": "組織が最大セッション タイムアウトを $HOURS$ 時間 $MINUTES$ 分に設定しています。",
+    "message": "組織が最大セッションタイムアウトを$HOURS$時間$MINUTES$分に設定しています。",
     "placeholders": {
       "hours": {
         "content": "$1",
@@ -6953,13 +7051,13 @@
     }
   },
   "sessionTimeoutSettingsPolicySetDefaultTimeoutToOnLocked": {
-    "message": "組織がデフォルトのセッション タイムアウトをシステム ロック時に設定しています。"
+    "message": "組織がデフォルトのセッションタイムアウトをシステムロック時に設定しています。"
   },
   "sessionTimeoutSettingsPolicySetDefaultTimeoutToOnRestart": {
-    "message": "組織がデフォルトのセッション タイムアウトを再起動時に設定しています。"
+    "message": "組織がデフォルトのセッションタイムアウトを再起動時に設定しています。"
   },
   "sessionTimeoutSettingsPolicyMaximumError": {
-    "message": "最大タイムアウトは $HOURS$ 時間 $MINUTES$ 分を超えられません",
+    "message": "最大タイムアウトは$HOURS$時間$MINUTES$分を超えられません",
     "placeholders": {
       "hours": {
         "content": "$1",
@@ -6978,10 +7076,10 @@
     "message": "タイムアウト時の動作を変更するには、ロック解除方法を設定してください"
   },
   "sessionTimeoutSuppressedByConnectedDevice": {
-    "message": "セッション タイムアウトはデスクトップ アプリによって制御されています"
+    "message": "セッションタイムアウトはデスクトップアプリによって制御されています"
   },
   "chromiumImporterBrowserNotInstalled": {
-    "message": "$BROWSER$ がインストールされていません。パスワードをインポートする前に $BROWSER$ をインストールしてください。",
+    "message": "$BROWSER$がインストールされていません。パスワードをインポートする前に$BROWSER$をインストールしてください。",
     "placeholders": {
       "browser": {
         "content": "$1",
@@ -6990,7 +7088,7 @@
     }
   },
   "chromiumImporterPickerMessage": {
-    "message": "$BROWSER$ のデータ フォルダーを選択してください",
+    "message": "$BROWSER$のデータフォルダーを選択してください",
     "placeholders": {
       "browser": {
         "content": "$1",
@@ -6999,19 +7097,19 @@
     }
   },
   "chromiumImporterPickerExpectedLocation": {
-    "message": "想定される場所:"
+    "message": "想定される場所："
   },
   "chromiumImporterPickerPrompt": {
     "message": "アクセスを許可"
   },
   "noBrowserProfilesFound": {
-    "message": "No browser profiles were found"
+    "message": "ブラウザープロファイルが見つかりませんでした"
   },
   "upgrade": {
     "message": "アップグレード"
   },
   "leaveConfirmationDialogTitle": {
-    "message": "本当に離れますか?"
+    "message": "本当に脱退しますか？"
   },
   "leaveConfirmationDialogContentOne": {
     "message": "拒否すると個人のアイテムはアカウントに残りますが、共有アイテムや組織の機能にアクセスできなくなります。"
@@ -7020,7 +7118,7 @@
     "message": "アクセスを取り戻すには管理者に連絡してください。"
   },
   "leaveConfirmationDialogConfirmButton": {
-    "message": "$ORGANIZATION$ を退出する",
+    "message": "$ORGANIZATION$から脱退",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -7029,10 +7127,10 @@
     }
   },
   "howToManageMyVault": {
-    "message": "保管庫を管理するにはどうすればよいですか?"
+    "message": "保管庫を管理するにはどうすればよいですか？"
   },
   "transferYourItemsToOrganizationTitle": {
-    "message": "Transfer your items to $ORGANIZATION$",
+    "message": "アイテムを$ORGANIZATION$に転送",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -7041,7 +7139,7 @@
     }
   },
   "transferItemsToOrganizationRequiredDescription": {
-    "message": "$ORGANIZATION$ now requires all member items to be owned by the organization. Your personal items will move to a folder called My items that only you can see.",
+    "message": "$ORGANIZATION$では、すべてのメンバーのアイテムを組織が所有するようになりました。個人アイテムは、自分だけが表示できる「マイアイテム」フォルダーに移動されます。",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -7056,13 +7154,13 @@
     "message": "転送を承認する"
   },
   "declineAndLeave": {
-    "message": "拒否する"
+    "message": "拒否して脱退"
   },
   "organizationIsSuspended": {
-    "message": "組織は無効です"
+    "message": "組織が停止されています"
   },
   "percentageCompleted": {
-    "message": "$PERCENT$% 完了",
+    "message": "$PERCENT$%完了",
     "placeholders": {
       "percent": {
         "content": "$1",
@@ -7071,16 +7169,16 @@
     }
   },
   "noItemsInTrash": {
-    "message": "ゴミ箱にアイテムがありません"
+    "message": "ごみ箱にアイテムがありません"
   },
   "noItemsInTrashDescription": {
-    "message": "削除したアイテムはここに表示され、30 日後に完全に削除されます。"
+    "message": "削除したアイテムはここに表示され、30日後に完全に削除されます。"
   },
   "noItemsInMyVault": {
     "message": "マイ保管庫にアイテムがありません"
   },
   "noItemsInOrganizationVault": {
-    "message": "$VAULT_NAME$ にアイテムがありません",
+    "message": "$VAULT_NAME$にアイテムがありません",
     "placeholders": {
       "vault_name": {
         "content": "$1",
@@ -7089,7 +7187,7 @@
     }
   },
   "noItemsInSharedFolder": {
-    "message": "$VAULT_NAME$ にアイテムがありません",
+    "message": "$VAULT_NAME$にアイテムがありません",
     "placeholders": {
       "vault_name": {
         "content": "$1",
@@ -7098,7 +7196,7 @@
     }
   },
   "noItemsInFolder": {
-    "message": "No items in $FOLDER_NAME$",
+    "message": "$FOLDER_NAME$にアイテムがありません",
     "description": "Title of the empty state shown on one of the user's own folders when it holds no items.",
     "placeholders": {
       "folder_name": {
@@ -7108,7 +7206,7 @@
     }
   },
   "emptyFolderDescription": {
-    "message": "Add items to this folder. You’ll be able to quickly access them using vault filters.",
+    "message": "このフォルダーにアイテムを追加すると、保管庫フィルターですばやくアクセスできます。",
     "description": "Description of the empty state shown on one of the user's own folders when it holds no items."
   },
   "emptyMyItems": {
@@ -7130,7 +7228,7 @@
     }
   },
   "emptySharedFolderDescription": {
-    "message": "この共有フォルダーにアイテムを追加し、他の $VAULT_NAME$ メンバーにアクセス権を付与します。",
+    "message": "この共有フォルダーにアイテムを追加し、他の$VAULT_NAME$メンバーにアクセス権を付与します。",
     "placeholders": {
       "vault_name": {
         "content": "$1",
@@ -7139,7 +7237,7 @@
     }
   },
   "emptyMyItemsDescription": {
-    "message": "マイアイテムは、$VAULT_NAME$ が所有したまま他のメンバーには表示されないアイテムを保存するためのプライベート スペースです。",
+    "message": "マイアイテムは、$VAULT_NAME$が所有したまま他のメンバーには表示されないアイテムを保存するためのプライベートスペースです。",
     "placeholders": {
       "vault_name": {
         "content": "$1",
@@ -7157,10 +7255,10 @@
     "message": "ログイン、ID、カード、その他のアイテムを追加して開始します。"
   },
   "noSearchResults": {
-    "message": "検索結果が返されませんでした"
+    "message": "検索結果が見つかりませんでした"
   },
   "clearFiltersOrTryAnother": {
-    "message": "フィルタをクリアするか、別の検索ワードをお試しください"
+    "message": "フィルターをクリアするか、別の検索ワードをお試しください"
   },
   "noSharedFoldersAdded": {
     "message": "共有フォルダーが追加されていません"
@@ -7181,7 +7279,7 @@
     "description": "Menu action that removes a shared folder from the Pinned section of the side navigation."
   },
   "folderPinnedToSidebar": {
-    "message": "$NAME$ pinned to sidebar",
+    "message": "$NAME$をサイドバーに固定しました",
     "description": "Toast shown after a shared folder is added to the Pinned section of the side navigation. $NAME$ is the name of the folder.",
     "placeholders": {
       "name": {
@@ -7191,7 +7289,7 @@
     }
   },
   "folderUnpinnedFromSidebar": {
-    "message": "$NAME$ unpinned from sidebar",
+    "message": "$NAME$のサイドバー固定を解除しました",
     "description": "Toast shown after a shared folder is removed from the Pinned section of the side navigation. $NAME$ is the name of the folder.",
     "placeholders": {
       "name": {
@@ -7201,18 +7299,18 @@
     }
   },
   "pinnedEmptyStatePrefix": {
-    "message": "Find a shared folder in this vault and select",
+    "message": "この保管庫内の共有フォルダーで、オプションメニューから",
     "description": "First part of the hint shown in an empty Pinned section. 'Pin to sidebar' is shown in bold after it, followed by the pinnedEmptyStateSuffix string."
   },
   "pinnedEmptyStateSuffix": {
-    "message": "from the Options menu.",
+    "message": "を選択してください。",
     "description": "Last part of the hint shown in an empty Pinned section. It follows the bold 'Pin to sidebar' text."
   },
   "noPinnedFoldersTooltip": {
-    "message": "Pin shared folders to the sidebar to filter them here."
+    "message": "共有フォルダーをサイドバーに固定すると、ここで絞り込めます。"
   },
   "sendPasswordHelperText": {
-    "message": "この Send を表示するには、個人がパスワードを入力する必要があります",
+    "message": "このSendを表示するには、パスワードの入力が必要です",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "emailProtected": {
@@ -7225,7 +7323,7 @@
     "message": "リンクを知っている全員"
   },
   "anyOneWithPassword": {
-    "message": "あなたが設定したパスワードを知っている全員"
+    "message": "設定したパスワードを知っている全員"
   },
   "whoCanView": {
     "message": "表示できる人"
@@ -7234,10 +7332,10 @@
     "message": "特定の人"
   },
   "emailVerificationDesc": {
-    "message": "この Send リンクを共有した後、各個人はこの Send を表示するためにコードを使用してメールアドレスを認証する必要があります。"
+    "message": "このSendリンクを共有した後、受信者はコードでメールアドレスを確認する必要があります。"
   },
   "enterMultipleEmailsSeparatedByComma": {
-    "message": "コンマで区切ると複数のメールアドレスを入力できます。"
+    "message": "カンマで区切ると複数のメールアドレスを入力できます。"
   },
   "emailPlaceholder": {
     "message": "user@bitwarden.com , user@acme.com"
@@ -7246,7 +7344,7 @@
     "message": "user@bitwarden.com, user@acme.com"
   },
   "reorderToggleButton": {
-    "message": "$LABEL$ の順序を変更します。矢印キーを押すとアイテムを上下に移動します。",
+    "message": "$LABEL$の順序を変更します。矢印キーを押すとアイテムを上下に移動します。",
     "placeholders": {
       "label": {
         "content": "$1",
@@ -7258,7 +7356,7 @@
     "message": "ユーザー認証に失敗しました。"
   },
   "domainNotAllowed": {
-    "message": "$DOMAINS$ のドメインのみを含めてください。確認してもう一度お試しください",
+    "message": "次のドメインのみ含めてください：$DOMAINS$。確認してもう一度お試しください",
     "placeholders": {
       "domains": {
         "content": "$1"
@@ -7278,7 +7376,7 @@
     "message": "年を入力してください。"
   },
   "sendTypes": {
-    "message": "送信タイプ",
+    "message": "Sendの種類",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "any": {
@@ -7325,13 +7423,13 @@
     "message": "支店/金融機関番号"
   },
   "swiftCode": {
-    "message": "SWIFT コード"
+    "message": "SWIFTコード"
   },
   "iban": {
     "message": "IBAN"
   },
   "bankContactPhone": {
-    "message": "銀行の連絡先"
+    "message": "銀行の連絡先電話番号"
   },
   "copyAccountNumber": {
     "message": "口座番号をコピー"
@@ -7340,10 +7438,10 @@
     "message": "ルーティングナンバーをコピー"
   },
   "copyPin": {
-    "message": "PIN をコピー"
+    "message": "PINをコピー"
   },
   "copyIban": {
-    "message": "IBAN をコピー"
+    "message": "IBANをコピー"
   },
   "copyNameOnAccount": {
     "message": "口座名義をコピー"
@@ -7352,10 +7450,10 @@
     "message": "支店番号をコピー"
   },
   "copySwiftCode": {
-    "message": "SWIFT コードをコピー"
+    "message": "SWIFTコードをコピー"
   },
   "copyFirstName": {
-    "message": "名前をコピー"
+    "message": "名をコピー"
   },
   "copyMiddleName": {
     "message": "ミドルネームをコピー"
@@ -7376,16 +7474,16 @@
     "message": "普通"
   },
   "bankAccountTypeCertificateOfDeposit": {
-    "message": "入金証明書"
+    "message": "定期預金証書"
   },
   "bankAccountTypeLineOfCredit": {
-    "message": "限度額"
+    "message": "クレジットライン"
   },
   "bankAccountTypeInvestmentBrokerage": {
-    "message": "投資/証券取引"
+    "message": "投資/証券"
   },
   "bankAccountTypeMoneyMarket": {
-    "message": "短期市場"
+    "message": "マネーマーケット"
   },
   "bankAccountTypeOther": {
     "message": "その他"
@@ -7412,7 +7510,7 @@
     "message": "編集を続ける"
   },
   "sendHasUnsavedEdits": {
-    "message": "Send に保存されていない編集内容があります。本当に離れますか?",
+    "message": "Sendに保存されていない編集内容があります。本当にこの画面を離れますか？",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "viewTextSendHeader": {
@@ -7422,7 +7520,7 @@
     "message": "ファイルを表示"
   },
   "sendCreated": {
-    "message": "Send を作成しました",
+    "message": "Sendを作成しました",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "numericInputError": {
@@ -7432,7 +7530,7 @@
     "message": "入力は整数である必要があります"
   },
   "hideEmailPolicyInEffect": {
-    "message": "あなたの組織はメールの可視性を必要とします。保存するには、「閲覧者にメールアドレスを見せないようにする」のチェックを外してください。"
+    "message": "所属する組織ではメールアドレスの表示が必須です。保存するには、「閲覧者にメールアドレスを表示しない」のチェックを外してください。"
   },
   "sideNavigation": {
     "message": "サイドバーナビゲーション"
@@ -7449,30 +7547,30 @@
     "description": "This is the name of a page component that displays progress to the user. This string will be used to label the progress bar for a screenreader when multiple progress bars are on a page, like 'Progress bar 1' and 'Progress bar 2'."
   },
   "sendNotCompliantWithYourOrgsPolicy": {
-    "message": "組織の Send ポリシーに準拠していません",
+    "message": "組織のSendポリシーに準拠していません",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendDisabledNonCompliantBannerMessage": {
-    "message": "この Send を編集するには、コピーを作成します。この Send が設定された削除日に期限切れになる場合は、操作は不要です",
+    "message": "このSendを編集するには、コピーを作成してください。設定された削除日に期限切れになっても問題ない場合は、操作は不要です",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "orgDoesNotAllowTextSends": {
-    "message": "組織ではテキスト Send は許可されていません",
+    "message": "組織ではテキストSendが許可されていません",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "orgDoesNotAllowFileSends": {
-    "message": "組織ではファイル Send は許可されていません",
+    "message": "組織ではファイルSendが許可されていません",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendWillAutomaticallyExpire": {
-    "message": "この Send は設定された削除日に自動的に期限切れになります",
+    "message": "このSendは設定された削除日に自動的に期限切れになります",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "makeACopy": {
     "message": "コピーを作成"
   },
   "errorImportingMyItemsMultiCollectionV2": {
-    "message": "You cannot import items into My items that are part of multiple collections"
+    "message": "複数のコレクションに属するアイテムは「マイアイテム」にインポートできません"
   },
   "driversLicenseDetails": {
     "message": "免許証の詳細"
@@ -7517,10 +7615,10 @@
     "message": "免許種別"
   },
   "cannotSaveItemNoConfirmedOrgs": {
-    "message": "アイテムを保存できません。アイテムを保存するには組織に確認する必要があります。"
+    "message": "アイテムを保存できません。アイテムを保存するには、組織への参加が承認されている必要があります。"
   },
   "sendDeletionDateSetByOrg": {
-    "message": "$ORGNAME$ がこの削除日を設定しました",
+    "message": "$ORGNAME$がこの削除日を設定しました",
     "placeholders": {
       "orgname": {
         "content": "$1",
@@ -7535,10 +7633,10 @@
     "message": "コレクションを削除"
   },
   "duplicateAttachmentNameError": {
-    "message": "アイテムは同じファイル名の複数の添付ファイルを持つことはできません"
+    "message": "1つのアイテムに同じファイル名の添付ファイルを複数追加することはできません"
   },
   "labelWithNotification": {
-    "message": "$LABEL$: 新しい通知",
+    "message": "$LABEL$：新しい通知",
     "description": "Label for the notification with a new login suggestion.",
     "placeholders": {
       "label": {
@@ -7548,7 +7646,7 @@
     }
   },
   "confirmPasskeyRegistrationMfaMacOS": {
-    "message": "create a new $RPID$ passkey for $USERNAME$. $RPID$ is requesting this check for MFA",
+    "message": "$RPID$の多要素認証要求に基づき、$USERNAME$用の新しい$RPID$パスキーを作成",
     "description": "Prompt for the user to create a passkey. Shown in macOS Touch ID prompt as \"Bitwarden is trying to {message}.\", so the first sentence should omit capitalization and the final sentence should omit ending punctuation.",
     "placeholders": {
       "rpId": {
@@ -7562,7 +7660,7 @@
     }
   },
   "confirmPasskeyOverwriteMfaMacOS": {
-    "message": "overwrite a $RPID$ passkey for $USERNAME$. $RPID$ is requesting this check for MFA",
+    "message": "$RPID$の多要素認証要求に基づき、$USERNAME$用の$RPID$パスキーを上書き",
     "description": "Prompt for the user to overwrite an existing passkey. Shown in macOS Touch ID prompt as \"Bitwarden is trying to {message}.\", so the first sentence should omit capitalization and the final sentence should omit ending punctuation.",
     "placeholders": {
       "rpId": {
@@ -7576,7 +7674,7 @@
     }
   },
   "confirmPasskeyAssertionMfaMacOS": {
-    "message": "sign in as $USERNAME$ with your $RPID$ passkey. $RPID$ is requesting this check for MFA",
+    "message": "$RPID$の多要素認証要求に基づき、$RPID$パスキーで$USERNAME$としてサインイン",
     "description": "Prompt for the user to use a passkey. Shown in macOS Touch ID prompt as \"Bitwarden is trying to {message}.\", so the first sentence should omit capitalization and the final sentence should omit ending punctuation.",
     "placeholders": {
       "rpId": {
@@ -7590,7 +7688,7 @@
     }
   },
   "confirmPasskeyRegistrationMfaWindows": {
-    "message": "Verify it's you to create a new $RPID$ passkey for $USERNAME$. $RPID$ is requesting this check for MFA.",
+    "message": "$USERNAME$用の新しい$RPID$パスキーを作成するには、本人確認を行ってください。$RPID$が多要素認証（MFA）のためこの確認を要求しています。",
     "description": "Prompt in Windows Hello to register a new passkey.",
     "placeholders": {
       "rpId": {
@@ -7604,7 +7702,7 @@
     }
   },
   "confirmPasskeyOverwriteMfaWindows": {
-    "message": "Verify it's you to overwrite a $RPID$ passkey for $USERNAME$. $RPID$ is requesting this check for MFA.",
+    "message": "$USERNAME$用の$RPID$パスキーを上書きするには、本人確認を行ってください。$RPID$が多要素認証（MFA）のためこの確認を要求しています。",
     "description": "Prompt in Windows Hello to overwrite an existing passkey.",
     "placeholders": {
       "rpId": {
@@ -7618,7 +7716,7 @@
     }
   },
   "confirmPasskeyAssertionMfaWindows": {
-    "message": "Verify it's you to sign in as $USERNAME$ with your $RPID$ passkey. $RPID$ is requesting this check for MFA.",
+    "message": "$RPID$パスキーで$USERNAME$としてサインインするには、本人確認を行ってください。$RPID$が多要素認証（MFA）のためこの確認を要求しています。",
     "description": "Prompt in Windows Hello to use an existing passkey.",
     "placeholders": {
       "rpId": {
@@ -7654,11 +7752,11 @@
     "description": "Heading for the section listing who has access to view a shared vault item"
   },
   "shareEmailVerificationDescription": {
-    "message": "このリンクを共有した後、受信者はアイテムを表示するためにメール アドレスをコードで確認する必要があります。",
+    "message": "このリンクを共有した後、受信者はアイテムを表示するためにコードでメールアドレスを確認する必要があります。",
     "description": "Description explaining that recipients must verify their email before viewing a shared vault item"
   },
   "shareLinkExpiryHint": {
-    "message": "このリンクはこの日付以降に期限切れになりますが、受信者が以前に共有された情報を保持する場合があります。アクセスを取り消すには、資格情報を再生成してください。",
+    "message": "このリンクはこの日付を過ぎると期限切れになりますが、受信者が以前に共有された情報を保持する場合があります。アクセスを取り消すには、資格情報を再生成してください。",
     "description": "Hint text explaining share link expiry behavior and how to revoke access"
   },
   "linkExpiresAfter": {
@@ -7666,7 +7764,7 @@
     "description": "Label for the expiry duration select field when creating a share link"
   },
   "oneTimeShare": {
-    "message": "1 回限りの共有",
+    "message": "1回限りの共有",
     "description": "Checkbox label indicating the share link can only be viewed once by the recipient"
   },
   "activeLinks": {
@@ -7702,7 +7800,7 @@
     "description": "Menu option to share a vault item via a shareable link"
   },
   "itemSendTitle": {
-    "message": "保管庫アイテム $ITEM$ の共有",
+    "message": "保管庫アイテム$ITEM$の共有",
     "placeholders": {
       "item": {
         "content": "$1",
@@ -7722,35 +7820,35 @@
     "message": "不明なアイテムです。このアイテムにアクセスするには権限をリクエストする必要がある場合があります。"
   },
   "viewSharedItem": {
-    "message": "View shared item"
+    "message": "共有アイテムを表示"
   },
   "copyShareLink": {
-    "message": "Copy share link"
+    "message": "共有リンクをコピー"
   },
   "unableToDetermineItemId": {
-    "message": "Unable to determine item ID"
+    "message": "アイテムIDを特定できません"
   },
   "newExperienceDialogTitle": {
-    "message": "Bitwarden has a new look",
+    "message": "Bitwardenのデザインが新しくなりました",
     "description": "Title of the dialog that introduces the redesigned vault to existing users."
   },
   "newExperienceDialogDesc": {
-    "message": "Better experience, same trusted security. The Bitwarden vault has been redesigned based on your feedback, so things are easier to find and work like you'd expect.",
+    "message": "使いやすさは向上し、安全性はこれまで通り。フィードバックをもとにBitwardenの保管庫を刷新し、目的のものがより見つけやすく直感的に操作できるようになりました。",
     "description": "Body copy of the dialog that introduces the redesigned vault to existing users."
   },
   "newExperienceDialogImgAlt": {
-    "message": "A preview of the redesigned Bitwarden vault.",
+    "message": "新しくなったBitwarden保管庫のプレビュー。",
     "description": "Alt text for the screenshot shown in the dialog that introduces the redesigned vault."
   },
   "exploreTheNewVault": {
-    "message": "Explore the new vault",
+    "message": "新しい保管庫を試す",
     "description": "Button that closes the dialog introducing the redesigned vault."
   },
   "customize": {
     "message": "カスタマイズ"
   },
   "customizeYourView": {
-    "message": "Customize your view"
+    "message": "表示をカスタマイズ"
   },
   "showColumns": {
     "message": "カラムを表示"
@@ -7759,55 +7857,55 @@
     "message": "初期設定に戻す"
   },
   "coachmarkImportTitle": {
-    "message": "Quickly import your passwords"
+    "message": "パスワードをすばやくインポート"
   },
   "coachmarkImportDescription": {
-    "message": "Did you have a password manager before? You can import a CSV of existing logins and other data into your vault."
+    "message": "以前、別のパスワードマネージャーをお使いでしたか？既存のログイン情報などのCSVファイルを保管庫にインポートできます。"
   },
   "coachmarkAddItemTitle": {
     "message": "項目を追加"
   },
   "coachmarkAddItemDescription": {
-    "message": "Add new passwords, notes, and other info to your vault. Everything is protected with end-to-end encryption."
+    "message": "新しいパスワードやメモなどの情報を保管庫に追加できます。すべてエンドツーエンドで暗号化されて保護されます。"
   },
   "coachmarkShareWithCollectionsTitle": {
-    "message": "Safely share items with others"
+    "message": "他のユーザーとアイテムを安全に共有"
   },
   "coachmarkShareWithSharedFoldersDescription": {
-    "message": "By moving an item into a shared folder, you can securely share it with other vault members."
+    "message": "アイテムを共有フォルダーに移動すると、他の保管庫メンバーと安全に共有できます。"
   },
   "coachmarkMonitorSecurityTitle": {
-    "message": "Monitor your password security"
+    "message": "パスワードのセキュリティを監視"
   },
   "coachmarkMonitorSecurityDescription": {
-    "message": "Keep the security of your vault items strong by checking reports for vulnerabilities."
+    "message": "レポートで脆弱性をチェックして、保管庫アイテムのセキュリティを常に高く保ちましょう。"
   },
   "whatsNew": {
     "message": "新着情報"
   },
   "tourTheNewVaultDescription": {
-    "message": "With updated navigation and design, it's easier than ever to find what you need."
+    "message": "ナビゲーションとデザインが一新され、必要なものが見つけやすくなりました。"
   },
   "coachmarkVaultListTitle": {
-    "message": "All your vaults in one place"
+    "message": "すべての保管庫を1か所に"
   },
   "coachmarkVaultListDescriptionV2": {
-    "message": "Quickly see personal items or items in a vault you share with others."
+    "message": "個人アイテムや、他のユーザーと共有している保管庫のアイテムをすばやく確認できます。"
   },
   "coachmarkSharedFoldersTitle": {
-    "message": "Collections and folders have new names"
+    "message": "コレクションとフォルダーの名称が変わりました"
   },
   "coachmarkSharedFoldersDescription": {
-    "message": "Same features, clearer names. Collections are now called shared folders. Folders are now My folders."
+    "message": "機能はそのままに、より分かりやすい名称になりました。コレクションは「共有フォルダー」、フォルダーは「マイフォルダー」になります。"
   },
   "coachmarkFiltersTitle": {
-    "message": "Mix and match filters"
+    "message": "フィルターを組み合わせて絞り込み"
   },
   "coachmarkFiltersDescription": {
-    "message": "Select multiple filters at once to narrow down to exactly the results you want. They'll stay applied even when you navigate away."
+    "message": "複数のフィルターを同時に選択して、目的の結果だけを正確に絞り込めます。画面を移動しても設定は維持されます。"
   },
   "coachmarkStepsIndicator": {
-    "message": "$CURRENT$ of $TOTAL$",
+    "message": "$CURRENT$ / $TOTAL$",
     "placeholders": {
       "current": {
         "content": "$1",
@@ -7820,57 +7918,63 @@
     }
   },
   "reused": {
-    "message": "Reused",
+    "message": "使い回し",
     "description": "ex. A password that is reused across multiple logins."
   },
   "exposed": {
-    "message": "Exposed",
+    "message": "流出済み",
     "description": "ex. A password that has been exposed in a data breach."
   },
   "changePassword": {
-    "message": "Change password"
+    "message": "パスワードを変更"
   },
   "passwordExposedInDataBreach": {
-    "message": "Password exposed in data breach.",
+    "message": "パスワードがデータ漏洩で流出しました。",
     "description": "Tooltip for the exposed password risk badge on the view login page."
   },
   "passwordTooShortOrSimple": {
-    "message": "Password is too short or simple.",
+    "message": "パスワードが短すぎるか単純すぎます。",
     "description": "Tooltip for the weak password risk badge on the view login page."
   },
   "passwordReusedForSeveralLogins": {
-    "message": "Password reused for several logins.",
+    "message": "複数のログインで使い回されているパスワードです。",
     "description": "Tooltip for the reused password risk badge on the view login page."
   },
   "passwordAtRisk": {
-    "message": "At risk",
+    "message": "リスクあり",
     "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
   },
   "passwordFlaggedByOrganization": {
-    "message": "Your organization asked you to change this password.",
+    "message": "組織からこのパスワードの変更が求められています。",
     "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
   },
   "item": {
     "message": "アイテム"
   },
   "cancelAnytime": {
-    "message": "Cancel anytime",
+    "message": "いつでも解約できます",
     "description": "Reassurance under the Premium upgrade button"
   },
   "itemSendDeletedItemCalloutTitle": {
-    "message": "Shared item deleted",
+    "message": "共有アイテムが削除されました",
     "description": "The title of the callout shown when an item-type Send's item has been deleted."
   },
   "itemSendDeletedItemCalloutBody": {
-    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "message": "このSend内のアイテムが削除されたため、共有リンクは機能しません。このSendは数分後に自動で削除されます。",
     "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "secureCheckoutViaStripe": {
-    "message": "Secure checkout via Stripe",
+    "message": "Stripeによる安全な決済",
     "description": "Shown with the Premium price where checkout opens in the browser"
   },
+  "onePasswordLoginSecretKeyAndPasswordDesc": {
+    "message": "1Passwordのシークレットキーとパスワードを入力してください。"
+  },
+  "onePasswordLoginCodeDesc": {
+    "message": "以下に確認コードを入力してください。"
+  },
   "sendCreatedDescriptionEmail": {
-    "message": "Copy and share this Send link. It can be viewed by the people you specified for the next $TIME$.",
+    "message": "このSendリンクをコピーして共有してください。指定した相手は、今後$TIME$にわたって閲覧できます。",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
     "placeholders": {
       "time": {
@@ -7880,7 +7984,7 @@
     }
   },
   "sendCreatedDescriptionPassword": {
-    "message": "Copy and share this Send link. The Send will be available to anyone with the link and password you set for the next $TIME$.",
+    "message": "このSendリンクをコピーして共有してください。リンクと設定したパスワードを知っている人は誰でも、今後$TIME$にわたってこのSendにアクセスできます。",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
     "placeholders": {
       "time": {
@@ -7890,7 +7994,7 @@
     }
   },
   "sendCreatedDescriptionV2": {
-    "message": "Copy and share this Send link. The Send will be available to anyone with the link for the next $TIME$.",
+    "message": "このSendリンクをコピーして共有してください。リンクを知っている人は誰でも、今後$TIME$にわたってこのSendにアクセスできます。",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
     "placeholders": {
       "time": {
@@ -7900,11 +8004,11 @@
     }
   },
   "sendCreatedSuccessfully": {
-    "message": "Send created successfully!",
+    "message": "Sendを作成しました！",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "durationTimeHours": {
-    "message": "$HOURS$ hours",
+    "message": "$HOURS$時間",
     "placeholders": {
       "hours": {
         "content": "$1",
@@ -7913,11 +8017,11 @@
     }
   },
   "confirmingYourUpgrade": {
-    "message": "Confirming your upgrade",
+    "message": "アップグレードを確認中",
     "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
   },
   "confirmingYourUpgradeDesc": {
-    "message": "We're confirming your payment. If it went through, Premium features like $FEATURE$ will be available soon.",
+    "message": "お支払いを確認しています。決済が完了すると、$FEATURE$などのプレミアム機能がまもなく利用可能になります。",
     "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
     "placeholders": {
       "feature": {
@@ -7927,38 +8031,91 @@
     }
   },
   "upgradedToPremium": {
-    "message": "Upgraded to Premium",
+    "message": "プレミアムにアップグレードしました",
     "description": "Toast shown when Premium is confirmed after checkout"
   },
   "totpFeatureName": {
-    "message": "TOTP verification codes",
+    "message": "TOTP認証コード",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
   },
   "fileSendUpgradeTitle": {
-    "message": "Send sensitive files without the risk"
+    "message": "機密ファイルを安全に送信"
   },
   "fileSendUpgradeDescription": {
-    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments."
+    "message": "確定申告書や契約書、身分証明書などのファイルを安全に送信できます。リスクのあるメール添付はもう不要です。"
   },
   "fileSendUnlockEncrypted": {
-    "message": "End-to-end encrypted"
+    "message": "エンドツーエンド暗号化"
   },
   "fileSendUnlockExpiringLinks": {
-    "message": "Auto-expiring links"
+    "message": "自動で期限切れになるリンク"
   },
   "fileSendUnlockSize": {
-    "message": "Send files up to 500 MB"
+    "message": "最大500MBのファイルを送信"
   },
   "fileSendFeatureName": {
-    "message": "file sends",
+    "message": "ファイルSend",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
   },
   "attachmentsFeatureName": {
-    "message": "attachments",
+    "message": "添付ファイル",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
   },
   "archiveFeatureName": {
-    "message": "archive",
+    "message": "アーカイブ",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "languageDescVfo1": {
+    "message": "アプリで使用する言語を変更します。再起動が必要です。"
+  },
+  "themeDescVfo1": {
+    "message": "アプリのカラーテーマを変更します。"
+  },
+  "searchSettings": {
+    "message": "設定を検索",
+    "description": "Accessible label and placeholder of the search field in the header of the desktop Settings pages."
+  },
+  "settingsSearchResults": {
+    "message": "設定の検索結果",
+    "description": "Accessible name of the list of matching settings shown under the Settings search field."
+  },
+  "settingsSearchNoResults": {
+    "message": "該当する設定が見つかりません",
+    "description": "Empty state shown (and announced to screen readers) when no setting matches the Settings search text."
+  },
+  "settingsSearchOneResult": {
+    "message": "1件の設定が見つかりました",
+    "description": "Screen reader announcement when exactly one setting matches the Settings search text."
+  },
+  "settingsSearchResultCount": {
+    "message": "$COUNT$件の設定が見つかりました",
+    "description": "Screen reader announcement of how many settings match the Settings search text. Used for 2 or more results.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "settingsSearchKeywordsTheme": {
+    "message": "ダークモード, ライトモード, 色, カラー, テーマ, dark mode, light mode",
+    "description": "Comma-separated search synonyms for the theme setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsTimeout": {
+    "message": "ロック, ログアウト, 自動ロック, アイドル, タイムアウト, lock, log out, auto-lock, idle",
+    "description": "Comma-separated search synonyms for the session timeout setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsBiometrics": {
+    "message": "生体認証, 指紋, 顔認証, タッチID, touchid, touch id, windows hello, windows-hello, システム認証, システムロック解除, polkit, biometrics, fingerprint, face recognition",
+    "description": "Comma-separated search synonyms for the biometric unlock settings. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "passkeys": {
+    "message": "パスキー"
+  },
+  "hasPasskey": {
+    "message": "パスキーあり"
+  },
+  "noPasskey": {
+    "message": "パスキーなし"
   }
 }

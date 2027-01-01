@@ -1882,6 +1882,15 @@
   "updateEncryptionSettingsTitle": {
     "message": "Aktualisiere deine Verschlüsselungseinstellungen"
   },
+  "dataRecoveryRequiredDesc": {
+    "message": "Dein Tresor muss zunächst überprüft werden, bevor deine Verschlüsselungseinstellungen aktualisiert werden können. Führe eine Diagnose durch, um das Problem zu identifizieren und zu beheben."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Einige deiner Daten befinden sich in einem Zustand, der ein Upgrade derzeit verhindert."
+  },
+  "openWebApp": {
+    "message": "Web-App öffnen"
+  },
   "updateEncryptionSettingsDesc": {
     "message": "Die neuen empfohlenen Verschlüsselungseinstellungen verbessern deine Kontosicherheit. Gib dein Master-Passwort ein, um sie zu aktualisieren."
   },
@@ -2133,6 +2142,12 @@
   "showIconsChangePasswordUrls": {
     "message": "Website-Symbole anzeigen und URLs zum Ändern von Passwörtern abrufen"
   },
+  "showIconsChangePasswordUrlsDesc": {
+    "message": "Gespeicherte URIs für die Anmeldung verwenden, um Symbole zu finden und Passwort-URLs zu ändern. Es werden keine Informationen erfasst oder gespeichert."
+  },
+  "showQuickCopyActionsInVaultDesc": {
+    "message": "Buttons neben den Einträgen anzeigen, um deinen Benutzernamen, Passwort oder Verifizierungscode zu kopieren."
+  },
   "showQuickCopyActionsInVault": {
     "message": "Schnellkopier-Aktionen im Tresor anzeigen"
   },
@@ -2373,6 +2388,15 @@
   },
   "selectRow": {
     "message": "Zeile auswählen"
+  },
+  "deselectAll": {
+    "message": "Alles abwählen"
+  },
+  "selectionOptions": {
+    "message": "Auswahloptionen"
+  },
+  "selectCurrentPage": {
+    "message": "Aktuelle Seite auswählen"
   },
   "showingItemRange": {
     "message": "Es werden $START$ - $END$ von $TOTAL$ angezeigt",
@@ -2744,6 +2768,10 @@
     "message": "WARNUNG",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "Info",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "confirmVaultExport": {
     "message": "Tresor-Export bestätigen"
   },
@@ -2819,6 +2847,36 @@
   },
   "additionalTouchIdSettings": {
     "message": "Zusätzliche Einstellungen für Touch ID"
+  },
+  "vaultDisplayHeader": {
+    "message": "Tresor-Anzeige",
+    "description": "Section heading on the device settings page for options that change how the vault is displayed."
+  },
+  "appearanceHeader": {
+    "message": "Aussehen",
+    "description": "Section heading on the device settings page for theme and appearance options."
+  },
+  "startupHeader": {
+    "message": "Start und Hintergrund",
+    "description": "Section heading on the device settings page for options that control launching the app at login and running in the background."
+  },
+  "settingsScopeDeviceDesc": {
+    "message": "Diese Einstellungen gelten für alle Bitwarden-Konten, die du in der Desktop-Anwendung verwendest."
+  },
+  "settingsScopeAccountDesc": {
+    "message": "Diese Einstellungen gelten ausschließlich für dein Konto auf diesem Gerät."
+  },
+  "unlockMethodsHeader": {
+    "message": "Entsperroptionen",
+    "description": "Section heading on the account security settings page for unlocking with a PIN or biometrics."
+  },
+  "requireMasterPasswordOnAppRestartDescVfo1": {
+    "message": "Hilft dabei zu verhindern, dass andere Anwendungen auf deinem Computer Bitwarden entsperren können.",
+    "description": "Helper text under the checkbox that requires the master password when the app restarts."
+  },
+  "requireMasterPasswordOnAppRestartWarningVfo1": {
+    "message": "Wenn diese Option deaktiviert ist, können andere Anwendungen auf deinem Computer möglicherweise Bitwarden entsperren und auf deine gespeicherten Passwörter zugreifen.",
+    "description": "Warning shown when the option to require the master password on app restart is turned off."
   },
   "touchIdConsentMessage": {
     "message": "Deinen Tresor entsperren"
@@ -4854,6 +4912,12 @@
   "importSharedFolderRequired": {
     "message": "Ein geteilter Ordner ist erforderlich."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "Die Datei enthält nicht zugewiesene Einträge. Um fortzufahren, verschiebe deine Datei in einen geteilten Ordner."
+  },
+  "importUnassignedItemsNoSharedFolder": {
+    "message": "Die Datei enthält nicht zugewiesene Einträge. Um fortzufahren, erstelle einen geteilten Ordner oder wähle einen anderen Tresor aus."
+  },
   "importIntoOrganization": {
     "message": "Die Einträge werden in $ORGANIZATION$ importiert.",
     "placeholders": {
@@ -4865,15 +4929,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Alle Einträge in einen geteilten Ordner verschieben"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Ohne geteilten Ordner können keine Einträge in $ORGANIZATION$ importiert werden, und du verwaltest dort keinen. Wähle einen anderen Speicherort.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "$COUNT$ Einträge importieren",
@@ -5597,6 +5652,9 @@
   },
   "includeSharedFolders": {
     "message": "Geteilte Ordner mit einbeziehen"
+  },
+  "includeLastPassSharedFolders": {
+    "message": "Include LastPass shared folders"
   },
   "lastPassEmail": {
     "message": "LastPass E-Mail-Adresse"
@@ -6761,6 +6819,31 @@
   "editShortcut": {
     "message": "Tastaturkürzel bearbeiten"
   },
+  "enableAppAutofill": {
+    "message": "Auto-Ausfüllen in Anwendungen aktivieren"
+  },
+  "enableAppAutofillShortcut": {
+    "message": "Tastaturkürzel zum Auto-Ausfüllen in Anwendungen aktivieren:"
+  },
+  "autotypeUpgradeTitle": {
+    "message": "Sofort bei Desktop-Anwendungen anmelden"
+  },
+  "autotypeUpgradeDescription": {
+    "message": "Mit Premium kannst du dich mithilfe von Auto-Ausfüllen bei Desktop-Anwendungen anmelden."
+  },
+  "autotypeUnlockConnectApps": {
+    "message": "Verbinde deine Desktop-Anwendungen mit Bitwarden"
+  },
+  "autotypeUnlockFillInstantly": {
+    "message": "Fülle Benutzernamen und Passwörter direkt aus deinem verschlüsselten Tresor heraus aus"
+  },
+  "autotypeUnlockSaveTime": {
+    "message": "Spare bei jeder Anmeldung Zeit, in jeder App"
+  },
+  "autotypeFeatureName": {
+    "message": "Auto-Ausfüllen",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
   "archiveNoun": {
     "message": "Archiv",
     "description": "Noun"
@@ -6875,6 +6958,21 @@
   },
   "andMoreFeatures": {
     "message": "Und vieles mehr!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Integrierte Verifizierungscodes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Berichte über gefährdete Passwörter"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Sicheres Speichern und Teilen von Daten"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Vertrauenswürdige Notfallkontakte"
+  },
+  "prioritySupport247": {
+    "message": "24/7 bevorzugter Support"
   },
   "advancedOnlineSecurity": {
     "message": "Erweiterte Online-Sicherheit"
@@ -7869,6 +7967,12 @@
     "message": "Sichere Bezahlung über Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
   },
+  "onePasswordLoginSecretKeyAndPasswordDesc": {
+    "message": "Bitte gib deinen geheimen 1Password-Schlüssel und dein Passwort ein."
+  },
+  "onePasswordLoginCodeDesc": {
+    "message": "Bitte gib den unten stehenden Verifizierungscode ein."
+  },
   "sendCreatedDescriptionEmail": {
     "message": "Kopiere und teile diesen Send-Link. Er kann von den von dir angegebenen Personen für die nächsten $TIME$ angesehen werden.",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
@@ -7960,5 +8064,58 @@
   "archiveFeatureName": {
     "message": "Archivierung",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "languageDescVfo1": {
+    "message": "Die von der App verwendete Sprache ändern. Ein Neustart ist erforderlich."
+  },
+  "themeDescVfo1": {
+    "message": "Das Farbschema der Anwendung ändern."
+  },
+  "searchSettings": {
+    "message": "Einstellungen durchsuchen",
+    "description": "Accessible label and placeholder of the search field in the header of the desktop Settings pages."
+  },
+  "settingsSearchResults": {
+    "message": "Ergebnisse der Suche nach Einstellungen",
+    "description": "Accessible name of the list of matching settings shown under the Settings search field."
+  },
+  "settingsSearchNoResults": {
+    "message": "Keine Einstellungen gefunden",
+    "description": "Empty state shown (and announced to screen readers) when no setting matches the Settings search text."
+  },
+  "settingsSearchOneResult": {
+    "message": "1 Einstellung gefunden",
+    "description": "Screen reader announcement when exactly one setting matches the Settings search text."
+  },
+  "settingsSearchResultCount": {
+    "message": "$COUNT$ Einstellungen gefunden",
+    "description": "Screen reader announcement of how many settings match the Settings search text. Used for 2 or more results.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "settingsSearchKeywordsTheme": {
+    "message": "dark mode, dunkel modus, dunkel-modus, light mode, hell modus, hell-modus, farben",
+    "description": "Comma-separated search synonyms for the theme setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsTimeout": {
+    "message": "sperren, abmelden, auto-sperren, auto sperren, inaktivität",
+    "description": "Comma-separated search synonyms for the session timeout setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsBiometrics": {
+    "message": "Biometrie, fingerabdruck, gesichtserkennung, touchchid, touch id, touch-id, windows hello, windows-hello, system entsperren, polkit",
+    "description": "Comma-separated search synonyms for the biometric unlock settings. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "passkeys": {
+    "message": "Passkeys"
+  },
+  "hasPasskey": {
+    "message": "Passkey vorhanden"
+  },
+  "noPasskey": {
+    "message": "Kein Passkey"
   }
 }
