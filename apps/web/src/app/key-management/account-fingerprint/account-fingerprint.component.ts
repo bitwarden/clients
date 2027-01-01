@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, Component, inject, input, OnInit, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, input, OnInit, signal } from "@angular/core";
 
-// eslint-disable-next-line no-restricted-imports
-import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
+import { PureCrypto } from "@bitwarden/sdk-internal";
 
 import { SharedModule } from "../../shared/shared.module";
 
@@ -18,14 +18,11 @@ export class AccountFingerprintComponent implements OnInit {
 
   protected readonly fingerprint = signal<string | undefined>(undefined);
 
-  private readonly legacyCompatKeyService = inject(LegacyCompatKeyService);
-
   async ngOnInit() {
     // TODO - In the future, remove this code and use the fingerprint pipe once merged
-    const generatedFingerprint = await this.legacyCompatKeyService.getFingerprint(
-      this.fingerprintMaterial(),
-      this.publicKeyBuffer(),
+    await SdkLoadService.Ready;
+    this.fingerprint.set(
+      PureCrypto.calculate_fingerprint(this.fingerprintMaterial(), this.publicKeyBuffer()),
     );
-    this.fingerprint.set(generatedFingerprint.join("-"));
   }
 }

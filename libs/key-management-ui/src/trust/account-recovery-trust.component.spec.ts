@@ -4,20 +4,23 @@ import { mock, MockProxy } from "jest-mock-extended";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-// eslint-disable-next-line no-restricted-imports
-import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
+import { Fingerprint, PureCrypto } from "@bitwarden/sdk-internal";
 
 import { AccountRecoveryTrustComponent } from "./account-recovery-trust.component";
 
 describe("AccountRecoveryTrustComponent", () => {
-  let legacyCompatKeyService: MockProxy<LegacyCompatKeyService>;
   let logService: MockProxy<LogService>;
   let dialogRef: MockProxy<DialogRef<boolean>>;
 
   const orgId = "44444444-4444-4444-4444-444444444444";
 
   const createComponent = async (data: unknown) => {
-    legacyCompatKeyService = mock<LegacyCompatKeyService>();
+    Object.defineProperty(SdkLoadService, "Ready", {
+      value: Promise.resolve(),
+      configurable: true,
+    });
+    jest.spyOn(PureCrypto, "calculate_fingerprint").mockReset();
     logService = mock<LogService>();
     dialogRef = mock<DialogRef<boolean>>();
 
@@ -25,7 +28,6 @@ describe("AccountRecoveryTrustComponent", () => {
       imports: [AccountRecoveryTrustComponent],
       providers: [
         { provide: DIALOG_DATA, useValue: data },
-        { provide: LegacyCompatKeyService, useValue: legacyCompatKeyService },
         { provide: LogService, useValue: logService },
         { provide: DialogRef, useValue: dialogRef },
         { provide: I18nService, useValue: { t: (key: string) => key } },
@@ -39,17 +41,19 @@ describe("AccountRecoveryTrustComponent", () => {
   };
 
   describe("when given a public key", () => {
-    it("derives the fingerprint phrase and joins the words with a dash", async () => {
+    it("derives the fingerprint phrase", async () => {
       const component = await createComponent({
         name: "Test Org",
         orgId,
         publicKey: new Uint8Array([1, 2, 3]),
       });
-      legacyCompatKeyService.getFingerprint.mockResolvedValue(["sticky", "kettle", "mural"]);
+      jest
+        .spyOn(PureCrypto, "calculate_fingerprint")
+        .mockReturnValue("sticky-kettle-mural" as Fingerprint);
 
       await component.ngOnInit();
 
-      expect(legacyCompatKeyService.getFingerprint).toHaveBeenCalledWith(
+      expect(PureCrypto.calculate_fingerprint).toHaveBeenCalledWith(
         orgId,
         new Uint8Array([1, 2, 3]),
       );
@@ -64,7 +68,9 @@ describe("AccountRecoveryTrustComponent", () => {
         publicKey: new Uint8Array([1, 2, 3]),
       });
       const error = new Error("bad key");
-      legacyCompatKeyService.getFingerprint.mockRejectedValue(error);
+      jest.spyOn(PureCrypto, "calculate_fingerprint").mockImplementation(() => {
+        throw error;
+      });
 
       await component.ngOnInit();
 
@@ -85,7 +91,7 @@ describe("AccountRecoveryTrustComponent", () => {
       await component.ngOnInit();
 
       expect(component.fingerprint).toBe("sticky-kettle-mural");
-      expect(legacyCompatKeyService.getFingerprint).not.toHaveBeenCalled();
+      expect(PureCrypto.calculate_fingerprint).not.toHaveBeenCalled();
       expect(component.loading).toBe(false);
     });
   });

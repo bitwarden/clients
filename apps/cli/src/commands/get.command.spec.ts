@@ -11,7 +11,7 @@ describe("GetCommand", () => {
 
   beforeEach(() => {
     // The template objects do not touch any injected service.
-    command = new (GetCommand as any)(...new Array(16).fill(null).map(() => mock()));
+    command = new (GetCommand as any)(...new Array(15).fill(null).map(() => mock()));
   });
 
   describe("template aliases", () => {
@@ -51,9 +51,9 @@ describe("GetCommand", () => {
             ciphers.filter((c) => c.name.toLowerCase().includes(query)),
           ),
       };
-      const args: any[] = new Array(16).fill(null).map(() => mock());
+      const args: any[] = new Array(15).fill(null).map(() => mock());
       args[0] = cipherService;
-      args[8] = searchService;
+      args[7] = searchService;
       const getCommand = new (GetCommand as any)(...args);
 
       return { cipherService, getCommand };
