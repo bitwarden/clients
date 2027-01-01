@@ -27,14 +27,12 @@ import { OrganizationResponse } from "@bitwarden/common/admin-console/models/res
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { SecretVerificationRequest } from "@bitwarden/common/auth/models/request/secret-verification.request";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
+import { OrganizationKeysService } from "@bitwarden/common/key-management/keys/services/abstractions/organization-keys.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { BreadcrumbsModule, DialogService, ItemModule, ToastService } from "@bitwarden/components";
-import { KeyService } from "@bitwarden/key-management";
-// eslint-disable-next-line no-restricted-imports
-import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 
 import { DangerZoneComponent } from "../../../auth/settings/account/danger-zone.component";
 import { ApiKeyComponent } from "../../../auth/settings/security/api-key.component";
@@ -111,8 +109,7 @@ export class AccountComponent implements OnInit, OnDestroy {
     private i18nService: I18nService,
     private route: ActivatedRoute,
     private platformUtilsService: PlatformUtilsService,
-    private keyService: KeyService,
-    private legacyCompatKeyService: LegacyCompatKeyService,
+    private organizationKeysService: OrganizationKeysService,
     private router: Router,
     private accountService: AccountService,
     private organizationService: OrganizationService,
@@ -201,15 +198,12 @@ export class AccountComponent implements OnInit, OnDestroy {
 
     // Backfill pub/priv key if necessary
     if (!this.org.hasPublicAndPrivateKeys) {
-      const orgShareKey = await firstValueFrom(
-        this.accountService.activeAccount$.pipe(
-          getUserId,
-          switchMap((userId) => this.keyService.orgKeys$(userId)),
-          map((orgKeys) => orgKeys?.[this.organizationId as OrganizationId] ?? null),
-        ),
+      const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
+      const keyPair = await this.organizationKeysService.makeKeyPairForBackfill(
+        userId,
+        this.organizationId as OrganizationId,
       );
-      const orgKeys = await this.legacyCompatKeyService.makeKeyPair(orgShareKey!);
-      request.keys = new OrganizationKeysRequest(orgKeys[0], orgKeys[1].encryptedString!);
+      request.keys = new OrganizationKeysRequest(keyPair.publicKey, keyPair.encryptedPrivateKey);
     }
 
     await this.organizationApiService.save(this.organizationId, request);

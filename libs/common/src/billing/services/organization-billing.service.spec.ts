@@ -1,23 +1,18 @@
 import { mock } from "jest-mock-extended";
 
 import { newGuid } from "@bitwarden/guid";
-// eslint-disable-next-line no-restricted-imports
-import {
-  EncryptService,
-  EncString,
-  LegacyCompatKeyService,
-  SymmetricCryptoKey,
-} from "@bitwarden/legacy-crypto";
-import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 import { UserId } from "@bitwarden/user-core";
 
 import { ApiService } from "../../abstractions/api.service";
 import { OrganizationApiServiceAbstraction as OrganizationApiService } from "../../admin-console/abstractions/organization/organization-api.service.abstraction";
 import { OrganizationKeysRequest } from "../../admin-console/models/request/organization-keys.request";
 import { OrganizationResponse } from "../../admin-console/models/response/organization.response";
+import {
+  NewOrganizationKeys,
+  OrganizationKeysService,
+} from "../../key-management/keys/services/abstractions/organization-keys.service";
 import { I18nService } from "../../platform/abstractions/i18n.service";
 import { SyncService } from "../../platform/sync";
-import { OrgKey } from "../../types/key";
 import {
   BillingApiServiceAbstraction,
   PaymentInformation,
@@ -30,8 +25,7 @@ import { OrganizationBillingService } from "./organization-billing.service";
 describe("OrganizationBillingService", () => {
   let apiService: jest.Mocked<ApiService>;
   let billingApiService: jest.Mocked<BillingApiServiceAbstraction>;
-  let legacyCompatKeyService: jest.Mocked<LegacyCompatKeyService>;
-  let encryptService: jest.Mocked<EncryptService>;
+  let organizationKeysService: jest.Mocked<OrganizationKeysService>;
   let i18nService: jest.Mocked<I18nService>;
   let organizationApiService: jest.Mocked<OrganizationApiService>;
   let syncService: jest.Mocked<SyncService>;
@@ -39,12 +33,17 @@ describe("OrganizationBillingService", () => {
   let sut: OrganizationBillingService;
 
   const mockUserId = newGuid() as UserId;
+  const mockKeys: NewOrganizationKeys = {
+    encryptedOrganizationKey: "encrypted-key",
+    publicKey: "key",
+    encryptedPrivateKey: "encrypted-private-key",
+    encryptedCollectionName: "collection-encrypted",
+  };
 
   beforeEach(() => {
     apiService = mock<ApiService>();
     billingApiService = mock<BillingApiServiceAbstraction>();
-    legacyCompatKeyService = mock<LegacyCompatKeyService>();
-    encryptService = mock<EncryptService>();
+    organizationKeysService = mock<OrganizationKeysService>();
     i18nService = mock<I18nService>();
     organizationApiService = mock<OrganizationApiService>();
     syncService = mock<SyncService>();
@@ -52,8 +51,7 @@ describe("OrganizationBillingService", () => {
     sut = new OrganizationBillingService(
       apiService,
       billingApiService,
-      legacyCompatKeyService,
-      encryptService,
+      organizationKeysService,
       i18nService,
       organizationApiService,
       syncService,
@@ -83,12 +81,7 @@ describe("OrganizationBillingService", () => {
       } as OrganizationResponse;
 
       organizationApiService.create.mockResolvedValue(organizationResponse);
-      legacyCompatKeyService.makeOrgKey.mockResolvedValue([
-        new EncString("encrypted-key"),
-        {} as OrgKey,
-      ]);
-      legacyCompatKeyService.makeKeyPair.mockResolvedValue(["key", new EncString("encrypted-key")]);
-      encryptService.encryptString.mockResolvedValue(new EncString("collection-encrypted"));
+      organizationKeysService.makeOrganizationKeys.mockResolvedValue(mockKeys);
 
       //Act
       const response = await sut.purchaseSubscription(subscriptionInformation, mockUserId);
@@ -110,12 +103,7 @@ describe("OrganizationBillingService", () => {
       } as SubscriptionInformation;
 
       organizationApiService.create.mockRejectedValue(new Error("Failed to create organization"));
-      legacyCompatKeyService.makeOrgKey.mockResolvedValue([
-        new EncString("encrypted-key"),
-        {} as OrgKey,
-      ]);
-      legacyCompatKeyService.makeKeyPair.mockResolvedValue(["key", new EncString("encrypted-key")]);
-      encryptService.encryptString.mockResolvedValue(new EncString("collection-encrypted"));
+      organizationKeysService.makeOrganizationKeys.mockResolvedValue(mockKeys);
 
       // Act & Assert
       await expect(sut.purchaseSubscription(subscriptionInformation, mockUserId)).rejects.toThrow(
@@ -134,7 +122,9 @@ describe("OrganizationBillingService", () => {
         },
       } as SubscriptionInformation;
 
-      legacyCompatKeyService.makeOrgKey.mockRejectedValue(new Error("Key generation failed"));
+      organizationKeysService.makeOrganizationKeys.mockRejectedValue(
+        new Error("Key generation failed"),
+      );
 
       // Act & Assert
       await expect(sut.purchaseSubscription(subscriptionInformation, mockUserId)).rejects.toThrow(
@@ -173,12 +163,7 @@ describe("OrganizationBillingService", () => {
       } as OrganizationResponse;
 
       organizationApiService.createWithoutPayment.mockResolvedValue(organizationResponse);
-      legacyCompatKeyService.makeOrgKey.mockResolvedValue([
-        new EncString("encrypted-key"),
-        {} as OrgKey,
-      ]);
-      legacyCompatKeyService.makeKeyPair.mockResolvedValue(["key", new EncString("encrypted-key")]);
-      encryptService.encryptString.mockResolvedValue(new EncString("collection-encrypted"));
+      organizationKeysService.makeOrganizationKeys.mockResolvedValue(mockKeys);
 
       //Act
       const response = await sut.purchaseSubscriptionNoPaymentMethod(
@@ -198,12 +183,7 @@ describe("OrganizationBillingService", () => {
       } as SubscriptionInformation;
 
       organizationApiService.createWithoutPayment.mockRejectedValue(new Error("Creation failed"));
-      legacyCompatKeyService.makeOrgKey.mockResolvedValue([
-        new EncString("encrypted-key"),
-        {} as OrgKey,
-      ]);
-      legacyCompatKeyService.makeKeyPair.mockResolvedValue(["key", new EncString("encrypted-key")]);
-      encryptService.encryptString.mockResolvedValue(new EncString("collection-encrypted"));
+      organizationKeysService.makeOrganizationKeys.mockResolvedValue(mockKeys);
 
       await expect(
         sut.purchaseSubscriptionNoPaymentMethod(subscriptionInformation, mockUserId),
@@ -216,8 +196,9 @@ describe("OrganizationBillingService", () => {
         plan: { type: PlanType.EnterpriseAnnually2023 },
       } as SubscriptionInformation;
 
-      legacyCompatKeyService.makeOrgKey.mockRejectedValue(new Error("Key generation failed"));
-      legacyCompatKeyService.makeKeyPair.mockResolvedValue(["key", new EncString("encrypted-key")]);
+      organizationKeysService.makeOrganizationKeys.mockRejectedValue(
+        new Error("Key generation failed"),
+      );
 
       await expect(
         sut.purchaseSubscriptionNoPaymentMethod(subscriptionInformation, mockUserId),
@@ -239,12 +220,7 @@ describe("OrganizationBillingService", () => {
       } as OrganizationResponse;
 
       organizationApiService.create.mockResolvedValue(organizationResponse);
-      legacyCompatKeyService.makeOrgKey.mockResolvedValue([
-        new EncString("encrypted-key"),
-        {} as OrgKey,
-      ]);
-      legacyCompatKeyService.makeKeyPair.mockResolvedValue(["key", new EncString("encrypted-key")]);
-      encryptService.encryptString.mockResolvedValue(new EncString("collection-encrypted"));
+      organizationKeysService.makeOrganizationKeys.mockResolvedValue(mockKeys);
 
       //Act
       const response = await sut.startFree(subscriptionInformation, mockUserId);
@@ -260,8 +236,9 @@ describe("OrganizationBillingService", () => {
         plan: { type: PlanType.Free },
       } as SubscriptionInformation;
 
-      legacyCompatKeyService.makeOrgKey.mockRejectedValue(new Error("Key generation failed"));
-      legacyCompatKeyService.makeKeyPair.mockResolvedValue(["key", new EncString("encrypted-key")]);
+      organizationKeysService.makeOrganizationKeys.mockRejectedValue(
+        new Error("Key generation failed"),
+      );
 
       await expect(sut.startFree(subscriptionInformation, mockUserId)).rejects.toThrow(
         "Key generation failed",
@@ -276,12 +253,7 @@ describe("OrganizationBillingService", () => {
       } as SubscriptionInformation;
 
       organizationApiService.create.mockRejectedValue(new Error("Failed to create organization"));
-      legacyCompatKeyService.makeOrgKey.mockResolvedValue([
-        new EncString("encrypted-key"),
-        {} as OrgKey,
-      ]);
-      legacyCompatKeyService.makeKeyPair.mockResolvedValue(["key", new EncString("encrypted-key")]);
-      encryptService.encryptString.mockResolvedValue(new EncString("collection-encrypted"));
+      organizationKeysService.makeOrganizationKeys.mockResolvedValue(mockKeys);
       // Act & Assert
       await expect(sut.startFree(subscriptionInformation, mockUserId)).rejects.toThrow(
         "Failed to create organization",
@@ -290,13 +262,12 @@ describe("OrganizationBillingService", () => {
   });
 
   describe("organization key creation methods", () => {
-    const organizationKeys = {
-      orgKey: new SymmetricCryptoKey(new Uint8Array(64)) as OrgKey,
-      publicKeyEncapsulatedOrgKey: new EncString("encryptedOrgKey"),
+    const organizationKeys: NewOrganizationKeys = {
+      encryptedOrganizationKey: "encryptedOrgKey",
       publicKey: "public-key",
-      encryptedPrivateKey: new EncString("encryptedPrivateKey"),
+      encryptedPrivateKey: "encryptedPrivateKey",
+      encryptedCollectionName: "encryptedCollectionName",
     };
-    const encryptedCollectionName = new EncString("encryptedCollectionName");
     const mockSubscription = {
       organization: {
         name: "Test Org",
@@ -319,24 +290,16 @@ describe("OrganizationBillingService", () => {
       billingEmail: "test@example.com",
       initiationPath: InitiationPath.RegistrationForm,
       planType: 0,
-      key: organizationKeys.publicKeyEncapsulatedOrgKey.encryptedString,
+      key: organizationKeys.encryptedOrganizationKey,
       keys: new OrganizationKeysRequest(
         organizationKeys.publicKey,
-        organizationKeys.encryptedPrivateKey.encryptedString!,
+        organizationKeys.encryptedPrivateKey,
       ),
-      collectionName: encryptedCollectionName.encryptedString,
+      collectionName: organizationKeys.encryptedCollectionName,
     };
 
     beforeEach(() => {
-      legacyCompatKeyService.makeOrgKey.mockResolvedValue([
-        organizationKeys.publicKeyEncapsulatedOrgKey,
-        organizationKeys.orgKey,
-      ]);
-      legacyCompatKeyService.makeKeyPair.mockResolvedValue([
-        organizationKeys.publicKey,
-        organizationKeys.encryptedPrivateKey,
-      ]);
-      encryptService.encryptString.mockResolvedValueOnce(encryptedCollectionName);
+      organizationKeysService.makeOrganizationKeys.mockResolvedValue(organizationKeys);
       i18nService.t.mockReturnValue("Default Collection");
 
       organizationApiService.create.mockResolvedValue(mockResponse);
@@ -378,14 +341,9 @@ describe("OrganizationBillingService", () => {
         } as SubscriptionInformation;
         const result = await sut.purchaseSubscription(subscriptionWithPayment, mockUserId);
 
-        expect(legacyCompatKeyService.makeOrgKey).toHaveBeenCalledWith(
+        expect(organizationKeysService.makeOrganizationKeys).toHaveBeenCalledWith(
           mockUserId,
-          UnsignedSharedKeyNamespace.OrganizationKey,
-        );
-        expect(legacyCompatKeyService.makeKeyPair).toHaveBeenCalledWith(organizationKeys.orgKey);
-        expect(encryptService.encryptString).toHaveBeenCalledWith(
           "Default Collection",
-          organizationKeys.orgKey,
         );
         expect(organizationApiService.create).toHaveBeenCalledWith(
           expect.objectContaining(expectedRequestObject),
@@ -466,14 +424,9 @@ describe("OrganizationBillingService", () => {
 
         const result = await sut.purchaseSubscriptionNoPaymentMethod(mockSubscription, mockUserId);
 
-        expect(legacyCompatKeyService.makeOrgKey).toHaveBeenCalledWith(
+        expect(organizationKeysService.makeOrganizationKeys).toHaveBeenCalledWith(
           mockUserId,
-          UnsignedSharedKeyNamespace.OrganizationKey,
-        );
-        expect(legacyCompatKeyService.makeKeyPair).toHaveBeenCalledWith(organizationKeys.orgKey);
-        expect(encryptService.encryptString).toHaveBeenCalledWith(
           "Default Collection",
-          organizationKeys.orgKey,
         );
         expect(organizationApiService.createWithoutPayment).toHaveBeenCalledWith(
           expect.objectContaining(expectedRequestObject),
@@ -488,14 +441,9 @@ describe("OrganizationBillingService", () => {
       it("sets the correct organization keys on the organization creation request", async () => {
         const result = await sut.startFree(mockSubscription, mockUserId);
 
-        expect(legacyCompatKeyService.makeOrgKey).toHaveBeenCalledWith(
+        expect(organizationKeysService.makeOrganizationKeys).toHaveBeenCalledWith(
           mockUserId,
-          UnsignedSharedKeyNamespace.OrganizationKey,
-        );
-        expect(legacyCompatKeyService.makeKeyPair).toHaveBeenCalledWith(organizationKeys.orgKey);
-        expect(encryptService.encryptString).toHaveBeenCalledWith(
           "Default Collection",
-          organizationKeys.orgKey,
         );
         expect(organizationApiService.create).toHaveBeenCalledWith(
           expect.objectContaining(expectedRequestObject),
@@ -521,14 +469,9 @@ describe("OrganizationBillingService", () => {
 
         await sut.restartSubscription("org-id", subscriptionWithPayment, mockUserId);
 
-        expect(legacyCompatKeyService.makeOrgKey).toHaveBeenCalledWith(
+        expect(organizationKeysService.makeOrganizationKeys).toHaveBeenCalledWith(
           mockUserId,
-          UnsignedSharedKeyNamespace.OrganizationKey,
-        );
-        expect(legacyCompatKeyService.makeKeyPair).toHaveBeenCalledWith(organizationKeys.orgKey);
-        expect(encryptService.encryptString).toHaveBeenCalledWith(
           "Default Collection",
-          organizationKeys.orgKey,
         );
         expect(billingApiService.restartSubscription).toHaveBeenCalledWith(
           "org-id",

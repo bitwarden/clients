@@ -73,6 +73,7 @@ import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abs
 import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { ClientType } from "@bitwarden/common/enums";
 import { AccountCryptographicStateService } from "@bitwarden/common/key-management/account-cryptography/account-cryptographic-state.service";
+import { OrganizationKeysService } from "@bitwarden/common/key-management/keys/services/abstractions/organization-keys.service";
 import { MasterPasswordUnlockService } from "@bitwarden/common/key-management/master-password/abstractions/master-password-unlock.service";
 import { InternalMasterPasswordServiceAbstraction } from "@bitwarden/common/key-management/master-password/abstractions/master-password.service.abstraction";
 import { ProcessReloadServiceAbstraction } from "@bitwarden/common/key-management/process-reload";
@@ -237,7 +238,7 @@ const safeProviders: SafeProvider[] = [
       ApiService,
       LogoutService,
       KeyServiceAbstraction,
-      LegacyCompatKeyService,
+      OrganizationKeysService,
       EncryptService,
       PolicyApiServiceAbstraction,
       InternalPolicyService,

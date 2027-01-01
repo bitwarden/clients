@@ -7,11 +7,9 @@ import {
   BusinessSubscriptionPricingTierIds,
   PersonalSubscriptionPricingTierIds,
 } from "@bitwarden/common/billing/types/subscription-pricing-tier";
+import { OrganizationKeysService } from "@bitwarden/common/key-management/keys/services/abstractions/organization-keys.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
-// eslint-disable-next-line no-restricted-imports
-import { EncryptService, EncString, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
-import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 
 import { AccountBillingClient } from "../../../../clients/account-billing.client";
 import { SubscriberBillingClient } from "../../../../clients/subscriber-billing.client";
@@ -29,8 +27,7 @@ describe("PremiumOrgUpgradeService", () => {
   let accountBillingClient: jest.Mocked<AccountBillingClient>;
   let subscriberBillingClient: jest.Mocked<SubscriberBillingClient>;
   let syncService: jest.Mocked<SyncService>;
-  let legacyCompatKeyService: jest.Mocked<LegacyCompatKeyService>;
-  let encryptService: jest.Mocked<EncryptService>;
+  let organizationKeysService: jest.Mocked<OrganizationKeysService>;
   let i18nService: jest.Mocked<I18nService>;
   let invoicePreviewService: any;
 
@@ -71,16 +68,13 @@ describe("PremiumOrgUpgradeService", () => {
     syncService = {
       fullSync: jest.fn().mockResolvedValue(undefined),
     } as any;
-    legacyCompatKeyService = {
-      makeOrgKey: jest
-        .fn()
-        .mockResolvedValue([{ encryptedString: "org-key-encrypted" }, "org-key-decrypted"]),
-      makeKeyPair: jest
-        .fn()
-        .mockResolvedValue(["public-key", new EncString("private-key-encrypted")]),
-    } as any;
-    encryptService = {
-      encryptString: jest.fn().mockResolvedValue(new EncString("collection-encrypted")),
+    organizationKeysService = {
+      makeOrganizationKeys: jest.fn().mockResolvedValue({
+        encryptedOrganizationKey: "org-key-encrypted",
+        publicKey: "public-key",
+        encryptedPrivateKey: "private-key-encrypted",
+        encryptedCollectionName: "collection-encrypted",
+      }),
     } as any;
     i18nService = {
       t: jest.fn().mockReturnValue("Default Collection"),
@@ -100,8 +94,7 @@ describe("PremiumOrgUpgradeService", () => {
         { provide: SubscriberBillingClient, useValue: subscriberBillingClient },
         { provide: SyncService, useValue: syncService },
         { provide: AccountService, useValue: { activeAccount$: of(mockAccount) } },
-        { provide: LegacyCompatKeyService, useValue: legacyCompatKeyService },
-        { provide: EncryptService, useValue: encryptService },
+        { provide: OrganizationKeysService, useValue: organizationKeysService },
         { provide: I18nService, useValue: i18nService },
         { provide: InvoicePreviewService, useValue: invoicePreviewService },
       ],
@@ -129,14 +122,9 @@ describe("PremiumOrgUpgradeService", () => {
         cadence: "annually",
         billingAddress: mockBillingAddress,
       });
-      expect(legacyCompatKeyService.makeOrgKey).toHaveBeenCalledWith(
+      expect(organizationKeysService.makeOrganizationKeys).toHaveBeenCalledWith(
         "user-id",
-        UnsignedSharedKeyNamespace.OrganizationKey,
-      );
-      expect(legacyCompatKeyService.makeKeyPair).toHaveBeenCalledWith("org-key-decrypted");
-      expect(encryptService.encryptString).toHaveBeenCalledWith(
         "Default Collection",
-        "org-key-decrypted",
       );
       expect(syncService.fullSync).toHaveBeenCalledWith(true);
       expect(result).toBe("new-org-id");
@@ -248,7 +236,9 @@ describe("PremiumOrgUpgradeService", () => {
     });
 
     it("should propagate error if key generation fails", async () => {
-      legacyCompatKeyService.makeOrgKey.mockRejectedValue(new Error("Key generation failed"));
+      organizationKeysService.makeOrganizationKeys.mockRejectedValue(
+        new Error("Key generation failed"),
+      );
       await expect(
         service.upgradeToOrganization(
           mockAccount,

@@ -12,6 +12,7 @@ import { OrganizationUpgradeRequest } from "@bitwarden/common/admin-console/mode
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { PlanInterval, PlanType, ProductTierType } from "@bitwarden/common/billing/enums";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { OrganizationKeysService } from "@bitwarden/common/key-management/keys/services/abstractions/organization-keys.service";
 import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -19,9 +20,6 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
 import { DIALOG_DATA, DialogRef, ToastService } from "@bitwarden/components";
-import { KeyService } from "@bitwarden/key-management";
-// eslint-disable-next-line no-restricted-imports
-import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import { SubscriberBillingClient } from "@bitwarden/web-vault/app/billing/clients";
 import { OrganizationWarningsService } from "@bitwarden/web-vault/app/billing/organizations/warnings/services";
 
@@ -54,8 +52,7 @@ describe("ChangePlanDialogComponent (additional service accounts)", () => {
         { provide: ToastService, useValue: mock<ToastService>() },
         { provide: ApiService, useValue: mock<ApiService>() },
         { provide: I18nService, useValue: mock<I18nService>() },
-        { provide: KeyService, useValue: mock<KeyService>() },
-        { provide: LegacyCompatKeyService, useValue: mock<LegacyCompatKeyService>() },
+        { provide: OrganizationKeysService, useValue: mock<OrganizationKeysService>() },
         { provide: Router, useValue: mock<Router>() },
         { provide: SyncService, useValue: mock<SyncService>() },
         { provide: PolicyService, useValue: mock<PolicyService>() },
@@ -586,8 +583,7 @@ describe("ChangePlanDialogComponent (self-serve block)", () => {
         { provide: ToastService, useValue: mock<ToastService>() },
         { provide: ApiService, useValue: mock<ApiService>() },
         { provide: I18nService, useValue: i18nService },
-        { provide: KeyService, useValue: mock<KeyService>() },
-        { provide: LegacyCompatKeyService, useValue: mock<LegacyCompatKeyService>() },
+        { provide: OrganizationKeysService, useValue: mock<OrganizationKeysService>() },
         { provide: Router, useValue: { url: "/", events: EMPTY } },
         { provide: SyncService, useValue: mock<SyncService>() },
         { provide: PolicyService, useValue: mock<PolicyService>() },

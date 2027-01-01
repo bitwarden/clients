@@ -1,8 +1,5 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-// eslint-disable-next-line no-restricted-imports
-import { EncryptService, EncString, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
-import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 import { UserId } from "@bitwarden/user-core";
 
 import { ApiService } from "../../abstractions/api.service";
@@ -10,9 +7,12 @@ import { OrganizationApiServiceAbstraction as OrganizationApiService } from "../
 import { OrganizationCreateRequest } from "../../admin-console/models/request/organization-create.request";
 import { OrganizationKeysRequest } from "../../admin-console/models/request/organization-keys.request";
 import { OrganizationResponse } from "../../admin-console/models/response/organization.response";
+import {
+  NewOrganizationKeys,
+  OrganizationKeysService,
+} from "../../key-management/keys/services/abstractions/organization-keys.service";
 import { I18nService } from "../../platform/abstractions/i18n.service";
 import { SyncService } from "../../platform/sync";
-import { OrgKey } from "../../types/key";
 import {
   BillingApiServiceAbstraction,
   OrganizationBillingServiceAbstraction,
@@ -24,19 +24,11 @@ import {
 import { PlanType } from "../enums";
 import { OrganizationNoPaymentMethodCreateRequest } from "../models/request/organization-no-payment-method-create-request";
 
-interface OrganizationKeys {
-  encryptedKey: EncString;
-  publicKey: string;
-  encryptedPrivateKey: EncString;
-  encryptedCollectionName: EncString;
-}
-
 export class OrganizationBillingService implements OrganizationBillingServiceAbstraction {
   constructor(
     private apiService: ApiService,
     private billingApiService: BillingApiServiceAbstraction,
-    private legacyCompatKeyService: LegacyCompatKeyService,
-    private encryptService: EncryptService,
+    private organizationKeysService: OrganizationKeysService,
     private i18nService: I18nService,
     private organizationApiService: OrganizationApiService,
     private syncService: SyncService,
@@ -117,22 +109,11 @@ export class OrganizationBillingService implements OrganizationBillingServiceAbs
     return response;
   }
 
-  private async makeOrganizationKeys(activeUserId: UserId): Promise<OrganizationKeys> {
-    const [encryptedKey, key] = await this.legacyCompatKeyService.makeOrgKey<OrgKey>(
+  private async makeOrganizationKeys(activeUserId: UserId): Promise<NewOrganizationKeys> {
+    return await this.organizationKeysService.makeOrganizationKeys(
       activeUserId,
-      UnsignedSharedKeyNamespace.OrganizationKey,
-    );
-    const [publicKey, encryptedPrivateKey] = await this.legacyCompatKeyService.makeKeyPair(key);
-    const encryptedCollectionName = await this.encryptService.encryptString(
       this.i18nService.t("defaultSharedFolder"),
-      key,
     );
-    return {
-      encryptedKey,
-      publicKey,
-      encryptedPrivateKey,
-      encryptedCollectionName,
-    };
   }
 
   private prohibitsAdditionalSeats(planType: PlanType) {
@@ -159,18 +140,15 @@ export class OrganizationBillingService implements OrganizationBillingServiceAbs
     request.initiationPath = information.initiationPath;
   }
 
-  private makeOrganizationKeysRequest(keys: OrganizationKeys): {
+  private makeOrganizationKeysRequest(keys: NewOrganizationKeys): {
     key: string;
     keysRequest: OrganizationKeysRequest;
     collectionName: string;
   } {
     return {
-      key: keys.encryptedKey.encryptedString,
-      keysRequest: new OrganizationKeysRequest(
-        keys.publicKey,
-        keys.encryptedPrivateKey.encryptedString,
-      ),
-      collectionName: keys.encryptedCollectionName.encryptedString,
+      key: keys.encryptedOrganizationKey,
+      keysRequest: new OrganizationKeysRequest(keys.publicKey, keys.encryptedPrivateKey),
+      collectionName: keys.encryptedCollectionName,
     };
   }
 

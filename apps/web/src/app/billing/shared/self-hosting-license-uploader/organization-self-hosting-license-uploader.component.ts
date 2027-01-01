@@ -10,14 +10,11 @@ import { OrganizationKeysRequest } from "@bitwarden/common/admin-console/models/
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { TokenService } from "@bitwarden/common/auth/abstractions/token.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
+import { OrganizationKeysService } from "@bitwarden/common/key-management/keys/services/abstractions/organization-keys.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
-import { OrgKey } from "@bitwarden/common/types/key";
 import { ToastService } from "@bitwarden/components";
-// eslint-disable-next-line no-restricted-imports
-import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
-import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 
 import { AbstractSelfHostingLicenseUploaderComponent } from "../../shared/self-hosting-license-uploader/abstract-self-hosting-license-uploader.component";
 
@@ -47,8 +44,7 @@ export class OrganizationSelfHostingLicenseUploaderComponent extends AbstractSel
     protected readonly toastService: ToastService,
     protected readonly tokenService: TokenService,
     private readonly apiService: ApiService,
-    private readonly encryptService: EncryptService,
-    private readonly legacyCompatKeyService: LegacyCompatKeyService,
+    private readonly organizationKeysService: OrganizationKeysService,
     private readonly organizationApiService: OrganizationApiServiceAbstraction,
     private readonly syncService: SyncService,
     private readonly accountService: AccountService,
@@ -59,29 +55,22 @@ export class OrganizationSelfHostingLicenseUploaderComponent extends AbstractSel
   protected async submit(): Promise<void> {
     await super.submit();
     const activeUserId = await firstValueFrom(getUserId(this.accountService.activeAccount$));
-    const orgKey = await this.legacyCompatKeyService.makeOrgKey<OrgKey>(
+    const keys = await this.organizationKeysService.makeOrganizationKeys(
       activeUserId,
-      UnsignedSharedKeyNamespace.OrganizationKey,
-    );
-    const key = orgKey[0].encryptedString;
-    const collection = await this.encryptService.encryptString(
       this.i18nService.t("defaultSharedFolder"),
-      orgKey[1],
     );
-    const collectionCt = collection.encryptedString;
-    const orgKeys = await this.legacyCompatKeyService.makeKeyPair(orgKey[1]);
 
     const fd = new FormData();
     fd.append("license", this.formValue.file);
-    fd.append("key", key);
-    fd.append("collectionName", collectionCt);
+    fd.append("key", keys.encryptedOrganizationKey);
+    fd.append("collectionName", keys.encryptedCollectionName);
     const response = await this.organizationApiService.createLicense(fd);
     const orgId = response.id;
 
     await this.apiService.refreshIdentityToken();
 
     // Org Keys live outside of the OrganizationLicense - add the keys to the org here
-    const request = new OrganizationKeysRequest(orgKeys[0], orgKeys[1].encryptedString);
+    const request = new OrganizationKeysRequest(keys.publicKey, keys.encryptedPrivateKey);
     await this.organizationApiService.updateKeys(orgId, request);
 
     await this.apiService.refreshIdentityToken();

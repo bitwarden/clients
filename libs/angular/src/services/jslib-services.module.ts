@@ -221,7 +221,9 @@ import { KeyConnectorApiService } from "@bitwarden/common/key-management/key-con
 import { KeyConnectorService as KeyConnectorServiceAbstraction } from "@bitwarden/common/key-management/key-connector/abstractions/key-connector.service";
 import { DefaultKeyConnectorApiService } from "@bitwarden/common/key-management/key-connector/services/default-key-connector-api.service";
 import { KeyConnectorService } from "@bitwarden/common/key-management/key-connector/services/key-connector.service";
+import { OrganizationKeysService } from "@bitwarden/common/key-management/keys/services/abstractions/organization-keys.service";
 import { RotateableKeySetService } from "@bitwarden/common/key-management/keys/services/abstractions/rotateable-key-set.service";
+import { DefaultOrganizationKeysService } from "@bitwarden/common/key-management/keys/services/default-organization-keys.service";
 import { DefaultRotateableKeySetService } from "@bitwarden/common/key-management/keys/services/default-rotateable-key-set.service";
 import { MasterPasswordUnlockService } from "@bitwarden/common/key-management/master-password/abstractions/master-password-unlock.service";
 import {
@@ -1782,8 +1784,7 @@ const safeProviders: SafeProvider[] = [
     deps: [
       ApiServiceAbstraction,
       BillingApiServiceAbstraction,
-      LegacyCompatKeyService,
-      EncryptService,
+      OrganizationKeysService,
       I18nServiceAbstraction,
       OrganizationApiServiceAbstraction,
       SyncService,
@@ -2239,6 +2240,11 @@ const safeProviders: SafeProvider[] = [
     provide: RotateableKeySetService,
     useClass: DefaultRotateableKeySetService,
     deps: [LegacyCompatKeyService, EncryptService],
+  }),
+  safeProvider({
+    provide: OrganizationKeysService,
+    useClass: DefaultOrganizationKeysService,
+    deps: [SdkService, KeyService, EncryptService],
   }),
   safeProvider({
     provide: NewDeviceVerificationComponentService,
