@@ -236,6 +236,7 @@ e2e/  @bitwarden/tech-leads @bitwarden/dept-qa @bitwarden/team-qa-coe-sdet @bitw
 ## Key management team files ##
 .github/workflows/test-e2e-usdev.yml              @bitwarden/team-key-management-dev
 .github/workflows/test-e2e-usdev-changes.yml      @bitwarden/team-key-management-dev
+.github/workflows/test-e2e-selenium.yml           @bitwarden/team-key-management-dev
 e2e/playwright/tests/browser/login                    @bitwarden/team-key-management-dev @bitwarden/dept-qa @bitwarden/team-qa-coe-sdet
 e2e/playwright/tests/browser/pin                      @bitwarden/team-key-management-dev @bitwarden/dept-qa @bitwarden/team-qa-coe-sdet
 e2e/playwright/tests/desktop/biometric-unlock.e2e.ts  @bitwarden/team-key-management-dev @bitwarden/dept-qa @bitwarden/team-qa-coe-sdet
@@ -247,6 +248,7 @@ e2e/playwright/tests/shared/passkey-unlock.e2e.ts     @bitwarden/team-key-manage
 e2e/playwright/tests/shared/web-browser               @bitwarden/team-key-management-dev @bitwarden/dept-qa @bitwarden/team-qa-coe-sdet
 e2e/playwright/tests/web/login                        @bitwarden/team-key-management-dev @bitwarden/dept-qa @bitwarden/team-qa-coe-sdet
 e2e/playwright/tests/web/passkey.e2e.ts               @bitwarden/team-key-management-dev @bitwarden/dept-qa @bitwarden/team-qa-coe-sdet @bitwarden/team-skunkworks @bitwarden/team-passkeys-dev
+e2e/selenium                                          @bitwarden/team-key-management-dev @bitwarden/dept-qa @bitwarden/team-qa-coe-sdet
 apps/desktop/src/key-management                   @bitwarden/team-key-management-dev
 apps/desktop/src/app/accounts/settings/security   @bitwarden/team-key-management-dev
 apps/web/src/app/key-management                   @bitwarden/team-key-management-dev
