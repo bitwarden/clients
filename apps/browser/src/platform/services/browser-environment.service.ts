@@ -4,7 +4,10 @@ import { combineLatest, distinctUntilChanged, map, Observable } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { Region, RegionConfig } from "@bitwarden/common/platform/abstractions/environment.service";
-import { DefaultEnvironmentService } from "@bitwarden/common/platform/services/default-environment.service";
+import {
+  DefaultEnvironmentService,
+  formatUrl,
+} from "@bitwarden/common/platform/services/default-environment.service";
 import { StateProvider } from "@bitwarden/common/platform/state";
 import { ManagedSettingsService } from "@bitwarden/managed-settings";
 
@@ -110,12 +113,19 @@ export class BrowserEnvironmentService extends DefaultEnvironmentService {
   }
 
   /**
-   * Apply an administrator's environment as the self-hosted environment.
+   * Apply an administrator's environment: a Bitwarden cloud region when every url they set belongs
+   * to one (e.g. https://vault.bitwarden.eu selects EU), otherwise the self-hosted environment.
    *
    * Takes the environment rather than re-reading it, so the caller applies the value it observed
    * and decided on and a profile arriving in between cannot substitute a different one.
    */
   async setUrlsToManagedEnvironment(environment: GroupPolicyEnvironment) {
+    const cloudRegion = this.findCloudRegion(environment);
+    if (cloudRegion != null) {
+      await this.setEnvironment(cloudRegion);
+      return;
+    }
+
     await this.setEnvironment(Region.SelfHosted, {
       base: environment.base,
       webVault: environment.webVault,
@@ -125,5 +135,26 @@ export class BrowserEnvironmentService extends DefaultEnvironmentService {
       notifications: environment.notifications,
       events: environment.events,
     });
+  }
+
+  /**
+   * Returns the cloud region whose URLs match every URL set in the managed environment,
+   * or null if any URL points elsewhere (self-hosted).
+   */
+  private findCloudRegion(env: GroupPolicyEnvironment): Region | null {
+    const providedKeys = MANAGED_ENVIRONMENT_FIELDS.filter((key) => !!env[key]);
+    if (providedKeys.length === 0) {
+      return null;
+    }
+
+    const match = this.availableRegions().find((config) =>
+      providedKeys.every((key) => {
+        // A cloud region's base URL is its web vault, e.g. https://vault.bitwarden.eu
+        const regionUrl = key === "base" ? config.urls.webVault : config.urls[key];
+        return formatUrl(env[key].trim())?.toLowerCase() === formatUrl(regionUrl)?.toLowerCase();
+      }),
+    );
+
+    return match?.key ?? null;
   }
 }
