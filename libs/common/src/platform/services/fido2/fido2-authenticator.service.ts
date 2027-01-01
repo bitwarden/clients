@@ -455,7 +455,9 @@ export class Fido2AuthenticatorService<
   }
 
   async silentCredentialDiscovery(rpId: string): Promise<Fido2CredentialView[]> {
-    const credentials = await this.findCredentialsByRp(rpId);
+    // Silent (conditional) discovery may only surface discoverable credentials:
+    // the page has not asked the user to pick an account yet.
+    const credentials = await this.findCredentialsByRp(rpId, true);
     return credentials.map((c) => c.login.fido2Credentials[0]);
   }
 
@@ -535,13 +537,24 @@ export class Fido2AuthenticatorService<
     return stored.concat(leased);
   }
 
-  private async findCredentialsByRp(rpId: string): Promise<CipherView[]> {
+  /**
+   * Credentials for an rpId. By default this includes non-discoverable
+   * credentials: a site that registered one without a resident key (and
+   * later asserts without an allow list, as EA does) must still be offered
+   * it, matching the other Bitwarden clients, which ignore the
+   * `discoverable` flag on assertion. Pass `discoverableOnly` for silent
+   * discovery, where only discoverable credentials may be surfaced.
+   */
+  private async findCredentialsByRp(
+    rpId: string,
+    discoverableOnly = false,
+  ): Promise<CipherView[]> {
     const activeUserId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
     const ciphers = await this.passkeyCiphers(activeUserId);
     return ciphers.filter(
       (cipher) =>
         cipher.login.fido2Credentials[0].rpId === rpId &&
-        cipher.login.fido2Credentials[0].discoverable,
+        (!discoverableOnly || cipher.login.fido2Credentials[0].discoverable),
     );
   }
 }

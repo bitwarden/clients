@@ -1075,18 +1075,20 @@ describe("FidoAuthenticatorService", () => {
         });
       });
 
-      it("should only ask for discoverable credentials matched by rpId when params does not contains allowedCredentials list", async () => {
+      it("should ask for non-discoverable credentials matched by rpId when params does not contain an allowedCredentials list", async () => {
+        // Regression test: a credential registered without a resident key
+        // must still be offered on assertion (e.g. EA), like the other
+        // Bitwarden clients, instead of reporting no matching passkey.
         params.allowCredentialDescriptorList = undefined;
-        const discoverableCiphers = ciphers.filter((c) => c.login.fido2Credentials[0].discoverable);
         userInterfaceSession.pickCredential.mockResolvedValue({
-          cipherId: discoverableCiphers[0].id,
+          cipherId: ciphers[0].id,
           userVerified: false,
         });
 
         await authenticator.getAssertion(params, windowReference);
 
         expect(userInterfaceSession.pickCredential).toHaveBeenCalledWith({
-          cipherIds: [discoverableCiphers[0].id],
+          cipherIds: ciphers.map((c) => c.id),
           userVerification: false,
           masterPasswordRepromptRequired: false,
         });
@@ -1382,6 +1384,18 @@ describe("FidoAuthenticatorService", () => {
         const result = await authenticator.silentCredentialDiscovery(RpId);
 
         expect(result).toEqual([cipher.login.fido2Credentials[0]]);
+      });
+
+      it("does not return non-discoverable credentials", async () => {
+        const cipher = await createCipherView(
+          { type: CipherType.Login },
+          { credentialId: Utils.newGuid(), rpId: RpId, discoverable: false },
+        );
+        serveCiphers([cipher]);
+
+        const result = await authenticator.silentCredentialDiscovery(RpId);
+
+        expect(result).toEqual([]);
       });
     });
 
