@@ -10,7 +10,7 @@ import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-
 import { IpcService } from "@bitwarden/common/platform/ipc";
 import { MigrationRunner } from "@bitwarden/common/platform/services/migration-runner";
 import { limitPerformanceMeasurements } from "@bitwarden/logging";
-import { FlightRecorderForwardingService } from "@bitwarden/logging-angular";
+import { FlightRecorderForwardingService, RouterLogService } from "@bitwarden/logging-angular";
 
 import { ForegroundUnlockService } from "../../key-management/unlock/foreground-unlock.service";
 import BrowserPopupUtils from "../../platform/browser/browser-popup-utils";
@@ -26,6 +26,7 @@ export class InitService {
   private themeService = inject(PopupThemeService);
   private automationDriver = inject(AutomationDriver);
   private flightRecorderForwarding = inject(FlightRecorderForwardingService);
+  private routerLogService = inject(RouterLogService);
 
   constructor(
     private platformUtilsService: PlatformUtilsService,
@@ -45,6 +46,7 @@ export class InitService {
   init() {
     return async () => {
       limitPerformanceMeasurements();
+      this.routerLogService.start();
 
       if (!devFlagEnabled("managedSettingsDevSource")) {
         await this.managedConfigReader.init();
