@@ -76,8 +76,8 @@ export class PageDriver {
     await this.driver.executeScript("window.location.hash = arguments[0]", route);
   }
 
-  async waitForUrl(url: RegExp): Promise<void> {
-    await this.driver.wait(() => this.isAt(url), TIMEOUT_MS, `Did not reach ${url}`);
+  async waitForUrl(url: RegExp, timeoutMs = TIMEOUT_MS): Promise<void> {
+    await this.driver.wait(() => this.isAt(url), timeoutMs, `Did not reach ${url}`);
   }
 
   async isAt(url: RegExp): Promise<boolean> {
