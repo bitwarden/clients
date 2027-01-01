@@ -104,10 +104,23 @@ describe("InlineMenuCipherItem", () => {
       );
       expect(TotpCipherInfo).toHaveBeenCalledWith(
         expect.objectContaining({
+          heading: cipher.name,
           totp: cipher.login!.totp,
           username: cipher.login!.username,
           masked: false,
         }),
+      );
+    });
+
+    it("falls back to the generic totp heading when the cipher has no name", () => {
+      InlineMenuCipherItem({
+        ...baseProps,
+        cipher: { ...cipher, name: "" },
+        fillVerificationCodeText: mockI18n.fillVerificationCode,
+      });
+
+      expect(TotpCipherInfo).toHaveBeenCalledWith(
+        expect.objectContaining({ heading: mockI18n.fillVerificationCode }),
       );
     });
 
