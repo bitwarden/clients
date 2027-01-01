@@ -93,6 +93,9 @@ describe("CollectAutofillContentService", () => {
   });
 
   afterEach(() => {
+    // Tests that start monitoring without stopping it would otherwise leave mutation
+    // observers running, which then call the shared mocks in later tests.
+    collectAutofillContentService.stopMonitoring();
     jest.clearAllMocks();
     jest.restoreAllMocks();
     jest.clearAllTimers();
