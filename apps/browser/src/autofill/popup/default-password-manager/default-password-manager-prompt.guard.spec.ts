@@ -5,10 +5,13 @@ import { of } from "rxjs";
 import { BrowserClientVendors } from "@bitwarden/common/autofill/constants";
 
 import { BrowserApi } from "../../../platform/browser/browser-api";
+import { flagEnabled } from "../../../platform/flags";
 import { AutofillBrowserSettingsService } from "../../services/autofill-browser-settings.service";
 
 import { DefaultPasswordManagerPromptGuard } from "./default-password-manager-prompt.guard";
 import { DefaultPasswordManagerPromptService } from "./default-password-manager-prompt.service";
+
+jest.mock("../../../platform/flags", () => ({ flagEnabled: jest.fn() }));
 
 describe("DefaultPasswordManagerPromptGuard", () => {
   const mockAutofillBrowserSettingsService = {
@@ -24,6 +27,7 @@ describe("DefaultPasswordManagerPromptGuard", () => {
 
   beforeEach(() => {
     createUrlTree.mockClear();
+    jest.mocked(flagEnabled).mockReturnValue(false);
     mockDefaultPasswordManagerPromptService.isEnabled.mockResolvedValue(true);
     mockAutofillBrowserSettingsService.isDefaultPasswordManagerPromptFlowComplete.mockResolvedValue(
       false,
@@ -63,6 +67,16 @@ describe("DefaultPasswordManagerPromptGuard", () => {
   it("should redirect to default-password-manager-prompt on fresh install", async () => {
     await TestBed.runInInjectionContext(async () => await DefaultPasswordManagerPromptGuard());
     expect(createUrlTree).toHaveBeenCalledWith(["/default-password-manager-prompt"]);
+  });
+
+  it("should return true when the suppressOnboarding flag is on", async () => {
+    jest.mocked(flagEnabled).mockImplementation((flag) => flag === "suppressOnboarding");
+
+    const result = await TestBed.runInInjectionContext(
+      async () => await DefaultPasswordManagerPromptGuard(),
+    );
+    expect(result).toBe(true);
+    expect(createUrlTree).not.toHaveBeenCalled();
   });
 
   it("should return true when not a fresh install", async () => {
