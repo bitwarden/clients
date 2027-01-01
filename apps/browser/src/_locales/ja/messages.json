@@ -1375,12 +1375,12 @@
   },
   "notificationViewAria": {
     "message": "$ITEMNAME$を表示、新しいウィンドウで開く",
-    "description": "Aria label for the view button in notification bar confirmation message",
     "placeholders": {
       "itemName": {
         "content": "$1"
       }
-    }
+    },
+    "description": "Aria label for the view button in notification bar confirmation message"
   },
   "notificationNewItemAria": {
     "message": "新しいアイテム、新しいウィンドウで開く",
@@ -1453,16 +1453,15 @@
   },
   "loginUpdateTaskSuccess": {
     "message": "これであなたと $ORGANIZATION$ をより安全にするためのステップを完了しました。",
-    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
       }
-    }
+    },
+    "description": "Shown to user after login is updated."
   },
   "loginUpdateTaskSuccessAdditional": {
     "message": "$ORGANIZATION$ をより安全にしていただき、ありがとうございます。更新するべきパスワードがあと $TASK_COUNT$ 個あります。",
-    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
@@ -1470,7 +1469,8 @@
       "task_count": {
         "content": "$2"
       }
-    }
+    },
+    "description": "Shown to user after login is updated."
   },
   "nextSecurityTaskAction": {
     "message": "次のパスワードを変更する",
@@ -1712,6 +1712,9 @@
   },
   "importUnassignedItemsRequireSharedFolder": {
     "message": "ファイルに割り当てられていないアイテムが含まれています。続行するには、ファイルを共有フォルダーに移動してください。"
+  },
+  "importUnassignedItemsNoSharedFolder": {
+    "message": "ファイルには未割り当てのアイテムが含まれています。続行するには共有フォルダーを作成するか、別の保管庫を選択してください。"
   },
   "importIntoOrganization": {
     "message": "アイテムは $ORGANIZATION$ にインポートされます。",
@@ -2057,10 +2060,10 @@
     "message": "YubiKey、Duo などのプロプライエタリな2段階認証オプション。"
   },
   "premiumSubscriptionEnded": {
-    "message": "プレミアム サブスクリプションが終了しました"
+    "message": "プレミアムサブスクリプションが終了しました"
   },
   "archivePremiumRestart": {
-    "message": "アーカイブへのアクセスを回復するには、プレミアムサブスクリプションを再開してください。再開する前にアーカイブ済みアイテムの詳細を編集すると、そのアイテムは保管庫に戻されます。"
+    "message": "アーカイブへのアクセスを取り戻すには、プレミアムサブスクリプションを再開してください。再開前にアーカイブ済みアイテムの詳細を編集すると、そのアイテムは保管庫に戻されます。"
   },
   "restartPremium": {
     "message": "プレミアムを再開"
@@ -3073,23 +3076,23 @@
   },
   "filterResults": {
     "message": "$COUNT$件の結果",
-    "description": "Shown above a filter menu's option list when a search matches more than one option.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "5"
       }
-    }
+    },
+    "description": "Shown above a filter menu's option list when a search matches more than one option."
   },
   "noFiltersMatchTerm": {
     "message": "\"$SEARCH$\" に一致するフィルターはありません",
-    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes.",
     "placeholders": {
       "search": {
         "content": "$1",
         "example": "eng"
       }
-    }
+    },
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
   },
   "clearSearch": {
     "message": "検索をクリア"
@@ -3469,7 +3472,7 @@
     }
   },
   "topLayerHijackWarning": {
-    "message": "このページが Bitwarden の動作に干渉しています。安全対策として、Bitwarden のインラインメニューを一時的に無効化しました。"
+    "message": "このページがBitwardenの動作に干渉しています。安全対策として、Bitwardenのインラインメニューを一時的に無効にしました。"
   },
   "setMasterPassword": {
     "message": "マスターパスワードを設定"
@@ -3744,23 +3747,23 @@
   },
   "atRiskChangePrompt": {
     "message": "このサイトのパスワードは危険です。$ORGANIZATION$ が変更をリクエストしています。",
-    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    }
+    },
+    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known."
   },
   "atRiskNavigatePromptV2": {
     "message": "このサイトのパスワードは危険です。 $ORGANIZATION$ はアカウント設定に移動して変更するようリクエストしています。",
-    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    }
+    },
+    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided."
   },
   "reviewAndChangeAtRiskPassword": {
     "message": "1 件の危険なパスワードを確認・変更する"
@@ -3806,7 +3809,7 @@
     "message": "危険な状態にあるログイン情報の一覧表示の例"
   },
   "welcomeDialogGraphicAlt": {
-    "message": "Bitwarden 保管庫ページのレイアウト図。"
+    "message": "Bitwarden保管庫ページのレイアウト図"
   },
   "generatePasswordSlideDesc": {
     "message": "Bitwarden の自動入力メニューで、強力で一意なパスワードをすぐに生成しましょう。",
@@ -4091,7 +4094,7 @@
     }
   },
   "durationTimeHours": {
-    "message": "$HOURS$ 時間",
+    "message": "$HOURS$時間",
     "placeholders": {
       "hours": {
         "content": "$1",
@@ -4100,7 +4103,7 @@
     }
   },
   "sendCreatedDescriptionV2": {
-    "message": "この Send リンクをコピーして共有してください。リンクを知っているすべての人が、今後 $TIME$ Send を利用できます。",
+    "message": "このSendリンクをコピーして共有してください。リンクを知っている全員が、今後$TIME$このSendを利用できます。",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
     "placeholders": {
       "time": {
@@ -4110,7 +4113,7 @@
     }
   },
   "sendCreatedDescriptionPassword": {
-    "message": "この Send リンクをコピーして共有してください。この Send は、リンクと設定したパスワードを知っているすべての人が、今後 $TIME$ 利用できます。",
+    "message": "このSendリンクをコピーして共有してください。リンクと設定したパスワードを知っている全員が、今後$TIME$このSendを利用できます。",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
     "placeholders": {
       "time": {
@@ -4120,7 +4123,7 @@
     }
   },
   "sendCreatedDescriptionEmail": {
-    "message": "この Send リンクをコピーして共有してください。指定した相手は、今後 $TIME$ 表示できます。",
+    "message": "このSendリンクをコピーして共有してください。指定した相手は、今後$TIME$表示できます。",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
     "placeholders": {
       "time": {
@@ -4369,7 +4372,7 @@
     }
   },
   "exportingOrganizationVaultFromAdminConsoleWithDataOwnershipDesc": {
-    "message": "$ORGANIZATION$ に関連付けられた組織の保管庫のみがエクスポートされます。自分のアイテムコレクションは含まれません。",
+    "message": "$ORGANIZATION$に関連付けられた組織保管庫のみエクスポートされます。マイアイテムのコレクションは含まれません。",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -4384,7 +4387,7 @@
     "message": "パスキーでロックを解除できませんでした。もう一度お試しいただくか、別のロック解除方法を使用してください。"
   },
   "noPrfCredentialsAvailable": {
-    "message": "ロック解除に使用できる PRF 対応パスキーがありません。まずパスキーでログインしてください。"
+    "message": "ロック解除に使用できるPRF対応パスキーがありません。まずパスキーでログインしてください。"
   },
   "decryptionError": {
     "message": "復号エラー"
@@ -5077,13 +5080,13 @@
     "message": "組織は信頼されていません"
   },
   "emergencyAccessTrustWarning": {
-    "message": "アカウントのセキュリティ保護のため、このユーザーに緊急アクセスを許可しており、かつ表示されているフィンガープリントが相手のアカウントのものと一致する場合にのみ確認してください"
+    "message": "アカウントのセキュリティを保護するため、このユーザーに緊急アクセスを許可しており、表示されているフィンガープリントが相手のアカウントのものと一致する場合のみ確認してください。"
   },
   "orgTrustWarning": {
-    "message": "アカウントのセキュリティ保護のため、自分がこの組織のメンバーであり、アカウント復旧が有効になっていて、下に表示されているフィンガープリントが組織のフィンガープリントと一致する場合にのみ続行してください。"
+    "message": "アカウントのセキュリティを保護するため、この組織のメンバーであり、アカウント復旧が有効で、下に表示されているフィンガープリントが組織のものと一致する場合のみ続行してください。"
   },
   "orgTrustWarning1": {
-    "message": "この組織には、あなたをアカウント復旧に登録するエンタープライズポリシーがあります。登録すると、組織の管理者があなたのパスワードを変更できるようになります。この組織に心当たりがあり、下に表示されているフィンガープリントフレーズが組織のフィンガープリントと一致する場合にのみ続行してください。"
+    "message": "この組織には、アカウント復旧に自動登録するエンタープライズポリシーがあります。登録すると、組織の管理者がパスワードを変更できるようになります。この組織に心当たりがあり、下に表示されているフィンガープリントフレーズが組織のものと一致する場合のみ続行してください。"
   },
   "trustUser": {
     "message": "ユーザーを信頼"
@@ -5838,91 +5841,91 @@
     "message": "Avira ウェブ保管庫で、「設定」→「マイデータ」→「データのエクスポート」に進み、CSV ファイルを保存します。"
   },
   "importBlurInstructions": {
-    "message": "Blur のウェブ保管庫で、上部のユーザー名をクリックし、「設定」→「データのエクスポート」に移動し、「アカウント」の「CSV をエクスポート」をクリックします。"
+    "message": "Blurのウェブ保管庫で上部のユーザー名をクリックし、「設定」→「データのエクスポート」に進み、「アカウント」の「CSVをエクスポート」をクリックします。"
   },
   "importSafeincloudInstructions": {
-    "message": "SafeInCloud デスクトップアプリを使用して、「ファイル」→「エクスポート」→「XML として」に移動し、XML ファイルを保存します。"
+    "message": "SafeInCloudデスクトップアプリで「ファイル」→「エクスポート」→「XMLとして」に進み、XMLファイルを保存します。"
   },
   "importPadlockInstructions": {
-    "message": "Padlock デスクトップアプリを使用して、左上隅のハンバーガーアイコンをクリックし、「設定」→「エクスポート」ボタンに移動し、ファイルを「CSV として」を保存します。"
+    "message": "Padlockデスクトップアプリで左上のハンバーガーアイコンをクリックし、「設定」→「エクスポート」ボタンに進み、ファイルを「CSVとして」保存します。"
   },
   "importKeepass2Instructions": {
-    "message": "KeePass 2 デスクトップアプリを使用して、「ファイル」→「エクスポート」に移動し、「KeePass XML (2.x)」オプションを選択します。"
+    "message": "KeePass 2デスクトップアプリで「ファイル」→「エクスポート」に進み、「KeePass XML (2.x)」オプションを選択します。"
   },
   "importUpmInstructions": {
-    "message": "Universal Password Manager デスクトップアプリケーションを使用して、「データベース」→「エクスポート」に移動し、CSV ファイルを保存します。"
+    "message": "Universal Password Managerデスクトップアプリで「データベース」→「エクスポート」に進み、CSVファイルを保存します。"
   },
   "importSaferpassInstructions": {
-    "message": "SaferPass ブラウザー拡張機能を使用して、左上隅のハンバーガーアイコンをクリックし、「設定」に移動します。「アカウントをエクスポート」ボタンをクリックして、CSV ファイルを保存します。"
+    "message": "SaferPassブラウザー拡張機能で左上のハンバーガーアイコンをクリックし、「設定」に進みます。「アカウントをエクスポート」ボタンをクリックしてCSVファイルを保存します。"
   },
   "importMeldiumInstructions": {
-    "message": "Meldium Web Vault を使用して、「設定」に移動します。「データをエクスポート」機能を見つけ、「自分のデータを表示」をクリックして CSV ファイルを保存します。"
+    "message": "Meldiumウェブ保管庫で「設定」に進みます。「データをエクスポート」機能を見つけ、「自分のデータを表示」をクリックしてCSVファイルを保存します。"
   },
   "importPassworddragonInstructions": {
-    "message": "Password Dragon デスクトップアプリケーションを使用して、「ファイル」→「エクスポート」→「XML へ」に移動します。表示されるダイアログで「すべての行」を選択し、すべてのフィールドにチェックを入れます。「エクスポート」ボタンをクリックして、XML ファイルを保存します。"
+    "message": "Password Dragonデスクトップアプリで「ファイル」→「エクスポート」→「XMLへ」に進みます。表示されるダイアログで「すべての行」を選択し、すべてのフィールドにチェックを入れます。「エクスポート」ボタンをクリックしてXMLファイルを保存します。"
   },
   "importEnpassCsvInstructions": {
-    "message": "Enpass デスクトップアプリケーションを使用して、「ファイル」→「エクスポート」→「CSV として」に移動します。警告アラートで「OK」を選択し、CSV ファイルを保存します。インポーターは Enpass が英語に設定されているときにエクスポートされたファイルのみをサポートしているため、設定を適宜調整してください。"
+    "message": "Enpassデスクトップアプリで「ファイル」→「エクスポート」→「CSVとして」に進みます。警告アラートで「OK」を選択し、CSVファイルを保存します。インポーターはEnpassが英語に設定されているときにエクスポートされたファイルのみ対応しているため、設定を適宜調整してください。"
   },
   "importEnpassJsonInstructions": {
-    "message": "Enpass 6 デスクトップアプリケーションを使用して、メニューボタンをクリックし、「ファイル」→「エクスポート」に移動します。「.json」ファイル形式オプションを選択し、JSON ファイルを保存します。"
+    "message": "Enpass 6デスクトップアプリでメニューボタンをクリックし、「ファイル」→「エクスポート」に進みます。「.json」ファイル形式オプションを選択し、JSONファイルを保存します。"
   },
   "importPwsafeInstructions": {
-    "message": "Password Safe デスクトップアプリケーションを使用して、「ファイル」→「エクスポート先」→「XML 形式...」に移動し、XML ファイルを保存します。"
+    "message": "Password Safeデスクトップアプリで「ファイル」→「エクスポート先」→「XML形式…」に進み、XMLファイルを保存します。"
   },
   "importDashlaneCsvInstructions": {
-    "message": "Dashlane にログインし、「マイアカウント」→「設定」→「ファイルをエクスポート」をクリックして、「CSV ファイルとしてエクスポート」を選択します。さまざまな CSV ファイルを含む zip アーカイブがダウンロードされます。アーカイブを解凍し、各 CSV ファイルを個別にインポートします。"
+    "message": "Dashlaneにログインし、「マイアカウント」→「設定」→「ファイルをエクスポート」をクリックして、「CSVファイルとしてエクスポート」を選択します。さまざまなCSVファイルを含むzipアーカイブがダウンロードされるので、解凍して各CSVファイルを個別にインポートします。"
   },
   "importDashlaneJsonInstructions": {
-    "message": "Dashlane は JSON 形式をサポートしなくなりました。インポート用の既存の JSON がある場合にのみこれを使用してください。新しいエクスポートを作成するときは、CSV インポーターを使用してください。"
+    "message": "DashlaneはJSON形式をサポートしなくなりました。すでにインポート用のJSONがある場合のみ使用してください。新しくエクスポートする場合は、CSVインポーターを使用してください。"
   },
   "importMsecureInstructions": {
-    "message": "mSecure デスクトップアプリケーションを使用して、「ファイル」→「エクスポート」→「CSV ファイル...」に移動し、CSV ファイルを保存します。"
+    "message": "mSecureデスクトップアプリで「ファイル」→「エクスポート」→「CSVファイル…」に進み、CSVファイルを保存します。"
   },
   "importStickypasswordInstructions": {
-    "message": "Sticky Password デスクトップアプリケーションを使用して、「メニュー」（右上）→「エクスポート」→「すべてエクスポート」に移動します。非暗号化形式の XML オプションを選択し、XML ファイルを保存します。"
+    "message": "Sticky Passwordデスクトップアプリで「メニュー」（右上）→「エクスポート」→「すべてエクスポート」に進みます。非暗号化形式のXMLオプションを選択し、XMLファイルを保存します。"
   },
   "importTruekeyInstructions": {
-    "message": "True Key デスクトップアプリケーションを使用して、歯車アイコン（右上）をクリックし、「アプリ設定」に移動します。「エクスポート」ボタンをクリックし、パスワードを入力して CSV ファイルを保存します。"
+    "message": "True Keyデスクトップアプリで歯車アイコン（右上）をクリックし、「アプリ設定」に進みます。「エクスポート」ボタンをクリックし、パスワードを入力してCSVファイルを保存します。"
   },
   "importClipperzInstructions": {
-    "message": "Clipperz Web アプリケーション（clipperz.is/app）にログインします。右上のハンバーガーメニューアイコンをクリックしてナビゲーションバーを展開します。「データ」→「エクスポート」に移動します。「HTML+JSON をダウンロード」ボタンをクリックして、HTML ファイルを保存します。"
+    "message": "Clipperzウェブアプリ（clipperz.is/app）にログインします。右上のハンバーガーメニューアイコンをクリックしてナビゲーションバーを展開し、「データ」→「エクスポート」に進みます。「HTML+JSONをダウンロード」ボタンをクリックしてHTMLファイルを保存します。"
   },
   "importRoboformInstructions": {
-    "message": "RoboForm Editor デスクトップアプリケーションを使用して、「RoboForm」（左上）→「オプション」→「アカウントとデータ」に移動し、「エクスポート」ボタンをクリックします。すべてのデータを選択し、「形式」を「CSV ファイル」に変更してから、「エクスポート」ボタンをクリックして CSV ファイルを保存します。注: RoboForm ではログインのみをエクスポートできます。その他の項目はエクスポートされません。"
+    "message": "RoboForm Editorデスクトップアプリで「RoboForm」（左上）→「オプション」→「アカウントとデータ」に進み、「エクスポート」ボタンをクリックします。すべてのデータを選択し、「形式」を「CSVファイル」に変更してから、「エクスポート」ボタンをクリックしてCSVファイルを保存します。注：RoboFormではログイン情報のみエクスポートでき、その他の項目はエクスポートされません。"
   },
   "importPassboltInstructions": {
-    "message": "Passbolt Web Vault にログインし、「パスワード」一覧に移動します。エクスポートするすべてのパスワードを選択し、一覧の上部にある「エクスポート」ボタンをクリックします。「csv (lastpass)」エクスポート形式を選択し、「エクスポート」ボタンをクリックします。"
+    "message": "Passboltウェブ保管庫にログインし、「パスワード」一覧に進みます。エクスポートしたいパスワードをすべて選択し、一覧上部の「エクスポート」ボタンをクリックします。「csv (lastpass)」エクスポート形式を選択し、「エクスポート」ボタンをクリックします。"
   },
   "importAscendoInstructions": {
-    "message": "Ascendo DataVault デスクトップアプリケーションを使用して、「ツール」→「エクスポート」に移動します。表示されるダイアログで「すべての項目 (DVX, CSV)」オプションを選択します。「OK」ボタンをクリックして CSV ファイルを保存します。"
+    "message": "Ascendo DataVaultデスクトップアプリで「ツール」→「エクスポート」に進みます。表示されるダイアログで「すべての項目（DVX, CSV）」オプションを選択し、「OK」ボタンをクリックしてCSVファイルを保存します。"
   },
   "importPasswordbossInstructions": {
-    "message": "Password Boss デスクトップアプリケーションを使用して、「ファイル」→「データをエクスポート」→「Password Boss JSON - 非暗号化」に移動し、JSON ファイルを保存します。"
+    "message": "Password Bossデスクトップアプリで「ファイル」→「データをエクスポート」→「Password Boss JSON - 非暗号化」に進み、JSONファイルを保存します。"
   },
   "importZohoInstructions": {
-    "message": "Zoho Web Vault（vault.zoho.com）にログインします。「ツール」→「シークレットをエクスポート」に移動します。「すべてのシークレット」を選択し、「Zoho Vault 形式 CSV」ボタンをクリックします。テキストエリアからデータを強調表示してコピーします。メモ帳などのテキストエディターを開き、データを貼り付けます。テキストエディターのデータを次として保存します",
+    "message": "Zohoウェブ保管庫（vault.zoho.com）にログインします。「ツール」→「シークレットをエクスポート」に進みます。「すべてのシークレット」を選択し、「Zoho Vault形式CSV」ボタンをクリックします。テキストエリアのデータをすべて選択してコピーし、メモ帳などのテキストエディターに貼り付けて、次のファイル名で保存します：",
     "description": "Followed by a literal filename (zoho_export.csv) rendered as code, then a period."
   },
   "importSplashidInstructions": {
-    "message": "SplashID Safe デスクトップアプリケーションを使用して、右上隅にある SplashID の青いロックロゴをクリックします。「エクスポート」→「CSV としてエクスポート」に移動し、CSV ファイルを保存します。"
+    "message": "SplashID Safeデスクトップアプリで右上のSplashIDの青いロックロゴをクリックします。「エクスポート」→「CSVとしてエクスポート」に進み、CSVファイルを保存します。"
   },
   "importPasskeepInstructions": {
-    "message": "PassKeep モバイルアプリを使用して、「バックアップ/復元」に移動します。「CSV バックアップ/復元」セクションを見つけ、「CSV にバックアップ」をクリックして CSV ファイルを保存します。"
+    "message": "PassKeepモバイルアプリで「バックアップ/復元」に進みます。「CSVバックアップ/復元」セクションを見つけ、「CSVにバックアップ」をクリックしてCSVファイルを保存します。"
   },
   "importGnomeInstructionsIntro": {
-    "message": "python-keyring と python-gnomekeyring がインストールされていることを確認してください。次を保存してください",
+    "message": "python-keyringとpython-gnomekeyringがインストールされていることを確認してください。",
     "description": "Followed by a hyperlink whose text is importGnomeInstructionsLinkText."
   },
   "importGnomeInstructionsLinkText": {
-    "message": "GNOME キーリングのインポート/エクスポート"
+    "message": "GNOMEキーリングのインポート/エクスポート"
   },
   "importGnomeInstructionsScriptLabel": {
-    "message": "Python スクリプトをデスクトップに次の名前で保存します",
+    "message": "Pythonスクリプトをデスクトップに次の名前で保存します：",
     "description": "Followed by a literal filename (pw_helper.py) rendered as code."
   },
   "importGnomeInstructionsRunTerminal": {
-    "message": "。ターミナルを開いて実行します",
+    "message": "。ターミナルを開いて次を実行します：",
     "description": "Follows the pw_helper.py filename; followed by a terminal command rendered as code."
   },
   "importGnomeInstructionsAndThen": {
@@ -5930,90 +5933,90 @@
     "description": "Between two terminal commands rendered as code."
   },
   "importGnomeInstructionsUploadResult": {
-    "message": "。次に、結果の",
+    "message": "。次に、生成された",
     "description": "Followed by a literal filename (my_passwords.json) rendered as code."
   },
   "importGnomeInstructionsFileHere": {
-    "message": "ファイルをここで Bitwarden にアップロードします。",
+    "message": "ファイルをここのBitwardenにアップロードしてください。",
     "description": "Follows the my_passwords.json filename."
   },
   "importPasswordagentInstructions": {
-    "message": "Password Agent デスクトップアプリケーションを使用して、「ファイル」→「エクスポート」に移動し、「エクスポートするフィールド」ボタンを選択してすべてのフィールドにチェックを入れ、「出力形式」を「CSV」に変更してから、「開始」ボタンをクリックして CSV ファイルを保存します。"
+    "message": "Password Agentデスクトップアプリで「ファイル」→「エクスポート」に進み、「エクスポートするフィールド」ボタンを選択してすべてのフィールドにチェックを入れ、「出力形式」を「CSV」に変更してから、「開始」ボタンをクリックしてCSVファイルを保存します。"
   },
   "importPasspackInstructions": {
-    "message": "Passpack Web サイトの Vault にログインし、「設定」→「エクスポート」に移動して、「ダウンロード」ボタンをクリックして CSV ファイルを保存します。"
+    "message": "Passpackウェブサイトの保管庫にログインし、「設定」→「エクスポート」に進んで、「ダウンロード」ボタンをクリックしてCSVファイルを保存します。"
   },
   "importPassmanInstructions": {
-    "message": "Passman Vault を開き、左下隅にある「設定」をクリックします。「設定」ウィンドウで「認証情報をエクスポート」タブに切り替え、エクスポートの種類として「JSON」を選択します。Vault のパスフレーズを入力し、「エクスポート」ボタンをクリックして JSON ファイルを保存します。"
+    "message": "Passman保管庫を開き、左下の「設定」をクリックします。「設定」ウィンドウで「認証情報をエクスポート」タブに切り替え、エクスポートの種類として「JSON」を選択します。保管庫のパスフレーズを入力し、「エクスポート」ボタンをクリックしてJSONファイルを保存します。"
   },
   "importAvastCsvInstructions": {
-    "message": "Avast Passwords デスクトップアプリケーションを開き、「設定」→「データのインポート/エクスポート」に移動します。「CSV ファイルにエクスポート」オプションの「エクスポート」ボタンを選択して CSV ファイルを保存します。"
+    "message": "Avast Passwordsデスクトップアプリを開き、「設定」→「データのインポート/エクスポート」に進みます。「CSVファイルにエクスポート」オプションの「エクスポート」ボタンを選択してCSVファイルを保存します。"
   },
   "importAvastJsonInstructions": {
-    "message": "Avast Passwords デスクトップアプリケーションを開き、「設定」→「データのインポート/エクスポート」に移動します。「JSON ファイルにエクスポート」オプションの「エクスポート」ボタンを選択して JSON ファイルを保存します。"
+    "message": "Avast Passwordsデスクトップアプリを開き、「設定」→「データのインポート/エクスポート」に進みます。「JSONファイルにエクスポート」オプションの「エクスポート」ボタンを選択してJSONファイルを保存します。"
   },
   "importFsecureInstructions": {
-    "message": "F-Secure KEY デスクトップアプリケーションを開き、「設定」→「パスワードのエクスポート」に移動します。「エクスポート」ボタンを選択し、マスターパスワードを入力して、FSK ファイルを保存します。"
+    "message": "F-Secure KEYデスクトップアプリを開き、「設定」→「パスワードのエクスポート」に進みます。「エクスポート」ボタンを選択し、マスターパスワードを入力してFSKファイルを保存します。"
   },
   "importKasperskyInstructions": {
-    "message": "Kaspersky Password Manager デスクトップアプリケーションを開き、「設定」→「インポート/エクスポート」に移動します。「テキストファイルにエクスポート」セクションを見つけ、「エクスポート」ボタンを選択して TXT ファイルを保存します。"
+    "message": "Kaspersky Password Managerデスクトップアプリを開き、「設定」→「インポート/エクスポート」に進みます。「テキストファイルにエクスポート」セクションを見つけ、「エクスポート」ボタンを選択してTXTファイルを保存します。"
   },
   "importRemembearInstructions": {
-    "message": "RememBear デスクトップアプリケーションを開き、「設定」→「アカウント」→「エクスポート」に移動します。マスターパスワードを入力し、「そのままエクスポート」ボタンを選択して CSV ファイルを保存します。"
+    "message": "RememBearデスクトップアプリを開き、「設定」→「アカウント」→「エクスポート」に進みます。マスターパスワードを入力し、「そのままエクスポート」ボタンを選択してCSVファイルを保存します。"
   },
   "importPasswordwalletInstructions": {
-    "message": "PasswordWallet デスクトップアプリケーションを開き、「ファイル」→「エクスポート」→「表示中のエントリをテキストファイルへ」に移動します。パスワードを入力し、「OK」ボタンを選択して TXT ファイルを保存します。"
+    "message": "PasswordWalletデスクトップアプリを開き、「ファイル」→「エクスポート」→「表示中のエントリをテキストファイルへ」に進みます。パスワードを入力し、「OK」ボタンを選択してTXTファイルを保存します。"
   },
   "importMykiInstructions": {
-    "message": "Myki デスクトップブラウザー拡張機能を開き、「詳細」→「アカウントをエクスポート」に移動して、モバイルデバイスで QR コードをスキャンします。その後、さまざまな CSV ファイルがコンピューターのダウンロードフォルダーに保存されます。"
+    "message": "Mykiデスクトップブラウザー拡張機能を開き、「詳細」→「アカウントをエクスポート」に進んで、モバイルデバイスでQRコードをスキャンします。その後、複数のCSVファイルがコンピューターのダウンロードフォルダーに保存されます。"
   },
   "importSecuresafeInstructions": {
-    "message": "SecureSafe のパスワード保管庫をカンマ区切りの CSV ファイルにエクスポートします。"
+    "message": "SecureSafeのパスワード保管庫をカンマ区切りのCSVファイルにエクスポートします。"
   },
   "importLogmeonceInstructions": {
-    "message": "LogMeOnce ブラウザー拡張機能を開き、「メニューを開く」→「エクスポート先」に移動して、「CSV ファイル」を選択して CSV ファイルを保存します。"
+    "message": "LogMeOnceブラウザー拡張機能を開き、「メニューを開く」→「エクスポート先」に進んで、「CSVファイル」を選択してCSVファイルを保存します。"
   },
   "importBlackberryInstructions": {
-    "message": "BlackBerry Password Keeper アプリケーションを開き、「設定」→「インポート/エクスポート」に移動します。「パスワードをエクスポート」を選択し、画面の指示に従って非暗号化 CSV ファイルを保存します。"
+    "message": "BlackBerry Password Keeperアプリを開き、「設定」→「インポート/エクスポート」に進みます。「パスワードをエクスポート」を選択し、画面の指示に従って非暗号化CSVファイルを保存します。"
   },
   "importButtercupInstructions": {
-    "message": "Buttercup デスクトップアプリケーションを開き、Vault のロックを解除します。Vault のアイコンを右クリックし、「エクスポート」を選択して CSV ファイルを保存します。"
+    "message": "Buttercupデスクトップアプリを開き、保管庫のロックを解除します。保管庫のアイコンを右クリックし、「エクスポート」を選択してCSVファイルを保存します。"
   },
   "importCodebookInstructions": {
-    "message": "Codebook デスクトップアプリケーションを開き、ログインします。「ファイル」→「すべてエクスポート」に移動し、ダイアログで「はい」をクリックして CSV ファイルを保存します。"
+    "message": "Codebookデスクトップアプリを開き、ログインします。「ファイル」→「すべてエクスポート」に進み、ダイアログで「はい」をクリックしてCSVファイルを保存します。"
   },
   "importEncryptrInstructions": {
-    "message": "Encryptr デスクトップアプリケーションの最新バージョンを開き、すべてのデータを同期させます。データの同期が完了すると、右上隅のダウンロードアイコンがピンク色に変わります。ダウンロードアイコンをクリックして CSV ファイルを保存します。"
+    "message": "Encryptrデスクトップアプリの最新バージョンを開き、すべてのデータを同期させます。同期が完了すると、右上のダウンロードアイコンがピンク色に変わるので、クリックしてCSVファイルを保存します。"
   },
   "importYotiInstructions": {
-    "message": "Yoti ブラウザー拡張機能から「設定」をクリックし、次に「保存されたログインをエクスポート」をクリックして CSV ファイルを保存します。"
+    "message": "Yotiブラウザー拡張機能で「設定」→「保存されたログインをエクスポート」の順にクリックし、CSVファイルを保存します。"
   },
   "importPsonoInstructions": {
-    "message": "Psono Web Vault にログインし、「サインイン中」ドロップダウンをクリックして「その他」を選択します。「エクスポート」タブに移動し、json タイプのエクスポートを選択してから、エクスポートをクリックします。"
+    "message": "Psonoウェブ保管庫にログインし、「サインイン中」ドロップダウンをクリックして「その他」を選択します。「エクスポート」タブに進み、json形式のエクスポートを選択して「エクスポート」をクリックします。"
   },
   "importPasskyInstructions": {
-    "message": "Passky セクションで「https://vault.passky.org」→「インポートとエクスポート」→「エクスポート」にログインします。（「バックアップ」は暗号化されているためサポートされていません）。"
+    "message": "「https://vault.passky.org」にログインし、Passkyセクションで「インポートとエクスポート」→「エクスポート」に進みます（「バックアップ」は暗号化されているためサポートされていません）。"
   },
   "importProtonpassInstructions": {
-    "message": "ProtonPass ブラウザー拡張機能で、設定 > エクスポートに移動します。PGP 暗号化なしでエクスポートし、zip ファイルを保存します。"
+    "message": "ProtonPassブラウザー拡張機能で「設定」→「エクスポート」に進みます。PGP暗号化なしでエクスポートし、zipファイルを保存します。"
   },
   "importPasswordxpInstructions": {
-    "message": "データベース → ファイルへエクスポート... メニューを選択します。→ エクスポートオプション内で、フォルダー名と列タイトルがチェックされていることを確認します。→ 参照... ボタンを押して対象ファイルを選択し、その種類を CSV ファイルに設定します。"
+    "message": "「データベース」→「ファイルへエクスポート…」メニューを選択します。エクスポートオプションで「フォルダー名」と「列タイトル」がチェックされていることを確認し、「参照…」ボタンを押して保存先ファイルを選び、種類をCSVファイルに設定します。"
   },
   "importNetwrixInstructions": {
-    "message": "FullClient を開き、メインメニューに移動してエクスポートを選択します。パスワードのエクスポートウィザードを開始し、指示に従って CSV ファイルをエクスポートします。"
+    "message": "FullClientを開き、メインメニューで「エクスポート」を選択します。パスワードのエクスポートウィザードを開始し、指示に従ってCSVファイルをエクスポートします。"
   },
   "importNordpassInstructions": {
-    "message": "NordPass にログインし、設定を開きます → 「インポートとエクスポート」セクションまでスクロールし、「項目をエクスポート」を選択します → マスターパスワードを入力し、「続行」を選択します。→ CSV ファイルをデバイスに保存します。"
+    "message": "NordPassにログインし、「設定」を開きます。「インポートとエクスポート」セクションまでスクロールして「項目をエクスポート」を選択し、マスターパスワードを入力して「続行」を選択し、CSVファイルをデバイスに保存します。"
   },
   "importPassworddepot17Instructions": {
-    "message": "デスクトップアプリケーションで、ツール → エクスポート → マスターパスワードを入力 → エクスポート形式として XML 形式 (*.xml) を選択 → 次へをクリック → エクスポートに含めるエントリを選択 → 次へをクリックして、以前に選択した場所にエクスポートします。"
+    "message": "デスクトップアプリで「ツール」→「エクスポート」に進み、マスターパスワードを入力してエクスポート形式に「XML形式（*.xml）」を選択し、「次へ」をクリックします。エクスポートするエントリを選択し、「次へ」をクリックして選択した場所にエクスポートします。"
   },
   "importDelineaInstructions": {
-    "message": "Delinea にログインし、「インポート/エクスポート」を検索 -> 「エクスポート」を選択 -> エクスポート形式として「XML」を選択 -> 認証タイプとして「QuantumLock」を選択 -> パスワードを入力し、「エクスポート」を選択して XML ファイルを保存します。"
+    "message": "Delineaにログインし、「インポート/エクスポート」を検索→「エクスポート」を選択→エクスポート形式として「XML」を選択→認証タイプとして「QuantumLock」を選択→パスワードを入力し、「エクスポート」を選択してXMLファイルを保存します。"
   },
   "importDelineaCsvInstructions": {
-    "message": "Delinea にログインし、「インポート/エクスポート」を検索 -> 「エクスポート」を選択 -> エクスポート形式として「CSV」を選択 -> 認証タイプとして「QuantumLock」を選択 -> パスワードを入力し、「エクスポート」を選択して CSV ファイルを保存します。"
+    "message": "Delineaにログインし、「インポート/エクスポート」を検索→「エクスポート」を選択→エクスポート形式として「CSV」を選択→認証タイプとして「QuantumLock」を選択→パスワードを入力し、「エクスポート」を選択してCSVファイルを保存します。"
   },
   "confirmVaultImport": {
     "message": "保管庫のインポートの確認"
@@ -6297,6 +6300,9 @@
   },
   "includeSharedFolders": {
     "message": "共有フォルダーを含める"
+  },
+  "includeLastPassSharedFolders": {
+    "message": "LastPassの共有フォルダーを含める"
   },
   "lastPassEmail": {
     "message": "LastPass メールアドレス"
@@ -6629,13 +6635,13 @@
     "message": "認証アプリでログインリクエストを承認してください。このダイアログは自動的に閉じます。"
   },
   "selectTwoFactorMethod": {
-    "message": "2 段階認証の方法を選択"
+    "message": "2段階認証の方法を選択"
   },
   "selectTwoFactorMethodDesc": {
     "message": "本人確認方法を選択してください。"
   },
   "authenticatorAppTotp": {
-    "message": "認証アプリ (TOTP)"
+    "message": "認証アプリ（TOTP）"
   },
   "textMessageSms": {
     "message": "テキストメッセージ（SMS）"
@@ -6650,25 +6656,25 @@
     "message": "バックアップコード"
   },
   "securityKeyU2f": {
-    "message": "セキュリティキー (U2F)"
+    "message": "セキュリティキー（U2F）"
   },
   "securityKeyWebAuthn": {
-    "message": "セキュリティキー (WebAuthn)"
+    "message": "セキュリティキー（WebAuthn）"
   },
   "keeperDna": {
     "message": "Keeper DNA"
   },
   "keeperDnaVerification": {
-    "message": "Keeper DNA 認証"
+    "message": "Keeper DNA認証"
   },
   "keeperDnaPushWaiting": {
-    "message": "デバイスで Keeper DNA 通知を承認する"
+    "message": "デバイスでKeeper DNA通知を承認する"
   },
   "selectKeeperDnaMethod": {
-    "message": "Keeper DNA メソッドを選択"
+    "message": "Keeper DNAの方法を選択"
   },
   "selectKeeperDnaMethodDesc": {
-    "message": "Keeper DNA で認証する方法を選択してください。"
+    "message": "Keeper DNAで認証する方法を選択してください。"
   },
   "pushNotification": {
     "message": "プッシュ通知"
@@ -6677,40 +6683,40 @@
     "message": "コードを手動で入力"
   },
   "twoFactorAuthentication": {
-    "message": "2 段階認証"
+    "message": "2段階認証"
   },
   "unknownMethod": {
     "message": "不明な方法"
   },
   "selectDuoMethod": {
-    "message": "Duo メソッドを選択"
+    "message": "Duoの方法を選択"
   },
   "selectDuoMethodDesc": {
-    "message": "Duo Security で認証する方法を選択してください。"
+    "message": "Duo Securityで認証する方法を選択してください。"
   },
   "duoPush": {
     "message": "Duo Push"
   },
   "phoneCall": {
-    "message": "電話をかける"
+    "message": "音声通話"
   },
   "duoVerification": {
-    "message": "Duo 認証"
+    "message": "Duo認証"
   },
   "duoPushWaiting": {
-    "message": "デバイスで Duo プッシュ通知を承認します。"
+    "message": "デバイスでDuoプッシュ通知を承認してください。"
   },
   "duoSmsWaiting": {
-    "message": "携帯電話にテキストメッセージが送信されました。続行するには、Duo アプリにコードを入力してください。"
+    "message": "携帯電話にテキストメッセージが送信されました。続行するには、Duoアプリにコードを入力してください。"
   },
   "duoVoiceWaiting": {
-    "message": "Duo からの電話に出て、指示に従ってください。"
+    "message": "Duoからの電話に出て、指示に従ってください。"
   },
   "tryAnotherMethod": {
     "message": "別の方法を試す"
   },
   "keeperUnsupported2faMethod": {
-    "message": "Keeper アカウントでは、直接インポーターで現在サポートされていない二要素認証方法が必要です。"
+    "message": "Keeperアカウントでは、直接インポーターで現在サポートされていない2段階認証方法が必要です。"
   },
   "switchAccount": {
     "message": "アカウントの切り替え"
@@ -6782,7 +6788,7 @@
     "description": "Content for dialog which warns a user when selecting 'regular expression' matching strategy as a cipher match strategy"
   },
   "startsWithAdvancedOptionWarning": {
-    "message": "「次で始まる」は、認証情報が流出するリスクが高まる高度なオプションです。",
+    "message": "「前方一致」は、認証情報が流出するリスクが高まる高度なオプションです。",
     "description": "Content for dialog which warns a user when selecting 'starts with' matching strategy as a cipher match strategy"
   },
   "uriMatchWarningDialogLink": {
@@ -7057,10 +7063,10 @@
     "message": "ユーザーの自動確認で時間を節約"
   },
   "autoConfirmWarning": {
-    "message": "これにより、組織のデータセキュリティに影響が及ぶ可能性があります。 "
+    "message": "これにより、組織のデータセキュリティに影響が及ぶ可能性があります。"
   },
   "autoConfirmWarningLink": {
-    "message": "リスクについて学ぶ"
+    "message": "リスクについて詳しく見る"
   },
   "autoConfirmSetup": {
     "message": "新規ユーザーを自動確認"
@@ -7084,7 +7090,7 @@
     "message": "フィッシングブロッカー"
   },
   "enablePhishingDetection": {
-    "message": "フィッシングの検出"
+    "message": "フィッシング検出"
   },
   "enablePhishingDetectionDesc": {
     "message": "フィッシングの疑いがあるサイトにアクセスする前に警告を表示"
@@ -7270,7 +7276,7 @@
     "message": "デスクトップアプリを入手"
   },
   "getTheDesktopAppDesc": {
-    "message": "ブラウザーを使わずに保管庫にアクセスし、デスクトップアプリとブラウザー拡張機能の両方でロック解除をすばやく行えるように、生体認証によるロック解除を設定します。"
+    "message": "ブラウザーを使わずに保管庫へアクセスでき、生体認証によるロック解除を設定するとデスクトップアプリとブラウザー拡張機能の両方で素早くロック解除できます。"
   },
   "downloadFromBitwardenNow": {
     "message": "bitwarden.com から今すぐダウンロード"
@@ -7817,7 +7823,7 @@
     "message": "ロック解除とタイムアウトの設定をカスタマイズして、保管庫にすばやくアクセスできます。"
   },
   "unlockPinSet": {
-    "message": "PIN のロックを解除"
+    "message": "ロック解除用PINを設定済み"
   },
   "authenticating": {
     "message": "認証中"
@@ -7988,7 +7994,7 @@
     "message": "エクストラワイド"
   },
   "narrow": {
-    "message": "絞り込む"
+    "message": "ナロー"
   },
   "sshKeyWrongPassword": {
     "message": "入力されたパスワードが間違っています。"
@@ -8123,11 +8129,11 @@
     "message": "このサイトに進む (非推奨)"
   },
   "phishingPageExplanation1": {
-    "message": "このサイトは次のリストで見つかりました: ",
+    "message": "このサイトは次のリストで見つかりました：",
     "description": "This is in multiple parts to allow for bold text in the middle of the sentence. A proper name follows this."
   },
   "phishingPageExplanation2": {
-    "message": "個人情報や機密情報を盗むために使われる既知のフィッシングサイトをまとめたオープンソースのリストです。",
+    "message": "。これは個人情報や機密情報を盗むために使われる、既知のフィッシングサイトをまとめたオープンソースのリストです。",
     "description": "This is in multiple parts to allow for bold text in the middle of the sentence. A proper name precedes this."
   },
   "phishingPageLearnMore": {
@@ -8156,15 +8162,18 @@
   },
   "newLoginNudgeBodyOne": {
     "message": "次を追加すると、",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
+    "example": "Include a Website so this login appears as an autofill suggestion."
   },
   "newLoginNudgeBodyBold": {
     "message": "ウェブサイト",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
+    "example": "Include a Website so this login appears as an autofill suggestion."
   },
   "newLoginNudgeBodyTwo": {
     "message": "このログインが自動入力候補として表示されます。",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
+    "example": "Include a Website so this login appears as an autofill suggestion."
   },
   "newCardNudgeTitle": {
     "message": "シームレスなオンライン決済"
@@ -8176,7 +8185,7 @@
     "message": "アカウント作成を簡素化"
   },
   "newIdentityNudgeBody": {
-    "message": "ID を使用すると、長い登録フォームや連絡先フォームをすばやく自動入力できます。"
+    "message": "IDを使用すると、長い登録フォームや連絡先フォームをすばやく自動入力できます。"
   },
   "newNoteNudgeTitle": {
     "message": "機密データを安全に保管"
@@ -8189,22 +8198,26 @@
   },
   "newSshNudgeBodyOne": {
     "message": "SSHエージェントにキーを登録することで、高速かつ暗号化された認証が可能になります。",
-    "description": "Two part message"
+    "description": "Two part message",
+    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
   },
   "newSshNudgeBodyTwo": {
     "message": "SSH エージェントに関する詳細",
-    "description": "Two part message"
+    "description": "Two part message",
+    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
   },
   "generatorNudgeTitle": {
     "message": "パスワードをすばやく作成"
   },
   "generatorNudgeBodyOne": {
     "message": "クリックすることで、強力でユニークなパスワードを簡単に作成できます",
-    "description": "Two part message"
+    "description": "Two part message",
+    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
   },
   "generatorNudgeBodyTwo": {
-    "message": "ログインを安全に保つのに役立ちます。",
-    "description": "Two part message"
+    "message": "をクリックしてください。ログインを安全に保つのに役立ちます。",
+    "description": "Two part message",
+    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
   },
   "generatorNudgeBodyAria": {
     "message": "「パスワードを生成」ボタンをクリックすると、強力で一意のパスワードを簡単に作成でき、ログインを安全に保つのに役立ちます。",
@@ -8214,7 +8227,7 @@
     "message": "この設定について"
   },
   "permitCipherDetailsDescription": {
-    "message": "Bitwarden は、保存されたログイン URI を使用して、どのアイコンまたはパスワード変更 URL を使用するかを判断し、使いやすさを向上させます。このサービスの利用時に、情報が収集または保存されることはありません。"
+    "message": "Bitwardenは、保存されたログインURIを使用して、使用するアイコンやパスワード変更URLを判断し、使いやすさを向上させます。このサービスの利用時に、情報が収集・保存されることはありません。"
   },
   "showQuickCopyActionsDetailsDescription": {
     "message": "ユーザー名、パスワード、認証コードをクリップボードにコピーするクイックコピーボタンをアイテムの横に追加します。"
@@ -8256,7 +8269,7 @@
     "message": "キーコネクターのドメインを確認"
   },
   "atRiskLoginsSecured": {
-    "message": "リスクが高いログインの保護が完了しました！"
+    "message": "リスクのあるログイン情報の保護が完了しました！"
   },
   "upgradeNow": {
     "message": "今すぐアップグレード"
@@ -8323,10 +8336,10 @@
     "message": "カード番号"
   },
   "errorCannotDecrypt": {
-    "message": "エラー: 復号できません"
+    "message": "エラー：復号できません"
   },
   "removeMasterPasswordForOrgUserKeyConnector": {
-    "message": "あなたの組織では、Bitwarden へのログインにマスターパスワードを使用しなくなりました。続行するには、組織とドメインを確認してください。"
+    "message": "所属する組織では、Bitwardenへのログインにマスターパスワードを使用しなくなりました。続行するには、組織とドメインを確認してください。"
   },
   "continueWithLogIn": {
     "message": "ログインして続行"
@@ -8371,7 +8384,7 @@
     "message": "この設定は組織によって管理されています。"
   },
   "sessionTimeoutSettingsPolicySetMaximumTimeoutToHoursMinutes": {
-    "message": "組織により、最大セッションタイムアウトが $HOURS$ 時間 $MINUTES$ 分に設定されています。",
+    "message": "組織により、最大セッションタイムアウトが$HOURS$時間$MINUTES$分に設定されています。",
     "placeholders": {
       "hours": {
         "content": "$1",
@@ -8384,16 +8397,16 @@
     }
   },
   "sessionTimeoutSettingsPolicySetDefaultTimeoutToImmediately": {
-    "message": "組織により、既定のセッションタイムアウトが「即時」に設定されています。"
+    "message": "組織により、デフォルトのセッションタイムアウトが「即時」に設定されています。"
   },
   "sessionTimeoutSettingsPolicySetDefaultTimeoutToOnLocked": {
-    "message": "組織により、既定のセッションタイムアウトが「システムロック時」に設定されています。"
+    "message": "組織により、デフォルトのセッションタイムアウトが「システムロック時」に設定されています。"
   },
   "sessionTimeoutSettingsPolicySetDefaultTimeoutToOnRestart": {
-    "message": "組織により、既定のセッションタイムアウトが「ブラウザー再起動時」に設定されています。"
+    "message": "組織により、デフォルトのセッションタイムアウトが「ブラウザー再起動時」に設定されています。"
   },
   "sessionTimeoutSettingsPolicyMaximumError": {
-    "message": "最大タイムアウトは $HOURS$ 時間 $MINUTES$ 分以下にしてください",
+    "message": "最大タイムアウトは$HOURS$時間$MINUTES$分以下にしてください",
     "placeholders": {
       "hours": {
         "content": "$1",
@@ -8860,6 +8873,18 @@
   },
   "upgradeToViewPasswords": {
     "message": "アップグレードするとパスワードを表示できます"
+  },
+  "healthUpgradeTitle": {
+    "message": "危険なパスワードを見つけて修正する",
+    "description": "Title of the Premium upgrade prompt shown over a free user's Health report"
+  },
+  "healthUpgradeDescription": {
+    "message": "健全性レポートは保管庫をスキャンし、流出済み・脆弱・再利用されたパスワードにフラグを立てて修正できるようにします。",
+    "description": "Body of the Premium upgrade prompt shown over a free user's Health report"
+  },
+  "healthFeatureName": {
+    "message": "安全性チェック",
+    "description": "Name of the Health feature, inserted into the message shown while a Premium upgrade is confirmed, e.g. 'Premium features like Health will be available soon'"
   },
   "categoryHealthy": {
     "message": "注意が必要なアイテムはありません",
@@ -9609,6 +9634,12 @@
   "month": {
     "message": "月"
   },
+  "onePasswordLoginSecretKeyAndPasswordDesc": {
+    "message": "1Password シークレットキーとパスワードを入力してください。"
+  },
+  "onePasswordLoginCodeDesc": {
+    "message": "以下に認証コードを入力してください。"
+  },
   "excludedFromList": {
     "message": "リストから除外済み",
     "description": "Section header for items excluded from vault health reports"
@@ -9660,5 +9691,14 @@
   "archiveFeatureName": {
     "message": "アーカイブ",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "any": {
+    "message": "すべて"
+  },
+  "hasPasskey": {
+    "message": "パスキーあり"
+  },
+  "noPasskey": {
+    "message": "パスキーなし"
   }
 }

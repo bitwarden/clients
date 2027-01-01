@@ -30,7 +30,7 @@
     "message": "Welcome to Bitwarden"
   },
   "createYourAccountOrLogIn": {
-    "message": "Create your account or log in"
+    "message": "Luo tilisi tai kirjaudu sisään"
   },
   "newToBitwarden": {
     "message": "Oletko uusi Bitwarden-käyttäjä?"
@@ -447,7 +447,7 @@
     "message": "To nest a folder, choose its parent from the Nest folder under field. You no longer need to add a slash to the name."
   },
   "deletedParentFolder": {
-    "message": "$NAME$ (Deleted)",
+    "message": "$NAME$ (Poistettu)",
     "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
     "placeholders": {
       "name": {
@@ -1287,7 +1287,7 @@
     "message": "Kohde siirrettiin roskakoriin"
   },
   "deleteItemError": {
-    "message": "Couldn't delete the item."
+    "message": "Kohdetta ei voitu poistaa."
   },
   "restrictedItemChangeRefused": {
     "message": "This item is restricted. Your change was not saved."
@@ -1375,12 +1375,12 @@
   },
   "notificationViewAria": {
     "message": "Näytä $ITEMNAME$. Avautuu uudessa ikkunassa",
-    "description": "Aria label for the view button in notification bar confirmation message",
     "placeholders": {
       "itemName": {
         "content": "$1"
       }
-    }
+    },
+    "description": "Aria label for the view button in notification bar confirmation message"
   },
   "notificationNewItemAria": {
     "message": "Uusi kohde, avautuu uudessa ikkunassa",
@@ -1453,16 +1453,15 @@
   },
   "loginUpdateTaskSuccess": {
     "message": "Hienoa työtä! Otit askeleita, joilla teet itsestäsi ja organisaatiosta $ORGANIZATION$ turvallisemman.",
-    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
       }
-    }
+    },
+    "description": "Shown to user after login is updated."
   },
   "loginUpdateTaskSuccessAdditional": {
     "message": "Kiitos, että teet organisaatiosta $ORGANIZATION$ turvallisemman. Sinulla on vielä $TASK_COUNT$ salasanaa päivitettävänä.",
-    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
@@ -1470,7 +1469,8 @@
       "task_count": {
         "content": "$2"
       }
-    }
+    },
+    "description": "Shown to user after login is updated."
   },
   "nextSecurityTaskAction": {
     "message": "Vaihda seuraava salasana",
@@ -1609,7 +1609,7 @@
     "message": "Valitse lähde"
   },
   "importData": {
-    "message": "Import data"
+    "message": "Tuo tietoja"
   },
   "importSourceSelectTitle": {
     "message": "Valitse lähteesi"
@@ -1643,15 +1643,15 @@
     }
   },
   "selectVault": {
-    "message": "Select vault",
+    "message": "Valitse holvi",
     "description": "Progress label of the import step where the user picks which vault to import into."
   },
   "selectLocation": {
-    "message": "Select location",
+    "message": "Valitse sijainti",
     "description": "Progress label of the import step where the user picks where to import to. Used instead of 'Select vault' when a My items card is offered."
   },
   "selectAVaultTitle": {
-    "message": "Select a vault"
+    "message": "Valitse holvi"
   },
   "selectALocationTitle": {
     "message": "Select a location"
@@ -1660,7 +1660,7 @@
     "message": "Choose where to import these items."
   },
   "importMyItemsOption": {
-    "message": "My items",
+    "message": "Omat kohteet",
     "description": "Card title for the user's own collection inside an organization that centralizes ownership."
   },
   "importVisibleOnlyToYou": {
@@ -1713,6 +1713,9 @@
   "importUnassignedItemsRequireSharedFolder": {
     "message": "File contains unassigned items. To continue, move your file into a shared folder."
   },
+  "importUnassignedItemsNoSharedFolder": {
+    "message": "File contains unassigned items. To proceed, create a shared folder or choose a different vault."
+  },
   "importIntoOrganization": {
     "message": "Items will be imported into $ORGANIZATION$.",
     "placeholders": {
@@ -1735,7 +1738,7 @@
     }
   },
   "importItemsSingular": {
-    "message": "Import 1 item"
+    "message": "Tuo 1 kohde"
   },
   "importToOrganization": {
     "message": "Import to $ORGANIZATION$",
@@ -1779,7 +1782,7 @@
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeSshKey": {
-    "message": "SSH keys",
+    "message": "SSH-avaimet",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeBankAccount": {
@@ -1907,7 +1910,7 @@
     "message": "Some of your data is in a state that prevents an upgrade at this time."
   },
   "openWebApp": {
-    "message": "Open web app"
+    "message": "Avaa verkkosovellus"
   },
   "updateEncryptionSettingsDesc": {
     "message": "Uudet suositellut salauksen asetukset parantavat tilisi turvallisuutta. Syötä pääsalasanasi päivittääksesi nyt."
@@ -2976,7 +2979,7 @@
     "message": "Select current page"
   },
   "selectAll": {
-    "message": "Select all"
+    "message": "Valitse kaikki"
   },
   "showingItemRange": {
     "message": "Näytetään $START$–$END$ / $TOTAL$",
@@ -3073,23 +3076,23 @@
   },
   "filterResults": {
     "message": "$COUNT$ tulosta",
-    "description": "Shown above a filter menu's option list when a search matches more than one option.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "5"
       }
-    }
+    },
+    "description": "Shown above a filter menu's option list when a search matches more than one option."
   },
   "noFiltersMatchTerm": {
     "message": "Mikään suodatin ei vastaa hakua “$SEARCH$”",
-    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes.",
     "placeholders": {
       "search": {
         "content": "$1",
         "example": "eng"
       }
-    }
+    },
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
   },
   "clearSearch": {
     "message": "Tyhjennä haku"
@@ -3744,23 +3747,23 @@
   },
   "atRiskChangePrompt": {
     "message": "Salasanasi tälle sivustolle ei ole turvallinen. $ORGANIZATION$ on ilmoittanut, että se tulisi vaihtaa.",
-    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    }
+    },
+    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known."
   },
   "atRiskNavigatePromptV2": {
     "message": "Sivuston salasanasi on riskialtis. $ORGANIZATION$ on pyytänyt, että siirryt tilisi asetuksiin ja vaihdat sen.",
-    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    }
+    },
+    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided."
   },
   "reviewAndChangeAtRiskPassword": {
     "message": "Tarkasta ja vaihda yksi vaarantunut salasana"
@@ -3901,10 +3904,10 @@
     "description": "Body of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated. 'IDs' means identity documents."
   },
   "item": {
-    "message": "Item"
+    "message": "Kohde"
   },
   "sendsCount": {
-    "message": "$COUNT$ Sends",
+    "message": "$COUNT$ Sendiä",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
     "placeholders": {
       "count": {
@@ -3925,7 +3928,7 @@
     "message": "Share text or files securely with anyone. Your information will be end-to-end encrypted."
   },
   "pendingDeletion": {
-    "message": "Pending deletion"
+    "message": "Odottaa poistoa"
   },
   "allSends": {
     "message": "Kaikki Sendit",
@@ -5284,7 +5287,7 @@
     "description": "Button text to display in overlay when there are no matching items"
   },
   "inlineMenuShowAllItems": {
-    "message": "Show all items",
+    "message": "Näytä kaikki tuotteet",
     "description": "Button text to display in overlay when suggestions are filtered by the entered field value"
   },
   "addNewVaultItem": {
@@ -5365,7 +5368,7 @@
     "message": "You’ve successfully imported 1 item into Bitwarden."
   },
   "importConfirmationTipLabel": {
-    "message": "Tip:"
+    "message": "Vinkki:"
   },
   "importDeleteFileTip": {
     "message": "Don't forget to delete $FILENAME$. It contains sensitive data and may be unencrypted.",
@@ -5380,7 +5383,7 @@
     "message": "Don't forget to delete your import file. It contains sensitive data and may be unencrypted."
   },
   "importingTitle": {
-    "message": "Importing"
+    "message": "Tuodaan"
   },
   "importingDescription": {
     "message": "This process may take a few minutes."
@@ -5404,13 +5407,13 @@
     "message": "Opened the browser extension"
   },
   "somethingWentWrong": {
-    "message": "Something went wrong..."
+    "message": "Jokin meni pieleen..."
   },
   "openingExtensionError": {
     "message": "We had trouble opening the Bitwarden browser extension. Click the button to open it now."
   },
   "openExtension": {
-    "message": "Open extension"
+    "message": "Avaa laajennus"
   },
   "openingExtensionToolbarErrorPart1": {
     "message": "We had trouble opening the Bitwarden browser extension. Open the Bitwarden icon ",
@@ -5694,7 +5697,7 @@
     "message": "Ohjekeskuksesta"
   },
   "uploadFile": {
-    "message": "Upload file"
+    "message": "Lähetä tiedosto"
   },
   "pasteAsPlainText": {
     "message": "Paste as plain text"
@@ -5703,7 +5706,7 @@
     "message": "Plain text"
   },
   "profile": {
-    "message": "Profile"
+    "message": "Profiili"
   },
   "importManuallyInstead": {
     "message": "Import manually instead"
@@ -5712,10 +5715,10 @@
     "message": "Directly import instead"
   },
   "fastest": {
-    "message": "Fastest"
+    "message": "Nopein"
   },
   "importDataTitle": {
-    "message": "Import your data"
+    "message": "Tuo tietosi"
   },
   "importDataDirectTitle": {
     "message": "Import your data in minutes"
@@ -5786,7 +5789,7 @@
     "message": "Logins, cards, identities, secure notes, and TOTPs with their folder structure preserved."
   },
   "importDataSecureByDesignTitleV2": {
-    "message": "Fast and secure"
+    "message": "Nopea ja turvallinen"
   },
   "importDataSecureByDesignBodyV2": {
     "message": "This process is end-to-end encrypted. No export file needed."
@@ -6037,22 +6040,22 @@
     }
   },
   "kdbxPasswordRequired": {
-    "message": "Password is required."
+    "message": "Salasana vaaditaan."
   },
   "filePasswordRequired": {
     "message": "File password is required"
   },
   "filePasswordInvalid": {
-    "message": "Enter a valid file password."
+    "message": "Syötä kelvollinen tiedostosalasana."
   },
   "filePasswordInvalidV2": {
     "message": "Invalid file password."
   },
   "importPasteContent": {
-    "message": "Paste content"
+    "message": "Liitä sisältö"
   },
   "importFileLabel": {
-    "message": "Import file"
+    "message": "Tuo tiedosto"
   },
   "importDataManualSubtitleV2": {
     "message": "Select the export file from $VENDOR$ or copy and paste the file content. We'll parse it and show you a preview before importing.",
@@ -6125,10 +6128,10 @@
     }
   },
   "kdbxPasswordInvalidV2": {
-    "message": "Enter a valid password."
+    "message": "Syötä kelvollinen salasana."
   },
   "lastPassLoginPasswordInvalidV2": {
-    "message": "Enter a valid password."
+    "message": "Syötä kelvollinen salasana."
   },
   "multifactorAuthenticationCancelledV2": {
     "message": "Multifactor authentication cancelled."
@@ -6137,19 +6140,19 @@
     "message": "Multifactor authentication failed."
   },
   "noLastPassDataFoundV2": {
-    "message": "No LastPass data found."
+    "message": "LastPass-tietoja ei löytynyt."
   },
   "incorrectUsernameOrPasswordV2": {
-    "message": "Incorrect username or password."
+    "message": "Virheellinen käyttäjätunnus tai salasana."
   },
   "filePasswordProtectedSubtitle": {
     "message": "The file uploaded is password protected. Enter the password to continue."
   },
   "selectProfile": {
-    "message": "Select profile"
+    "message": "Valitse profiili"
   },
   "kdbxPasswordInvalid": {
-    "message": "Enter a valid password"
+    "message": "Syötä kelvollinen salasana"
   },
   "importAccountMismatchError": {
     "message": "This file can only be imported into the account it was exported from."
@@ -6161,7 +6164,7 @@
     "message": "Avaintiedoston lataus"
   },
   "keyFileUploadV2": {
-    "message": "Key file"
+    "message": "Avaintiedosto"
   },
   "kdbxFileUpload": {
     "message": "KDBX-tiedoston lataus"
@@ -6298,6 +6301,9 @@
   "includeSharedFolders": {
     "message": "Sisällytä jaetut kansiot"
   },
+  "includeLastPassSharedFolders": {
+    "message": "Include LastPass shared folders"
+  },
   "lastPassEmail": {
     "message": "LastPass-sähköpostiosoite"
   },
@@ -6305,16 +6311,16 @@
     "message": "Email is required."
   },
   "lastPassLoginEmailInvalid": {
-    "message": "Enter a valid email address."
+    "message": "Syötä kelvollinen sähköpostiosoite."
   },
   "lastPassLoginPasswordRequired": {
-    "message": "Password is required."
+    "message": "Salasana vaaditaan."
   },
   "lastPassLoginPasswordInvalid": {
-    "message": "Enter a valid password"
+    "message": "Syötä kelvollinen salasana"
   },
   "lastPassLoginCodeInvalid": {
-    "message": "Enter a valid verification code."
+    "message": "Syötä kelvollinen todennuskoodi."
   },
   "lastPassLoginPasswordDesc": {
     "message": "Please enter your LastPass master password."
@@ -6332,13 +6338,13 @@
     "message": "Tiliäsi tuodaan..."
   },
   "keeperLoginServerLabel": {
-    "message": "Server"
+    "message": "Palvelin"
   },
   "keeperLoginEmailRequired": {
     "message": "Email is required."
   },
   "keeperLoginEmailInvalid": {
-    "message": "Enter a valid email address."
+    "message": "Syötä kelvollinen sähköpostiosoite."
   },
   "keeperLoginUnsupportedTwoFactor": {
     "message": "Unsupported two-factor method. Switch methods or import manually."
@@ -6347,7 +6353,7 @@
     "message": "Device approval method"
   },
   "keeperLoginCodeInvalid": {
-    "message": "Enter a valid verification code."
+    "message": "Syötä kelvollinen vahvistuskoodi."
   },
   "keeperLoginCodeResent": {
     "message": "Resent verification code"
@@ -6383,10 +6389,10 @@
     "message": "We’ve sent an admin approval request to your admin."
   },
   "keeperLoginPasswordRequired": {
-    "message": "Password is required."
+    "message": "Salasana vaaditaan."
   },
   "keeperLoginPasswordInvalid": {
-    "message": "Enter a valid password."
+    "message": "Syötä kelvollinen salasana."
   },
   "lastPassMFARequired": {
     "message": "Monivaiheinen LastPass-todennus vaaditaan"
@@ -6455,31 +6461,31 @@
     "message": "Email is required."
   },
   "enterValidEmailAddress": {
-    "message": "Enter a valid email address."
+    "message": "Syötä kelvollinen sähköpostiosoite."
   },
   "signInAddressIsRequired": {
-    "message": "Sign-in address is required."
+    "message": "Kirjautumisosoite vaaditaan."
   },
   "enterValidSignInAddress": {
-    "message": "Enter a valid sign-in address."
+    "message": "Syötä kelvollinen kirjautumisosoite."
   },
   "onePasswordSignInAddressHint": {
     "message": "Find this in your 1Password Emergency Kit."
   },
   "secretKeyIsRequired": {
-    "message": "Secret key is required."
+    "message": "Salainen avain vaaditaan."
   },
   "enterValidSecretKey": {
-    "message": "Enter a valid secret key."
+    "message": "Syötä kelvollinen salainen avain."
   },
   "passwordIsRequired": {
     "message": "Password is required."
   },
   "enterValidVerificationCode": {
-    "message": "Enter a valid verification code."
+    "message": "Syötä kelvollinen todennuskoodi."
   },
   "signInAddress": {
-    "message": "Sign-in address"
+    "message": "Kirjautumisosoite"
   },
   "onePasswordEmail": {
     "message": "1Password email"
@@ -6491,16 +6497,16 @@
     "message": "Enter the email you use to log in to 1Password. Only login with password is supported."
   },
   "secretKey": {
-    "message": "Secret key"
+    "message": "Salainen avain"
   },
   "secretKeyAndPassword": {
-    "message": "Secret key and password"
+    "message": "Salainen avain ja salasana"
   },
   "secretKeyAndPasswordDesc": {
     "message": "Your account is secured with a Secret Key and password. You will need to enter both to continue."
   },
   "onePasswordSsoLogInTitle": {
-    "message": "Log in with SSO"
+    "message": "Kirjaudu SSO:lla"
   },
   "onePasswordSsoSwitchToSignInPage": {
     "message": "Switch to the SSO sign-in page to finish importing into Bitwarden."
@@ -7039,7 +7045,7 @@
     "message": "Kopioi osoite"
   },
   "myItemsV2": {
-    "message": "My items"
+    "message": "Omat kohteet"
   },
   "adminConsole": {
     "message": "Hallintapaneelista"
@@ -7334,7 +7340,7 @@
     "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
   },
   "totpCode": {
-    "message": "TOTP code"
+    "message": "TOTP-koodi"
   },
   "totpCodeInactive": {
     "message": "TOTP code is inactive until you add an authenticator key."
@@ -7365,7 +7371,7 @@
     }
   },
   "desktopApp": {
-    "message": "Desktop app",
+    "message": "Työpöytäsovellus",
     "description": "Label for a field that shows an application installed on the computer that the item is paired with. Also the menu option that adds one."
   },
   "desktopAppCount": {
@@ -8156,15 +8162,18 @@
   },
   "newLoginNudgeBodyOne": {
     "message": "Sisällytä a",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
+    "example": "Include a Website so this login appears as an autofill suggestion."
   },
   "newLoginNudgeBodyBold": {
     "message": "Verkkosivusto",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
+    "example": "Include a Website so this login appears as an autofill suggestion."
   },
   "newLoginNudgeBodyTwo": {
     "message": ", joten tämä kirjautuminen näkyy automaattisen täytön ehdotuksena.",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
+    "example": "Include a Website so this login appears as an autofill suggestion."
   },
   "newCardNudgeTitle": {
     "message": "Saumaton verkkomaksaminen"
@@ -8189,22 +8198,26 @@
   },
   "newSshNudgeBodyOne": {
     "message": "Säilytä avaimet ja yhdistä SSH-agenttiin, niin saat nopean ja salatun todennuksen.",
-    "description": "Two part message"
+    "description": "Two part message",
+    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
   },
   "newSshNudgeBodyTwo": {
     "message": "Lue lisää SSH-agentista",
-    "description": "Two part message"
+    "description": "Two part message",
+    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
   },
   "generatorNudgeTitle": {
     "message": "Luo salasanat nopeasti"
   },
   "generatorNudgeBodyOne": {
     "message": "Luo helposti vahvoja ja uniikkeja salasanoja klikkaamalla",
-    "description": "Two part message"
+    "description": "Two part message",
+    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
   },
   "generatorNudgeBodyTwo": {
     "message": "auttaakssi sinua pitämään kirjautumisesi turvassa.",
-    "description": "Two part message"
+    "description": "Two part message",
+    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
   },
   "generatorNudgeBodyAria": {
     "message": "Luo helposti vahvoja ja uniikkeja salasanoja klikkaamalla Luo salasana -painiketta. Sen avuilla voit pitää kirjautumisesi turvallisina.",
@@ -8861,6 +8874,18 @@
   "upgradeToViewPasswords": {
     "message": "Päivitä nähdäksesi salasanat"
   },
+  "healthUpgradeTitle": {
+    "message": "Find and fix risky passwords",
+    "description": "Title of the Premium upgrade prompt shown over a free user's Health report"
+  },
+  "healthUpgradeDescription": {
+    "message": "Health reports scan your vault and flag the exposed, weak, and reused passwords so you can fix them.",
+    "description": "Body of the Premium upgrade prompt shown over a free user's Health report"
+  },
+  "healthFeatureName": {
+    "message": "Terveys",
+    "description": "Name of the Health feature, inserted into the message shown while a Premium upgrade is confirmed, e.g. 'Premium features like Health will be available soon'"
+  },
   "categoryHealthy": {
     "message": "Mikään kohde ei vaadi huomiota",
     "description": "Accessible label for the checkmark shown on a risk category with a count of zero."
@@ -9060,7 +9085,7 @@
     "description": "Alt text for the screenshot shown in the dialog that introduces the redesigned vault."
   },
   "exploreTheNewVault": {
-    "message": "Explore the new vault",
+    "message": "Tutustu uuteen holviin",
     "description": "Button that closes the dialog introducing the redesigned vault."
   },
   "coachmarkStepsIndicator": {
@@ -9077,7 +9102,7 @@
     }
   },
   "coachmarkSwitchVaultsTitle": {
-    "message": "Switch between vaults"
+    "message": "Vaihda holvia"
   },
   "coachmarkVaultSwitcherDescription": {
     "message": "With the new vault switcher, you can quickly see personal items or items in a vault you share with others."
@@ -9104,7 +9129,7 @@
     "message": "Show columns"
   },
   "resetToDefault": {
-    "message": "Reset to default"
+    "message": "Palauta oletus"
   },
   "fillLoginPopUpPromptsLabel": {
     "message": "Fill browser login pop-up prompts",
@@ -9147,7 +9172,7 @@
     "description": "Button that closes the Bitwarden window and shows the browser's own login pop-up prompt instead"
   },
   "vaultItem": {
-    "message": "Vault item"
+    "message": "Holvin kohde"
   },
   "pamStartLeaseErrorWindowNotStarted": {
     "message": "The approved access window has not started yet."
@@ -9196,7 +9221,7 @@
     }
   },
   "pamLeaseExpiresToday": {
-    "message": "Expires today at $TIME$",
+    "message": "Vanhenee tänään klo $TIME$",
     "placeholders": {
       "time": {
         "content": "$1",
@@ -9235,7 +9260,7 @@
     "message": "Extension length"
   },
   "pamExtendLeaseReasonLabel": {
-    "message": "Reason"
+    "message": "Syy"
   },
   "pamExtendLeaseSuccess": {
     "message": "Access extended."
@@ -9259,7 +9284,7 @@
     "message": "Ready to use"
   },
   "pamAccessBadgeTimeLeft": {
-    "message": "$DURATION$ left",
+    "message": "$DURATION$ jäljellä",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -9331,7 +9356,7 @@
     "description": "Overflow menu action on a vault row that extends the member's active access to a privileged item."
   },
   "pamAccessBadgeLessThanMinuteLeft": {
-    "message": "<1m left",
+    "message": "<1 min jäljellä",
     "description": "Badge for a vault item whose access ends in under a minute."
   },
   "controlledAccess": {
@@ -9482,22 +9507,22 @@
     "message": "Request details"
   },
   "requestAccessModalStartDate": {
-    "message": "Start date"
+    "message": "Aloituspäivä"
   },
   "requestAccessModalStart": {
-    "message": "Start time"
+    "message": "Aloitusaika"
   },
   "requestAccessModalEndDate": {
-    "message": "End date"
+    "message": "Päättymispäivä"
   },
   "requestAccessModalEnd": {
-    "message": "End time"
+    "message": "Päättymisaika"
   },
   "requestAccessModalEndNotAfterStart": {
     "message": "End must be after the start."
   },
   "requestAccessModalStartNow": {
-    "message": "$TIME$ (now)",
+    "message": "$TIME$ (nyt)",
     "placeholders": {
       "time": {
         "content": "$1",
@@ -9603,11 +9628,17 @@
     "description": "Shown with the Premium price where checkout opens in the browser"
   },
   "notNow": {
-    "message": "Not now",
+    "message": "Ei nyt",
     "description": "Dismisses the Premium upgrade prompt"
   },
   "month": {
     "message": "month"
+  },
+  "onePasswordLoginSecretKeyAndPasswordDesc": {
+    "message": "Please enter your 1Password secret key and password."
+  },
+  "onePasswordLoginCodeDesc": {
+    "message": "Please enter the verification code below."
   },
   "excludedFromList": {
     "message": "Excluded from list",
@@ -9660,5 +9691,14 @@
   "archiveFeatureName": {
     "message": "archive",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "any": {
+    "message": "Any"
+  },
+  "hasPasskey": {
+    "message": "Has passkey"
+  },
+  "noPasskey": {
+    "message": "No passkey"
   }
 }

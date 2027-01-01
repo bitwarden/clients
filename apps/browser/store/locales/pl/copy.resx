@@ -121,46 +121,46 @@
     <value>Menedżer haseł Bitwarden</value>
   </data>
   <data name="Summary" xml:space="preserve">
-    <value>Securely store, share, and autofill passwords and passkeys anywhere.</value>
+    <value>Bezpiecznie przechowuj, udostępniaj i automatycznie uzupełniaj hasła i klucze dostępu w dowolnym miejscu.</value>
   </data>
   <data name="Description" xml:space="preserve">
-    <value>Bitwarden is the trusted open source password manager used by millions to secure their accounts from hackers and data breaches. Generate, save, and autofill strong passwords for every account on every device.
+    <value>Bitwarden to zaufany otwartoźródłowy menedżer haseł używany przez miliony osób do zabezpieczania kont przed hakerami i wyciekami danych. Generuj, zapisuj i automatycznie uzupełniaj silne hasła dla każdego konta na każdym urządzeniu.
 
-Recognized by PCMag, WIRED, The Verge, CNET, G2, and more!
+Uznany przez PCMag, WIRED, The Verge, CNET, G2 i nie tylko!
 
-AUTOFILL EVERYTHING INSTANTLY
-Never forget a password again. Autofill logins from anywhere, on any device.
+BŁYSKAWICZNE AUTOUZUPEŁNIANIE
+Nigdy już nie zapomnisz hasła. Automatycznie uzupełniaj dane logowania z dowolnego miejsca, na dowolnym urządzeniu.
 
-EASILY GENERATE STRONG PASSWORDS
-Protect all accounts with long, complex, and unique passwords. Generate usernames and email aliases for added security.
+ŁATWE GENEROWANIE SILNYCH HASEŁ
+Chroń wszystkie konta długimi, złożonymi i unikalnymi hasłami. Generuj nazwy użytkowników i aliasy e-mail dla dodatkowego bezpieczeństwa.
 
-A SECURE VAULT FOR SENSITIVE INFORMATION
-Keep passkeys, payment cards, secure notes, identities, and more in the end-to-end encrypted vault that syncs everywhere.
+BEZPIECZNY SEJF NA POUFNE INFORMACJE
+Przechowuj klucze dostępu, karty płatnicze, notatki, tożsamości i nie tylko w sejfie zaszyfrowanym end-to-end, który jest zawsze w synchronizacji.
 
-SYNC PASSKEYS SECURELY
-Create and store passkeys for your logins that you can use across your devices, regardless of browser, mobile device, or computer OS.
+BEZPIECZNA SYNCHRONIZACJA KLUCZY DOSTĘPU
+Twórz i przechowuj klucze dostępu dla danych logowania, z których możesz korzystać na wszystkich swoich urządzeniach, niezależnie od przeglądarki, typu urządzenia mobilnego czy systemu operacyjnego komputera.
 
-SHARE PASSWORDS SAFELY
-Share logins with family or friends in a shared vault or use a secure link to directly share encrypted text, or vault items and files with Premium, with strong security controls.
+BEZPIECZNE UDOSTĘPNIANIE HASEŁ
+Udostępniaj dane logowania rodzinie lub znajomym we wspólnym sejfie albo użwaj bezpiecznego linku, aby bezpośrednio udostępniać zaszyfrowany tekst lub elementy sejfu i pliki na koncie Premium, z silną kontrolą bezpieczeństwa.
 
-ACCESS FROM ANY DEVICE
-Use Bitwarden on your phone, tablet, and computer, in every major browser. Store unlimited passwords and sync across unlimited devices.
+DOSTĘP Z KAŻDEGO URZĄDZENIA
+Korzystaj z Bitwarden na swoim telefonie, tablecie i komputerze w dowolnej z popularnych przeglądarek. Przechowuj nieograniczoną liczbę haseł i synchronizuj je między dowolną liczbą urządzeń.
 
-SECURITY YOU CAN VERIFY
-Bitwarden codebase is open source, meaning it can be viewed by anyone to ensure it functions securely. Third-party security audits are published annually. There’s nothing to hide.
+BEZPIECZEŃSTWO, KTÓRE MOŻNA ZWERYFIKOWAĆ
+Kod źródłowy Bitwarden jest otwarty, co oznacza, że każdy może go przeglądać, aby zapewnić jego bezpieczne działanie. Co roku publikowane są zewnętrzne audyty bezpieczeństwa. Nie mamy nic do ukrycia.
 
-INDIVIDUALS AND FAMILIES
-Bitwarden offers plans for everyone, even a basic free plan. Premium plans have even more features to make security easier, and a Families plan gives six users premium features and a shared vault.
+UŻYTKOWNICY INDYWIDUALNI I RODZINY
+Bitwarden oferuje plany dla wszystkich, nawet podstawowy plan dostępny za darmo. Plany Premium mają jeszcze więcej funkcji, aby ułatwić zapewnianie bezpieczeństwa, a plan dla rodzin daje sześciu użytkownikom funkcje premium i wspólny sejf.
 
-TEAMS AND ENTERPRISE
-Bitwarden secures businesses around the world. Features like Login with SSO, role-based access controls, SCIM provisioning, enterprise policies, reporting, and centralized ownership secure organizations of any size.
+ZESPOŁY I PRZEDSIĘBIORSTWA
+Bitwarden zabezpiecza przedsiębiorstwa na całym świecie. Organizacje o dowolnej wielkości mogą korzystać z funkcji takich jak logowanie SSO, kontrola dostępu oparta na rolach, aprowizacja SCIM, zasady przedsiębiorstw, raportowanie i centralne zarządzanie własnością.
 
-MORE FROM BITWARDEN
-For developers and DevOps, Bitwarden Secrets Manager secures dev secrets, AI agents, and machine accounts and integrates with Bitwarden Password Manager.
+WIĘCEJ OD BITWARDEN
+Dla deweloperów i specjalistów DevOps Menedżer sekretów Bitwarden zabezpiecza sekrety programistyczne, agentów AI i konta maszyn oraz zapewnia integrację z menedżerem haseł Bitwarden.
 </value>
   </data>
   <data name="AssetTitle" xml:space="preserve">
-    <value>Securely store, share, and autofill passwords and passkeys anywhere.</value>
+    <value>Bezpiecznie przechowuj, udostępniaj i automatycznie uzupełniaj hasła i klucze dostępu w dowolnym miejscu.</value>
   </data>
   <data name="ScreenshotSync" xml:space="preserve">
     <value>Synchronizacja i dostęp do sejfu z różnych urządzeń</value>

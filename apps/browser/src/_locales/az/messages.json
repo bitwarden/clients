@@ -946,10 +946,10 @@
     }
   },
   "invalidMasterPassword": {
-    "message": "Yararsız ana parol"
+    "message": "Keçərsiz ana parol"
   },
   "invalidMasterPasswordConfirmEmailAndHost": {
-    "message": "Yararsız ana parol. E-poçtunuzun doğru olduğunu və hesabınızın $HOST$ üzərində yaradıldığını təsdiqləyin.",
+    "message": "Keçərsiz ana parol. E-poçtunuzun doğru olduğunu və hesabınızın $HOST$ üzərində yaradıldığını təsdiqləyin.",
     "placeholders": {
       "host": {
         "content": "$1",
@@ -1039,7 +1039,7 @@
     "message": "E-poçt ünvanı tələb olunur."
   },
   "invalidEmail": {
-    "message": "Yararsız e-poçt ünvanı."
+    "message": "Keçərsiz e-poçt ünvanı."
   },
   "masterPasswordRequired": {
     "message": "Ana parol tələb olunur."
@@ -1085,10 +1085,10 @@
     "message": "Kimlik doğrulama ləğv edildi və ya çox uzun çəkdi. Lütfən yenidən sınayın."
   },
   "invalidVerificationCode": {
-    "message": "Yararsız doğrulama kodu"
+    "message": "Keçərsiz doğrulama kodu"
   },
   "invalidEmailOrVerificationCode": {
-    "message": "Yararsız e-poçt və ya doğrulama kodu"
+    "message": "Keçərsiz e-poçt və ya doğrulama kodu"
   },
   "valueCopied": {
     "message": "$VALUE$ kopyalandı",
@@ -1375,12 +1375,12 @@
   },
   "notificationViewAria": {
     "message": "$ITEMNAME$ bax, yeni pəncərədə açılır",
-    "description": "Aria label for the view button in notification bar confirmation message",
     "placeholders": {
       "itemName": {
         "content": "$1"
       }
-    }
+    },
+    "description": "Aria label for the view button in notification bar confirmation message"
   },
   "notificationNewItemAria": {
     "message": "Yeni element, yeni bir pəncərədə açılır",
@@ -1453,16 +1453,15 @@
   },
   "loginUpdateTaskSuccess": {
     "message": "Əhsən sizə! Özünüzü və $ORGANIZATION$ təşkilatını daha güvənli etmək üçün addımlar atdınız.",
-    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
       }
-    }
+    },
+    "description": "Shown to user after login is updated."
   },
   "loginUpdateTaskSuccessAdditional": {
     "message": "$ORGANIZATION$ təşkilatını daha güvənli hala gətirdiyiniz üçün təşəkkürlər. Daha $TASK_COUNT$ parolunuz güncəllənməlidir.",
-    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
@@ -1470,7 +1469,8 @@
       "task_count": {
         "content": "$2"
       }
-    }
+    },
+    "description": "Shown to user after login is updated."
   },
   "nextSecurityTaskAction": {
     "message": "Növbəti parolu dəyişdir",
@@ -1533,10 +1533,10 @@
     "message": "Doldurma köməyi barədə"
   },
   "fillAssistDefaultOnDialogTitle": {
-    "message": "Autofill now works on more sites"
+    "message": "Avto-doldurma artıq daha çox saytda işləyir"
   },
   "fillAssistDefaultOnDialogBody": {
-    "message": "Fill assist is now on. It uses rules built for popular sites' login pages to help Bitwarden autofill more reliably. You can turn it off anytime in Settings."
+    "message": "Doldurma köməkçisi artıq fəaldır. O, Bitwarden-in daha etibarlı şəkildə avto-doldurmasına kömək etmək üçün məşhur saytların giriş səhifələrinə uyğun hazırlanmış qaydaları istifadə edir. Bunu istənilən vaxt Ayarlarda söndürə bilərsiniz."
   },
   "goToSettings": {
     "message": "Ayarlara get"
@@ -1712,6 +1712,9 @@
   },
   "importUnassignedItemsRequireSharedFolder": {
     "message": "Faylda təyin edilməmiş elementlər var. Davam etmək üçün faylınızı paylaşılan qovluğa daşıyın."
+  },
+  "importUnassignedItemsNoSharedFolder": {
+    "message": "File contains unassigned items. To proceed, create a shared folder or choose a different vault."
   },
   "importIntoOrganization": {
     "message": "Elementlər $ORGANIZATION$ daxilinə köçürüləcək.",
@@ -1901,13 +1904,13 @@
     "message": "Şifrləmə ayarlarınızı güncəlləyin"
   },
   "dataRecoveryRequiredDesc": {
-    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+    "message": "Şifrləmə ayarlarınızı güncəlləməzdən əvvəl seyfiniz diqqətinizi tələb edir. Problemi müəyyən etmək və həll etmək üçün diaqnostikanı çalışdırın."
   },
   "dataRecoveryRequiredWarning": {
-    "message": "Some of your data is in a state that prevents an upgrade at this time."
+    "message": "Verilərinizin bir hissəsi, hazırda yüksəltməni icra etməyə imkan verməyən vəziyyətdədir."
   },
   "openWebApp": {
-    "message": "Open web app"
+    "message": "Veb tətbiqi aç"
   },
   "updateEncryptionSettingsDesc": {
     "message": "Tövsiyə edilən yeni şifrləmə ayarları, hesabınızın təhlükəsizliyini artıracaq. İndi güncəlləmək üçün ana parolunuzu daxil edin."
@@ -3073,23 +3076,23 @@
   },
   "filterResults": {
     "message": "$COUNT$ nəticə",
-    "description": "Shown above a filter menu's option list when a search matches more than one option.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "5"
       }
-    }
+    },
+    "description": "Shown above a filter menu's option list when a search matches more than one option."
   },
   "noFiltersMatchTerm": {
     "message": "“$SEARCH$” ilə uyuşan heç bir filtr yoxdur",
-    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes.",
     "placeholders": {
       "search": {
         "content": "$1",
         "example": "eng"
       }
-    }
+    },
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
   },
   "clearSearch": {
     "message": "Axtarışı təmizlə"
@@ -3296,7 +3299,7 @@
     "message": "Şifrləmə açarını güncəllədikdən sonra, hazırda istifadə etdiyiniz (mobil tətbiq və ya brauzer uzantıları kimi) bütün Bitwarden tətbiqlərində çıxış edib yenidən giriş etməlisiniz. Çıxış edib təkrar giriş etməmək (yeni şifrləmə açarının endirilməsi prosesi) verilərin zədələnməsi ilə nəticələnə bilər. Sizi avtomatik olaraq çıxış etməyə çalışacağıq, ancaq burada gecikmə ola bilər."
   },
   "updateEncryptionKeyAccountExportWarning": {
-    "message": "Məhdudiyyətli hesablara aid saxladığınız xaricə köçürmələr yararsız olacaq."
+    "message": "Məhdudiyyətli hesablara aid saxladığınız xaricə köçürmələr keçərsiz olacaq."
   },
   "oldAttachmentsNeedFixDesc": {
     "message": "Hesabınızın şifrləmə açarını yeniləməzdən əvvəl, seyfinizdəki köhnə fayl qoşmalarını düzəltməlisiniz."
@@ -3312,7 +3315,7 @@
     "description": "PIN code. Ex. The short code (often numeric) that you use to unlock a device."
   },
   "unlockWithPin": {
-    "message": "PIN ilə kilidi açın"
+    "message": "Kilidi PIN ilə aç"
   },
   "setYourPinTitle": {
     "message": "PIN təyin et"
@@ -3321,7 +3324,7 @@
     "message": "PIN təyin et"
   },
   "setYourPinCode": {
-    "message": "Bitwarden-in kilidini açmaq üçün PIN kodunuzu ayarlayın. Tətbiqdən tam çıxış etdikdə PIN ayarlarınız sıfırlanacaq."
+    "message": "Bitwarden-in kilidini açmaq üçün PIN kod təyin edin. Tətbiqdən tam çıxış etsəniz, PIN ayarlarınız sıfırlanacaq."
   },
   "setPinCode": {
     "message": "Bitwarden-in kilidini açmaq üçün bu PIN-i istifadə edə bilərsiniz. Tətbiqdən tam çıxış etsəniz, PIN-iniz sıfırlanacaq."
@@ -3330,10 +3333,10 @@
     "message": "PIN kod lazımdır."
   },
   "invalidPin": {
-    "message": "Yararsız PIN kod."
+    "message": "Keçərsiz PIN kod."
   },
   "tooManyInvalidPinEntryAttemptsLoggingOut": {
-    "message": "Həddən artıq yararsız PIN giriş cəhdi. Çıxış edilir."
+    "message": "Həddən artıq keçərsiz PIN giriş cəhdi. Çıxış edilir."
   },
   "unlockWithBiometrics": {
     "message": "Kilidi biometriklə açın"
@@ -3586,7 +3589,7 @@
     "message": "Əməliyyat, masaüstü tətbiqi tərəfindən ləğv edildi"
   },
   "nativeMessagingInvalidEncryptionDesc": {
-    "message": "Masaüstü tətbiqi, güvənli rabitə kanalını yararsız etdi. Lütfən bu əməliyyatı yenidən icra edin"
+    "message": "Masaüstü tətbiqi, güvənli rabitə kanalını keçərsiz etdi. Lütfən bu əməliyyatı yenidən icra edin"
   },
   "nativeMessagingInvalidEncryptionTitle": {
     "message": "Masaüstü rabitə əlaqəsi kəsildi"
@@ -3744,23 +3747,23 @@
   },
   "atRiskChangePrompt": {
     "message": "Bu saytdakı parolunuz risk altındadır. $ORGANIZATION$ onu dəyişdirməyinizi tələb edir.",
-    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    }
+    },
+    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known."
   },
   "atRiskNavigatePromptV2": {
     "message": "Bu sayt üçün parolunuz risklidir. $ORGANIZATION$ sizdən hesab ayarlarınıza gedib onu dəyişdirməyinizi tələb edib.",
-    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    }
+    },
+    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided."
   },
   "reviewAndChangeAtRiskPassword": {
     "message": "Riskli bir parolu incələ və dəyişdir"
@@ -3844,7 +3847,7 @@
     }
   },
   "excludedDomainsInvalidDomain": {
-    "message": "$DOMAIN$ yararlı bir domen deyil",
+    "message": "$DOMAIN$ keçərli bir domen deyil",
     "placeholders": {
       "domain": {
         "content": "$1",
@@ -4141,10 +4144,10 @@
     "message": "Pəncərədə aç"
   },
   "expirationDateIsInvalid": {
-    "message": "Göstərilən son istifadə tarixi yararsızdır."
+    "message": "Göstərilən son istifadə tarixi keçərsizdir."
   },
   "deletionDateIsInvalid": {
-    "message": "Göstərilən silinmə tarixi yararsızdır."
+    "message": "Göstərilən silinmə tarixi keçərsizdir."
   },
   "expirationDateAndTimeRequired": {
     "message": "Son istifadə tarixi və vaxtı tələb olunur."
@@ -4309,7 +4312,7 @@
     "message": "Bir və ya daha çox təşkilat siyasəti, fərdi seyfi xaricə köçürməyinizi əngəlləyir."
   },
   "copyCustomFieldNameInvalidElement": {
-    "message": "Yararlı bir form elementi müəyyənləşdirilə bilmir. Bunun əvəzinə HTML-i incələməyi sınayın."
+    "message": "Keçərli bir form elementi müəyyənləşdirilə bilmir. Bunun əvəzinə HTML-i incələməyi sınayın."
   },
   "copyCustomFieldNameNotUnique": {
     "message": "Unikal identifikator tapılmadı."
@@ -4520,7 +4523,7 @@
     }
   },
   "forwarderInvalidToken": {
-    "message": "Yararsız $SERVICENAME$ API jetonu",
+    "message": "Keçərsiz $SERVICENAME$ API tokeni",
     "description": "Displayed when the user's API token is empty or rejected by the forwarding service.",
     "placeholders": {
       "servicename": {
@@ -4530,7 +4533,7 @@
     }
   },
   "forwarderInvalidTokenWithMessage": {
-    "message": "Yararsız $SERVICENAME$ API jetonu: $ERRORMESSAGE$",
+    "message": "Keçərsiz $SERVICENAME$ API tokeni: $ERRORMESSAGE$",
     "description": "Displayed when the user's API token is rejected by the forwarding service with an error message.",
     "placeholders": {
       "servicename": {
@@ -4578,7 +4581,7 @@
     }
   },
   "forwarderNoDomain": {
-    "message": "Yararsız $SERVICENAME$ domeni.",
+    "message": "Keçərsiz $SERVICENAME$ domeni.",
     "description": "Displayed when the domain is empty or domain authorization failed at the forwarding service.",
     "placeholders": {
       "servicename": {
@@ -4588,7 +4591,7 @@
     }
   },
   "forwarderNoUrl": {
-    "message": "Yararsız $SERVICENAME$ url-si.",
+    "message": "Keçərsiz $SERVICENAME$ url-si.",
     "description": "Displayed when the url of the forwarding service wasn't supplied.",
     "placeholders": {
       "servicename": {
@@ -4602,7 +4605,7 @@
     "description": "Displayed when a forwarder's base url fails to use https or targets a local/private network address."
   },
   "forwarderMalformedUrl": {
-    "message": "Yararlı bir URL daxil edin",
+    "message": "Keçərli bir URL daxil edin",
     "description": "Displayed when a forwarder's base url can't be parsed as a url at all."
   },
   "forwarderUnsafeUrlDialogTitle": {
@@ -4959,7 +4962,7 @@
     "message": "Giriş tələbi"
   },
   "thisRequestIsNoLongerValid": {
-    "message": "Bu tələb artıq yararsızdır."
+    "message": "Bu tələb artıq keçərsizdir."
   },
   "loginRequestHasAlreadyExpired": {
     "message": "Giriş tələbinin müddəti artıq bitib."
@@ -5151,7 +5154,7 @@
     }
   },
   "multipleInputEmails": {
-    "message": "1 və ya daha çox e-poçt yararsızdır"
+    "message": "1 və ya daha çox e-poçt keçərsizdir"
   },
   "sendEmailsCharacterLimitReached": {
     "message": "E-poçt alıcı siyahısı 2500 xarakterdən çox ola bilməz. Davam etmək üçün bir və ya bir neçə alıcını xaric edin."
@@ -5559,7 +5562,7 @@
     "message": "Xaricə köçürülən faylın deşifrlənməsi zamanı xəta baş verdi. Şifrləmə açarınız, veriləri xaricə köçürmək üçün istifadə edilən şifrləmə açarı ilə uyuşmur."
   },
   "invalidFilePassword": {
-    "message": "Yararsız fayl parolu, lütfən xaricə köçürmə faylını yaradarkən daxil etdiyiniz parolu istifadə edin."
+    "message": "Keçərsiz fayl parolu, lütfən xaricə köçürmə faylını yaradarkən daxil etdiyiniz parolu istifadə edin."
   },
   "destination": {
     "message": "Hədəf"
@@ -6043,7 +6046,7 @@
     "message": "File parolu tələb olunur"
   },
   "filePasswordInvalid": {
-    "message": "Yararlı bir fayl parolu daxil edin."
+    "message": "Keçərli bir fayl parolu daxil edin."
   },
   "filePasswordInvalidV2": {
     "message": "Keçərsiz fayl parolu."
@@ -6149,7 +6152,7 @@
     "message": "Profili seç"
   },
   "kdbxPasswordInvalid": {
-    "message": "Yararlı bir parol daxil edin"
+    "message": "Keçərli bir parol daxil edin"
   },
   "importAccountMismatchError": {
     "message": "Bu fayl, yalnız xaricə köçürüldüyü hesabın daxilinə köçürülə bilər."
@@ -6173,7 +6176,7 @@
     "message": "Verilər düzgün format olunmayıb. Lütfən daxilə köçürmə faylınızı yoxlayıb yenidən sınayın."
   },
   "kdbxWrongFileType": {
-    "message": "Bu fayl yararlı KeePass veri bazası (.kdbx) deyil. Lütfən .kdbx faylını seçib yenidən sınayın."
+    "message": "Bu fayl keçərli KeePass veri bazası (.kdbx) deyil. Lütfən .kdbx faylını seçib yenidən sınayın."
   },
   "kdbxFileTooLarge": {
     "message": "Bu KeePass veri bazası daxilə köçürmək üçün çox böyükdür."
@@ -6298,6 +6301,9 @@
   "includeSharedFolders": {
     "message": "Paylaşılan qovluqları daxil et"
   },
+  "includeLastPassSharedFolders": {
+    "message": "Include LastPass shared folders"
+  },
   "lastPassEmail": {
     "message": "LastPass E-poçtu"
   },
@@ -6305,16 +6311,16 @@
     "message": "E-poçt tələb olunur."
   },
   "lastPassLoginEmailInvalid": {
-    "message": "Yararlı bir e-poçt ünvanı daxil edin."
+    "message": "Keçərli bir e-poçt ünvanı daxil edin."
   },
   "lastPassLoginPasswordRequired": {
     "message": "Parol tələb olunur."
   },
   "lastPassLoginPasswordInvalid": {
-    "message": "Yararlı bir parol daxil edin"
+    "message": "Keçərli bir parol daxil edin"
   },
   "lastPassLoginCodeInvalid": {
-    "message": "Yararlı bir doğrulama kodu daxil edin."
+    "message": "Keçərli bir doğrulama kodu daxil edin."
   },
   "lastPassLoginPasswordDesc": {
     "message": "Lütfən LastPass ana parolunuzu daxil edin."
@@ -6338,7 +6344,7 @@
     "message": "E-poçt tələb olunur."
   },
   "keeperLoginEmailInvalid": {
-    "message": "Yararlı bir e-poçt ünvanı daxil edin."
+    "message": "Keçərli bir e-poçt ünvanı daxil edin."
   },
   "keeperLoginUnsupportedTwoFactor": {
     "message": "İki faktorlu kimlik doğrulama üsulu dəstəklənmir. Üsulu dəyişin və ya daxilə manual olaraq köçürün."
@@ -6347,7 +6353,7 @@
     "message": "Cihaz təsdiqləmə üsulu"
   },
   "keeperLoginCodeInvalid": {
-    "message": "Yararlı bir doğrulama kodu daxil edin."
+    "message": "Keçərli bir doğrulama kodu daxil edin."
   },
   "keeperLoginCodeResent": {
     "message": "Doğrulama kodu təkrar göndərildi"
@@ -6386,7 +6392,7 @@
     "message": "Parol tələb olunur."
   },
   "keeperLoginPasswordInvalid": {
-    "message": "Yararlı bir parol daxil edin."
+    "message": "Keçərli bir parol daxil edin."
   },
   "lastPassMFARequired": {
     "message": "LastPass çox faktorlu kimlik doğrulama tələb olunur"
@@ -6446,7 +6452,7 @@
     "message": "Bu 1Password hesabı dəstəklənməyən daxil olma üsulu istifadə edir. Yenidən sınayın və ya fərqli bir daxilə köçürmə üsulu istifadə edin."
   },
   "enterValidEmailOrUseDifferentImportMethod": {
-    "message": "Yararlı bir e-poçt ünvanı daxil edin və ya fərqli bir daxilə köçürmə üsulu istifadə edin."
+    "message": "Keçərli bir e-poçt ünvanı daxil edin və ya fərqli bir daxilə köçürmə üsulu istifadə edin."
   },
   "onePasswordImportError": {
     "message": "Bir xəta baş verdi. Yenidən sınayın və ya fərqli bir daxilə köçürmə üsulu istifadə edin."
@@ -6455,13 +6461,13 @@
     "message": "E-poçt tələb olunur."
   },
   "enterValidEmailAddress": {
-    "message": "Yararlı e-poçt ünvanı daxil edin."
+    "message": "Keçərli e-poçt ünvanı daxil edin."
   },
   "signInAddressIsRequired": {
     "message": "Giriş ünvanı tələb olunur."
   },
   "enterValidSignInAddress": {
-    "message": "Yararlı bir giriş ünvanı daxil edin."
+    "message": "Keçərli bir giriş ünvanı daxil edin."
   },
   "onePasswordSignInAddressHint": {
     "message": "Bunu 1Password Fövqəladə hal dəstinizdə tapın."
@@ -6470,13 +6476,13 @@
     "message": "Gizli açar tələb olunur."
   },
   "enterValidSecretKey": {
-    "message": "Yararlı bir gizli açar daxil edin."
+    "message": "Keçərli bir gizli açar daxil edin."
   },
   "passwordIsRequired": {
     "message": "Parol tələb olunur."
   },
   "enterValidVerificationCode": {
-    "message": "Yararlı bir doğrulama kodu daxil edin."
+    "message": "Keçərli bir doğrulama kodu daxil edin."
   },
   "signInAddress": {
     "message": "Giriş ünvanı"
@@ -8006,7 +8012,7 @@
     "message": "Parolu daxil edin"
   },
   "invalidSshKey": {
-    "message": "SSH açarı yararsızdır"
+    "message": "SSH açarı keçərsizdir"
   },
   "sshKeyTypeUnsupported": {
     "message": "SSH açar növü dəstəklənmir"
@@ -8156,15 +8162,18 @@
   },
   "newLoginNudgeBodyOne": {
     "message": "Bir veb sayt",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
+    "example": "Include a Website so this login appears as an autofill suggestion."
   },
   "newLoginNudgeBodyBold": {
     "message": "daxil edin ki,",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
+    "example": "Include a Website so this login appears as an autofill suggestion."
   },
   "newLoginNudgeBodyTwo": {
     "message": "bu giriş məlumatları avto-doldurma təklifi kimi görünsün.",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
+    "example": "Include a Website so this login appears as an autofill suggestion."
   },
   "newCardNudgeTitle": {
     "message": "Problemsiz onlayn ödəniş"
@@ -8189,22 +8198,26 @@
   },
   "newSshNudgeBodyOne": {
     "message": "Açarlarınızı saxlayın və sürətli, şifrlənmiş kimlik doğrulama üçün SSH agentinə bağlayın.",
-    "description": "Two part message"
+    "description": "Two part message",
+    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
   },
   "newSshNudgeBodyTwo": {
     "message": "SSH agenti barədə daha ətraflı",
-    "description": "Two part message"
+    "description": "Two part message",
+    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
   },
   "generatorNudgeTitle": {
     "message": "Cəld parol yaradın"
   },
   "generatorNudgeBodyOne": {
     "message": "Klikləyərək güclü və unikal parolları asanlıqla yaradın",
-    "description": "Two part message"
+    "description": "Two part message",
+    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
   },
   "generatorNudgeBodyTwo": {
     "message": "və girişlərinizi güvənli şəkildə saxlayın.",
-    "description": "Two part message"
+    "description": "Two part message",
+    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
   },
   "generatorNudgeBodyAria": {
     "message": "Girişlərinizi güvənli şəkildə saxlamağınıza kömək etməsi üçün Parol yarat düyməsinə klikləyərək güclü və unikal parolları asanlıqla yaradın.",
@@ -8557,10 +8570,10 @@
     "message": "İli daxil edin."
   },
   "invalidDay": {
-    "message": "Yararlı bir gün daxil edin."
+    "message": "Keçərli bir gün daxil edin."
   },
   "invalidYear": {
-    "message": "Yararlı bir il daxil edin."
+    "message": "Keçərli bir il daxil edin."
   },
   "searchDriversLicense": {
     "message": "Sür. vəsiqəsi axtar"
@@ -8860,6 +8873,18 @@
   },
   "upgradeToViewPasswords": {
     "message": "Parollara baxmaq üçün yüksəldin"
+  },
+  "healthUpgradeTitle": {
+    "message": "Riskli parolları tap və düzəlt",
+    "description": "Title of the Premium upgrade prompt shown over a free user's Health report"
+  },
+  "healthUpgradeDescription": {
+    "message": "Sağlamlıq hesabatları seyfinizi skan edir və ifşa olunmuş, zəif və təkrar istifadə olunmuş parolları işarələyərək onları düzəltməyinizə kömək edir.",
+    "description": "Body of the Premium upgrade prompt shown over a free user's Health report"
+  },
+  "healthFeatureName": {
+    "message": "Sağlamlıq",
+    "description": "Name of the Health feature, inserted into the message shown while a Premium upgrade is confirmed, e.g. 'Premium features like Health will be available soon'"
   },
   "categoryHealthy": {
     "message": "Müdaxilə ediləcək heç nə yoxdur",
@@ -9609,6 +9634,12 @@
   "month": {
     "message": "ay"
   },
+  "onePasswordLoginSecretKeyAndPasswordDesc": {
+    "message": "Please enter your 1Password secret key and password."
+  },
+  "onePasswordLoginCodeDesc": {
+    "message": "Please enter the verification code below."
+  },
   "excludedFromList": {
     "message": "Siyahıdan kənarda saxla",
     "description": "Section header for items excluded from vault health reports"
@@ -9625,7 +9656,7 @@
     "message": "Həssas sənədləri təhlükəsiz şəkildə depola"
   },
   "attachmentsUpgradeDescription": {
-    "message": "Store passports, IDs, digital receipts, and more in your vault with encryption."
+    "message": "Pasportları, kimlikləri, rəqəmsal qəbzləri və daha çoxunu şifrləmə isstifadə edərək seyfinizdə saxlayın."
   },
   "confirmingYourUpgrade": {
     "message": "Yüksəltmənizi təsdiqləyin",
@@ -9660,5 +9691,14 @@
   "archiveFeatureName": {
     "message": "arxivlər",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "any": {
+    "message": "Any"
+  },
+  "hasPasskey": {
+    "message": "Has passkey"
+  },
+  "noPasskey": {
+    "message": "No passkey"
   }
 }

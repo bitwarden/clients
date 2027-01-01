@@ -121,46 +121,45 @@
     <value>Bitwarden 비밀번호 관리자</value>
   </data>
   <data name="Summary" xml:space="preserve">
-    <value>Securely store, share, and autofill passwords and passkeys anywhere.</value>
+    <value>비밀번호와 패스키를 어디서나 안전하게 저장하고, 공유하고, 자동 완성하세요.</value>
   </data>
   <data name="Description" xml:space="preserve">
-    <value>Bitwarden is the trusted open source password manager used by millions to secure their accounts from hackers and data breaches. Generate, save, and autofill strong passwords for every account on every device.
+    <value>Bitwarden은 전 세계 수백만 명이 해킹과 데이터 유출로부터 계정을 보호하기 위해 사용하는, 신뢰할 수 있는 오픈 소스 비밀번호 관리자입니다. 모든 기기에서 모든 계정에 사용할 강력한 비밀번호를 생성하고, 저장하고, 자동 완성하세요.
 
-Recognized by PCMag, WIRED, The Verge, CNET, G2, and more!
+PCMag, WIRED, The Verge, CNET, G2 등 유수의 매체가 인정했습니다!
 
-AUTOFILL EVERYTHING INSTANTLY
-Never forget a password again. Autofill logins from anywhere, on any device.
+무엇이든 즉시 자동 완성
+이제 비밀번호를 잊어버릴 걱정이 없습니다. 언제 어디서나, 어떤 기기에서든 로그인 정보를 자동 완성하세요.
 
-EASILY GENERATE STRONG PASSWORDS
-Protect all accounts with long, complex, and unique passwords. Generate usernames and email aliases for added security.
+강력한 비밀번호를 손쉽게 생성
+길고 복잡하며 고유한 비밀번호로 모든 계정을 보호하세요. 사용자 이름과 이메일 별칭도 생성하여 보안을 한층 더 강화할 수 있습니다.
 
-A SECURE VAULT FOR SENSITIVE INFORMATION
-Keep passkeys, payment cards, secure notes, identities, and more in the end-to-end encrypted vault that syncs everywhere.
+민감한 정보를 위한 안전한 보관함
+패스키, 결제 카드, 보안 메모, 신원 정보 등을 종단 간 암호화된 보관함에 보관하고 어디서나 동기화하세요.
 
-SYNC PASSKEYS SECURELY
-Create and store passkeys for your logins that you can use across your devices, regardless of browser, mobile device, or computer OS.
+안전한 패스키 동기화
+로그인에 사용할 패스키를 만들고 저장하세요. 브라우저, 모바일 기기, 컴퓨터 운영 체제에 관계없이 모든 기기에서 사용할 수 있습니다.
 
-SHARE PASSWORDS SAFELY
-Share logins with family or friends in a shared vault or use a secure link to directly share encrypted text, or vault items and files with Premium, with strong security controls.
+안전한 비밀번호 공유
+공유 보관함에서 가족이나 친구와 로그인 정보를 공유하세요. 보안 링크로 암호화된 텍스트를 직접 공유할 수도 있으며, 프리미엄에서는 보관함 항목과 파일까지 공유할 수 있습니다. 모든 공유에는 강력한 보안 제어 기능이 적용됩니다.
 
-ACCESS FROM ANY DEVICE
-Use Bitwarden on your phone, tablet, and computer, in every major browser. Store unlimited passwords and sync across unlimited devices.
+어떤 기기에서나 이용
+휴대전화, 태블릿, 컴퓨터는 물론 모든 주요 브라우저에서 Bitwarden을 사용하세요. 비밀번호를 무제한으로 저장하고, 기기 수 제한 없이 동기화할 수 있습니다.
 
-SECURITY YOU CAN VERIFY
-Bitwarden codebase is open source, meaning it can be viewed by anyone to ensure it functions securely. Third-party security audits are published annually. There’s nothing to hide.
+직접 확인할 수 있는 보안
+Bitwarden의 코드베이스는 오픈 소스이므로 안전하게 작동하는지 누구나 직접 확인할 수 있습니다. 제3자 보안 감사 결과도 매년 공개합니다. 숨기는 것은 없습니다.
 
-INDIVIDUALS AND FAMILIES
-Bitwarden offers plans for everyone, even a basic free plan. Premium plans have even more features to make security easier, and a Families plan gives six users premium features and a shared vault.
+개인 및 가족
+Bitwarden은 기본 무료 플랜을 포함해 모두를 위한 플랜을 제공합니다. 프리미엄 플랜은 보안을 더 쉽게 관리할 수 있는 다양한 추가 기능을 제공하며, 가족 플랜은 사용자 6명에게 프리미엄 기능과 공유 보관함을 제공합니다.
 
-TEAMS AND ENTERPRISE
-Bitwarden secures businesses around the world. Features like Login with SSO, role-based access controls, SCIM provisioning, enterprise policies, reporting, and centralized ownership secure organizations of any size.
+팀 및 엔터프라이즈
+Bitwarden은 전 세계 기업의 보안을 책임집니다. SSO 로그인, 역할 기반 접근 제어, SCIM 프로비저닝, 엔터프라이즈 정책, 보고서, 중앙 집중식 소유권 관리 등의 기능으로 규모에 관계없이 모든 조직을 보호합니다.
 
-MORE FROM BITWARDEN
-For developers and DevOps, Bitwarden Secrets Manager secures dev secrets, AI agents, and machine accounts and integrates with Bitwarden Password Manager.
-</value>
+BITWARDEN의 다른 제품
+개발자와 DevOps를 위한 Bitwarden 보안 매니저는 개발용 기밀, AI 에이전트, 머신 계정을 보호하며 Bitwarden 비밀번호 관리자와 연동됩니다.</value>
   </data>
   <data name="AssetTitle" xml:space="preserve">
-    <value>Securely store, share, and autofill passwords and passkeys anywhere.</value>
+    <value>비밀번호와 패스키를 어디서나 안전하게 저장하고, 공유하고, 자동 완성하세요.</value>
   </data>
   <data name="ScreenshotSync" xml:space="preserve">
     <value>여러 기기에서 보관함에 접근하고 동기화할 수 있습니다.</value>
