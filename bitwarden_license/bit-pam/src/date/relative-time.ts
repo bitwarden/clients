@@ -17,8 +17,13 @@ export function formatRelativeTime(
     { amount: 12, unit: "month" },
     { amount: Number.POSITIVE_INFINITY, unit: "year" },
   ];
-  for (const division of divisions) {
+  for (const [i, division] of divisions.entries()) {
     if (Math.abs(duration) < division.amount) {
+      // 59.6 minutes rounds to 60, which is "1 hour ago", not "60 minutes ago"
+      const next = divisions[i + 1];
+      if (next && Math.abs(Math.round(duration)) >= division.amount) {
+        return formatter.format(Math.round(duration / division.amount), next.unit);
+      }
       return formatter.format(Math.round(duration), division.unit);
     }
     duration /= division.amount;
