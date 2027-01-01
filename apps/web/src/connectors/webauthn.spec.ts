@@ -37,6 +37,34 @@ function buildV2DataParam(overrides: Record<string, unknown> = {}): string {
   return btoa(JSON.stringify(dataObj));
 }
 
+/**
+ * Base64-encodes a string as UTF-8, matching what the mobile clients send for localized text.
+ * Non-ASCII text frequently produces '+' characters in the standard base64 alphabet.
+ */
+function encodeUtf8Base64(value: string): string {
+  return btoa(
+    encodeURIComponent(value).replace(/%([0-9A-F]{2})/g, (_, hex) =>
+      String.fromCharCode(parseInt(hex, 16)),
+    ),
+  );
+}
+
+function buildLocalizedV2DataParam(btnText: string, btnReturnText: string): string {
+  const webauthnOptions = JSON.stringify({
+    challenge: "dGVzdC1jaGFsbGVuZ2U",
+    allowCredentials: [],
+  });
+  return encodeUtf8Base64(
+    JSON.stringify({
+      data: webauthnOptions,
+      headerText: "FIDO2 WebAuthn",
+      btnText,
+      btnReturnText,
+      mobile: true,
+    }),
+  );
+}
+
 describe("webauthn connector (main baseline)", () => {
   beforeEach(() => {
     document.body.innerHTML = `
@@ -368,6 +396,87 @@ describe("webauthn connector (main baseline)", () => {
       // Should use HTTPS, not bitwarden://
       expect(navigateMock).toHaveBeenCalledWith(
         expect.stringContaining("https://bitwarden.com/webauthn-callback?data="),
+      );
+    });
+  });
+
+  // -----------------------------------------------------------------------
+  // Localized (non-ASCII) payloads: base64 data containing '+'
+  // -----------------------------------------------------------------------
+  describe("base64 payloads containing '+' (localized text)", () => {
+    const locales: [string, string, string][] = [
+      ["zh-TW", "驗證 WebAuthn", "返回應用程式"],
+      ["ko-KR", "WebAuthn 인증", "앱으로 돌아가기"],
+      ["el-GR", "Ταυτοποίηση WebAutn", "Επιστροφή στην εφαρμογή"],
+      ["uk-UA", "Автентифікація WebAuthn", "Повернутися до програми"],
+    ];
+
+    async function runMobileFlow(locationData: string, btnText: string, btnReturnText: string) {
+      setWindowLocation(
+        `https://vault.bitwarden.com/webauthn-mobile-connector.html?data=${locationData}&client=mobile&v=2&deeplinkScheme=https`,
+      );
+      const credentialGet = mockCredentials("resolve");
+
+      const navigateMock = await initFreshModule();
+
+      const header = document.getElementById("webauthn-header")!;
+      const button = document.getElementById("webauthn-button")!;
+      expect(header.innerText).toBe("FIDO2 WebAuthn");
+      expect(button.innerText).toBe(btnText);
+
+      button.click();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(credentialGet).toHaveBeenCalledTimes(1);
+      const challenge = credentialGet.mock.calls[0][0].publicKey.challenge as Uint8Array;
+      expect(new TextDecoder().decode(challenge)).toBe("test-challenge");
+      expect(navigateMock).toHaveBeenCalledWith(
+        expect.stringContaining("https://bitwarden.com/webauthn-callback?data="),
+      );
+      expect(button.innerText).toBe(btnReturnText);
+    }
+
+    it.each(locales)(
+      "decodes %s text and completes the flow with an unencoded '+'",
+      async (_locale, btnText, btnReturnText) => {
+        const data = buildLocalizedV2DataParam(btnText, btnReturnText);
+        expect(data).toContain("+");
+
+        await runMobileFlow(data, btnText, btnReturnText);
+      },
+    );
+
+    it.each(locales)(
+      "decodes %s text and completes the flow with a percent-encoded '+'",
+      async (_locale, btnText, btnReturnText) => {
+        const data = buildLocalizedV2DataParam(btnText, btnReturnText);
+        expect(data).toContain("+");
+
+        await runMobileFlow(encodeURIComponent(data), btnText, btnReturnText);
+      },
+    );
+
+    it("decodes a V1 payload containing an unencoded '+'", async () => {
+      // '>' (0x3E) at the last position of a 3-byte group encodes to '+'
+      const webauthnJson = JSON.stringify({
+        challenge: "dGVzdC1jaGFsbGVuZ2U",
+        allowCredentials: [],
+        padding: ">>>>>>",
+      });
+      const data = btoa(webauthnJson);
+      expect(data).toContain("+");
+      const parentUrl = encodeURIComponent("https://vault.bitwarden.com");
+      setWindowLocation(
+        `https://vault.bitwarden.com/webauthn-connector.html?v=1&data=${data}&parent=${parentUrl}&btnText=Authenticate`,
+      );
+      mockCredentials("resolve");
+      const postMessageSpy = jest.spyOn(window.parent, "postMessage");
+
+      await initFreshModule();
+
+      expect(postMessageSpy).toHaveBeenCalledWith(
+        expect.stringContaining("success|"),
+        "https://vault.bitwarden.com",
       );
     });
   });

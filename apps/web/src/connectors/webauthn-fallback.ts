@@ -43,13 +43,13 @@ function parseParametersV1() {
     return;
   }
 
-  webauthnJson = b64Decode(data);
+  webauthnJson = b64Decode(data, true);
 }
 
 function parseParametersV2() {
   let dataObj: { data: any; btnText: string } = null;
   try {
-    dataObj = JSON.parse(b64Decode(getQsParam("data")));
+    dataObj = JSON.parse(b64Decode(getQsParam("data"), true));
     // FIXME: Remove when updating file. Eslint update
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
   } catch (e) {
