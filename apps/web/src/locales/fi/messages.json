@@ -48,7 +48,7 @@
     }
   },
   "criticalBadge": {
-    "message": "Critical"
+    "message": "Kriittinen"
   },
   "accessIntelligence": {
     "message": "Access Intelligence"
@@ -60,7 +60,7 @@
     "message": "Salasanariski"
   },
   "passwords": {
-    "message": "Passwords"
+    "message": "Salasanat"
   },
   "riskOverTime": {
     "message": "Risk over time"
@@ -643,7 +643,7 @@
     "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
   },
   "totpCode": {
-    "message": "TOTP code"
+    "message": "TOTP-koodi"
   },
   "totpCodeInactive": {
     "message": "TOTP code is inactive until you add an authenticator key."
@@ -674,7 +674,7 @@
     }
   },
   "desktopApp": {
-    "message": "Desktop app",
+    "message": "Työpöytäsovellus",
     "description": "Label for a field that shows an application installed on the computer that the item is paired with. Also the menu option that adds one."
   },
   "desktopAppCount": {
@@ -772,22 +772,22 @@
     "message": "Passin numero"
   },
   "sex": {
-    "message": "Sex"
+    "message": "Sukupuoli"
   },
   "copySex": {
-    "message": "Copy sex"
+    "message": "Kopioi sukupuoli"
   },
   "birthPlace": {
-    "message": "Birth place"
+    "message": "Syntymäpaikka"
   },
   "nationality": {
-    "message": "Nationality"
+    "message": "Kansalaisuus"
   },
   "copyNationality": {
     "message": "Copy nationality"
   },
   "passportType": {
-    "message": "Passport type"
+    "message": "Passityyppi"
   },
   "nationalIdentificationNumber": {
     "message": "Henkilötunnus"
@@ -977,7 +977,7 @@
     "message": "Nest folder under"
   },
   "nestFolderUnderNone": {
-    "message": "None",
+    "message": "Ei mitään",
     "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
   },
   "folderNameSlashNotAllowed": {
@@ -1064,7 +1064,7 @@
     "message": "Peruuta"
   },
   "later": {
-    "message": "Later"
+    "message": "Myöhemmin"
   },
   "canceled": {
     "message": "Peruttu"
@@ -1073,7 +1073,7 @@
     "message": "Sulje"
   },
   "done": {
-    "message": "Done"
+    "message": "Valmis"
   },
   "delete": {
     "message": "Poista"
@@ -1177,7 +1177,7 @@
     "message": "Salattu muistio"
   },
   "typeNote": {
-    "message": "Note"
+    "message": "Muistiinpano"
   },
   "typeSshKey": {
     "message": "SSH-avain"
@@ -1207,7 +1207,7 @@
     "message": "Banking details"
   },
   "typePassport": {
-    "message": "Passport"
+    "message": "Passi"
   },
   "passportDetails": {
     "message": "Passport details"
@@ -1378,7 +1378,7 @@
     "description": "Subtitle under a folder's name in My folders when exactly one folder is directly inside it."
   },
   "myFolder": {
-    "message": "My folder"
+    "message": "Oma kansio"
   },
   "myFolders": {
     "message": "My folders"
@@ -1570,7 +1570,7 @@
     "description": "Header for new login item type"
   },
   "addItemHeaderCard": {
-    "message": "Add card",
+    "message": "Lisää kortti",
     "description": "Header for new card item type"
   },
   "addItemHeaderIdentity": {
@@ -1578,7 +1578,7 @@
     "description": "Header for new identity item type"
   },
   "addItemHeaderNote": {
-    "message": "Add note",
+    "message": "Lisää muistiinpano",
     "description": "Header for new note item type"
   },
   "addItemHeaderSecureNote": {
@@ -1586,7 +1586,7 @@
     "description": "Header for new secure note item type"
   },
   "addItemHeaderSshKey": {
-    "message": "Add SSH key",
+    "message": "Lisää SSH-avain",
     "description": "Header for new SSH key item type"
   },
   "addItemHeaderBankAccount": {
@@ -1602,11 +1602,11 @@
     "description": "Header for new passport item type"
   },
   "newItemHeaderTextSendV2": {
-    "message": "New text",
+    "message": "Uusi teksti",
     "description": "Header for new text send"
   },
   "newItemHeaderFileSendV2": {
-    "message": "New file",
+    "message": "Uusi tiedosto",
     "description": "Header for new file send"
   },
   "editItemHeaderSecureNote": {
@@ -1618,15 +1618,15 @@
     "description": "Header for edit login item type"
   },
   "editItemHeaderCardSentenceCase": {
-    "message": "Edit card",
+    "message": "Muokkaa korttia",
     "description": "Header for edit card item type"
   },
   "editItemHeaderIdentitySentenceCase": {
-    "message": "Edit identity",
+    "message": "Muokkaa henkilöllisyyttä",
     "description": "Header for edit identity item type"
   },
   "editItemHeaderNoteSentenceCase": {
-    "message": "Edit note",
+    "message": "Muokkaa muistiinpanoa",
     "description": "Header for edit note item type"
   },
   "editItemHeaderSshKey": {
@@ -1642,15 +1642,15 @@
     "description": "Header for edit license item type"
   },
   "editItemHeaderPassport": {
-    "message": "Edit passport",
+    "message": "Muokkaa passia",
     "description": "Header for edit passport item type"
   },
   "editItemHeaderTextSendV2": {
-    "message": "Edit text",
+    "message": "Muokkaa tekstiä",
     "description": "Header for edit text send"
   },
   "editItemHeaderFileSendV2": {
-    "message": "Edit file",
+    "message": "Muokkaa tiedostoa",
     "description": "Header for edit file send"
   },
   "viewItemHeaderLogin": {
@@ -1658,15 +1658,15 @@
     "description": "Header for view login item type"
   },
   "viewItemHeaderCard": {
-    "message": "View Card",
+    "message": "Näytä kortti",
     "description": "Header for view card item type"
   },
   "viewItemHeaderIdentity": {
-    "message": "View Identity",
+    "message": "Näytä henkilöllisyys",
     "description": "Header for view identity item type"
   },
   "viewItemHeaderNote": {
-    "message": "View Note",
+    "message": "Näytä muistiinpano",
     "description": "Header for view note item type"
   },
   "viewItemHeaderSecureNote": {
@@ -1686,7 +1686,7 @@
     "description": "Header for view license item type"
   },
   "viewItemHeaderPassport": {
-    "message": "View passport",
+    "message": "Näytä passi",
     "description": "Header for view passport item type"
   },
   "viewItemHeaderLoginSentenceCase": {
@@ -1694,19 +1694,19 @@
     "description": "Header for view login item type"
   },
   "viewItemHeaderCardSentenceCase": {
-    "message": "View card",
+    "message": "Näytä kortti",
     "description": "Header for view card item type"
   },
   "viewItemHeaderIdentitySentenceCase": {
-    "message": "View identity",
+    "message": "Näytä henkilöllisyys",
     "description": "Header for view identity item type"
   },
   "viewItemHeaderNoteSentenceCase": {
-    "message": "View note",
+    "message": "Näytä muistiinpano",
     "description": "Header for view note item type"
   },
   "create": {
-    "message": "Create",
+    "message": "Luo",
     "description": "for adding new items"
   },
   "new": {
@@ -1717,7 +1717,7 @@
     "message": "Kohde"
   },
   "itemLower": {
-    "message": "item"
+    "message": "kohde"
   },
   "itemDetails": {
     "message": "Kohteen tiedot"
@@ -1877,7 +1877,7 @@
     "message": "Minä"
   },
   "myItemsV2": {
-    "message": "My items"
+    "message": "Omat kohteet"
   },
   "myVault": {
     "message": "Oma holvi"
@@ -1957,11 +1957,11 @@
     }
   },
   "itemSingular": {
-    "message": "1 item",
+    "message": "1 kohde",
     "description": "Count of exactly one item, e.g. on a folder card holding a single item."
   },
   "clearAll": {
-    "message": "Clear all"
+    "message": "Tyhjennä kaikki"
   },
   "filtersSelected": {
     "message": "$COUNT$ selected",
@@ -1976,7 +1976,7 @@
     "message": "Previous page"
   },
   "nextPage": {
-    "message": "Next page"
+    "message": "Seuraava sivu"
   },
   "goToPage": {
     "message": "Go to page"
@@ -2003,7 +2003,7 @@
     }
   },
   "oneFilterResult": {
-    "message": "1 result",
+    "message": "1 tulos",
     "description": "Shown above a filter menu's option list when a search matches exactly one option."
   },
   "filterResults": {
@@ -2076,7 +2076,7 @@
     "message": "Tiedosto"
   },
   "photo": {
-    "message": "Photo"
+    "message": "Kuva"
   },
   "selectFile": {
     "message": "Valitse tiedosto."
@@ -2275,7 +2275,7 @@
     "message": "When you delete these folders, they will be removed from every item they've been applied to. The items themselves won't be deleted."
   },
   "enterAName": {
-    "message": "Enter a name."
+    "message": "Syötä nimi."
   },
   "editInfo": {
     "message": "Muokkaa tietoja"
@@ -2815,7 +2815,7 @@
     }
   },
   "memberCountSingular": {
-    "message": "1 member"
+    "message": "1 jäsen"
   },
   "memberRangeOfTotal": {
     "message": "$START$–$END$ of $TOTAL$ members",
@@ -3025,16 +3025,16 @@
     "message": "Kopioi todennuskoodi"
   },
   "noUsername": {
-    "message": "No username"
+    "message": "Ei käyttäjätunnusta"
   },
   "noPassword": {
-    "message": "No password"
+    "message": "Ei salasanaa"
   },
   "noVerificationCode": {
     "message": "No verification code"
   },
   "noNumber": {
-    "message": "No number"
+    "message": "Ei numeroa"
   },
   "noSecurityCode": {
     "message": "No security code"
@@ -3074,11 +3074,11 @@
     "message": "Tilin salausavaimet ovat ainutlaatuisia jokaiselle Bitwarden-käyttäjätilille, joten et voi tuoda salattua vientitiedostoa toiselle tilille."
   },
   "exportNoun": {
-    "message": "Export",
+    "message": "Vienti",
     "description": "The noun form of the word Export"
   },
   "exportVerb": {
-    "message": "Export",
+    "message": "Vie",
     "description": "The verb form of the word Export"
   },
   "exportFrom": {
@@ -3127,10 +3127,10 @@
     "message": "Invalid file password."
   },
   "importPasteContent": {
-    "message": "Paste content"
+    "message": "Liitä sisältö"
   },
   "importFileLabel": {
-    "message": "Import file"
+    "message": "Tuo tiedosto"
   },
   "importDataManualSubtitleV2": {
     "message": "Select the export file from $VENDOR$ or copy and paste the file content. We'll parse it and show you a preview before importing.",
@@ -3152,7 +3152,7 @@
     }
   },
   "importHelpSiteLinkText": {
-    "message": "help site"
+    "message": "tukisivu"
   },
   "importPasteContentRequired": {
     "message": "Add the text you want to import."
@@ -3239,7 +3239,7 @@
     "message": "Key file upload"
   },
   "keyFileUploadV2": {
-    "message": "Key file"
+    "message": "Avaintiedosto"
   },
   "kdbxFileUpload": {
     "message": "KDBX file upload"
@@ -3612,11 +3612,11 @@
     "message": "Työkalut"
   },
   "importNoun": {
-    "message": "Import",
+    "message": "Tuonti",
     "description": "The noun form of the word Import"
   },
   "importVerb": {
-    "message": "Import",
+    "message": "Tuo",
     "description": "The verb form of the word Import"
   },
   "importData": {
@@ -3656,7 +3656,7 @@
     "message": "You’ve successfully imported 1 item into Bitwarden."
   },
   "importConfirmationTipLabel": {
-    "message": "Tip:"
+    "message": "Vinkki:"
   },
   "importDeleteFileTip": {
     "message": "Don't forget to delete $FILENAME$. It contains sensitive data and may be unencrypted.",
@@ -3671,7 +3671,7 @@
     "message": "Don't forget to delete your import file. It contains sensitive data and may be unencrypted."
   },
   "importingTitle": {
-    "message": "Importing"
+    "message": "Tuodaan"
   },
   "importingDescription": {
     "message": "This process may take a few minutes."
@@ -3734,7 +3734,7 @@
     "message": "Membership"
   },
   "passport": {
-    "message": "Passport"
+    "message": "Passi"
   },
   "driverLicense": {
     "message": "Driver's license"
@@ -3791,7 +3791,7 @@
     "message": "Valitse tuotava tiedosto"
   },
   "importSourceBreadcrumb": {
-    "message": "Select source"
+    "message": "Valitse lähde"
   },
   "importSourceSelectTitle": {
     "message": "Select your source"
@@ -3800,16 +3800,16 @@
     "message": "Choose the password manager or browser you are importing from."
   },
   "importSourceBrowsers": {
-    "message": "Browsers"
+    "message": "Selaimet"
   },
   "importSourcePasswordManagers": {
     "message": "Password managers"
   },
   "importSourceShowAll": {
-    "message": "Show all"
+    "message": "Näytä kaikki"
   },
   "importSourceShowLess": {
-    "message": "Show less"
+    "message": "Näytä vähemmän"
   },
   "importSourceStepCount": {
     "message": "Step $CURRENT$ of $TOTAL$",
@@ -3842,7 +3842,7 @@
     "message": "Choose where to import these items."
   },
   "importMyItemsOption": {
-    "message": "My items",
+    "message": "Omat kohteet",
     "description": "Card title for the user's own collection inside an organization that centralizes ownership."
   },
   "importVisibleOnlyToYou": {
@@ -3895,6 +3895,9 @@
   "importUnassignedItemsRequireSharedFolder": {
     "message": "File contains unassigned items. To continue, move your file into a shared folder."
   },
+  "importUnassignedItemsNoSharedFolder": {
+    "message": "File contains unassigned items. To proceed, create a shared folder or choose a different vault."
+  },
   "importIntoOrganization": {
     "message": "Items will be imported into $ORGANIZATION$.",
     "placeholders": {
@@ -3917,7 +3920,7 @@
     }
   },
   "importItemsSingular": {
-    "message": "Import 1 item"
+    "message": "Tuo 1 kohde"
   },
   "importToOrganization": {
     "message": "Import to $ORGANIZATION$",
@@ -3953,7 +3956,7 @@
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeCard": {
-    "message": "cards",
+    "message": "kortit",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeIdentity": {
@@ -3961,7 +3964,7 @@
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeSshKey": {
-    "message": "SSH keys",
+    "message": "SSH-avaimet",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeBankAccount": {
@@ -3980,7 +3983,7 @@
     "message": "Valitse tiedosto"
   },
   "chooseFileSentenceCase": {
-    "message": "Choose file"
+    "message": "Valitse tiedosto"
   },
   "noFileChosen": {
     "message": "Tiedostoa ei ole valittu"
@@ -4941,7 +4944,7 @@
     "message": "how passkeys work"
   },
   "passkeyLoginReportAnd": {
-    "message": "and "
+    "message": "ja "
   },
   "passkeyLoginReportHowToUse": {
     "message": "how to use them in Bitwarden."
@@ -5555,7 +5558,7 @@
     "message": "Tiedot"
   },
   "discount": {
-    "message": "discount"
+    "message": "alennus"
   },
   "discountApplied": {
     "message": "Discount applied"
@@ -5729,7 +5732,7 @@
     "message": "Organisaation nimi"
   },
   "vaultName": {
-    "message": "Vault name"
+    "message": "Holvin nimi"
   },
   "accountOwnedBusiness": {
     "message": "Tlin omistaa yritys."
@@ -6155,7 +6158,7 @@
     }
   },
   "invite": {
-    "message": "Invite"
+    "message": "Kutsu"
   },
   "inviteUserDescription": {
     "message": "Invite new users to your organization by entering their email address below."
@@ -7401,7 +7404,7 @@
     "message": "Recently active"
   },
   "recentlyActiveToday": {
-    "message": "Today"
+    "message": "Tänään"
   },
   "recentlyActivePast7Days": {
     "message": "Past 7 days"
@@ -7528,7 +7531,7 @@
     "message": "Lähetä kutsu uudelleen"
   },
   "sendInvite": {
-    "message": "Send invite"
+    "message": "Lähetä kutsu"
   },
   "sendInvites": {
     "message": "Send invites"
@@ -7633,7 +7636,7 @@
     "message": "Compiling insights..."
   },
   "reportGenerationDone": {
-    "message": "Done!"
+    "message": "Valmis!"
   },
   "reportGenerationFailed": {
     "message": "An error occurred while generating the report. Try again."
@@ -7814,7 +7817,7 @@
     "message": "Something went wrong, please reload the page to try again."
   },
   "verify": {
-    "message": "Verify"
+    "message": "Vahvista"
   },
   "toJoinThisOrganizationEnterTheCodeSentToYourEmail": {
     "message": "To join this organization, enter the code sent to your email."
@@ -8318,7 +8321,7 @@
     "message": "Domains edited"
   },
   "inviteLink": {
-    "message": "Invite link"
+    "message": "Kutsulinkki"
   },
   "transferAndAdd": {
     "message": "Transfer and add"
@@ -8728,10 +8731,10 @@
     "message": "Special characters (e.g. !, @, $)"
   },
   "uppercasePolicy": {
-    "message": "Uppercase"
+    "message": "Isot kirjaimet"
   },
   "lowercasePolicy": {
-    "message": "Lowercase"
+    "message": "Pienet kirjaimet"
   },
   "numbersPolicy": {
     "message": "Numbers"
@@ -8999,7 +9002,7 @@
     "description": "This will be used as part of a larger sentence, broken up to include a link. The full sentence will read 'Provide this ID to your members to login with SSO. Members can skip entering this identifier during SSO if a claimed domain is set up. Learn more'"
   },
   "claimedDomainsLearnMore": {
-    "message": "Learn more",
+    "message": "Lue lisää",
     "description": "This will be used as part of a larger sentence, broken up to include a link. The full sentence will read 'Provide this ID to your members to login with SSO. Members can skip entering this identifier during SSO if a claimed domain is set up. Learn more'"
   },
   "unlinkSso": {
@@ -9100,7 +9103,7 @@
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "createSendV2": {
-    "message": "Create Send",
+    "message": "Luo Send",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "editSend": {
@@ -9299,14 +9302,14 @@
     "description": "Link text that follows the troubleshooting description sentence. 'Bitwarden' should not be translated."
   },
   "download": {
-    "message": "Download"
+    "message": "Lataa"
   },
   "sendAccessPasswordTitle": {
     "message": "Enter the password to view this Send",
     "description": "Title of the Send password authentication screen."
   },
   "sendAccessContentTitle": {
-    "message": "View Send",
+    "message": "Näytä Send",
     "description": "Title of the Send view content screen."
   },
   "sendAccessUnavailable": {
@@ -9488,7 +9491,7 @@
     "description": "This will be used as a hyperlink"
   },
   "benefits": {
-    "message": "Benefits"
+    "message": "Edut"
   },
   "centralizeDataOwnershipBenefit1": {
     "message": "Gain full visibility into credential health, including shared and unshared items."
@@ -9574,11 +9577,11 @@
     "message": "Open your Bitwarden extension"
   },
   "autoConfirmExtension2": {
-    "message": "Select",
+    "message": "Valitse",
     "description": "This is a fragment of a larger sencence. The whole sentence will read: 'Select Turn on'"
   },
   "autoConfirmExtension3": {
-    "message": " Turn on",
+    "message": " Ota käyttöön",
     "description": "This is a fragment of a larger sencence. The whole sentence will read: 'Select Turn on'"
   },
   "autoConfirmExtensionOpened": {
@@ -9691,7 +9694,7 @@
     }
   },
   "system": {
-    "message": "System"
+    "message": "Järjestelmä"
   },
   "personalOwnership": {
     "message": "Poista yksityinen holvi"
@@ -9913,7 +9916,7 @@
     "message": "Your final charge may differ slightly, since proration is calculated up to the moment you submit."
   },
   "subtotal": {
-    "message": "Subtotal"
+    "message": "Välisumma"
   },
   "custom": {
     "message": "Mukautettu"
@@ -10734,7 +10737,7 @@
     "message": "Managed by the Bitwarden browser extension app. Open the browser app to edit."
   },
   "immediately": {
-    "message": "Immediately"
+    "message": "Välittömästi"
   },
   "onSystemLock": {
     "message": "On system lock"
@@ -11264,7 +11267,7 @@
     "message": "Sponsorointitarjous on päättynyt. Voit poistaa luomasi organisaation välttääksesi veloituksen 7 päivän kokeilujaksosi päättyessä. Muussa tapauksessa voit sulkea ilmoituksen, jolloin organisaatio säilyy sinulla ja vastaat jatkossa siihen liittyvistä laskuista."
   },
   "createVault": {
-    "message": "Create vault"
+    "message": "Luo holvi"
   },
   "acceptOffer": {
     "message": "Hyväksy tarjous"
@@ -11618,7 +11621,7 @@
     "description": "Generates domain-based username using random letters"
   },
   "websiteName": {
-    "message": "Website name",
+    "message": "Verkkosivuston nimi",
     "description": "Username generator option that uses the current website hostname in the catch-all email address"
   },
   "randomWord": {
@@ -12016,13 +12019,13 @@
     "message": "Syöte vaaditaan."
   },
   "enterMonth": {
-    "message": "Enter month."
+    "message": "Syötä kuukausi."
   },
   "enterDay": {
-    "message": "Enter day."
+    "message": "Syötä päivä."
   },
   "enterYear": {
-    "message": "Enter year."
+    "message": "Syötä vuosi."
   },
   "invalidDay": {
     "message": "Enter a valid day."
@@ -12211,13 +12214,13 @@
     "message": "Pinkki"
   },
   "coral": {
-    "message": "Coral"
+    "message": "Koralli"
   },
   "purple": {
-    "message": "Purple"
+    "message": "Violetti"
   },
   "blue": {
-    "message": "Blue"
+    "message": "Sininen"
   },
   "customColor": {
     "message": "Oma väri"
@@ -12761,7 +12764,7 @@
     "message": "Add a shared folder to securely share vault items with other members."
   },
   "pinned": {
-    "message": "Pinned",
+    "message": "Kiinnitetty",
     "description": "Heading of the side navigation section that lists the shared folders the user pinned."
   },
   "pinToSidebar": {
@@ -12816,7 +12819,7 @@
     "message": "Verkkotunnusvarmennus"
   },
   "addDomain": {
-    "message": "Add domain"
+    "message": "Lisää verkkotunnus"
   },
   "noDomains": {
     "message": "Verkkotunnuksia ei ole"
@@ -13209,7 +13212,7 @@
     "message": "Käyttäjällä on pääsy Salaisuushallintaan"
   },
   "products": {
-    "message": "Products"
+    "message": "Tuotteet"
   },
   "privilegedControls": {
     "message": "Privileged Controls",
@@ -16504,7 +16507,7 @@
     "message": "Items unarchived"
   },
   "archiveItem": {
-    "message": "Archive item",
+    "message": "Arkistoi kohde",
     "description": "Verb"
   },
   "archiveItemsPlural": {
@@ -16518,7 +16521,7 @@
     }
   },
   "archiveItemTitle": {
-    "message": "Archive item",
+    "message": "Arkistoi kohde",
     "description": "Title of the archive items dialog when a single item is selected"
   },
   "archiveItemsSingular": {
@@ -16637,7 +16640,7 @@
     "message": "Get the extension"
   },
   "addItLater": {
-    "message": "Add it later"
+    "message": "Lisää se myöhemmin"
   },
   "cannotAutofillPasswordsWithoutExtensionTitle": {
     "message": "You can't autofill passwords without the browser extension"
@@ -16828,7 +16831,7 @@
     "message": "To resubscribe, contact Bitwarden Customer Support."
   },
   "showAll": {
-    "message": "Show all"
+    "message": "Näytä kaikki"
   },
   "showMore": {
     "message": "Show more"
@@ -16914,7 +16917,7 @@
     "message": "We have made a micro-deposit to your bank account. This may take 1-2 business days. When you see the deposit in your account, you can verify your bank account. Failure to verify your bank account will result in a missed payment and your subscription will be suspended."
   },
   "verifyNow": {
-    "message": "Verify now."
+    "message": "Vahvista nyt."
   },
   "unlockWithPasskey": {
     "message": "Unlock with passkey"
@@ -17049,7 +17052,7 @@
     "message": "Secure item sharing"
   },
   "scimSupport": {
-    "message": "SCIM support"
+    "message": "SCIM-tuki"
   },
   "includedMachineAccountsV2": {
     "message": "$COUNT$ machine accounts",
@@ -17160,7 +17163,7 @@
     "message": "ZIP / Postal code"
   },
   "cardNumberLabel": {
-    "message": "Card number"
+    "message": "Kortin numero"
   },
   "startFreeFamiliesTrial": {
     "message": "Start free Families trial"
@@ -17195,7 +17198,7 @@
     "message": "Session timeout"
   },
   "appearance": {
-    "message": "Appearance"
+    "message": "Ulkoasu"
   },
   "vaultTimeoutPolicyMaximumError": {
     "message": "Timeout exceeds the restriction set by your organization: $HOURS$ hour(s) and $MINUTES$ minute(s) maximum",
@@ -17220,7 +17223,7 @@
     "message": "Do not continue"
   },
   "domain": {
-    "message": "Domain"
+    "message": "Verkkotunnus"
   },
   "keyConnectorDomainTooltip": {
     "message": "This domain will store your account encryption keys, so make sure you trust it. If you're not sure, check with your admin."
@@ -17545,7 +17548,7 @@
     "message": "A web browser showing the Bitwarden extension with autofill items for the current webpage."
   },
   "skip": {
-    "message": "Skip"
+    "message": "Ohita"
   },
   "downloadExtension": {
     "message": "Download extension"
@@ -17599,7 +17602,7 @@
     "message": "Start tour"
   },
   "vaultWelcomeDialogDismissCta": {
-    "message": "Skip"
+    "message": "Ohita"
   },
   "sendPasswordHelperText": {
     "message": "Individuals will need to enter the password to view this Send",
@@ -17692,7 +17695,7 @@
     "message": "Branch/institution number"
   },
   "swiftCode": {
-    "message": "SWIFT code"
+    "message": "SWIFT-koodi"
   },
   "iban": {
     "message": "IBAN"
@@ -17713,7 +17716,7 @@
     "message": "Copy routing number"
   },
   "copyPin": {
-    "message": "Copy PIN"
+    "message": "Kopioi PIN-koodi"
   },
   "copyIban": {
     "message": "Copy IBAN"
@@ -17746,7 +17749,7 @@
     "message": "Money market"
   },
   "bankAccountTypeOther": {
-    "message": "Other"
+    "message": "Muu"
   },
   "newBankAccountNudgeTitle": {
     "message": "Securely store your bank details"
@@ -17788,7 +17791,7 @@
     "message": "Did you have a password manager before? You can import a CSV of existing logins and other data into your vault."
   },
   "coachmarkAddItemTitle": {
-    "message": "Add an item"
+    "message": "Lisää kohde"
   },
   "coachmarkAddItemDescription": {
     "message": "Add new passwords, notes, and other info to your vault. Everything is protected with end-to-end encryption."
@@ -17952,7 +17955,7 @@
     "message": "Enter the email you use to log in to 1Password. Only login with password is supported."
   },
   "secretKey": {
-    "message": "Secret key"
+    "message": "Salainen avain"
   },
   "secretKeyAndPassword": {
     "message": "Secret key and password"
@@ -18108,7 +18111,7 @@
     "message": "RSA SecurID"
   },
   "backupCodes": {
-    "message": "Backup codes"
+    "message": "Varakoodit"
   },
   "securityKeyU2f": {
     "message": "Security key (U2F)"
@@ -18153,7 +18156,7 @@
     "message": "Duo Push"
   },
   "phoneCall": {
-    "message": "Phone call"
+    "message": "Puhelu"
   },
   "duoVerification": {
     "message": "Duo verification"
@@ -18186,7 +18189,7 @@
     "message": "Importing your account..."
   },
   "keeperLoginServerLabel": {
-    "message": "Server"
+    "message": "Palvelin"
   },
   "keeperLoginEmailRequired": {
     "message": "Email is required."
@@ -18261,7 +18264,7 @@
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendTypes": {
-    "message": "Send types",
+    "message": "Send-tyypit",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "any": {
@@ -18271,7 +18274,7 @@
     "message": "This was filled in using claimed domains."
   },
   "more": {
-    "message": "More"
+    "message": "Lisää"
   },
   "unverifiedBankAccountNotSupportedForUpgrade": {
     "message": "Your bank account needs to be verified before it can be used for this upgrade. Please verify your bank account or choose a different payment method."
@@ -18342,7 +18345,7 @@
     "message": "Enter a description."
   },
   "button": {
-    "message": "Button"
+    "message": "Painike"
   },
   "showAfterEveryLogin": {
     "message": "Show after every login"
@@ -18355,14 +18358,14 @@
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendControlsPolicySwitchLabelV2": {
-    "message": "Enable Send",
+    "message": "Ota Send käyttöön",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "allow": {
-    "message": "Allow"
+    "message": "Salli"
   },
   "block": {
-    "message": "Block"
+    "message": "Estä"
   },
   "sendControlAccessOptions": {
     "message": "Access options"
@@ -18433,7 +18436,7 @@
     "message": "Clicked vault banner button"
   },
   "progressBar": {
-    "message": "Progress bar",
+    "message": "Edistymispalkki",
     "description": "This is the name of a page component that displays progress to the user. This string will be used to label the progress bar for a screenreader when multiple progress bars are on a page, like 'Progress bar 1' and 'Progress bar 2'."
   },
   "separateDomainsWithComma": {
@@ -18452,13 +18455,13 @@
     "message": "Date of birth"
   },
   "birthMonth": {
-    "message": "Birth month"
+    "message": "Syntymäkuukausi"
   },
   "birthDay": {
     "message": "Birth day"
   },
   "birthYear": {
-    "message": "Birth year"
+    "message": "Syntymävuosi"
   },
   "issuingCountry": {
     "message": "Issuing country"
@@ -18467,16 +18470,16 @@
     "message": "Issuing state / province"
   },
   "issueDate": {
-    "message": "Issue date"
+    "message": "Myöntämispäivä"
   },
   "issueMonth": {
-    "message": "Issue month"
+    "message": "Myöntämiskuukausi"
   },
   "issueDay": {
     "message": "Issue day"
   },
   "issueYear": {
-    "message": "Issue year"
+    "message": "Myöntämisvuosi"
   },
   "expirationDay": {
     "message": "Expiration day"
@@ -18488,7 +18491,7 @@
     "message": "License class"
   },
   "copy": {
-    "message": "Copy"
+    "message": "Kopioi"
   },
   "pamAccessRequestsTitle": {
     "message": "Access requests"
@@ -18530,10 +18533,10 @@
     "message": "You have no requests for access to sensitive credentials at the moment."
   },
   "pamColumnItem": {
-    "message": "Item"
+    "message": "Kohde"
   },
   "pamColumnWindow": {
-    "message": "Window"
+    "message": "Ikkuna"
   },
   "pamColumnRequestedWindow": {
     "message": "Requested window"
@@ -18542,7 +18545,7 @@
     "message": "Submitted"
   },
   "pamColumnStatus": {
-    "message": "Status"
+    "message": "Tila"
   },
   "pamColumnResolvedBy": {
     "message": "Resolved by"
@@ -18645,7 +18648,7 @@
     "message": "Requester"
   },
   "pamResolverUnknown": {
-    "message": "Unknown user"
+    "message": "Tuntematon käyttäjä"
   },
   "pamInboxInSharedFolder": {
     "message": "in $COLLECTION$",
@@ -18720,7 +18723,7 @@
     "message": "Extension length"
   },
   "pamExtendLeaseReasonLabel": {
-    "message": "Reason"
+    "message": "Syy"
   },
   "pamExtendLeaseSuccess": {
     "message": "Access extended."
@@ -18735,7 +18738,7 @@
     "message": "Approved"
   },
   "pamStatusActivated": {
-    "message": "Active"
+    "message": "Aktiivinen"
   },
   "pamStatusDenied": {
     "message": "Denied"
@@ -18792,7 +18795,7 @@
     "message": "Session ended"
   },
   "pamControlledAccessFilterActive": {
-    "message": "Active",
+    "message": "Aktiivinen",
     "description": "Controlled access filter option in the vault table: items with an active access session."
   },
   "pamControlledAccessFilterEndingSoon": {
@@ -18864,7 +18867,7 @@
     }
   },
   "pamAuditColumnEvent": {
-    "message": "Event"
+    "message": "Tapahtuma"
   },
   "pamAuditColumnActor": {
     "message": "Actor"
@@ -18873,10 +18876,10 @@
     "message": "Requester"
   },
   "pamAuditColumnItem": {
-    "message": "Item"
+    "message": "Kohde"
   },
   "pamAuditColumnDuration": {
-    "message": "Duration"
+    "message": "Kesto"
   },
   "pamAuditColumnDetail": {
     "message": "Detail"
@@ -18891,7 +18894,7 @@
     }
   },
   "pamAuditSystem": {
-    "message": "System"
+    "message": "Järjestelmä"
   },
   "pamAuditIncomplete": {
     "message": "Incomplete"
@@ -19029,7 +19032,7 @@
     "description": "Takes a requester back to the item to raise a fresh request, after theirs was denied or expired."
   },
   "pamWithdrawReasonLabel": {
-    "message": "Reason",
+    "message": "Syy",
     "description": "Label for the note an approver must give when withdrawing an approval."
   },
   "pamWithdrawReasonPlaceholder": {
@@ -19264,16 +19267,16 @@
     "message": "Request details"
   },
   "requestAccessModalStartDate": {
-    "message": "Start date"
+    "message": "Aloituspäivä"
   },
   "requestAccessModalStart": {
-    "message": "Start time"
+    "message": "Aloitusaika"
   },
   "requestAccessModalEndDate": {
-    "message": "End date"
+    "message": "Päättymispäivä"
   },
   "requestAccessModalEnd": {
-    "message": "End time"
+    "message": "Päättymisaika"
   },
   "requestAccessModalEndNotAfterStart": {
     "message": "End must be after the start."
@@ -19429,7 +19432,7 @@
     "message": "This request's window has ended and can no longer be decided."
   },
   "pamInboxDeny": {
-    "message": "Deny"
+    "message": "Estä"
   },
   "pamInboxDeniedToast": {
     "message": "Request denied"
@@ -19586,7 +19589,7 @@
     }
   },
   "pamInboxElapsedJustNow": {
-    "message": "Just now"
+    "message": "Juuri nyt"
   },
   "pamInboxElapsedMinutes": {
     "message": "$MINUTES$m ago",
@@ -19599,6 +19602,15 @@
   },
   "pamAccessRules": {
     "message": "Access rules"
+  },
+  "pamCoverageOverview": {
+    "message": "Overview"
+  },
+  "pamCoverageSubtitle": {
+    "message": "Review access rule coverage across shared folders and items, and close any gaps."
+  },
+  "pamCoverageLoading": {
+    "message": "Loading overview"
   },
   "pamSharedFolderRequiresRequest": {
     "message": "Items in this Shared folder require a request.",
@@ -19649,7 +19661,7 @@
     "message": "Edit access rule"
   },
   "pamAccessRuleName": {
-    "message": "Name"
+    "message": "Nimi"
   },
   "pamAccessRuleNamePlaceholder": {
     "message": "e.g. VPN + business hours"
@@ -19900,10 +19912,10 @@
     "message": "No access rules match your filters."
   },
   "pamAccessRuleBulkActivate": {
-    "message": "Activate"
+    "message": "Aktivoi"
   },
   "pamAccessRuleBulkDeactivate": {
-    "message": "Deactivate"
+    "message": "Deaktivoi"
   },
   "pamAccessRulesUpdated": {
     "message": "Access rules updated."
@@ -19975,7 +19987,7 @@
     "message": "Upgrade status"
   },
   "processing": {
-    "message": "Processing"
+    "message": "Käsitellään"
   },
   "managePlanInWebApp": {
     "message": "Manage plan in web app"
@@ -20033,7 +20045,7 @@
     "message": "Show me how"
   },
   "shareVerb": {
-    "message": "Share"
+    "message": "Jaa"
   },
   "peopleWhoCanView": {
     "message": "People who can view",
@@ -20200,7 +20212,7 @@
     "message": "Customize your view"
   },
   "showColumns": {
-    "message": "Show columns"
+    "message": "Näytä sarakkeet"
   },
   "resetToDefault": {
     "message": "Reset to default"
@@ -20245,7 +20257,7 @@
     "message": "Rotation schedule"
   },
   "pamRotationScheduleNone": {
-    "message": "None"
+    "message": "Ei mitään"
   },
   "pamRotationScheduleHourly": {
     "message": "Hourly"
@@ -20399,7 +20411,7 @@
     "message": "Repeat every"
   },
   "pamRotationScheduleIntervalUnitLabel": {
-    "message": "Unit"
+    "message": "Yksikkö"
   },
   "pamRotationScheduleIntervalUnitDays": {
     "message": "Days"
@@ -20423,13 +20435,13 @@
     "message": "New target system"
   },
   "pamTargetSystemTypeColumn": {
-    "message": "Type"
+    "message": "Tyyppi"
   },
   "pamTargetSystemManagedCredentialsColumn": {
     "message": "Managed credentials"
   },
   "pamTargetSystemNone": {
-    "message": "None"
+    "message": "Ei mitään"
   },
   "pamTargetSystemSessionTerminationNo": {
     "message": "Not supported"
@@ -20462,10 +20474,10 @@
     "message": "Edit target system"
   },
   "pamTargetSystemDeactivate": {
-    "message": "Deactivate"
+    "message": "Deaktivoi"
   },
   "pamTargetSystemActivate": {
-    "message": "Activate"
+    "message": "Aktivoi"
   },
   "pamTargetSystemActivationBlockedPendingSeal": {
     "message": "Finish setting up this target system before activating or deactivating it."
@@ -20507,7 +20519,7 @@
     "message": "No new rotations will start on this target system until you activate it. Rotations already in progress will finish, and pending ones are held."
   },
   "pamTargetSystemDeactivateConfirm": {
-    "message": "Deactivate"
+    "message": "Deaktivoi"
   },
   "pamTargetSystemDeactivateSuccess": {
     "message": "Target system deactivated."
@@ -20598,7 +20610,7 @@
     "message": "Copy system ID"
   },
   "pamTargetSystemNamePlaceholder": {
-    "message": "Enter a name"
+    "message": "Syötä nimi"
   },
   "pamTargetSystemMethodLabel": {
     "message": "Rotation method"
@@ -20688,7 +20700,7 @@
     "message": "Target systems"
   },
   "pamAccessConnectorConnection": {
-    "message": "Connection"
+    "message": "Yhteys"
   },
   "pamAccessConnectorLastSeen": {
     "message": "Last seen"
@@ -20757,10 +20769,10 @@
     }
   },
   "pamAccessConnectorDeactivate": {
-    "message": "Deactivate"
+    "message": "Deaktivoi"
   },
   "pamAccessConnectorActivate": {
-    "message": "Activate"
+    "message": "Aktivoi"
   },
   "pamAccessConnectorDeactivateDialogTitle": {
     "message": "Deactivate access connector"
@@ -20892,7 +20904,7 @@
     "message": "Credential"
   },
   "pamRotationConfigColumnItem": {
-    "message": "Item"
+    "message": "Kohde"
   },
   "pamRotationConfigColumnTargetSystem": {
     "message": "Target system"
@@ -20940,7 +20952,7 @@
     "message": "In progress"
   },
   "pamRotationNextNone": {
-    "message": "None"
+    "message": "Ei mitään"
   },
   "pamRotationRelativeMinutesAgo": {
     "message": "$COUNT$m ago",
@@ -21018,7 +21030,7 @@
     }
   },
   "pamRotationDetailNone": {
-    "message": "None"
+    "message": "Ei mitään"
   },
   "pamRotationDetailCalloutPaused": {
     "message": "Rotation is paused, so this credential won't rotate on its schedule or when someone's access ends."
@@ -21240,7 +21252,7 @@
     "message": "Couldn't remove from rotation. Try again."
   },
   "pamRotationConfigNeverRotated": {
-    "message": "Never"
+    "message": "Ei koskaan"
   },
   "pamRotationConfigHistoryEmptyTitle": {
     "message": "No rotations yet"
@@ -21348,7 +21360,7 @@
     "message": "Abandoned"
   },
   "pamRotationAttemptStatusUnknown": {
-    "message": "Unknown"
+    "message": "Tuntematon"
   },
   "pamRotationAttemptInProgress": {
     "message": "In progress"
@@ -21366,7 +21378,7 @@
     "message": "Indeterminate"
   },
   "pamRotationSyncStateUnknown": {
-    "message": "Unknown"
+    "message": "Tuntematon"
   },
   "pamRotationSessionTerminationNotRequested": {
     "message": "Session termination not requested"
@@ -21378,7 +21390,7 @@
     "message": "Session termination failed"
   },
   "pamRotationSessionTerminationUnknown": {
-    "message": "Unknown"
+    "message": "Tuntematon"
   },
   "pamRotationFailureCauseInsufficientRights": {
     "message": "The access connector's account is not allowed to change this password. Grant it permission to reset the target account's password, then rotate again."
@@ -21402,7 +21414,7 @@
     "message": "Rotation jobs, newest first"
   },
   "pamRotationHistoryDurationLabel": {
-    "message": "Duration"
+    "message": "Kesto"
   },
   "pamRotationHistoryColumnAttempt": {
     "message": "Attempt"
@@ -21581,7 +21593,7 @@
     }
   },
   "pamAccessConnectorAssignmentsNone": {
-    "message": "None",
+    "message": "Ei mitään",
     "description": "Shown in the target systems column when an access connector has no target systems assigned."
   },
   "pamRotationConfigNoActiveTargetSystems": {
@@ -21630,7 +21642,7 @@
     "message": "This target system has no connected access connector, so this credential won't rotate yet. You can still save it."
   },
   "pamRotationConfigAccountId": {
-    "message": "Account ID"
+    "message": "Tilin ID"
   },
   "pamRotationConfigAccountIdPlaceholder": {
     "message": "Enter an ID"
@@ -21771,7 +21783,7 @@
     "message": "Digits"
   },
   "pamTargetSystemPolicySymbolsOption": {
-    "message": "Symbols"
+    "message": "Symbolit"
   },
   "pamEventRequestedAccess": {
     "message": "Requested privileged access to item $ITEM$ (request $ID$).",
@@ -22066,6 +22078,12 @@
         "example": "12"
       }
     }
+  },
+  "onePasswordLoginSecretKeyAndPasswordDesc": {
+    "message": "Please enter your 1Password secret key and password."
+  },
+  "onePasswordLoginCodeDesc": {
+    "message": "Please enter the verification code below."
   },
   "removeMemberCountTitle": {
     "message": "Remove 1 member"
@@ -22502,5 +22520,11 @@
         "example": "12"
       }
     }
+  },
+  "hasPasskey": {
+    "message": "Has passkey"
+  },
+  "noPasskey": {
+    "message": "No passkey"
   }
 }

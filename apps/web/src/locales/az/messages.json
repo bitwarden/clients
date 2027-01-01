@@ -2371,7 +2371,7 @@
     "message": "Yenidən xoş gəlmisiniz"
   },
   "invalidPasskeyPleaseTryAgain": {
-    "message": "Yararsız keçid açarı. Lütfən yenidən sınayın."
+    "message": "Keçərsiz Keçid açarı. Lütfən yenidən sınayın."
   },
   "twoFactorForPasskeysNotSupportedOnClientUpdateToLogIn": {
     "message": "Keçid açarları üçün 2FA dəstəklənmir. Giriş etmək üçün tətbiqi güncəlləyin."
@@ -2582,7 +2582,7 @@
     "message": "E-poçt ünvanı lazımdır."
   },
   "invalidEmail": {
-    "message": "Yararsız e-poçt ünvanı."
+    "message": "Keçərsiz e-poçt ünvanı."
   },
   "masterPasswordRequired": {
     "message": "Ana parol lazımdır."
@@ -2653,10 +2653,10 @@
     }
   },
   "invalidMasterPassword": {
-    "message": "Yararsız ana parol"
+    "message": "Keçərsiz ana parol"
   },
   "invalidMasterPasswordConfirmEmailAndHost": {
-    "message": "Yararsız ana parol. E-poçtunuzun doğru olduğunu və hesabınızın $HOST$ üzərində yaradıldığını təsdiqləyin.",
+    "message": "Keçərsiz ana parol. E-poçtunuzun doğru olduğunu və hesabınızın $HOST$ üzərində yaradıldığını təsdiqləyin.",
     "placeholders": {
       "host": {
         "content": "$1",
@@ -2665,7 +2665,7 @@
     }
   },
   "invalidFilePassword": {
-    "message": "Yararsız fayl parolu, lütfən xaricə köçürmə faylını yaradarkən daxil etdiyiniz parolu istifadə edin."
+    "message": "Keçərsiz fayl parolu, lütfən xaricə köçürmə faylını yaradarkən daxil etdiyiniz parolu istifadə edin."
   },
   "lockNow": {
     "message": "İndi kilidlə"
@@ -2935,7 +2935,7 @@
     "message": "Geri qaytarma kodu"
   },
   "invalidRecoveryCode": {
-    "message": "Yararsız geri qaytarma kodu"
+    "message": "Keçərsiz geri qaytarma kodu"
   },
   "authenticatorAppTitle": {
     "message": "Kimlik doğrulayıcı tətbiqi"
@@ -3121,7 +3121,7 @@
     "message": "File parolu tələb olunur"
   },
   "filePasswordInvalid": {
-    "message": "Yararlı bir fayl parolu daxil edin."
+    "message": "Keçərli bir fayl parolu daxil edin."
   },
   "filePasswordInvalidV2": {
     "message": "Keçərsiz fayl parolu."
@@ -3227,7 +3227,7 @@
     "message": "Profili seç"
   },
   "kdbxPasswordInvalid": {
-    "message": "Yararlı bir parol daxil edin"
+    "message": "Keçərli bir parol daxil edin"
   },
   "importAccountMismatchError": {
     "message": "Bu fayl, yalnız xaricə köçürüldüyü hesabın daxilinə köçürülə bilər."
@@ -3251,7 +3251,7 @@
     "message": "Verilər düzgün format olunmayıb. Lütfən daxilə köçürmə faylınızı yoxlayıb yenidən sınayın."
   },
   "kdbxWrongFileType": {
-    "message": "Bu fayl yararlı KeePass veri bazası (.kdbx) deyil. Lütfən .kdbx faylını seçib yenidən sınayın."
+    "message": "Bu fayl keçərli KeePass veri bazası (.kdbx) deyil. Lütfən .kdbx faylını seçib yenidən sınayın."
   },
   "kdbxFileTooLarge": {
     "message": "Bu KeePass veri bazası daxilə köçürmək üçün çox böyükdür."
@@ -3895,6 +3895,9 @@
   "importUnassignedItemsRequireSharedFolder": {
     "message": "Faylda təyin edilməmiş elementlər var. Davam etmək üçün faylınızı paylaşılan qovluğa daşıyın."
   },
+  "importUnassignedItemsNoSharedFolder": {
+    "message": "File contains unassigned items. To proceed, create a shared folder or choose a different vault."
+  },
   "importIntoOrganization": {
     "message": "Elementlər $ORGANIZATION$ daxilinə köçürüləcək.",
     "placeholders": {
@@ -4103,16 +4106,16 @@
     "message": "E-poçt tələb olunur."
   },
   "lastPassLoginEmailInvalid": {
-    "message": "Yararlı bir e-poçt ünvanı daxil edin."
+    "message": "Keçərli bir e-poçt ünvanı daxil edin."
   },
   "lastPassLoginPasswordRequired": {
     "message": "Parol tələb olunur."
   },
   "lastPassLoginPasswordInvalid": {
-    "message": "Yararlı bir parol daxil edin"
+    "message": "Keçərli bir parol daxil edin"
   },
   "lastPassLoginCodeInvalid": {
-    "message": "Yararlı bir doğrulama kodu daxil edin."
+    "message": "Keçərli bir doğrulama kodu daxil edin."
   },
   "lastPassLoginPasswordDesc": {
     "message": "Lütfən LastPass ana parolunuzu daxil edin."
@@ -7449,7 +7452,7 @@
     "message": "Girişə rədd cavabı ver"
   },
   "thisRequestIsNoLongerValid": {
-    "message": "Bu tələb artıq yararsızdır."
+    "message": "Bu tələb artıq keçərsizdir."
   },
   "loginRequestApprovedForEmailOnDevice": {
     "message": "$DEVICE$ cihazında $EMAIL$ üçün giriş tələbi təsdiqləndi",
@@ -7507,7 +7510,7 @@
     "message": "Bax"
   },
   "invalidDateRange": {
-    "message": "Yararsız vaxt aralığı."
+    "message": "Keçərsiz vaxt aralığı."
   },
   "errorOccurred": {
     "message": "Bir xəta baş verdi."
@@ -7733,7 +7736,7 @@
     }
   },
   "openOrgInviteLinkNoLongerValid": {
-    "message": "Bu dəvət keçidi artıq yararlı deyil."
+    "message": "Bu dəvət keçidi artıq keçərli deyil."
   },
   "returnToLogin": {
     "message": "Girişə qayıt"
@@ -7868,13 +7871,13 @@
     "message": "Şifrləmə ayarlarınızı güncəlləyin"
   },
   "dataRecoveryRequiredDesc": {
-    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+    "message": "Şifrləmə ayarlarınızı güncəlləməzdən əvvəl seyfiniz diqqətinizi tələb edir. Problemi müəyyən etmək və həll etmək üçün diaqnostikanı çalışdırın."
   },
   "dataRecoveryRequiredWarning": {
-    "message": "Some of your data is in a state that prevents an upgrade at this time."
+    "message": "Verilərinizin bir hissəsi, hazırda yüksəltməni icra etməyə imkan verməyən vəziyyətdədir."
   },
   "runDiagnosticsAction": {
-    "message": "Run diagnostics"
+    "message": "Diaqnostikanı çalışdır"
   },
   "updateEncryptionSettingsDesc": {
     "message": "Tövsiyə edilən yeni şifrləmə ayarları, hesabınızın təhlükəsizliyini artıracaq. İndi güncəlləmək üçün ana parolunuzu daxil edin."
@@ -8255,7 +8258,7 @@
     "message": "Şifrləmə açarını güncəllədikdən sonra, hazırda istifadə etdiyiniz (mobil tətbiq və ya brauzer uzantıları kimi) bütün Bitwarden tətbiqlərində çıxış edib yenidən giriş etməlisiniz. Çıxış edib təkrar giriş etməmək (yeni şifrləmə açarının endirilməsi prosesi) verilərin zədələnməsi ilə nəticələnə bilər. Sizi avtomatik olaraq çıxış etməyə çalışacağıq, ancaq burada gecikmə ola bilər."
   },
   "updateEncryptionKeyAccountExportWarning": {
-    "message": "Məhdudiyyətli hesablara aid saxladığınız xaricə köçürmələr yararsız olacaq."
+    "message": "Məhdudiyyətli hesablara aid saxladığınız xaricə köçürmələr keçərsiz olacaq."
   },
   "legacyEncryptionUnsupported": {
     "message": "Köhnə şifrləmə artıq dəstəklənmir. Hesabınızı geri qaytarmaq üçün lütfən dəstəklə əlaqə saxlayın."
@@ -9848,7 +9851,7 @@
     "message": "İlkin URI uyuşma aşkarlaması"
   },
   "invalidUriMatchDefaultPolicySetting": {
-    "message": "Lütfən yararlı bir URI uyuşma aşkarlama seçənəyini seçin.",
+    "message": "Lütfən keçərli bir URI uyuşma aşkarlama seçənəyini seçin.",
     "description": "Error message displayed when a user attempts to save URI match detection policy settings with an invalid selection."
   },
   "fillAssistPolicy": {
@@ -9887,11 +9890,11 @@
     "message": "Özəl qaydalar barədə daha ətraflı"
   },
   "invalidFillAssistRulesUrl": {
-    "message": "Yararlı bir URL daxil edin",
+    "message": "Keçərli bir URL daxil edin",
     "description": "Error message displayed when a user attempts to save the fill assist policy with an invalid or missing rules URL."
   },
   "invalidFillAssistRulesUrlV2": {
-    "message": "Özəl qayda ayarı üçün yararlı bir URL daxil edin.",
+    "message": "Özəl qayda ayarı üçün keçərli bir URL daxil edin.",
     "description": "Error message displayed when a user attempts to save the fill assist policy with an invalid or missing rules URL."
   },
   "modifiedPolicyId": {
@@ -11171,10 +11174,10 @@
     "message": "Kimlik doğrulama ləğv edildi və ya çox uzun çəkdi. Lütfən yenidən sınayın."
   },
   "invalidVerificationCode": {
-    "message": "Yararsız doğrulama kodu"
+    "message": "Keçərsiz doğrulama kodu"
   },
   "invalidEmailOrVerificationCode": {
-    "message": "Yararsız e-poçt və ya doğrulama kodu"
+    "message": "Keçərsiz e-poçt və ya doğrulama kodu"
   },
   "keyConnectorDomain": {
     "message": "Key Connector domeni"
@@ -11318,7 +11321,7 @@
     "message": "Davam etsəniz, self-hosted serverinizdəki faktura sinxronlaşdırmanı təkrar qurmalı olacaqsınız."
   },
   "rotateBillingSyncTokenTitle": {
-    "message": "Faktura sinxr tokenini yeniləmək, əvvəlki tokeni yararsız edəcək."
+    "message": "Faktura sinxr tokenini yeniləmək, əvvəlki tokeni keçərsiz edəcək."
   },
   "selfHostedServer": {
     "message": "self-hosted"
@@ -11445,7 +11448,7 @@
     "message": "Varlıq Kimliyi bir URL deyilsə tələb olunur."
   },
   "offerNoLongerValid": {
-    "message": "Bu təklif artıq yararlı deyil. Daha çox məlumat üçün təşkilatınızın inzibatçısı ilə əlaqə saxlayın."
+    "message": "Bu təklif artıq keçərli deyil. Daha çox məlumat üçün təşkilatınızın inzibatçısı ilə əlaqə saxlayın."
   },
   "openIdOptionalCustomizations": {
     "message": "İxtiyari Özəlləşdirmələr"
@@ -11755,7 +11758,7 @@
     }
   },
   "forwarderInvalidToken": {
-    "message": "Yararsız $SERVICENAME$ API jetonu",
+    "message": "Keçərsiz $SERVICENAME$ API tokeni",
     "description": "Displayed when the user's API token is empty or rejected by the forwarding service.",
     "placeholders": {
       "servicename": {
@@ -11765,7 +11768,7 @@
     }
   },
   "forwarderInvalidTokenWithMessage": {
-    "message": "Yararsız $SERVICENAME$ API jetonu: $ERRORMESSAGE$",
+    "message": "Keçərsiz $SERVICENAME$ API tokeni: $ERRORMESSAGE$",
     "description": "Displayed when the user's API token is rejected by the forwarding service with an error message.",
     "placeholders": {
       "servicename": {
@@ -11813,7 +11816,7 @@
     }
   },
   "forwarderNoDomain": {
-    "message": "Yararsız $SERVICENAME$ domeni.",
+    "message": "Keçərsiz $SERVICENAME$ domeni.",
     "description": "Displayed when the domain is empty or domain authorization failed at the forwarding service.",
     "placeholders": {
       "servicename": {
@@ -11823,7 +11826,7 @@
     }
   },
   "forwarderNoUrl": {
-    "message": "Yararsız $SERVICENAME$ url-si.",
+    "message": "Keçərsiz $SERVICENAME$ url-si.",
     "description": "Displayed when the url of the forwarding service wasn't supplied.",
     "placeholders": {
       "servicename": {
@@ -11837,7 +11840,7 @@
     "description": "Displayed when a forwarder's base url fails to use https or targets a local/private network address."
   },
   "forwarderMalformedUrl": {
-    "message": "Yararlı bir URL daxil edin",
+    "message": "Keçərli bir URL daxil edin",
     "description": "Displayed when a forwarder's base url can't be parsed as a url at all."
   },
   "forwarderUnsafeUrlDialogTitle": {
@@ -12025,10 +12028,10 @@
     "message": "İli daxil edin."
   },
   "invalidDay": {
-    "message": "Yararlı bir gün daxil edin."
+    "message": "Keçərli bir gün daxil edin."
   },
   "invalidYear": {
-    "message": "Yararlı bir il daxil edin."
+    "message": "Keçərli bir il daxil edin."
   },
   "inputEmail": {
     "message": "Giriş, bir e-poçt ünvanı deyil."
@@ -12079,7 +12082,7 @@
     }
   },
   "multipleInputEmails": {
-    "message": "1 və ya daha çox e-poçt yararsızdır"
+    "message": "1 və ya daha çox e-poçt keçərsizdir"
   },
   "sendEmailsCharacterLimitReached": {
     "message": "E-poçt alıcı siyahısı 2500 xarakterdən çox ola bilməz. Davam etmək üçün bir və ya bir neçə alıcını xaric edin."
@@ -13116,7 +13119,7 @@
     "message": "Biometriklə kilidi aç"
   },
   "unlockWithPin": {
-    "message": "PIN ilə kilidi aç"
+    "message": "Kilidi PIN ilə aç"
   },
   "unlockWithMasterPassword": {
     "message": "Ana parollar kilidi aç"
@@ -15319,13 +15322,13 @@
     "message": "Güncəlllənən vergi məlumatı"
   },
   "billingInvalidTaxIdError": {
-    "message": "Yararsız vergi kimliyi, bunun xəta olduğunu düşünürsünüzsə, dəstək komandası ilə əlaqə saxlayın."
+    "message": "Keçərsiz vergi kimliyi, bunun xəta olduğunu düşünürsünüzsə, dəstək komandası ilə əlaqə saxlayın."
   },
   "billingTaxIdTypeInferenceError": {
     "message": "Vergi kimliyi nömrənizi doğrulaya bilmədik, bunun xəta olduğunu düşünürsünüzsə, dəstək komandası ilə əlaqə saxlayın."
   },
   "billingPreviewInvalidTaxIdError": {
-    "message": "Yararsız vergi kimliyi, bunun xəta olduğunu düşünürsünüzsə, dəstək komandası ilə əlaqə saxlayın."
+    "message": "Keçərsiz vergi kimliyi, bunun xəta olduğunu düşünürsünüzsə, dəstək komandası ilə əlaqə saxlayın."
   },
   "billingPreviewInvoiceError": {
     "message": "Faktura önizləməsi zamanı bir xəta baş verdi. Lütfən daha sonra yenidən sınayın."
@@ -16072,7 +16075,7 @@
     "message": "Üzv hesablarına sahiblik etmək üçün bir domen götürün. Domen götürmüş üzvlər üçün giriş zamanı SSO identifikatoru səhifəsi ötürüləcək və inzibatçılar bu domenə aid hesabları silə biləcək."
   },
   "invalidDomainNameClaimMessage": {
-    "message": "Giriş, yararlı bir format deyil. Format: mydomain.com. Alt domenlərin götürülməsi üçün ayrıca girişlər tələb olunur."
+    "message": "Giriş, keçərli bir format deyil. Format: mydomain.com. Alt domenlərin götürülməsi üçün ayrıca girişlər tələb olunur."
   },
   "domainClaimedEvent": {
     "message": "$DOMAIN$ götürüldü",
@@ -16195,7 +16198,7 @@
     "message": "Parolu daxil edin"
   },
   "invalidSshKey": {
-    "message": "SSH açarı yararsızdır"
+    "message": "SSH açarı keçərsizdir"
   },
   "sshKeyTypeUnsupported": {
     "message": "SSH açar növü dəstəklənmir"
@@ -17587,7 +17590,7 @@
     "message": "E-poçt qorunur"
   },
   "invalidSendPassword": {
-    "message": "Yararsız Send parolu"
+    "message": "Keçərsiz Send parolu"
   },
   "vaultWelcomeDialogTitle": {
     "message": "Buyurun! Bitwarden-ə xoş gəlmisiniz"
@@ -17661,7 +17664,7 @@
     "message": "Ödəniş üsulunuzu güncəlləyərkən xəta baş verdi."
   },
   "sendPasswordInvalidAskOwner": {
-    "message": "Yararsız parol. Bu \"Send\"ə erişmək üçün lazımi parolu göndərən şəxsdən istəyin.",
+    "message": "Keçərsiz parol. Bu \"Send\"ə erişmək üçün lazımi parolu göndərən şəxsdən istəyin.",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendExpiresOn": {
@@ -17907,7 +17910,7 @@
     "message": "Bu 1Password hesabı dəstəklənməyən daxil olma üsulu istifadə edir. Yenidən sınayın və ya fərqli bir daxilə köçürmə üsulu istifadə edin."
   },
   "enterValidEmailOrUseDifferentImportMethod": {
-    "message": "Yararlı bir e-poçt ünvanı daxil edin və ya fərqli bir daxilə köçürmə üsulu istifadə edin."
+    "message": "Keçərli bir e-poçt ünvanı daxil edin və ya fərqli bir daxilə köçürmə üsulu istifadə edin."
   },
   "onePasswordImportError": {
     "message": "Bir xəta baş verdi. Yenidən sınayın və ya fərqli bir daxilə köçürmə üsulu istifadə edin."
@@ -17916,13 +17919,13 @@
     "message": "E-poçt tələb olunur."
   },
   "enterValidEmailAddress": {
-    "message": "Yararlı e-poçt ünvanı daxil edin."
+    "message": "Keçərli e-poçt ünvanı daxil edin."
   },
   "signInAddressIsRequired": {
     "message": "Giriş ünvanı tələb olunur."
   },
   "enterValidSignInAddress": {
-    "message": "Yararlı bir giriş ünvanı daxil edin."
+    "message": "Keçərli bir giriş ünvanı daxil edin."
   },
   "onePasswordSignInAddressHint": {
     "message": "Bunu 1Password Fövqəladə hal dəstinizdə tapın."
@@ -17931,13 +17934,13 @@
     "message": "Gizli açar tələb olunur."
   },
   "enterValidSecretKey": {
-    "message": "Yararlı bir gizli açar daxil edin."
+    "message": "Keçərli bir gizli açar daxil edin."
   },
   "passwordIsRequired": {
     "message": "Parol tələb olunur."
   },
   "enterValidVerificationCode": {
-    "message": "Yararlı bir doğrulama kodu daxil edin."
+    "message": "Keçərli bir doğrulama kodu daxil edin."
   },
   "signInAddress": {
     "message": "Giriş ünvanı"
@@ -18192,7 +18195,7 @@
     "message": "E-poçt tələb olunur."
   },
   "keeperLoginEmailInvalid": {
-    "message": "Yararlı bir e-poçt ünvanı daxil edin."
+    "message": "Keçərli bir e-poçt ünvanı daxil edin."
   },
   "keeperLoginUnsupportedTwoFactor": {
     "message": "İki faktorlu kimlik doğrulama üsulu dəstəklənmir. Üsulu dəyişin və ya daxilə manual olaraq köçürün."
@@ -18201,7 +18204,7 @@
     "message": "Cihaz təsdiqləmə üsulu"
   },
   "keeperLoginCodeInvalid": {
-    "message": "Yararlı bir doğrulama kodu daxil edin."
+    "message": "Keçərli bir doğrulama kodu daxil edin."
   },
   "keeperLoginCodeResent": {
     "message": "Doğrulama kodu təkrar göndərildi"
@@ -18240,13 +18243,13 @@
     "message": "Parol tələb olunur."
   },
   "keeperLoginPasswordInvalid": {
-    "message": "Yararlı bir parol daxil edin."
+    "message": "Keçərli bir parol daxil edin."
   },
   "passcode": {
     "message": "Kod"
   },
   "multipleInputDomainsInvalid": {
-    "message": "Bir və ya daha çox domen yararsızdır"
+    "message": "Bir və ya daha çox domen keçərsizdir"
   },
   "domainNotAllowed": {
     "message": "Yalnız aşağıdakı domenlər daxildir: $DOMAINS$. Lütfən incələyib yenidən sınayın",
@@ -19459,10 +19462,10 @@
     }
   },
   "pamApprovalsEmptyDescription": {
-    "message": "You have no access requests to review and approve at the moment."
+    "message": "Hazırda incələmə və təsdiq gözləyən heç bir erişim tələbi yoxdur."
   },
   "pamApprovalsEmptyTitle": {
-    "message": "No requests need approval"
+    "message": "Təsdiqə ehtiyacı olan tələb yoxdur"
   },
   "pamInboxLoadFailed": {
     "message": "Gələn qutusu yüklənə bilmədi"
@@ -19599,6 +19602,15 @@
   },
   "pamAccessRules": {
     "message": "Erişim qaydaları"
+  },
+  "pamCoverageOverview": {
+    "message": "Overview"
+  },
+  "pamCoverageSubtitle": {
+    "message": "Review access rule coverage across shared folders and items, and close any gaps."
+  },
+  "pamCoverageLoading": {
+    "message": "Loading overview"
   },
   "pamSharedFolderRequiresRequest": {
     "message": "Bu Paylaşılan qovluqdakı elementlər üçün tələb göndərilməlidir.",
@@ -19954,7 +19966,7 @@
     "message": "Ən azı bir CIDR aralığı əlavə et."
   },
   "accessRuleIpAllowlistInvalidCidr": {
-    "message": "Yararlı bir CIDR aralığı daxil edin."
+    "message": "Keçərli bir CIDR aralığı daxil edin."
   },
   "accessRuleIpAllowlistDuplicateCidr": {
     "message": "Bu CIDR aralığı artıq əlavə olunub."
@@ -22067,6 +22079,12 @@
       }
     }
   },
+  "onePasswordLoginSecretKeyAndPasswordDesc": {
+    "message": "Please enter your 1Password secret key and password."
+  },
+  "onePasswordLoginCodeDesc": {
+    "message": "Please enter the verification code below."
+  },
   "removeMemberCountTitle": {
     "message": "1 üzvü çıxart"
   },
@@ -22502,5 +22520,11 @@
         "example": "12"
       }
     }
+  },
+  "hasPasskey": {
+    "message": "Has passkey"
+  },
+  "noPasskey": {
+    "message": "No passkey"
   }
 }

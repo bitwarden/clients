@@ -3895,6 +3895,9 @@
   "importUnassignedItemsRequireSharedFolder": {
     "message": "Файл содержит неназначенные элементы. Чтобы продолжить, переместите файл в общую папку."
   },
+  "importUnassignedItemsNoSharedFolder": {
+    "message": "Файл содержит неназначенные элементы. Чтобы продолжить, создайте общую папку или выберите другое хранилище."
+  },
   "importIntoOrganization": {
     "message": "Элементы будут импортированы в $ORGANIZATION$.",
     "placeholders": {
@@ -19471,7 +19474,7 @@
     "message": "Не удалось загрузить историю"
   },
   "pamHistoryRequestCount": {
-    "message": "Результатов: $COUNT$",
+    "message": "Запросов: $COUNT$",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -19599,6 +19602,15 @@
   },
   "pamAccessRules": {
     "message": "Правила доступа"
+  },
+  "pamCoverageOverview": {
+    "message": "Обзор"
+  },
+  "pamCoverageSubtitle": {
+    "message": "Проанализируйте охват правил доступа во всех общих папках и элементах и устраните все пробелы."
+  },
+  "pamCoverageLoading": {
+    "message": "Загрузка обзора"
   },
   "pamSharedFolderRequiresRequest": {
     "message": "Для доступа к элементам этой общей папки необходимо направить запрос.",
@@ -22067,6 +22079,12 @@
       }
     }
   },
+  "onePasswordLoginSecretKeyAndPasswordDesc": {
+    "message": "Введите секретный ключ и пароль 1Password."
+  },
+  "onePasswordLoginCodeDesc": {
+    "message": "Введите код подтверждения ниже."
+  },
   "removeMemberCountTitle": {
     "message": "Удалить 1 участника"
   },
@@ -22502,5 +22520,11 @@
         "example": "12"
       }
     }
+  },
+  "hasPasskey": {
+    "message": "Есть passkey"
+  },
+  "noPasskey": {
+    "message": "Нет passkey"
   }
 }

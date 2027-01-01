@@ -640,22 +640,22 @@
     "message": "刪除驗證器金鑰"
   },
   "deleteAuthenticatorKeyConfirmation": {
-    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+    "message": "驗證器金鑰將從您的登入項目中永久刪除。刪除後，將不再產生 TOTP 驗證碼。"
   },
   "totpCode": {
     "message": "TOTP 代碼"
   },
   "totpCodeInactive": {
-    "message": "TOTP code is inactive until you add an authenticator key."
+    "message": "新增驗證器金鑰後，TOTP 驗證碼才會啟用。"
   },
   "upgradeToUnlockBuiltInTotpCodes": {
-    "message": "Upgrade to unlock built-in TOTP codes."
+    "message": "升級以解鎖內建的 TOTP 驗證碼。"
   },
   "totpUpgradeTitle": {
     "message": "透過內建代碼加快登入"
   },
   "totpUpgradeDescription": {
-    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
+    "message": "Premium 可為密碼庫中的登入資料加入 TOTP 驗證碼，無須另外使用驗證器應用程式。"
   },
   "autofillOptions": {
     "message": "自動填入選項"
@@ -688,11 +688,11 @@
     }
   },
   "invalidAppPairing": {
-    "message": "Invalid app pairing",
+    "message": "無效的應用程式配對",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
   },
   "unsupportedAppPairing": {
-    "message": "Unsupported app pairing",
+    "message": "不支援的應用程式配對",
     "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
@@ -974,7 +974,7 @@
     "message": "資料夾名稱"
   },
   "nestFolderUnder": {
-    "message": "Nest folder under"
+    "message": "資料夾上層位置"
   },
   "nestFolderUnderNone": {
     "message": "無",
@@ -984,7 +984,7 @@
     "message": "資料夾名稱不可含有 / 。請移除 /。"
   },
   "folderNestingCalloutDesc": {
-    "message": "To nest a folder, choose its parent from the Nest folder under field. You no longer need to add a slash to the name."
+    "message": "若要建立巢狀資料夾，請在「資料夾上層位置」欄位中選擇上層資料夾。您不再需要在名稱中加入斜線。"
   },
   "deletedParentFolder": {
     "message": "$NAME$（已刪除）",
@@ -1533,10 +1533,10 @@
     "message": "附件"
   },
   "attachmentsUpgradeTitle": {
-    "message": "Store sensitive documents safely"
+    "message": "安全儲存敏感文件"
   },
   "attachmentsUpgradeDescription": {
-    "message": "Upload and attach your important documents to items in your vault."
+    "message": "上傳重要文件，並附加至密碼庫中的項目。"
   },
   "attachmentsUnlockIds": {
     "message": "護照及其他身分證明"
@@ -1913,10 +1913,10 @@
     "message": "選取列"
   },
   "selectionOptions": {
-    "message": "Selection options"
+    "message": "選取選項"
   },
   "selectCurrentPage": {
-    "message": "Select current page"
+    "message": "選取目前頁面"
   },
   "showingItemRange": {
     "message": "顯示第 $START$ - $END$ 項，共 $TOTAL$ 項",
@@ -3887,13 +3887,16 @@
     }
   },
   "importSharedFolderHint": {
-    "message": "Move everything to a parent folder, the nested folder structure will be maintained."
+    "message": "將所有內容移至上層資料夾，並保留巢狀資料夾結構。"
   },
   "importSharedFolderRequired": {
-    "message": "A shared folder is required."
+    "message": "必須選擇共享資料夾。"
   },
   "importUnassignedItemsRequireSharedFolder": {
-    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+    "message": "檔案包含未指派的項目。若要繼續，請將檔案移至共享資料夾。"
+  },
+  "importUnassignedItemsNoSharedFolder": {
+    "message": "檔案包含未指派項目。請建立共享資料夾或選擇另一個密碼庫以繼續。"
   },
   "importIntoOrganization": {
     "message": "項目將被匯入至 $ORGANIZATION$。",
@@ -3945,7 +3948,7 @@
     }
   },
   "importRestrictedTypeLogin": {
-    "message": "logins",
+    "message": "登入資料",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeSecureNote": {
@@ -4536,7 +4539,7 @@
     "message": "在登入時執行額外的步驟來保護您的帳戶。"
   },
   "twoFactorUpgradeTitle": {
-    "message": "Log in with your favorite 2FA provider"
+    "message": "使用您偏好的雙重驗證供應商登入"
   },
   "twoFactorUpgradeDescription": {
     "message": "連接 YubiKey 或 Duo 驗證碼以保護您的密碼庫。只有持金鑰的人才能進入。"
@@ -4857,22 +4860,22 @@
     "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
   },
   "reportsUpgradeTitle": {
-    "message": "Find and fix security risks with reports"
+    "message": "透過報告找出並修正安全風險"
   },
   "reportsUpgradeDescription": {
-    "message": "Health reports scan every item in your vault and flag what to fix."
+    "message": "健康狀態報告會掃描密碼庫中的每個項目，並標示需要修正的內容。"
   },
   "reportsUnlockWeakReusedExposed": {
-    "message": "Weak, reused, and exposed passwords"
+    "message": "強度不足、重複使用及已暴露的密碼"
   },
   "reportsUnlockUnsecureWebsites": {
-    "message": "Unsecure websites"
+    "message": "不安全的網站"
   },
   "reportsUnlockInactive2fa": {
-    "message": "Inactive two-step login"
+    "message": "未啟用兩步驟登入"
   },
   "reportsRunReport": {
-    "message": "Run report"
+    "message": "執行報告"
   },
   "orgsReportsDescV2": {
     "message": "點擊下方報表，找出並修補組織保管庫中的安全性缺口。",
@@ -5696,7 +5699,7 @@
     "message": "聯絡客服"
   },
   "contactSupportSentenceCase": {
-    "message": "Contact support"
+    "message": "聯絡支援團隊"
   },
   "updatedPaymentMethod": {
     "message": "已更新付款方式。"
@@ -5914,19 +5917,19 @@
     "message": "您的試用方案包含 Privileged Controls。"
   },
   "trialPrivilegedControlsThroughSales": {
-    "message": "Privileged Controls is available through the Bitwarden sales team and isn't included with this organization."
+    "message": "Privileged Controls 由 Bitwarden 銷售團隊提供，未包含在此組織中。"
   },
   "contactSales": {
     "message": "聯絡銷售團隊"
   },
   "privilegedControlsAddThroughSales": {
-    "message": "Privileged Controls is available through the Bitwarden sales team. Contact sales to add it to your organization."
+    "message": "Privileged Controls 由 Bitwarden 銷售團隊提供。請聯絡銷售團隊，將其新增至您的組織。"
   },
   "privilegedControlsChangeThroughSales": {
-    "message": "To change your Privileged Controls seats, contact sales."
+    "message": "若要變更 Privileged Controls 席位，請聯絡銷售團隊。"
   },
   "privilegedControlsSeatsInUse": {
-    "message": "$OCCUPIED$ of $TOTAL$ seats in use",
+    "message": "已使用 $OCCUPIED$ 個席位，共 $TOTAL$ 個",
     "placeholders": {
       "occupied": {
         "content": "$1",
@@ -6511,7 +6514,7 @@
     }
   },
   "sendDisabledByPolicy": {
-    "message": "Send$SENDID$ disabled by policy",
+    "message": "Send$SENDID$ 已依政策停用",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
     "placeholders": {
       "sendid": {
@@ -6521,7 +6524,7 @@
     }
   },
   "sendEnabledByPolicy": {
-    "message": "Send$SENDID$ enabled by policy",
+    "message": "Send$SENDID$ 已依政策啟用",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
     "placeholders": {
       "sendid": {
@@ -6531,7 +6534,7 @@
     }
   },
   "createdItemSend": {
-    "message": "Created item Send$SENDID$",
+    "message": "已建立項目 Send$SENDID$",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
     "placeholders": {
       "sendid": {
@@ -6541,7 +6544,7 @@
     }
   },
   "editedItemSend": {
-    "message": "Edited item Send$SENDID$",
+    "message": "已編輯項目 Send$SENDID$",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
     "placeholders": {
       "sendid": {
@@ -6551,7 +6554,7 @@
     }
   },
   "deletedItemSend": {
-    "message": "Deleted item Send$SENDID$",
+    "message": "已刪除項目 Send$SENDID$",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
     "placeholders": {
       "sendid": {
@@ -6561,7 +6564,7 @@
     }
   },
   "accessedItemSend": {
-    "message": "Accessed item Send$SENDID$ created by $ID$",
+    "message": "已存取由 $ID$ 建立的項目 Send$SENDID$",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
     "placeholders": {
       "sendid": {
@@ -6869,7 +6872,7 @@
     }
   },
   "addedSharedFolderId": {
-    "message": "Shared folder added $ID$.",
+    "message": "已新增共享資料夾 $ID$。",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7050,11 +7053,11 @@
     "message": "拒絕將項目移轉至組織"
   },
   "revocationReasonByAdmin": {
-    "message": "By admin",
+    "message": "由管理員撤銷",
     "description": "Status filter option for revoked members whose access an admin revoked."
   },
   "revocationReasonNotRecorded": {
-    "message": "No reason recorded",
+    "message": "未記錄原因",
     "description": "Status filter option for revoked members with no revocation reason on record."
   },
   "revokedUserIdTwoFactorNonCompliance": {
@@ -7295,7 +7298,7 @@
     }
   },
   "unlinkedOrganizationId": {
-    "message": "Unlinked organization $ID$.",
+    "message": "已取消連結組織 $ID$。",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7304,7 +7307,7 @@
     }
   },
   "unlinkedOrganizationIdWithName": {
-    "message": "Unlinked $ORGNAME$ vault $ID$.",
+    "message": "已取消連結 $ORGNAME$ 密碼庫 $ID$。",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7339,7 +7342,7 @@
     }
   },
   "acceptedInvitationUserId": {
-    "message": "User $ID$ accepted invitation.",
+    "message": "使用者 $ID$ 已接受邀請。",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7348,7 +7351,7 @@
     }
   },
   "editedOrganizationIdName": {
-    "message": "Edited organization $ID$ name.",
+    "message": "已編輯組織 $ID$ 的名稱。",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7357,7 +7360,7 @@
     }
   },
   "editedOrganizationIdNameWithName": {
-    "message": "Edited organization $ORGNAME$ ($ID$) name.",
+    "message": "已編輯組織 $ORGNAME$（$ID$）的名稱。",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7370,7 +7373,7 @@
     }
   },
   "changedSeatsForOrganizationId": {
-    "message": "Changed seats for organization $ID$.",
+    "message": "已變更組織 $ID$ 的席位。",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7379,7 +7382,7 @@
     }
   },
   "changedSeatsForOrganizationIdWithName": {
-    "message": "Changed seats for organization $ORGNAME$ ($ID$).",
+    "message": "已變更組織 $ORGNAME$（$ID$）的席位。",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7868,13 +7871,13 @@
     "message": "更新您的加密設定"
   },
   "dataRecoveryRequiredDesc": {
-    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+    "message": "您的密碼庫需要先處理問題，才能更新加密設定。請執行診斷以找出並修復問題。"
   },
   "dataRecoveryRequiredWarning": {
-    "message": "Some of your data is in a state that prevents an upgrade at this time."
+    "message": "您的部分資料目前處於無法升級的狀態。"
   },
   "runDiagnosticsAction": {
-    "message": "Run diagnostics"
+    "message": "執行診斷"
   },
   "updateEncryptionSettingsDesc": {
     "message": "新的建議加密設定將提升您的帳戶安全性。請輸入主密碼以立即更新。"
@@ -8029,22 +8032,22 @@
     "message": "為您的機密管理員訂閲設定席位限制。達到此限制後，就無法邀請新成員。"
   },
   "limitPrivilegedControlsSubscriptionDesc": {
-    "message": "Set a seat limit for your Privileged Controls subscription. Once this limit is reached, you will not be able to grant members Privileged Controls access."
+    "message": "為您的 Privileged Controls 訂閱設定席位限制。達到此限制後，您將無法授予成員 Privileged Controls 存取權限。"
   },
   "removePrivilegedControls": {
-    "message": "Remove Privileged Controls",
+    "message": "移除 Privileged Controls",
     "description": "Label of the danger button on the organization subscription page and title of its confirmation dialog, both for removing the Privileged Controls subscription. 'Privileged Controls' is a product name and should not be translated."
   },
   "removePrivilegedControlsConfirmation": {
-    "message": "Every user in your organization will lose access to Privileged Controls. Are you sure you want to continue?",
+    "message": "組織中的所有使用者都將失去 Privileged Controls 的存取權限。確定要繼續嗎？",
     "description": "Body of the warning dialog shown before the Privileged Controls subscription is removed from the organization. 'Privileged Controls' is a product name and should not be translated."
   },
   "privilegedControlsRemoved": {
-    "message": "Privileged Controls removed",
+    "message": "已移除 Privileged Controls",
     "description": "Success toast shown after the Privileged Controls subscription has been removed from the organization. 'Privileged Controls' is a product name and should not be translated."
   },
   "maximumSeatsCount": {
-    "message": "Maximum $COUNT$ seats",
+    "message": "最多 $COUNT$ 個席位",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -8543,7 +8546,7 @@
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
   },
   "noActionsAvailable": {
-    "message": "No actions available"
+    "message": "沒有可用的動作"
   },
   "recommended": {
     "message": "建議"
@@ -9100,7 +9103,7 @@
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "createSendV2": {
-    "message": "創建 Send",
+    "message": "建立 Send",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "editSend": {
@@ -9171,7 +9174,7 @@
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "deleteSendConfirmation": {
-    "message": "Are you sure you want to delete this Send?",
+    "message": "確定要刪除此 Send 嗎？",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "deletionDate": {
@@ -9224,7 +9227,7 @@
     "message": "已移除密碼或電子郵件驗證"
   },
   "removeAuthConfirmation": {
-    "message": "Are you sure you want to remove the password or email verification requirement from this Send?"
+    "message": "確定要移除此 Send 的密碼或電子郵件驗證要求嗎？"
   },
   "removePassword": {
     "message": "移除密碼"
@@ -9239,11 +9242,11 @@
     "message": "已移除電子郵件驗證"
   },
   "removeSendPasswordConfirmation": {
-    "message": "Are you sure you want to remove the password requirement from this Send?",
+    "message": "確定要移除此 Send 的密碼要求嗎？",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "removeSendEmailVerificationConfirmation": {
-    "message": "Are you sure you want to remove the email verification requirement from this Send?",
+    "message": "確定要移除此 Send 的電子郵件驗證要求嗎？",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "allSends": {
@@ -9751,10 +9754,10 @@
     "message": "包含 Ctrl、Alt、或 Win 鍵及最少 1 個字母。"
   },
   "alwaysAskBeforeFilling": {
-    "message": "Always ask before filling"
+    "message": "填入前一律詢問"
   },
   "alwaysAskBeforeFillingDesc": {
-    "message": "Always show members a confirmation prompt when the desktop shortcut is entered."
+    "message": "輸入桌面快速鍵時，一律向成員顯示確認提示。"
   },
   "invalidShortcut": {
     "message": "無效快速鍵"
@@ -9910,7 +9913,7 @@
     "message": "估計稅額"
   },
   "prorationChargeMayDiffer": {
-    "message": "Your final charge may differ slightly, since proration is calculated up to the moment you submit."
+    "message": "由於費用會按比例計算至您送出的當下，最終金額可能略有不同。"
   },
   "subtotal": {
     "message": "小計"
@@ -12103,7 +12106,7 @@
     }
   },
   "tooManyEmailsForRemainingSeatsWhileBlocked": {
-    "message": "Only $COUNT$ seats left. Remove some email addresses, or contact support to add seats.",
+    "message": "僅剩 $COUNT$ 個席位。請移除部分電子郵件地址，或聯絡支援團隊以新增席位。",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -12960,7 +12963,7 @@
     "message": "待確認"
   },
   "membersNeedConfirmation": {
-    "message": "$COUNT$ members need confirmation",
+    "message": "$COUNT$ 位成員需要確認",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -12969,7 +12972,7 @@
     }
   },
   "memberNeedsConfirmation": {
-    "message": "1 member needs confirmation"
+    "message": "1 位成員需要確認"
   },
   "memberRole": {
     "message": "成員角色"
@@ -13209,44 +13212,44 @@
     "message": "此使用者可以存取 Secrets Manager"
   },
   "products": {
-    "message": "Products"
+    "message": "產品"
   },
   "privilegedControls": {
     "message": "特殊權限控制",
     "description": "'Privileged Controls' is a product name and should not be translated."
   },
   "privilegedControlsPurchaseDesc": {
-    "message": "Quickly and easily protect your privileged and business-critical accounts with this add-on for Bitwarden Password Manager.",
+    "message": "使用此 Bitwarden Password Manager 附加元件，快速輕鬆地保護特殊權限帳戶與業務關鍵帳戶。",
     "description": "'Bitwarden Password Manager' is a product name and should not be translated."
   },
   "privilegedControlsFeatureCredentialLeasing": {
-    "message": "Credential leasing"
+    "message": "憑證租用"
   },
   "privilegedControlsFeatureAccessRules": {
-    "message": "Advanced access rules"
+    "message": "進階存取規則"
   },
   "privilegedControlsFeatureRotation": {
-    "message": "Automated password rotation"
+    "message": "自動密碼輪替"
   },
   "privilegedControlsFeatureAuditLog": {
-    "message": "Compliance-ready audit logs"
+    "message": "符合法規要求的稽核記錄"
   },
   "privilegedControlsFeatureGovernanceDashboard": {
-    "message": "Governance dashboard"
+    "message": "治理儀表板"
   },
   "addPrivilegedControls": {
-    "message": "Add Privileged Controls",
+    "message": "新增 Privileged Controls",
     "description": "'Privileged Controls' is a product name and should not be translated."
   },
   "seatLimit": {
-    "message": "Seat limit",
+    "message": "席位限制",
     "description": "Upper limit of seats to allow through autoscaling"
   },
   "whatsIncluded": {
     "message": "包含了什麼"
   },
   "pricePerMember": {
-    "message": "$COST$ per member",
+    "message": "每位成員 $COST$",
     "placeholders": {
       "cost": {
         "content": "$1",
@@ -13255,7 +13258,7 @@
     }
   },
   "privilegedControlsSeatsAbovePasswordManagerSeats": {
-    "message": "Seats can't be more than your Password Manager seats ($COUNT$).",
+    "message": "席位數不可超過您的 Password Manager 席位數（$COUNT$）。",
     "description": "'Password Manager' is a product name and should not be translated.",
     "placeholders": {
       "count": {
@@ -13265,7 +13268,7 @@
     }
   },
   "privilegedControlsSeatLimitAbovePasswordManagerSeats": {
-    "message": "Seat limit can't be more than your Password Manager seats ($COUNT$).",
+    "message": "席位限制不可超過您的 Password Manager 席位數（$COUNT$）。",
     "description": "'Password Manager' is a product name and should not be translated.",
     "placeholders": {
       "count": {
@@ -13275,7 +13278,7 @@
     }
   },
   "privilegedControlsSeatLimitAbovePasswordManagerSeatLimit": {
-    "message": "Seat limit can't be more than your Password Manager seat limit ($COUNT$).",
+    "message": "席位限制不可超過您的 Password Manager 席位限制（$COUNT$）。",
     "description": "'Password Manager' is a product name and should not be translated.",
     "placeholders": {
       "count": {
@@ -13285,14 +13288,14 @@
     }
   },
   "privilegedControlsSeatLimitDesc": {
-    "message": "Set a seat limit for your Privileged Controls subscription. Once this limit is reached, you won't be able to give more members access to Privileged Controls.",
+    "message": "為您的 Privileged Controls 訂閱設定席位限制。達到此限制後，您將無法再授予更多成員 Privileged Controls 的存取權限。",
     "description": "'Privileged Controls' is a product name and should not be translated."
   },
   "privilegedControlsSeatLimitNotAboveSeats": {
-    "message": "Seat limit must be greater than the number of seats."
+    "message": "席位限制必須大於席位數。"
   },
   "privilegedControlsPurchased": {
-    "message": "Subscription updated. You now have Privileged Controls.",
+    "message": "訂閱已更新。您現在擁有 Privileged Controls。",
     "description": "'Privileged Controls' is a product name and should not be translated."
   },
   "privilegedControlsAccessDescription": {
@@ -13832,7 +13835,7 @@
     }
   },
   "noActionsForMember": {
-    "message": "No actions for $NAME$",
+    "message": "沒有可對 $NAME$ 執行的動作",
     "placeholders": {
       "name": {
         "content": "$1",
@@ -13844,7 +13847,7 @@
     "message": "當重設此成員的密碼或兩步驟登入時，系統會通知該成員並將其登出。"
   },
   "recoverAccountRemovesFromOtherOrganizations": {
-    "message": "Recovering this account removes the user from their other organizations, except those they solely own."
+    "message": "復原此帳戶會將使用者從其他組織中移除，但不包括由其單獨擁有的組織。"
   },
   "accountRecoveryPolicyWarningV2": {
     "message": "現有使用主密碼的帳戶，需先由成員自行註冊後，管理員才能恢復其帳戶。"
@@ -14045,7 +14048,7 @@
     "message": "邀請使用者"
   },
   "secretsManagerPurchaseDesc": {
-    "message": "Enable your engineering and DevOps teams to centrally store, manage, and deploy secrets throughout the software development lifecycle."
+    "message": "讓您的工程與 DevOps 團隊能在整個軟體開發生命週期中，集中儲存、管理及部署祕密。"
   },
   "unlimitedSecrets": {
     "message": "無限數量的機密"
@@ -14081,7 +14084,7 @@
     }
   },
   "addSecretsManager": {
-    "message": "Add Secrets Manager",
+    "message": "新增 Secrets Manager",
     "description": "'Secrets Manager' is a product name and should not be translated."
   },
   "addSecretsManagerUpgradeDesc": {
@@ -16453,25 +16456,25 @@
     "description": "Verb"
   },
   "archiveUpgradeTitle": {
-    "message": "Declutter your vault with Archive"
+    "message": "使用封存功能整理您的密碼庫"
   },
   "archiveUpgradeDescription": {
-    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
+    "message": "將您不想在搜尋結果或自動填入建議中看到的項目收起來，但不會永久失去它們。"
   },
   "fileSendUpgradeTitle": {
-    "message": "Send sensitive files without the risk"
+    "message": "安心傳送敏感檔案，避免風險"
   },
   "fileSendUpgradeDescription": {
-    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments."
+    "message": "安全傳送報稅資料、合約及身分證件等檔案，不必使用有風險的電子郵件附件。"
   },
   "fileSendUnlockEncrypted": {
-    "message": "End-to-end encrypted"
+    "message": "端對端加密"
   },
   "fileSendUnlockExpiringLinks": {
-    "message": "Auto-expiring links"
+    "message": "自動到期的連結"
   },
   "fileSendUnlockSize": {
-    "message": "Send files up to 500 MB"
+    "message": "傳送最大 500 MB 的檔案"
   },
   "unArchive": {
     "message": "取消封存"
@@ -16551,7 +16554,7 @@
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsTitleNoItemsV2": {
-    "message": "You have no Sends",
+    "message": "您沒有任何 Send",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsBodyNoItems": {
@@ -16986,22 +16989,22 @@
     "message": "不限分享—自訂誰能看到哪些內容"
   },
   "builtInVerificationCodes": {
-    "message": "Built-in verification codes"
+    "message": "內建驗證碼"
   },
   "reportsOnRiskyPasswords": {
-    "message": "Reports on risky passwords"
+    "message": "風險密碼報告"
   },
   "secureFileStorageAndSharing": {
-    "message": "Secure file storage and sharing"
+    "message": "安全的檔案儲存與分享"
   },
   "prioritySupport247": {
-    "message": "24/7 priority support"
+    "message": "全年無休的優先支援"
   },
   "premiumAccountsV2": {
-    "message": "6 Premium accounts"
+    "message": "6 個 Premium 帳戶"
   },
   "familiesUnlimitedSharingWithMembers": {
-    "message": "Unlimited sharing with family members"
+    "message": "與家庭成員無限分享"
   },
   "familiesUnlimitedCollections": {
     "message": "不限家庭集合數量"
@@ -17097,7 +17100,7 @@
     "message": "升級進階版解鎖更多安全功能，或使用家庭方案開始分享項目"
   },
   "individualUpgradeDescriptionMessageV2": {
-    "message": "Unlock more security features with Premium, or start sharing items with Families."
+    "message": "升級至 Premium 以解鎖更多安全功能，或使用 Families 開始分享項目。"
   },
   "individualUpgradeTaxInformationMessage": {
     "message": "價格不含稅，並以年繳計費。"
@@ -17115,7 +17118,7 @@
     "message": "立即升級"
   },
   "getAdvancedOnlineSecurityWithBitwardenPremiumCapitalized": {
-    "message": "Get advanced online security with Bitwarden Premium."
+    "message": "升級至 Bitwarden Premium，獲得進階線上安全防護。"
   },
   "formWillCreateNewFamiliesOrgMessage": {
     "message": "填寫此表單將建立新的家庭組織。你可以從管理主控台升級你的免費組織。"
@@ -17384,7 +17387,7 @@
     "message": "我要如何管理我的密碼庫？"
   },
   "transferYourItemsToOrganizationTitle": {
-    "message": "Transfer your items to $ORGANIZATION$",
+    "message": "將您的項目轉移至 $ORGANIZATION$",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -17393,7 +17396,7 @@
     }
   },
   "transferItemsToOrganizationRequiredDescription": {
-    "message": "$ORGANIZATION$ now requires all member items to be owned by the organization. Your personal items will move to a folder called My items that only you can see.",
+    "message": "$ORGANIZATION$ 現在要求所有成員項目皆由組織擁有。您的個人項目將移至名為「我的項目」的資料夾，且僅您可見。",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -17904,7 +17907,7 @@
     "message": "僅支援使用密碼登入。請再試一次，或使用其他匯入方式。"
   },
   "onePasswordUnsupportedSignIn": {
-    "message": "This 1Password account uses a sign-in method that is not supported. Try again or use a different import method."
+    "message": "此 1Password 帳戶使用不支援的登入方式。請再試一次，或使用其他匯入方式。"
   },
   "enterValidEmailOrUseDifferentImportMethod": {
     "message": "請輸入有效的電子郵件地址，或使用其他匯入方式。"
@@ -17925,7 +17928,7 @@
     "message": "請輸入有效的登入網址。"
   },
   "onePasswordSignInAddressHint": {
-    "message": "Find this in your 1Password Emergency Kit."
+    "message": "您可以在 1Password Emergency Kit 中找到此資訊。"
   },
   "secretKeyIsRequired": {
     "message": "必須輸入秘密金鑰。"
@@ -17949,7 +17952,7 @@
     "message": "輸入您用來登入 1Password 的電子郵件地址"
   },
   "onePasswordEmailHintPasswordLoginOnly": {
-    "message": "Enter the email you use to log in to 1Password. Only login with password is supported."
+    "message": "輸入您用來登入 1Password 的電子郵件地址。僅支援使用密碼登入。"
   },
   "secretKey": {
     "message": "金鑰"
@@ -17961,28 +17964,28 @@
     "message": "您的帳號已受金鑰及密碼保護。您需要輸入兩者才能繼續。"
   },
   "onePasswordSsoLogInTitle": {
-    "message": "Log in with SSO"
+    "message": "使用 SSO 登入"
   },
   "onePasswordSsoSwitchToSignInPage": {
-    "message": "Switch to the SSO sign-in page to finish importing into Bitwarden."
+    "message": "切換至 SSO 登入頁面，以完成匯入 Bitwarden。"
   },
   "onePasswordSsoEncryptionKeyTransfer": {
-    "message": "Encryption key transfer"
+    "message": "加密金鑰轉移"
   },
   "onePasswordSsoVerifyInPendingSignIns": {
-    "message": "Log in to 1Password and navigate to Pending Sign-ins to verify this request."
+    "message": "登入 1Password 並前往「Pending Sign-ins」以驗證此要求。"
   },
   "onePasswordSsoCodeDidNotWork": {
-    "message": "That code didn't work. Check your other device for a new one."
+    "message": "該驗證碼無效。請查看您的其他裝置以取得新的驗證碼。"
   },
   "onePasswordSsoSignInClosed": {
-    "message": "The SSO sign-in page was closed before you finished signing in. Try again to continue importing."
+    "message": "SSO 登入頁面在您完成登入前已關閉。請再試一次以繼續匯入。"
   },
   "onePasswordSsoDeviceDenied": {
-    "message": "This device was not approved on your other device. Try again or use a different import method."
+    "message": "您的其他裝置未核准此裝置。請再試一次，或使用其他匯入方式。"
   },
   "onePasswordSsoTooManyWrongCodes": {
-    "message": "Too many incorrect verification codes. Try again or use a different import method."
+    "message": "驗證碼錯誤次數過多。請再試一次，或使用其他匯入方式。"
   },
   "keeperEmail": {
     "message": "Keeper 電子郵件"
@@ -18440,7 +18443,7 @@
     "message": "請以逗號分隔網域"
   },
   "errorImportingMyItemsMultiCollectionV2": {
-    "message": "You cannot import items into My items that are part of multiple collections"
+    "message": "您無法將屬於多個收藏集的項目匯入「我的項目」"
   },
   "searchDriversLicense": {
     "message": "搜尋駕照"
@@ -18506,13 +18509,13 @@
     "message": "歷史記錄"
   },
   "pamMyRequestsLoaded": {
-    "message": "Requests loaded"
+    "message": "已載入要求"
   },
   "pamMyRequestsLoadError": {
     "message": "無法載入您的要求"
   },
   "pamStatusInUse": {
-    "message": "In use",
+    "message": "使用中",
     "description": "Status filter option on Access requests > My requests, selecting the rows whose access the requester currently holds. The row's own badge counts the time left rather than repeating this word."
   },
   "pamStatusEndingSoon": {
@@ -18520,7 +18523,7 @@
     "description": "Status filter option on Access requests > My requests, selecting active access within five minutes of lapsing, the same threshold at which the access badge escalates."
   },
   "pamNoSharedFoldersToFilter": {
-    "message": "No shared folders to filter by",
+    "message": "沒有可供篩選的共享資料夾",
     "description": "Tooltip on the disabled Shared folders filter on Access requests > My requests. Unlike the Status filter, this chip's options come from the rows themselves, so it has nothing to offer when the requester holds no access in any shared folder."
   },
   "pamMyRequestsEmptyTitle": {
@@ -18711,7 +18714,7 @@
     "message": "存取已結束。"
   },
   "pamExtendLeaseButtonV2": {
-    "message": "Extend access"
+    "message": "延長存取"
   },
   "pamExtendLeaseDialogTitle": {
     "message": "延長存取時間"
@@ -18803,7 +18806,7 @@
     "message": "要求者已結束存取"
   },
   "pamAuditKindAccessRevokedByApprover": {
-    "message": "Access revoked by approver"
+    "message": "核准者已撤銷存取權限"
   },
   "pamAuditLoadError": {
     "message": "無法載入稽核軌跡"
@@ -18897,7 +18900,7 @@
     "message": "未完成"
   },
   "pamAuditOutcomeUnconfirmedTooltip": {
-    "message": "This action was recorded but its outcome was never confirmed. It may have failed or been interrupted."
+    "message": "此動作已記錄，但從未確認結果。動作可能已失敗或中斷。"
   },
   "pamAuditKindRequestSubmitted": {
     "message": "請求進入"
@@ -18939,7 +18942,7 @@
     "message": "憑證存取遭到拒絕"
   },
   "pamAuditKindCredentialUngated": {
-    "message": "Controlled access bypassed"
+    "message": "已略過受控存取"
   },
   "pamAuditKindVaultExported": {
     "message": "已匯出密碼庫"
@@ -18975,7 +18978,7 @@
     "message": "要求詳細資料"
   },
   "pamAccessRequestDetailsHeading": {
-    "message": "Details",
+    "message": "詳細資料",
     "description": "Heading over the request's own fields in the access request dialog."
   },
   "pamAccessRequestLeaseTitle": {
@@ -18985,23 +18988,23 @@
     "message": "決定記錄"
   },
   "pamAccessRequestDecisionHeading": {
-    "message": "Decision",
+    "message": "決定",
     "description": "Heading over who decided a request and when, in the access request dialog."
   },
   "pamDecisionApprovedBy": {
-    "message": "Approved by",
+    "message": "核准者",
     "description": "Label for who approved an access request."
   },
   "pamDecisionDeniedBy": {
-    "message": "Denied by",
+    "message": "拒絕者",
     "description": "Label for who denied an access request."
   },
   "pamDecisionRevokedBy": {
-    "message": "Revoked by",
+    "message": "撤銷者",
     "description": "Label for who revoked an approved access request or withdrew its approval."
   },
   "pamDecisionEndedBy": {
-    "message": "Ended by",
+    "message": "結束者",
     "description": "Label for the requester who ended their own access."
   },
   "pamDecisionEmail": {
@@ -19009,7 +19012,7 @@
     "description": "Label for the deciding approver's email address."
   },
   "pamDecisionComment": {
-    "message": "Decision comment",
+    "message": "決定留言",
     "description": "Label for the note an approver left with their decision."
   },
   "pamStartSessionButton": {
@@ -19033,11 +19036,11 @@
     "description": "Label for the note an approver must give when withdrawing an approval."
   },
   "pamWithdrawReasonPlaceholder": {
-    "message": "Shown to the requester in their decision log.",
+    "message": "要求者可在其決定記錄中看到此內容。",
     "description": "Placeholder for the withdrawal reason field."
   },
   "pamWithdrawReasonHint": {
-    "message": "Keep it brief. The requester reads this directly.",
+    "message": "請簡短說明。要求者會直接看到此內容。",
     "description": "Hint under the withdrawal reason field."
   },
   "pamAccessRequestNotFound": {
@@ -19050,7 +19053,7 @@
     "message": "無法載入此存取要求。"
   },
   "pamActiveLeaseBannerTitleV2": {
-    "message": "Access active • $DURATION$ left",
+    "message": "存取有效 • 剩餘 $DURATION$",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -19059,7 +19062,7 @@
     }
   },
   "pamActiveLeaseBannerEndingSoonTitleV2": {
-    "message": "Ending soon • $DURATION$ left",
+    "message": "即將結束 • 剩餘 $DURATION$",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -19083,45 +19086,45 @@
     }
   },
   "pamPrivilegedCredentialsHeading": {
-    "message": "Privileged credentials"
+    "message": "特殊權限憑證"
   },
   "pamLicenseNeededTooltip": {
-    "message": "Privileged Controls license needed",
+    "message": "需要 Privileged Controls 授權",
     "description": "Tooltip on the disabled Request access button of a member without a Privileged Controls license. 'Privileged Controls' is a product name and should not be translated."
   },
   "pamRequestToUse": {
     "message": "請求使用"
   },
   "pamEndedBannerHeading": {
-    "message": "Your access has ended"
+    "message": "您的存取已結束"
   },
   "pamEndedBannerBody": {
-    "message": "The lease for this credential expired. This credential will be rotated now that your access has ended."
+    "message": "此憑證的租用已到期。由於您的存取已結束，此憑證即將進行輪替。"
   },
   "pamUnavailableBannerHeading": {
-    "message": "You can't request access right now"
+    "message": "您目前無法要求存取"
   },
   "pamUnavailableBannerBody": {
-    "message": "This credential's access rule doesn't allow requests from your current network or at this time."
+    "message": "此憑證的存取規則不允許從您目前的網路或在此時段提出要求。"
   },
   "pamSlotTakenHeading": {
-    "message": "Someone else is using this credential",
+    "message": "其他人正在使用此憑證",
     "description": "Heading on a privileged item while another member has access and the access rule allows only one member at a time."
   },
   "pamSlotTakenRequestBody": {
-    "message": "You can request access, but it won't reserve this credential for you."
+    "message": "您可以要求存取，但這不會為您保留此憑證。"
   },
   "pamSlotTakenStartBody": {
-    "message": "You can start access once they're done."
+    "message": "對方使用完畢後，您即可開始存取。"
   },
   "pamSlotTakenRequestLaterBody": {
-    "message": "You can request access once they're done."
+    "message": "對方使用完畢後，您即可要求存取。"
   },
   "pamApprovedRequestBannerHeadingV2": {
     "message": "可用"
   },
   "pamApprovedAccessUntilToday": {
-    "message": "You can access this credential until $TIME$ today.",
+    "message": "您可以存取此憑證至今天 $TIME$。",
     "placeholders": {
       "time": {
         "content": "$1",
@@ -19130,7 +19133,7 @@
     }
   },
   "pamApprovedAccessUntil": {
-    "message": "You can access this credential until $TIME$ on $DATE$.",
+    "message": "您可以存取此憑證至 $DATE$ $TIME$。",
     "placeholders": {
       "time": {
         "content": "$1",
@@ -19149,7 +19152,7 @@
     "message": "您可以要求存取權限"
   },
   "pamUnlicensedBannerHeadingV2": {
-    "message": "You need a Privileged Controls license to use this item",
+    "message": "您需要 Privileged Controls 授權才能使用此項目",
     "description": "Heading of the message shown on a privileged item to a member who has no Privileged Controls license. 'Privileged Controls' is a product name and should not be translated."
   },
   "pamUnlicensedBannerRequestUnavailable": {
@@ -19157,7 +19160,7 @@
     "description": "Explains to a member without a Privileged Controls license why no request button is offered on a privileged item."
   },
   "pamUnlicensedBannerBodyV2": {
-    "message": "Ask your admin to activate your license.",
+    "message": "請聯絡管理員啟用您的授權。",
     "description": "Body of the message shown on a privileged item to a member who has no Privileged Controls license. 'Privileged Controls' is a product name and should not be translated."
   },
   "pamStartLeaseErrorWindowNotStarted": {
@@ -19201,7 +19204,7 @@
     }
   },
   "pamRequestAccessBannerMaxDurationInstantApproval": {
-    "message": "Access for up to $DURATION$. If you meet the conditions, you’ll get instant approval.",
+    "message": "最長可存取 $DURATION$。若符合條件，您將立即獲得核准。",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -19255,13 +19258,13 @@
     "message": "選擇存取時段並向核准者說明存取原因，核准者將審查並作出決定。"
   },
   "requestAccessModalDurationV2": {
-    "message": "How long do you need it?"
+    "message": "您需要使用多久？"
   },
   "requestAccessModalDurationHint": {
-    "message": "You'll get a notification once approved. Your time only counts down once you start using this credential."
+    "message": "核准後您將收到通知。開始使用此憑證後，才會開始計時。"
   },
   "requestAccessModalDetailsHeading": {
-    "message": "Request details"
+    "message": "要求詳細資料"
   },
   "requestAccessModalStartDate": {
     "message": "開始日期"
@@ -19342,19 +19345,19 @@
     }
   },
   "requestAccessModalReasonRequiredV2": {
-    "message": "Why do you need it?"
+    "message": "您為什麼需要使用？"
   },
   "requestAccessModalReasonOptionalV2": {
-    "message": "Why do you need it?"
+    "message": "您為什麼需要使用？"
   },
   "requestAccessModalReasonPlaceholderV2": {
-    "message": "e.g., Quarterly audit, need to run a few read-only queries"
+    "message": "例如：季度稽核，需要執行幾項唯讀查詢"
   },
   "requestAccessModalAutomaticReasonHintV2": {
-    "message": "Visible to your approver and saved to the audit log."
+    "message": "核准者可以看到此內容，並會儲存至稽核記錄。"
   },
   "requestAccessModalHumanReasonHintV2": {
-    "message": "Visible to your approver and saved to the audit log."
+    "message": "核准者可以看到此內容，並會儲存至稽核記錄。"
   },
   "requestAccessModalGenericError": {
     "message": "無法提出存取要求。請再試一次。"
@@ -19363,22 +19366,22 @@
     "message": "您已擁有此項目的有效存取權限。"
   },
   "requestAccessModalApprovedSuccessV2": {
-    "message": "Access approved. Select Start access to begin."
+    "message": "存取已核准。請選擇「開始存取」以開始使用。"
   },
   "requestAccessModalRequestCreatedSuccessV2": {
-    "message": "Access requested"
+    "message": "已要求存取"
   },
   "pamApprovalsRequesterFilter": {
     "message": "要求者"
   },
   "pamApprovalsApproveRequest": {
-    "message": "Approve request"
+    "message": "核准要求"
   },
   "pamApprovalsDenyRequest": {
-    "message": "Deny request"
+    "message": "拒絕要求"
   },
   "pamApprovalsRevokeAccess": {
-    "message": "Revoke access"
+    "message": "撤銷存取權限"
   },
   "pamDecideAdditionalInformation": {
     "message": "更多資訊"
@@ -19459,16 +19462,16 @@
     }
   },
   "pamApprovalsEmptyDescription": {
-    "message": "You have no access requests to review and approve at the moment."
+    "message": "您目前沒有需要審查及核准的存取要求。"
   },
   "pamApprovalsEmptyTitle": {
-    "message": "No requests need approval"
+    "message": "沒有需要核准的要求"
   },
   "pamInboxLoadFailed": {
     "message": "無法載入收件匣"
   },
   "pamHistoryLoadFailed": {
-    "message": "Could not load history"
+    "message": "無法載入歷史記錄"
   },
   "pamHistoryRequestCount": {
     "message": "$COUNT$ 個請求",
@@ -19483,7 +19486,7 @@
     "message": "1 個請求"
   },
   "pamHistoryRangeOfTotal": {
-    "message": "$START$–$END$ of $TOTAL$ requests",
+    "message": "第 $START$–$END$ 筆要求，共 $TOTAL$ 筆",
     "placeholders": {
       "start": {
         "content": "$1",
@@ -19518,7 +19521,7 @@
     "message": "無法撤回核准"
   },
   "pamAccessRequestsNoResults": {
-    "message": "No access requests match your filters."
+    "message": "沒有符合篩選條件的存取要求。"
   },
   "pamApprovalsLoaded": {
     "message": "已載入存取要求"
@@ -19536,7 +19539,7 @@
     "message": "這將立即撤銷該成員的存取權限。成員必須重新取得核准才能恢復存取權限。"
   },
   "pamWithdrawApprovalConfirmMessage": {
-    "message": "This withdraws your approval for $ITEM$. Access won't start, and $REQUESTER$ will need a new approval to get it.",
+    "message": "這將撤回您對 $ITEM$ 的核准。存取將不會開始，且 $REQUESTER$ 必須重新取得核准才能存取。",
     "description": "Warning on the withdraw-approval confirmation. The item and requester names render in bold.",
     "placeholders": {
       "item": {
@@ -19550,25 +19553,25 @@
     }
   },
   "pamWithdrawApprovalWarningOne": {
-    "message": "This withdraws your approval for",
+    "message": "這將撤回您對",
     "description": "This is in multiple parts to allow for bold text in the middle of the sentence. The item name follows part one and the requester's name follows part two."
   },
   "pamWithdrawApprovalWarningTwo": {
-    "message": ". Access won't start, and",
+    "message": "的核准。存取將不會開始，且",
     "description": "This is in multiple parts to allow for bold text in the middle of the sentence. The item name follows part one and the requester's name follows part two."
   },
   "pamWithdrawApprovalWarningThree": {
-    "message": "will need a new approval to get it.",
+    "message": "必須重新取得核准才能存取。",
     "description": "This is in multiple parts to allow for bold text in the middle of the sentence. The item name follows part one and the requester's name follows part two."
   },
   "pamWithdrawApprovalReasonLabel": {
     "message": "原因"
   },
   "pamWithdrawApprovalReasonPlaceholder": {
-    "message": "Shown to the requester in their decision log."
+    "message": "要求者可在其決定記錄中看到此內容。"
   },
   "pamWithdrawApprovalReasonHint": {
-    "message": "Keep it brief. The requester reads this directly."
+    "message": "請簡短說明。要求者會直接看到此內容。"
   },
   "pamCollectionAccessRuleCalloutTitle": {
     "message": "存取規則"
@@ -19600,8 +19603,17 @@
   "pamAccessRules": {
     "message": "存取規則"
   },
+  "pamCoverageOverview": {
+    "message": "Overview"
+  },
+  "pamCoverageSubtitle": {
+    "message": "Review access rule coverage across shared folders and items, and close any gaps."
+  },
+  "pamCoverageLoading": {
+    "message": "Loading overview"
+  },
   "pamSharedFolderRequiresRequest": {
-    "message": "Items in this Shared folder require a request.",
+    "message": "此共享資料夾中的項目需要提出要求。",
     "description": "Names the restriction on a shared folder governed by an access rule: its items cannot be opened until the user requests access and an approver grants it. Shared verbatim by the lock indicator in the vault's Filters sidebar and the callout shown when the shared folder is opened; the two must always say the same thing. 'Shared folder' is the product name for a collection and stays capitalised."
   },
   "pamGatedCollectionBannerName": {
@@ -19670,7 +19682,7 @@
     "message": "選擇共享資料夾"
   },
   "pamAccessRuleSharedFoldersHint": {
-    "message": "This access rule will apply to all selected shared folders."
+    "message": "此存取規則將套用至所有選取的共享資料夾。"
   },
   "pamAccessRuleEventLogNotice": {
     "message": "所有要求與決定都會記錄。"
@@ -19679,7 +19691,7 @@
     "message": "檢視稽核記錄"
   },
   "pamAccessRuleSharedFoldersLoadError": {
-    "message": "Couldn't load shared folders. Refresh the page to try again."
+    "message": "無法載入共享資料夾。請重新整理頁面後再試一次。"
   },
   "pamAccessRuleDefaultDurationHint": {
     "message": "此時間長度會預先填入存取要求中。"
@@ -19753,7 +19765,7 @@
     }
   },
   "pamAccessRuleCopyCreatedSharedFolder": {
-    "message": "Copy created. Choose the shared folders it applies to."
+    "message": "已建立複本。請選擇要套用的共享資料夾。"
   },
   "pamAccessRuleCreated": {
     "message": "存取規則已建立。"
@@ -19768,7 +19780,7 @@
     "message": "刪除存取規則？"
   },
   "pamAccessRuleDeleteConfirmDescriptionSharedFolder": {
-    "message": "This will permanently remove this rule. Users in the shared folders it governs will regain normal access."
+    "message": "這將永久移除此規則。受此規則管理的共享資料夾，其使用者將恢復一般存取權限。"
   },
   "pamAccessRuleDeactivateConfirmTitle": {
     "message": "停用存取規則"
@@ -19780,7 +19792,7 @@
     "message": "發生錯誤，無法儲存規則，但您輸入的資訊仍會保留。"
   },
   "pamAccessRuleUnsupportedConditions": {
-    "message": "This rule has a condition this version of Bitwarden can't edit, so it can't be saved here."
+    "message": "此規則包含此版本 Bitwarden 無法編輯的條件，因此無法在此儲存。"
   },
   "pamAccessRuleNameRequired": {
     "message": "輸入名稱。"
@@ -19789,10 +19801,10 @@
     "message": "已有其他規則使用此名稱。請輸入不同的名稱。"
   },
   "pamAccessRuleErrorSharedFoldersGoverned": {
-    "message": "Another access rule already covers one of these shared folders. Select different shared folders."
+    "message": "其中一個共享資料夾已受其他存取規則管理。請選擇不同的共享資料夾。"
   },
   "pamAccessRuleErrorSharedFoldersGovernedNamed": {
-    "message": "Another access rule already covers $COLLECTIONS$. Select different shared folders.",
+    "message": "$COLLECTIONS$ 已受其他存取規則管理。請選擇不同的共享資料夾。",
     "placeholders": {
       "collections": {
         "content": "$1",
@@ -19801,10 +19813,10 @@
     }
   },
   "pamAccessRuleErrorSharedFoldersMissing": {
-    "message": "One of the shared folders you selected no longer exists. Select a different shared folder."
+    "message": "您選擇的其中一個共享資料夾已不存在。請選擇不同的共享資料夾。"
   },
   "pamAccessRuleErrorSharedFoldersForeign": {
-    "message": "One of the shared folders you selected is not part of this organization. Select a different shared folder."
+    "message": "您選擇的其中一個共享資料夾不屬於此組織。請選擇不同的共享資料夾。"
   },
   "pamAccessRuleErrorExtensionLengthRequired": {
     "message": "請選擇最長延長時間，或關閉延長存取功能。"
@@ -19816,7 +19828,7 @@
     "message": "尚無存取規則"
   },
   "pamNoAccessRulesYetDescriptionSharedFolder": {
-    "message": "Create a rule to add extra protection to sensitive shared folders."
+    "message": "建立規則，為敏感的共享資料夾加上額外保護。"
   },
   "pamAccessRuleCreateCustom": {
     "message": "建立自訂規則"
@@ -20426,10 +20438,10 @@
     "message": "類型"
   },
   "pamTargetSystemManagedCredentialsColumn": {
-    "message": "Managed credentials"
+    "message": "受管理憑證"
   },
   "pamTargetSystemNone": {
-    "message": "None"
+    "message": "無"
   },
   "pamTargetSystemSessionTerminationNo": {
     "message": "不支援"
@@ -20453,7 +20465,7 @@
     "message": "Bitwarden 會自動輪替 Microsoft Entra ID 應用程式祕密。"
   },
   "pamTargetSystemTemplateActiveDirectorySummary": {
-    "message": "Bitwarden automatically rotates a domain account password on an Active Directory server you run."
+    "message": "Bitwarden 會自動輪替您所執行之 Active Directory 伺服器上的網域帳戶密碼。"
   },
   "pamTargetSystemTemplateCustomScriptSummaryConnector": {
     "message": "Bitwarden 會在已註冊的存取連接器上執行您的指令碼，自動輪替憑證。"
@@ -20486,10 +20498,10 @@
     "message": "所有有效的存取連接器都已指派至此目標系統。"
   },
   "pamTargetSystemAssignConnectorsManualHint": {
-    "message": "Only for automatic rotation."
+    "message": "僅適用於自動輪替。"
   },
   "pamTargetSystemDeleteBlockedHint": {
-    "message": "Remove its managed credentials first."
+    "message": "請先移除其受管理憑證。"
   },
   "pamTargetSystemAssignConnectorManual": {
     "message": "只能將存取連接器指派至設定為自動輪替的目標系統。"
@@ -20501,10 +20513,10 @@
     "message": "沒有可指派的有效存取連接器。請在「存取連接器」分頁註冊一個，或啟用現有的連接器。"
   },
   "pamTargetSystemDeactivateDialogTitle": {
-    "message": "Deactivate target system"
+    "message": "停用目標系統"
   },
   "pamTargetSystemDeactivateDialogContent": {
-    "message": "No new rotations will start on this target system until you activate it. Rotations already in progress will finish, and pending ones are held."
+    "message": "在您重新啟用此目標系統前，不會開始新的輪替。進行中的輪替將會完成，等待中的輪替則會保留。"
   },
   "pamTargetSystemDeactivateConfirm": {
     "message": "停用"
@@ -20522,13 +20534,13 @@
     "message": "無法啟用。請重試。"
   },
   "pamTargetSystemDeleteDialogTitle": {
-    "message": "Delete target system"
+    "message": "刪除目標系統"
   },
   "pamTargetSystemDeleteDialogContent": {
-    "message": "This target system will be deleted."
+    "message": "此目標系統將會刪除。"
   },
   "pamTargetSystemDeleteDialogContentDeactivateInstead": {
-    "message": "This target system will be deleted. To stop rotations but keep it, deactivate it instead."
+    "message": "此目標系統將會刪除。若要停止輪替但保留此系統，請改為停用。"
   },
   "pamTargetSystemDeleteSuccess": {
     "message": "已刪除目標系統。"
@@ -20567,7 +20579,7 @@
     }
   },
   "pamTargetSystemRemoveConnector": {
-    "message": "Remove $NAME$",
+    "message": "移除 $NAME$",
     "description": "Accessible label of the button that removes one access connector from a target system's chosen connectors.",
     "placeholders": {
       "name": {
@@ -20583,7 +20595,7 @@
     "message": "已失效"
   },
   "pamTargetSystemStatusNotConnected": {
-    "message": "Not connected"
+    "message": "未連線"
   },
   "pamTargetSystemStatusPendingSeal": {
     "message": "設定尚未完成"
@@ -20628,16 +20640,16 @@
     "message": "支援"
   },
   "pamTargetSystemSessionTerminationUnsupportedHint": {
-    "message": "This integration cannot end sessions that are already open. Rotating the credential blocks new sign-ins, but existing sessions continue until they expire."
+    "message": "此整合無法結束已開啟的工作階段。輪替憑證會阻擋新的登入，但現有工作階段會持續到過期為止。"
   },
   "pamTargetSystemSessionTerminationRetainedHint": {
-    "message": "This target system is recorded as supporting session termination, and its managed credentials can still use it. Saving here leaves that record as it is."
+    "message": "此目標系統已記錄為支援終止工作階段，其受管理憑證仍可使用此功能。在此儲存不會變更該記錄。"
   },
   "pamTargetSystemCreated": {
     "message": "已建立目標系統。"
   },
   "pamTargetSystemCreatedSuccess": {
-    "message": "Target system added."
+    "message": "已新增目標系統。"
   },
   "pamTargetSystemSaved": {
     "message": "已儲存目標系統。"
@@ -20679,13 +20691,13 @@
     "message": "註冊存取連接器"
   },
   "pamAccessConnectorsEmptyTitle": {
-    "message": "No access connectors yet"
+    "message": "尚無存取連接器"
   },
   "pamAccessConnectorsEmptyDescription": {
-    "message": "Access connectors run inside your network and change passwords on your target systems. Register one to get started."
+    "message": "存取連接器會在您的網路內執行，並變更目標系統上的密碼。註冊一個即可開始使用。"
   },
   "pamAccessConnectorTargetSystems": {
-    "message": "Target systems"
+    "message": "目標系統"
   },
   "pamAccessConnectorConnection": {
     "message": "連線"
@@ -20703,13 +20715,13 @@
     "message": "已中斷連線"
   },
   "pamAccessConnectorAssignTargetSystemsDisabled": {
-    "message": "Activate this access connector to assign target systems."
+    "message": "請啟用此存取連接器，以指派目標系統。"
   },
   "pamAccessConnectorEdit": {
-    "message": "Edit access connector"
+    "message": "編輯存取連接器"
   },
   "pamAccessConnectorAssignTargetSystems": {
-    "message": "Assign target systems"
+    "message": "指派目標系統"
   },
   "pamAccessConnectorDeleteAccessConnector": {
     "message": "刪除存取連接器"
@@ -20724,7 +20736,7 @@
     "message": "指派目標系統"
   },
   "pamAccessConnectorTargetSystemsHint": {
-    "message": "Choose the target systems this access connector can rotate passwords on. Only target systems that use automatic rotation can be assigned."
+    "message": "選擇此存取連接器可以輪替密碼的目標系統。僅能指派使用自動輪替的目標系統。"
   },
   "pamAccessConnectorAssignNoOptions": {
     "message": "所有設定為自動輪替的目標系統都已指派至此存取連接器。"
@@ -20763,55 +20775,55 @@
     "message": "啟用"
   },
   "pamAccessConnectorDeactivateDialogTitle": {
-    "message": "Deactivate access connector"
+    "message": "停用存取連接器"
   },
   "pamAccessConnectorDeactivateDialogContent": {
-    "message": "This access connector won't take new rotations. Rotations in progress are released."
+    "message": "此存取連接器將不再接受新的輪替。進行中的輪替會被釋放。"
   },
   "pamAccessConnectorDeactivated": {
     "message": "已停用存取連接器。"
   },
   "pamAccessConnectorDeactivateFailed": {
-    "message": "Couldn't deactivate. Try again."
+    "message": "無法停用。請再試一次。"
   },
   "pamAccessConnectorActivated": {
     "message": "已啟用存取連接器。"
   },
   "pamAccessConnectorDeleteDialogTitle": {
-    "message": "Delete access connector"
+    "message": "刪除存取連接器"
   },
   "pamAccessConnectorDeleteDialogContent": {
-    "message": "Its token stops working, and rotations in progress are released. This can't be undone."
+    "message": "其權杖將會失效，進行中的輪替會被釋放。此動作無法復原。"
   },
   "pamAccessConnectorDeleted": {
     "message": "已刪除存取連接器。"
   },
   "pamAccessConnectorDeleteFailed": {
-    "message": "Couldn't delete. Try again."
+    "message": "無法刪除。請再試一次。"
   },
   "pamAccessConnectorSaved": {
     "message": "已儲存存取連接器。"
   },
   "pamAccessConnectorSaveFailed": {
-    "message": "Access connector wasn't saved. Try again."
+    "message": "未能儲存存取連接器。請再試一次。"
   },
   "pamAccessConnectorSaveFailedCallout": {
-    "message": "Access connector wasn't saved. Check your connection, then select Save again."
+    "message": "未能儲存存取連接器。請檢查連線，然後再次選擇「儲存」。"
   },
   "pamAccessConnectorRegisterTitle": {
     "message": "註冊存取連接器"
   },
   "pamAccessConnectorRegisterDescription": {
-    "message": "You'll get a token to add to the access connector's configuration. It's shown only once."
+    "message": "您將取得一個權杖，用於新增至存取連接器的設定。此權杖只會顯示一次。"
   },
   "pamAccessConnectorNameRecognizableHint": {
-    "message": "Use a name your team will recognize, for example East datacenter."
+    "message": "請使用團隊容易辨識的名稱，例如：East datacenter。"
   },
   "pamAccessConnectorRegistered": {
     "message": "已註冊存取連接器。"
   },
   "pamAccessConnectorRegisterFailed": {
-    "message": "Access connector wasn't registered. Try again."
+    "message": "未能註冊存取連接器。請再試一次。"
   },
   "pamAccessConnectorDetailTitle": {
     "message": "存取連接器"
@@ -20823,37 +20835,37 @@
     "message": "設定"
   },
   "pamAccessConnectorTabRotationHistory": {
-    "message": "Rotation history"
+    "message": "輪替歷史記錄"
   },
   "pamAccessConnectorRotationHeading": {
-    "message": "Rotation"
+    "message": "輪替"
   },
   "pamAccessConnectorTargetSystemsPlaceholder": {
-    "message": "Choose target systems"
+    "message": "選擇目標系統"
   },
   "pamAccessConnectorDisconnectedCallout": {
-    "message": "This access connector isn't connected, so it can't rotate passwords. Check that it's running on its machine and can reach Bitwarden."
+    "message": "此存取連接器未連線，因此無法輪替密碼。請確認連接器正在其電腦上執行，且可以連線至 Bitwarden。"
   },
   "pamAccessConnectorNeverConnectedCallout": {
-    "message": "Finish setting up. Add the token and each target system's connection details to this access connector's configuration, then start it."
+    "message": "請完成設定。將權杖及每個目標系統的連線詳細資料新增至此存取連接器的設定，然後啟動連接器。"
   },
   "pamAccessConnectorTokenTitle": {
     "message": "存取連接器權杖"
   },
   "pamAccessConnectorTokenShownOnceWarning": {
-    "message": "Copy this token now, since you can't see it again after you close this."
+    "message": "請立即複製此權杖，關閉後將無法再次查看。"
   },
   "pamAccessConnectorTokenConfigurationHint": {
-    "message": "Add it to the access connector's configuration to connect it."
+    "message": "將權杖新增至存取連接器的設定，即可進行連線。"
   },
   "pamAccessConnectorTokenStored": {
-    "message": "I stored this token securely"
+    "message": "我已安全儲存此權杖"
   },
   "pamAccessConnectorTokenCopy": {
     "message": "複製權杖"
   },
   "pamTokenCopied": {
-    "message": "Token copied."
+    "message": "已複製權杖。"
   },
   "pamRotationConfigSearch": {
     "message": "搜尋受管理憑證"
@@ -20862,22 +20874,22 @@
     "message": "尚未設定受管理憑證"
   },
   "pamRotationConfigEmptyTitle": {
-    "message": "No managed credentials yet"
+    "message": "尚無受管理憑證"
   },
   "pamRotationConfigEmptyStateDescription": {
     "message": "新增受管理憑證即可開始自動輪替。"
   },
   "pamRotationConfigEmptyDescription": {
-    "message": "Managed credentials help you change passwords on a schedule or when someone's access ends."
+    "message": "受管理憑證可協助您依排程或在使用者的存取結束時變更密碼。"
   },
   "pamTargetSystemCredentialsEmptyDescription": {
-    "message": "Managed credentials on this target system show here."
+    "message": "此目標系統上的受管理憑證會顯示在這裡。"
   },
   "pamRotationConfigEmptyStateGetStarted": {
-    "message": "Managed credentials help you change passwords on a schedule or when someone's access ends. To get started, add an access connector and a target system."
+    "message": "受管理憑證可協助您依排程或在使用者的存取結束時變更密碼。若要開始使用，請新增存取連接器和目標系統。"
   },
   "pamRotationConfigAddAccessConnectorCta": {
-    "message": "Add access connector"
+    "message": "新增存取連接器"
   },
   "pamRotationListLoadErrorTitle": {
     "message": "無法載入"
@@ -20916,31 +20928,31 @@
     "message": "失敗"
   },
   "pamRotationConfigStatusNotConnected": {
-    "message": "Not connected"
+    "message": "未連線"
   },
   "pamRotationConfigStatusManualRotation": {
-    "message": "Manual rotation"
+    "message": "手動輪替"
   },
   "pamRotationConfigColumnAccount": {
     "message": "帳號"
   },
   "pamRotationFilterTrigger": {
-    "message": "Rotation trigger"
+    "message": "輪替觸發條件"
   },
   "pamRotationTriggerSchedule": {
-    "message": "On a schedule"
+    "message": "依排程"
   },
   "pamRotationTriggerAccessEnd": {
-    "message": "When access ends"
+    "message": "存取結束時"
   },
   "pamRotationTriggerOnDemand": {
-    "message": "Only on demand"
+    "message": "僅隨選"
   },
   "pamRotationNextInProgress": {
-    "message": "In progress"
+    "message": "進行中"
   },
   "pamRotationNextNone": {
-    "message": "None"
+    "message": "無"
   },
   "pamRotationRelativeMinutesAgo": {
     "message": "$COUNT$ 分鐘前",
@@ -20991,7 +21003,7 @@
     "message": "昨天"
   },
   "pamRotationRelativeInHours": {
-    "message": "In $COUNT$hr",
+    "message": "$COUNT$ 小時後",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -21000,7 +21012,7 @@
     }
   },
   "pamRotationRelativeInWeeks": {
-    "message": "In $COUNT$w",
+    "message": "$COUNT$ 週後",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -21018,22 +21030,22 @@
     }
   },
   "pamRotationDetailNone": {
-    "message": "None"
+    "message": "無"
   },
   "pamRotationDetailCalloutPaused": {
-    "message": "Rotation is paused, so this credential won't rotate on its schedule or when someone's access ends."
+    "message": "輪替已暫停，因此不會依排程或在使用者的存取結束時輪替此憑證。"
   },
   "pamRotationDetailCalloutRetrying": {
-    "message": "The first attempt failed, so Bitwarden is retrying. No action is needed unless all attempts fail."
+    "message": "首次嘗試失敗，Bitwarden 正在重試。除非所有嘗試都失敗，否則無須採取任何動作。"
   },
   "pamRotationDetailCalloutNoConnector": {
-    "message": "This target system has no access connector, so this credential can't rotate."
+    "message": "此目標系統沒有存取連接器，因此無法輪替此憑證。"
   },
   "pamRotationDetailCalloutDisconnected": {
-    "message": "The access connectors are disconnected, so this credential can't rotate."
+    "message": "存取連接器已中斷連線，因此無法輪替此憑證。"
   },
   "pamRotationDetailCalloutTimedOut": {
-    "message": "The last rotation didn't finish in time. Select $ACTION$ to try again.",
+    "message": "上次輪替未能及時完成。請選擇「$ACTION$」再試一次。",
     "placeholders": {
       "action": {
         "content": "$1",
@@ -21042,7 +21054,7 @@
     }
   },
   "pamRotationDetailCalloutDue": {
-    "message": "This credential was due $AGE$. Change its password, update the vault item, then mark it as rotated.",
+    "message": "此憑證的輪替期限為 $AGE$。請變更密碼、更新密碼庫項目，然後標記為已輪替。",
     "placeholders": {
       "age": {
         "content": "$1",
@@ -21051,28 +21063,28 @@
     }
   },
   "pamRotationDetailViewConnectors": {
-    "message": "View access connectors"
+    "message": "檢視存取連接器"
   },
   "pamRotationDetailConnectorsLabel": {
-    "message": "Access connectors for this target system"
+    "message": "此目標系統的存取連接器"
   },
   "pamRotationDetailConnectorsHint": {
-    "message": "Every credential on this target system uses these."
+    "message": "此目標系統上的每個憑證都會使用這些連接器。"
   },
   "pamRotationDetailUsernameHintEntra": {
     "message": "帳號登入名稱，例如：name@company.onmicrosoft.com。"
   },
   "pamRotationDetailUsernameHintCustomScript": {
-    "message": "The value your script uses to identify the account, for example its username."
+    "message": "您的指令碼用來識別帳戶的值，例如使用者名稱。"
   },
   "pamRotationDetailUsernameHintManual": {
-    "message": "The account's username on the target system, for your records. Bitwarden doesn't use it to rotate."
+    "message": "帳戶在目標系統上的使用者名稱，供您記錄之用。Bitwarden 不會使用此資訊進行輪替。"
   },
   "pamRotationDetailUsernameHintDefault": {
-    "message": "The account's username on the target system, entered exactly as that system expects it."
+    "message": "帳戶在目標系統上的使用者名稱，必須完全依照該系統要求的格式輸入。"
   },
   "pamRotationDetailNextDue": {
-    "message": "Due $DATE$",
+    "message": "期限：$DATE$",
     "placeholders": {
       "date": {
         "content": "$1",
@@ -21081,16 +21093,16 @@
     }
   },
   "pamRotationDetailDueSchedule": {
-    "message": "Due schedule"
+    "message": "期限排程"
   },
   "pamRotationHistoryColumnRotationTrigger": {
-    "message": "Rotation trigger"
+    "message": "輪替觸發條件"
   },
   "pamRotationHistoryRetrySucceeded": {
     "message": "首次嘗試失敗；重試成功。"
   },
   "pamRotationHistoryColumnRotationStarted": {
-    "message": "Rotation started"
+    "message": "輪替開始時間"
   },
   "pamRotationHistoryColumnFinalResult": {
     "message": "最終結果"
@@ -21105,7 +21117,7 @@
     }
   },
   "pamRotationHistoryNoConnectorPickedUp": {
-    "message": "No access connector picked up this rotation."
+    "message": "沒有存取連接器接手此次輪替。"
   },
   "pamRotationHistorySessionsEnded": {
     "message": "工作階段已完結"
@@ -21114,7 +21126,7 @@
     "message": "無法結束工作階段"
   },
   "pamRotationDetailsDrawerTitle": {
-    "message": "Rotation details"
+    "message": "輪替詳細資料"
   },
   "pamRotationAttemptResultFailed": {
     "message": "失敗"
@@ -21123,58 +21135,58 @@
     "message": "成功"
   },
   "pamRotationAttemptCauseTargetUnreachable": {
-    "message": "The target system didn't respond."
+    "message": "目標系統沒有回應。"
   },
   "pamRotationConfigRotateNowInProgress": {
-    "message": "A rotation is in progress."
+    "message": "輪替正在進行中。"
   },
   "pamRotationConfigRotateNowPaused": {
-    "message": "Resume rotation to rotate now."
+    "message": "恢復輪替後才能立即輪替。"
   },
   "pamRotationConfigRotateNowNotConnected": {
-    "message": "No access connector is connected"
+    "message": "沒有已連線的存取連接器"
   },
   "pamRotationConfigRemoveLockedReason": {
-    "message": "Available when the rotation finishes."
+    "message": "輪替完成後即可使用。"
   },
   "pamRotationConfigEditSettings": {
-    "message": "Edit rotation settings"
+    "message": "編輯輪替設定"
   },
   "pamRotationConfigViewHistory": {
-    "message": "View rotation history"
+    "message": "檢視輪替歷史記錄"
   },
   "pamRotationConfigRotateNowStarted": {
-    "message": "Rotation started."
+    "message": "已開始輪替。"
   },
   "pamRotationConfigRotateNowFailed": {
-    "message": "Rotation didn't start. Try again."
+    "message": "未能開始輪替。請再試一次。"
   },
   "pamRotationConfigMarkedRotated": {
-    "message": "Marked as rotated."
+    "message": "已標記為已輪替。"
   },
   "pamRotationConfigMarkRotatedFailed": {
-    "message": "Couldn't mark as rotated. Try again."
+    "message": "無法標記為已輪替。請再試一次。"
   },
   "pamRotationConfigPauseWhileRotatingSuccess": {
-    "message": "Rotation paused. The rotation in progress will finish."
+    "message": "已暫停輪替。進行中的輪替將會完成。"
   },
   "pamRotationConfigPauseContent": {
-    "message": "This credential won't rotate on its schedule or when someone's access ends. A rotation already in progress will finish."
+    "message": "此憑證不會依排程或在使用者的存取結束時輪替。已在進行中的輪替將會完成。"
   },
   "pamRotationConfigMarkRotatedContent": {
-    "message": "Only do this after you've changed the password on the target system and updated the vault item."
+    "message": "請先在目標系統上變更密碼並更新密碼庫項目，再執行此操作。"
   },
   "pamRotationSubtitleManage": {
-    "message": "Manage credential rotation across target systems, using access connectors running inside your network."
+    "message": "使用在您網路內執行的存取連接器，管理各目標系統的憑證輪替。"
   },
   "pamRotationAddManagedCredential": {
-    "message": "Managed credential"
+    "message": "受管理憑證"
   },
   "pamRotationAddTargetSystem": {
-    "message": "Target system"
+    "message": "目標系統"
   },
   "pamRotationAddAccessConnector": {
-    "message": "Access connector"
+    "message": "存取連接器"
   },
   "pamRotationConfigRotatingBadge": {
     "message": "輪替中"
@@ -21207,7 +21219,7 @@
     "message": "已暫停輪替。"
   },
   "pamRotationConfigPauseFailed": {
-    "message": "Rotation wasn't paused. Try again."
+    "message": "未能暫停輪替。請再試一次。"
   },
   "pamRotationConfigResumeRotation": {
     "message": "恢復輪替"
@@ -21219,13 +21231,13 @@
     "message": "移除受管理憑證"
   },
   "pamRotationConfigRemoveConfirmTitle": {
-    "message": "Remove from rotation"
+    "message": "從輪替管理中移除"
   },
   "pamRotationConfigDeleteConfirmContent": {
     "message": "這將取消此憑證的輪替管理。項目仍會保留在您的密碼庫中，輪替歷史記錄也會保留在稽核記錄中。"
   },
   "pamRotationConfigRemoveConfirmContent": {
-    "message": "This credential and its settings will be removed from Managed credentials. The vault item won't change, and its history stays in the audit log."
+    "message": "此憑證及其設定將從「受管理憑證」中移除。密碼庫項目不會變更，其歷史記錄仍會保留在稽核記錄中。"
   },
   "pamRotationConfigDeleteLockedTitle": {
     "message": "輪替進行中無法移除。請等目前工作完成或逾時後再移除。"
@@ -21234,28 +21246,28 @@
     "message": "已移除受管理憑證。"
   },
   "pamRotationConfigRemoveSuccess": {
-    "message": "Removed from rotation."
+    "message": "已從輪替管理中移除。"
   },
   "pamRotationConfigRemoveFailed": {
-    "message": "Couldn't remove from rotation. Try again."
+    "message": "無法從輪替管理中移除。請再試一次。"
   },
   "pamRotationConfigNeverRotated": {
     "message": "永不"
   },
   "pamRotationConfigHistoryEmptyTitle": {
-    "message": "No rotations yet"
+    "message": "尚無輪替"
   },
   "pamRotationConfigAddEmptyCta": {
-    "message": "Add managed credential"
+    "message": "新增受管理憑證"
   },
   "pamRotationConfigRotateNowConfirmContent": {
-    "message": "Rotating this credential will also sign out anyone still using the current password."
+    "message": "輪替此憑證也會將仍在使用目前密碼的所有人登出。"
   },
   "pamRotationConfigHistoryEmpty": {
     "message": "尚未執行任何輪替。"
   },
   "pamRotationConfigHistoryEmptyState": {
-    "message": "Rotations for this credential will show up here."
+    "message": "此憑證的輪替記錄會顯示在這裡。"
   },
   "pamRotationConfigCreateHeading": {
     "message": "憑證詳細資料"
@@ -21551,17 +21563,17 @@
     "message": "存取連接器"
   },
   "pamAuditRestricted": {
-    "message": "Restricted",
+    "message": "受限制",
     "description": "Shown in an audit log cell when the event names an item or shared folder that is not in the viewer's vault, so its name cannot be read."
   },
   "pamAuditRestrictedItemTooltip": {
-    "message": "You don't have access to this item."
+    "message": "您沒有此項目的存取權限。"
   },
   "pamAuditRestrictedSharedFolderTooltip": {
-    "message": "You don't have access to this shared folder."
+    "message": "您沒有此共享資料夾的存取權限。"
   },
   "pamAccessConnectorTargetSystemCountSingular": {
-    "message": "$COUNT$ target system",
+    "message": "$COUNT$ 個目標系統",
     "description": "Count of target systems assigned to an access connector, in the access connectors table.",
     "placeholders": {
       "count": {
@@ -21571,7 +21583,7 @@
     }
   },
   "pamAccessConnectorTargetSystemCount": {
-    "message": "$COUNT$ target systems",
+    "message": "$COUNT$ 個目標系統",
     "description": "Count of target systems assigned to an access connector, in the access connectors table.",
     "placeholders": {
       "count": {
@@ -21597,37 +21609,37 @@
     "message": "無法載入此目標系統的存取連接器。"
   },
   "pamTargetSystemDeleteDialogAssignedConnectorsContent": {
-    "message": "This target system and its access connector assignments will be deleted."
+    "message": "此目標系統及其存取連接器指派將會刪除。"
   },
   "pamTargetSystemDeleteDialogAssignedConnectorsContentDeactivateInstead": {
-    "message": "This target system and its access connector assignments will be deleted. To stop rotations but keep it, deactivate it instead."
+    "message": "此目標系統及其存取連接器指派將會刪除。若要停止輪替但保留此系統，請改為停用。"
   },
   "pamRotationConfigVaultItem": {
-    "message": "Vault item"
+    "message": "密碼庫項目"
   },
   "pamRotationConfigCredentialName": {
-    "message": "Credential name"
+    "message": "憑證名稱"
   },
   "pamRotationConfigCredentialPlaceholder": {
-    "message": "Select credential"
+    "message": "選擇憑證"
   },
   "pamRotationConfigCredentialHint": {
-    "message": "Credentials that are already in rotation aren't listed."
+    "message": "已納入輪替的憑證不會列出。"
   },
   "pamRotationConfigTargetSystemHint": {
-    "message": "The credential lives on the target system."
+    "message": "此憑證所在的目標系統。"
   },
   "pamRotationConfigTargetManual": {
-    "message": "Manual"
+    "message": "手動"
   },
   "pamRotationConfigTargetNoConnector": {
-    "message": "No connected access connector"
+    "message": "沒有已連線的存取連接器"
   },
   "pamRotationConfigCalloutTargetManual": {
-    "message": "This target system uses manual rotation. You'll change this credential's password yourself, then mark it as rotated."
+    "message": "此目標系統使用手動輪替。您需要自行變更此憑證的密碼，然後標記為已輪替。"
   },
   "pamRotationConfigCalloutTargetNotConnected": {
-    "message": "This target system has no connected access connector, so this credential won't rotate yet. You can still save it."
+    "message": "此目標系統沒有已連線的存取連接器，因此尚無法輪替此憑證。您仍然可以儲存。"
   },
   "pamRotationConfigAccountId": {
     "message": "帳號 ID"
@@ -21636,118 +21648,118 @@
     "message": "輸入 ID"
   },
   "pamRotationConfigUsernameHint": {
-    "message": "The username on the target system, for example name@company.com."
+    "message": "目標系統上的使用者名稱，例如 name@company.com。"
   },
   "pamRotationConfigTriggersHeading": {
-    "message": "Rotation triggers"
+    "message": "輪替觸發條件"
   },
   "pamRotationConfigAfterRotationHeading": {
-    "message": "After rotation"
+    "message": "輪替後"
   },
   "pamRotationConfigScheduleLabel": {
-    "message": "Schedule"
+    "message": "排程"
   },
   "pamRotationConfigRotateOnAccessEndHintAdd": {
-    "message": "Changes the password when someone's access ends, so the old password stops working."
+    "message": "在使用者的存取結束時變更密碼，使舊密碼失效。"
   },
   "pamRotationConfigAutomaticOnly": {
-    "message": "Only available for automatic rotation."
+    "message": "僅適用於自動輪替。"
   },
   "pamRotationConfigEndSessions": {
-    "message": "End active sessions"
+    "message": "結束有效的工作階段"
   },
   "pamRotationConfigEndSessionsHint": {
-    "message": "Signs out anyone still using the old password after each rotation. If this fails, the rotation still counts."
+    "message": "每次輪替後，將仍在使用舊密碼的所有人登出。即使登出失敗，該次輪替仍視為完成。"
   },
   "pamRotationConfigEndSessionsAvailableOnce": {
-    "message": "Available once you select a target system that supports it."
+    "message": "選擇支援此功能的目標系統後即可使用。"
   },
   "pamRotationConfigAddedSuccess": {
-    "message": "Managed credential added."
+    "message": "已新增受管理憑證。"
   },
   "pamTargetSystemAddedSuccess": {
-    "message": "Target system added."
+    "message": "已新增目標系統。"
   },
   "pamTargetSystemNameHelp": {
-    "message": "Use a name your team will recognize, e.g. Entra ID production. It shows wherever you choose a target system."
+    "message": "請使用團隊容易辨識的名稱，例如：Entra ID production。選擇目標系統時都會顯示此名稱。"
   },
   "pamTargetSystemMethodAutomaticDescription": {
-    "message": "An access connector changes passwords on this target system for you."
+    "message": "存取連接器會為您變更此目標系統上的密碼。"
   },
   "pamTargetSystemMethodManualDescription": {
-    "message": "You change passwords on this target system yourself, then mark them as rotated."
+    "message": "您需要自行變更此目標系統上的密碼，然後標記為已輪替。"
   },
   "pamTargetSystemSystemTypeLabel": {
     "message": "系統類別"
   },
   "pamTargetSystemSystemTypeHint": {
-    "message": "Tells the access connector how to change passwords on this system."
+    "message": "告知存取連接器如何變更此系統上的密碼。"
   },
   "pamTargetSystemEndingSessions": {
     "message": "正在結束工作階段"
   },
   "pamTargetSystemEndingSessionsEntraHint": {
-    "message": "Entra can sign out active sessions after rotation."
+    "message": "Entra 可以在輪替後登出有效的工作階段。"
   },
   "pamTargetSystemSignsOutSessionsHint": {
-    "message": "Managed credentials can then sign out active sessions after rotation. Only turn this on if the script handles the terminate operation."
+    "message": "啟用後，受管理憑證即可在輪替後登出有效的工作階段。僅在指令碼能處理終止操作時才開啟此選項。"
   },
   "pamTargetSystemSignsOutSessionsWithdrawnHint": {
-    "message": "Managed credentials set to sign out active sessions will stop once you save."
+    "message": "儲存後，設定為登出有效工作階段的受管理憑證將停止執行登出。"
   },
   "pamTargetSystemEndingSessionsUnsetHint": {
-    "message": "Shows once you choose a system type."
+    "message": "選擇系統類型後就會顯示。"
   },
   "pamTargetSystemSystemTypePlaceholder": {
     "message": "選擇一種系統類別"
   },
   "pamTargetSystemAccessConnectorsPlaceholder": {
-    "message": "Choose access connectors"
+    "message": "選擇存取連接器"
   },
   "pamTargetSystemAccessConnectors": {
-    "message": "Access connectors"
+    "message": "存取連接器"
   },
   "pamTargetSystemAccessConnectorFilter": {
-    "message": "Access connector"
+    "message": "存取連接器"
   },
   "pamTargetSystemAccessConnectorsHint": {
-    "message": "Choose the access connectors that can rotate passwords on this target system. Choose more than one for a backup."
+    "message": "選擇可以在此目標系統上輪替密碼的存取連接器。選擇多個可作為備援。"
   },
   "pamTargetSystemCalloutNoConnectorConnected": {
-    "message": "None of the chosen access connectors are connected, so this target system can't rotate yet. You can still save."
+    "message": "所選的存取連接器皆未連線，因此此目標系統尚無法進行輪替。您仍然可以儲存。"
   },
   "pamTargetSystemCalloutNoConnectorConnectedEditing": {
-    "message": "None of the chosen access connectors are connected, so this target system can't rotate yet."
+    "message": "所選的存取連接器皆未連線，因此此目標系統尚無法進行輪替。"
   },
   "pamTargetSystemAutomaticRotationHeading": {
-    "message": "Automatic rotation"
+    "message": "自動輪替"
   },
   "pamTargetSystemTabConfiguration": {
-    "message": "Configuration"
+    "message": "設定"
   },
   "pamTargetSystemInactiveCallout": {
-    "message": "This target system is inactive, so no new rotations start on it. Select Activate to start them again."
+    "message": "此目標系統未啟用，因此不會開始新的輪替。請選擇「啟用」以重新開始輪替。"
   },
   "pamTargetSystemCalloutNoneAssigned": {
-    "message": "No access connectors are assigned, so choose at least one before this target system can rotate."
+    "message": "尚未指派存取連接器。請至少選擇一個，此目標系統才能進行輪替。"
   },
   "pamTargetSystemEndingSessionsCustomScriptSupportedHint": {
-    "message": "This system type can sign out active sessions after rotation."
+    "message": "此系統類型可以在輪替後登出有效的工作階段。"
   },
   "pamTargetSystemRemoveLastConnectorTitle": {
-    "message": "Remove last access connector"
+    "message": "移除最後一個存取連接器"
   },
   "pamTargetSystemRemoveLastConnectorConfirm": {
-    "message": "Remove access connector"
+    "message": "移除存取連接器"
   },
   "pamTargetSystemRemoveLastConnectorContentNone": {
-    "message": "This target system won't be able to rotate until another access connector is assigned."
+    "message": "在指派其他存取連接器前，此目標系統將無法進行輪替。"
   },
   "pamTargetSystemRemoveLastConnectorContentOne": {
-    "message": "1 managed credential on this target system will stop rotating until another access connector is assigned."
+    "message": "在指派其他存取連接器前，此目標系統上的 1 個受管理憑證將停止輪替。"
   },
   "pamTargetSystemRemoveLastConnectorContent": {
-    "message": "$COUNT$ managed credentials on this target system will stop rotating until another access connector is assigned.",
+    "message": "在指派其他存取連接器前，此目標系統上的 $COUNT$ 個受管理憑證將停止輪替。",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -21756,10 +21768,10 @@
     }
   },
   "pamTargetSystemCalloutNoConnectorsExist": {
-    "message": "There are no access connectors yet. They run in your network and rotate passwords for this target system. Save now, then add one from the Access connectors tab."
+    "message": "尚無存取連接器。存取連接器會在您的網路中執行，並為此目標系統輪替密碼。請先儲存，再從「存取連接器」分頁新增。"
   },
   "pamTargetSystemPolicyCharacters": {
-    "message": "Characters to include"
+    "message": "要包含的字元"
   },
   "pamTargetSystemPolicyUppercaseLetters": {
     "message": "大寫字母"
@@ -21768,10 +21780,10 @@
     "message": "小寫字母"
   },
   "pamTargetSystemPolicyDigitsOption": {
-    "message": "Digits"
+    "message": "數字"
   },
   "pamTargetSystemPolicySymbolsOption": {
-    "message": "Symbols"
+    "message": "符號"
   },
   "pamEventRequestedAccess": {
     "message": "已要求特殊權限存取項目 $ITEM$（要求 $ID$）。",
@@ -21891,7 +21903,7 @@
     }
   },
   "pamEventRejectedAccessRequestSubmission": {
-    "message": "Request for privileged access to item $ITEM$ was rejected by its access rule.",
+    "message": "對項目 $ITEM$ 的特殊權限存取要求已遭其存取規則拒絕。",
     "placeholders": {
       "item": {
         "content": "$1",
@@ -21927,11 +21939,11 @@
     }
   },
   "itemSendDeletedItemCalloutTitle": {
-    "message": "Shared item deleted",
+    "message": "已刪除共享的項目",
     "description": "The title of the callout shown when an item-type Send's item has been deleted."
   },
   "itemSendDeletedItemCalloutBody": {
-    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "message": "此 Send 中的項目已刪除，因此分享連結已失效。此 Send 將在幾分鐘後自動移除。",
     "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "cancelAnytime": {
@@ -21939,17 +21951,17 @@
     "description": "Reassurance under the Premium upgrade button"
   },
   "subscriptionChangesBlocked": {
-    "message": "You cannot manage your subscription because an update has already been scheduled. To make further changes, contact support."
+    "message": "由於已排定更新，您無法管理訂閱。若要進行其他變更，請聯絡支援團隊。"
   },
   "resendInvite": {
     "message": "重新發送邀請",
     "description": "Bulk action that sends a new invite email to every selected invited member"
   },
   "inviteSentToast": {
-    "message": "1 invite sent"
+    "message": "已傳送 1 個邀請"
   },
   "invitesSentToast": {
-    "message": "$COUNT$ invites sent",
+    "message": "已傳送 $COUNT$ 個邀請",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -21958,10 +21970,10 @@
     }
   },
   "inviteDidNotSendTitle": {
-    "message": "1 invite didn't send"
+    "message": "1 個邀請未能傳送"
   },
   "invitesDidNotSendTitle": {
-    "message": "$COUNT$ invites didn't send",
+    "message": "$COUNT$ 個邀請未能傳送",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -21970,10 +21982,10 @@
     }
   },
   "memberRestoredToast": {
-    "message": "1 member restored"
+    "message": "已恢復 1 位成員"
   },
   "membersRestoredToast": {
-    "message": "$COUNT$ members restored",
+    "message": "已恢復 $COUNT$ 位成員",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -21982,10 +21994,10 @@
     }
   },
   "memberAccessNotRestoredTitle": {
-    "message": "1 member's access wasn't restored"
+    "message": "未能恢復 1 位成員的存取權限"
   },
   "membersAccessNotRestoredTitle": {
-    "message": "$COUNT$ members' access wasn't restored",
+    "message": "未能恢復 $COUNT$ 位成員的存取權限",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -21994,11 +22006,11 @@
     }
   },
   "addToSecretsManager": {
-    "message": "Add to Secrets Manager",
+    "message": "新增至 Secrets Manager",
     "description": "Bulk action that gives the selected members access to Secrets Manager"
   },
   "addToPrivilegedControls": {
-    "message": "Add to Privileged Controls",
+    "message": "新增至 Privileged Controls",
     "description": "Bulk action that gives the selected members access to Privileged Controls"
   },
   "removeFromOrg": {
@@ -22028,14 +22040,14 @@
     "description": "Button that confirms every member listed in the fingerprint phrase dialog"
   },
   "noPublicKeyAvailable": {
-    "message": "No public key available",
+    "message": "沒有可用的公開金鑰",
     "description": "Why a member couldn't be confirmed: their account hasn't finished setting up its encryption keys"
   },
   "memberConfirmedToast": {
-    "message": "1 member confirmed"
+    "message": "已確認 1 位成員"
   },
   "membersConfirmedToast": {
-    "message": "$COUNT$ members confirmed",
+    "message": "已確認 $COUNT$ 位成員",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22044,10 +22056,10 @@
     }
   },
   "memberNotConfirmedTitle": {
-    "message": "1 member wasn't confirmed"
+    "message": "1 位成員未能確認"
   },
   "membersNotConfirmedTitle": {
-    "message": "$COUNT$ members weren't confirmed",
+    "message": "$COUNT$ 位成員未能確認",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22056,10 +22068,10 @@
     }
   },
   "revokeAccessForMemberTitle": {
-    "message": "Revoke access for 1 member"
+    "message": "撤銷 1 位成員的存取權限"
   },
   "revokeAccessForMembersTitle": {
-    "message": "Revoke access for $COUNT$ members",
+    "message": "撤銷 $COUNT$ 位成員的存取權限",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22067,11 +22079,17 @@
       }
     }
   },
+  "onePasswordLoginSecretKeyAndPasswordDesc": {
+    "message": "請輸入您的 1Password 金鑰及密碼。"
+  },
+  "onePasswordLoginCodeDesc": {
+    "message": "請在下方輸入驗證碼。"
+  },
   "removeMemberCountTitle": {
-    "message": "Remove 1 member"
+    "message": "移除 1 位成員"
   },
   "removeMembersCountTitle": {
-    "message": "Remove $COUNT$ members",
+    "message": "移除 $COUNT$ 位成員",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22080,10 +22098,10 @@
     }
   },
   "deleteMemberAccountCountTitle": {
-    "message": "Delete 1 member account"
+    "message": "刪除 1 個成員帳戶"
   },
   "deleteMemberAccountsCountTitle": {
-    "message": "Delete $COUNT$ member accounts",
+    "message": "刪除 $COUNT$ 個成員帳戶",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22092,7 +22110,7 @@
     }
   },
   "revokeMemberConfirmBody": {
-    "message": "Once you revoke this member, they'll no longer have access to $ORGANIZATION$. You can restore their access anytime.",
+    "message": "撤銷此成員後，該成員將無法再存取 $ORGANIZATION$。您可以隨時恢復其存取權限。",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -22101,7 +22119,7 @@
     }
   },
   "revokeMembersConfirmBody": {
-    "message": "Once you revoke these members, they'll no longer have access to $ORGANIZATION$. You can restore their access anytime.",
+    "message": "撤銷這些成員後，他們將無法再存取 $ORGANIZATION$。您可以隨時恢復其存取權限。",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -22110,7 +22128,7 @@
     }
   },
   "removeMemberConfirmBody": {
-    "message": "Once you remove this member, their data will not be deleted, but they'll no longer have access to $ORGANIZATION$. To be added back to your organization, they must be invited again.",
+    "message": "移除此成員後，其資料不會刪除，但該成員將無法再存取 $ORGANIZATION$。若要重新加入您的組織，必須再次邀請該成員。",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -22119,7 +22137,7 @@
     }
   },
   "removeMembersConfirmBody": {
-    "message": "Once you remove these members, their data will not be deleted, but they'll no longer have access to $ORGANIZATION$. To be added back to your organization, they must be invited again.",
+    "message": "移除這些成員後，其資料不會刪除，但他們將無法再存取 $ORGANIZATION$。若要重新加入您的組織，必須再次邀請這些成員。",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -22128,10 +22146,10 @@
     }
   },
   "deleteMemberAccountConfirmBody": {
-    "message": "You are deleting this member's Bitwarden account including all items in their personal vault. This cannot be undone."
+    "message": "您即將刪除此成員的 Bitwarden 帳戶，包括其個人密碼庫中的所有項目。此動作無法復原。"
   },
   "deleteMemberAccountsConfirmBody": {
-    "message": "You are deleting the Bitwarden accounts of $COUNT$ members including all items in their personal vaults. This cannot be undone.",
+    "message": "您即將刪除 $COUNT$ 位成員的 Bitwarden 帳戶，包括其個人密碼庫中的所有項目。此動作無法復原。",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22140,10 +22158,10 @@
     }
   },
   "revokeMemberNoMasterPasswordWarning": {
-    "message": "1 member doesn't have a master password. Once revoked, they'll be locked out of their Bitwarden account unless a master password is set first."
+    "message": "1 位成員沒有主密碼。除非先設定主密碼，否則撤銷後，該成員將無法登入其 Bitwarden 帳戶。"
   },
   "revokeMembersNoMasterPasswordWarning": {
-    "message": "$COUNT$ members don't have master passwords. Once revoked, they'll be locked out of their Bitwarden account unless master passwords are set for them first.",
+    "message": "$COUNT$ 位成員沒有主密碼。除非先為他們設定主密碼，否則撤銷後，他們將無法登入其 Bitwarden 帳戶。",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22152,10 +22170,10 @@
     }
   },
   "removeMemberNoMasterPasswordWarning": {
-    "message": "1 member doesn't have a master password. After removal, they'll be locked out of their Bitwarden account unless a master password is set first."
+    "message": "1 位成員沒有主密碼。除非先設定主密碼，否則移除後，該成員將無法登入其 Bitwarden 帳戶。"
   },
   "removeMembersNoMasterPasswordWarning": {
-    "message": "$COUNT$ members don't have master passwords. After removal, they'll be locked out of their Bitwarden account unless master passwords are set for them first.",
+    "message": "$COUNT$ 位成員沒有主密碼。除非先為他們設定主密碼，否則移除後，他們將無法登入其 Bitwarden 帳戶。",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22164,34 +22182,34 @@
     }
   },
   "revokeThisMembersAccessTitle": {
-    "message": "Revoke this member's access"
+    "message": "撤銷此成員的存取權限"
   },
   "revokeThisMemberNoMasterPasswordWarning": {
-    "message": "This member doesn't have a master password. Once revoked, they'll be locked out of their Bitwarden account unless a master password is set first."
+    "message": "此成員沒有主密碼。除非先設定主密碼，否則撤銷後，該成員將無法登入其 Bitwarden 帳戶。"
   },
   "removeThisMemberNoMasterPasswordWarning": {
-    "message": "This member doesn't have a master password. After removal, they'll be locked out of their Bitwarden account unless a master password is set first."
+    "message": "此成員沒有主密碼。除非先設定主密碼，否則移除後，該成員將無法登入其 Bitwarden 帳戶。"
   },
   "deleteMemberAccountTitle": {
-    "message": "Delete member account"
+    "message": "刪除成員帳戶"
   },
   "viewEventLogs": {
-    "message": "View event logs"
+    "message": "檢視事件記錄"
   },
   "excludedCantRevokeSelf": {
-    "message": "You are excluded because you can't revoke yourself."
+    "message": "您無法撤銷自己，因此已將您排除。"
   },
   "excludedCantRemoveSelf": {
-    "message": "You are excluded because you can't remove yourself."
+    "message": "您無法移除自己，因此已將您排除。"
   },
   "excludedCantDeleteSelf": {
-    "message": "You are excluded because you can't delete yourself."
+    "message": "您無法刪除自己，因此已將您排除。"
   },
   "memberRevokedToast": {
-    "message": "1 member revoked"
+    "message": "已撤銷 1 位成員"
   },
   "membersRevokedToast": {
-    "message": "$COUNT$ members revoked",
+    "message": "已撤銷 $COUNT$ 位成員",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22200,10 +22218,10 @@
     }
   },
   "memberNotRevokedTitle": {
-    "message": "1 member wasn't revoked"
+    "message": "1 位成員未能撤銷"
   },
   "membersNotRevokedTitle": {
-    "message": "$COUNT$ members weren't revoked",
+    "message": "$COUNT$ 位成員未能撤銷",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22212,10 +22230,10 @@
     }
   },
   "memberRemovedFromOrgToast": {
-    "message": "1 member removed from org"
+    "message": "已從組織移除 1 位成員"
   },
   "membersRemovedFromOrgToast": {
-    "message": "$COUNT$ members removed from org",
+    "message": "已從組織移除 $COUNT$ 位成員",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22224,10 +22242,10 @@
     }
   },
   "memberNotRemovedTitle": {
-    "message": "1 member wasn't removed"
+    "message": "1 位成員未能移除"
   },
   "membersNotRemovedTitle": {
-    "message": "$COUNT$ members weren't removed",
+    "message": "$COUNT$ 位成員未能移除",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22236,10 +22254,10 @@
     }
   },
   "memberAccountDeletedToast": {
-    "message": "1 member account deleted"
+    "message": "已刪除 1 個成員帳戶"
   },
   "memberAccountsDeletedToast": {
-    "message": "$COUNT$ member accounts deleted",
+    "message": "已刪除 $COUNT$ 個成員帳戶",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22248,42 +22266,42 @@
     }
   },
   "inviteSent": {
-    "message": "Invite sent",
+    "message": "已傳送邀請",
     "description": "Toast after an invite is sent to one member from their row on the Members page"
   },
   "memberConfirmed": {
-    "message": "Member confirmed",
+    "message": "已確認成員",
     "description": "Toast after one member is confirmed from their row on the Members page"
   },
   "memberRevoked": {
-    "message": "Member revoked",
+    "message": "已撤銷成員",
     "description": "Toast after one member's access is revoked on the Members page"
   },
   "memberRestored": {
-    "message": "Member restored",
+    "message": "已恢復成員",
     "description": "Toast after one member's access is restored on the Members page"
   },
   "memberRemovedFromOrg": {
-    "message": "Member removed from org",
+    "message": "已從組織移除成員",
     "description": "Toast after one member is removed from the organization on the Members page"
   },
   "memberAccountDeleted": {
-    "message": "Member account deleted",
+    "message": "已刪除成員帳戶",
     "description": "Toast after one member's account is deleted on the Members page"
   },
   "memberEdited": {
-    "message": "Member edited",
+    "message": "已編輯成員",
     "description": "Toast after a member's details are saved on the Members page"
   },
   "memberAccountRecovered": {
-    "message": "Member account recovered",
+    "message": "已復原成員帳戶",
     "description": "Toast after an admin recovers a member's account on the Members page"
   },
   "memberNotDeletedTitle": {
-    "message": "1 member wasn't deleted"
+    "message": "1 位成員未能刪除"
   },
   "membersNotDeletedTitle": {
-    "message": "$COUNT$ members weren't deleted",
+    "message": "$COUNT$ 位成員未能刪除",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22292,7 +22310,7 @@
     }
   },
   "addMemberToProductTitle": {
-    "message": "Add 1 member to $PRODUCT$",
+    "message": "將 1 位成員新增至 $PRODUCT$",
     "description": "Title of the dialog that lists the member being added to a product, such as Secrets Manager",
     "placeholders": {
       "product": {
@@ -22302,7 +22320,7 @@
     }
   },
   "addMembersToProductTitle": {
-    "message": "Add $COUNT$ members to $PRODUCT$",
+    "message": "將 $COUNT$ 位成員新增至 $PRODUCT$",
     "description": "Title of the dialog that lists the members being added to a product, such as Secrets Manager",
     "placeholders": {
       "count": {
@@ -22316,7 +22334,7 @@
     }
   },
   "addMemberToProductDesc": {
-    "message": "Give 1 member access to $PRODUCT$. The role they have in Password Manager will apply to $PRODUCT$.",
+    "message": "授予 1 位成員 $PRODUCT$ 的存取權限。該成員在 Password Manager 中的角色將套用至 $PRODUCT$。",
     "description": "'Password Manager' is a product name and should not be translated.",
     "placeholders": {
       "product": {
@@ -22326,7 +22344,7 @@
     }
   },
   "addMembersToProductDesc": {
-    "message": "Give $COUNT$ members access to $PRODUCT$. The role they have in Password Manager will apply to $PRODUCT$.",
+    "message": "授予 $COUNT$ 位成員 $PRODUCT$ 的存取權限。這些成員在 Password Manager 中的角色將套用至 $PRODUCT$。",
     "description": "'Password Manager' is a product name and should not be translated.",
     "placeholders": {
       "count": {
@@ -22340,11 +22358,11 @@
     }
   },
   "addMembers": {
-    "message": "Add members",
+    "message": "新增成員",
     "description": "Button that adds the listed members to a product"
   },
   "memberAddedToProductToast": {
-    "message": "1 member added to $PRODUCT$",
+    "message": "已將 1 位成員新增至 $PRODUCT$",
     "placeholders": {
       "product": {
         "content": "$1",
@@ -22353,7 +22371,7 @@
     }
   },
   "membersAddedToProductToast": {
-    "message": "$COUNT$ members added to $PRODUCT$",
+    "message": "已將 $COUNT$ 位成員新增至 $PRODUCT$",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22366,7 +22384,7 @@
     }
   },
   "memberNotAddedToProductTitle": {
-    "message": "1 member wasn't added to $PRODUCT$",
+    "message": "1 位成員未能新增至 $PRODUCT$",
     "placeholders": {
       "product": {
         "content": "$1",
@@ -22375,7 +22393,7 @@
     }
   },
   "membersNotAddedToProductTitle": {
-    "message": "$COUNT$ members weren't added to $PRODUCT$",
+    "message": "$COUNT$ 位成員未能新增至 $PRODUCT$",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22388,15 +22406,15 @@
     }
   },
   "reason": {
-    "message": "Reason",
+    "message": "原因",
     "description": "Column header for why a bulk action failed for a member"
   },
   "inviteDidNotSendCount": {
-    "message": "1 invite didn't send",
+    "message": "1 個邀請未能傳送",
     "description": "Count in the summary of the dialog listing failed bulk actions: invites that failed to send"
   },
   "invitesDidNotSendCount": {
-    "message": "$COUNT$ invites didn't send",
+    "message": "$COUNT$ 個邀請未能傳送",
     "description": "Count in the summary of the dialog listing failed bulk actions: invites that failed to send",
     "placeholders": {
       "count": {
@@ -22406,11 +22424,11 @@
     }
   },
   "inviteSentCount": {
-    "message": "1 invite sent",
+    "message": "已傳送 1 個邀請",
     "description": "Count in the summary of the dialog listing failed bulk actions: invites that sent"
   },
   "invitesSentCount": {
-    "message": "$COUNT$ invites sent",
+    "message": "已傳送 $COUNT$ 個邀請",
     "description": "Count in the summary of the dialog listing failed bulk actions: invites that sent",
     "placeholders": {
       "count": {
@@ -22420,11 +22438,11 @@
     }
   },
   "memberNotConfirmedCount": {
-    "message": "1 member wasn't confirmed",
+    "message": "1 位成員未能確認",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be confirmed"
   },
   "membersNotConfirmedCount": {
-    "message": "$COUNT$ members weren't confirmed",
+    "message": "$COUNT$ 位成員未能確認",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be confirmed",
     "placeholders": {
       "count": {
@@ -22434,11 +22452,11 @@
     }
   },
   "memberConfirmedCount": {
-    "message": "1 member confirmed",
+    "message": "已確認 1 位成員",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who were confirmed"
   },
   "membersConfirmedCount": {
-    "message": "$COUNT$ members confirmed",
+    "message": "已確認 $COUNT$ 位成員",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who were confirmed",
     "placeholders": {
       "count": {
@@ -22448,11 +22466,11 @@
     }
   },
   "memberNotRestoredCount": {
-    "message": "1 member wasn't restored",
+    "message": "1 位成員未能恢復",
     "description": "Count in the summary of the dialog listing failed bulk actions: members whose access failed to restore"
   },
   "membersNotRestoredCount": {
-    "message": "$COUNT$ members weren't restored",
+    "message": "$COUNT$ 位成員未能恢復",
     "description": "Count in the summary of the dialog listing failed bulk actions: members whose access failed to restore",
     "placeholders": {
       "count": {
@@ -22462,11 +22480,11 @@
     }
   },
   "memberRestoredCount": {
-    "message": "1 member restored",
+    "message": "已恢復 1 位成員",
     "description": "Count in the summary of the dialog listing failed bulk actions: members whose access was restored"
   },
   "membersRestoredCount": {
-    "message": "$COUNT$ members restored",
+    "message": "已恢復 $COUNT$ 位成員",
     "description": "Count in the summary of the dialog listing failed bulk actions: members whose access was restored",
     "placeholders": {
       "count": {
@@ -22476,11 +22494,11 @@
     }
   },
   "memberNotAddedCount": {
-    "message": "1 member wasn't added",
+    "message": "1 位成員未能新增",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be added to a product"
   },
   "membersNotAddedCount": {
-    "message": "$COUNT$ members weren't added",
+    "message": "$COUNT$ 位成員未能新增",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be added to a product",
     "placeholders": {
       "count": {
@@ -22490,11 +22508,11 @@
     }
   },
   "memberAddedCount": {
-    "message": "1 member added",
+    "message": "已新增 1 位成員",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who were added to a product"
   },
   "membersAddedCount": {
-    "message": "$COUNT$ members added",
+    "message": "已新增 $COUNT$ 位成員",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who were added to a product",
     "placeholders": {
       "count": {
@@ -22502,5 +22520,11 @@
         "example": "12"
       }
     }
+  },
+  "hasPasskey": {
+    "message": "有通行密鑰"
+  },
+  "noPasskey": {
+    "message": "沒有通行密鑰"
   }
 }
