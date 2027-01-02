@@ -20,6 +20,8 @@
     name="searchText"
     [formControl]="inputControl"
     [attr.autocomplete]="autocomplete()"
+    autocorrect="off"
+    spellcheck="false"
     (blur)="onTouch()"
     [attr.aria-keyshortcuts]="useKeyShortcuts() && !disabled() ? 'Control+f Meta+f' : null"
   />
